@@ -1,0 +1,22 @@
+namespace NotMyCompanion.Core
+{
+    /// <summary>
+    /// 1차 빌드 규칙 수치. 모두 임시값이며 기획서와 함께 바꾼다
+    /// (game-design.md 2.2 보충 규칙, 4.2 A 피해 규칙, 4.3 캠프 규칙).
+    /// </summary>
+    public static class GameRules
+    {
+        public const int PartySize = 4;
+
+        public const int StartingGold = 500;
+        public const int ExpeditionReward = 100;
+
+        /// <summary>습격한 도플갱어 1명당 잃는 골드 비율.</summary>
+        public const float RaidGoldLossPerDoppelganger = 0.10f;
+
+        public const int FirstApplicantCount = 5;
+        public const int ApplicantsPerExpedition = 2;
+        public const int MaxWaitingApplicants = 8;
+        public const float NewApplicantDoppelgangerChance = 0.30f;
+    }
+}

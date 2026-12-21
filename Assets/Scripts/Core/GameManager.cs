@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using NotMyCompanion.Adventurers;
 using NotMyCompanion.Recruitment;
 using UnityEngine;
@@ -6,7 +5,8 @@ using UnityEngine;
 namespace NotMyCompanion.Core
 {
     /// <summary>
-    /// 게임 진행을 시작하고, 결정이 내려질 때마다 저장한다.
+    /// 모집 씬의 진행을 게임 상태(GameSession)와 잇는다: 저장된 순번부터 모집을 시작하고,
+    /// 결정이 내려질 때마다 저장한다.
     /// </summary>
     public class GameManager : MonoBehaviour
     {
@@ -33,31 +33,20 @@ namespace NotMyCompanion.Core
                 return;
             }
 
-            var startIndex = 0;
-            if (SaveLoadManager.TryLoad(out var data))
-            {
-                adventurerManager.ReplaceAll(data.adventurers);
-                startIndex = data.nextApplicantIndex;
-            }
-
-            recruitmentManager.Begin(startIndex);
+            recruitmentManager.Begin(GameSession.State.nextApplicantIndex);
         }
 
-        /// <summary>저장을 지우고 모집을 처음부터 다시 시작한다.</summary>
+        /// <summary>저장을 지우고 새 게임으로 모집을 처음부터 다시 시작한다.</summary>
         public void RestartFromBeginning()
         {
-            SaveLoadManager.Delete();
-            adventurerManager.ReplaceAll(null);
+            GameSession.StartNewGame();
             recruitmentManager.Begin(0);
         }
 
         private void OnDecided(RecruitmentResult result)
         {
-            SaveLoadManager.Save(new SaveData
-            {
-                nextApplicantIndex = recruitmentManager.NextApplicantIndex,
-                adventurers = new List<Data.AdventurerData>(adventurerManager.Adventurers),
-            });
+            GameSession.State.nextApplicantIndex = recruitmentManager.NextApplicantIndex;
+            GameSession.Commit();
         }
     }
 }

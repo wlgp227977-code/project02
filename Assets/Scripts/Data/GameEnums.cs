@@ -7,11 +7,30 @@ namespace NotMyCompanion.Data
         Doppelganger,
     }
 
-    /// <summary>보유 용병의 현재 소속. M1에서는 항상 Camp.</summary>
+    /// <summary>보유 용병의 현재 소속. 파티에 편성되면 Party, 아니면 Camp.</summary>
     public enum AdventurerLocation
     {
         Camp,
         Party,
+    }
+
+    /// <summary>용병의 몸 상태. 사망한 용병은 보유 목록에서 빠진다 (기획서 4.3).</summary>
+    public enum AdventurerCondition
+    {
+        Healthy,
+        Injured,
+        Dead,
+    }
+
+    /// <summary>직업에 따른 용병 분류 (기획서 2.3).</summary>
+    public enum MercenaryRole
+    {
+        /// <summary>직업 목록에 없는 직업.</summary>
+        Unknown,
+        Tank,
+        MeleeDealer,
+        SubDealer,
+        Healer,
     }
 
     /// <summary>도플갱어의 잠입 상태.</summary>

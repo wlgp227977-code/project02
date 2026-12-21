@@ -24,6 +24,20 @@ namespace NotMyCompanion.Data
         public bool isExposed;
         public bool hasCausedDamage;
 
+        public AdventurerCondition condition = AdventurerCondition.Healthy;
+
+        /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
+        public int partyRank;
+
+        public const int NoRank = 0;
+
+        public bool IsInParty => partyRank != NoRank;
+
+        public bool IsDoppelganger => trueIdentity == TrueIdentity.Doppelganger;
+
+        /// <summary>플레이어에게 보이는 직업 기준의 분류.</summary>
+        public MercenaryRole Role => JobCatalog.GetRole(displayIdentity?.job);
+
         public static AdventurerData FromApplicant(ApplicantDefinition applicant)
         {
             var isDoppelganger = applicant.trueIdentity == TrueIdentity.Doppelganger;
@@ -39,6 +53,8 @@ namespace NotMyCompanion.Data
                 infiltration = isDoppelganger ? InfiltrationState.Infiltrating : InfiltrationState.None,
                 isExposed = false,
                 hasCausedDamage = false,
+                condition = AdventurerCondition.Healthy,
+                partyRank = NoRank,
             };
         }
     }
