@@ -1,0 +1,83 @@
+using System;
+using NotMyCompanion.Data;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace NotMyCompanion.UI
+{
+    /// <summary>
+    /// 펼쳐 본 서류 한 장. 여러 장을 동시에 펼칠 수 있고,
+    /// 누르면 맨 앞으로 오며 제목줄을 끌어 옮길 수 있다.
+    /// </summary>
+    public class DocumentWindow : MonoBehaviour, IPointerDownHandler, IBeginDragHandler, IDragHandler
+    {
+        [SerializeField] private InspectionTarget target;
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text bodyText;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private RectTransform dragHandle;
+
+        private RectTransform _rect;
+        private Canvas _canvas;
+        private bool _dragging;
+
+        public InspectionTarget Target => target;
+        public bool IsOpen => gameObject.activeSelf;
+
+        public event Action<DocumentWindow> Closed;
+
+        private void Awake()
+        {
+            _rect = (RectTransform)transform;
+            _canvas = GetComponentInParent<Canvas>();
+            closeButton.onClick.AddListener(Close);
+        }
+
+        public void Open(string title, string body)
+        {
+            titleText.text = title;
+            bodyText.text = body;
+            gameObject.SetActive(true);
+            BringToFront();
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            gameObject.SetActive(false);
+            Closed?.Invoke(this);
+        }
+
+        public void BringToFront() => transform.SetAsLastSibling();
+
+        public void OnPointerDown(PointerEventData eventData) => BringToFront();
+
+        public void OnBeginDrag(PointerEventData eventData)
+        {
+            _dragging = RectTransformUtility.RectangleContainsScreenPoint(dragHandle, eventData.pressPosition, eventData.pressEventCamera);
+        }
+
+        public void OnDrag(PointerEventData eventData)
+        {
+            if (!_dragging) return;
+
+            var scale = _canvas != null ? _canvas.scaleFactor : 1f;
+            _rect.anchoredPosition += eventData.delta / scale;
+            ClampToParent();
+        }
+
+        private void ClampToParent()
+        {
+            var parent = (RectTransform)_rect.parent;
+            var half = parent.rect.size * 0.5f;
+            var size = _rect.rect.size;
+            var pos = _rect.anchoredPosition;
+            // 창이 화면 밖으로 완전히 나가지 않도록, 제목줄 일부가 항상 보이게 제한한다.
+            pos.x = Mathf.Clamp(pos.x, -half.x - size.x * 0.4f, half.x + size.x * 0.4f);
+            pos.y = Mathf.Clamp(pos.y, -half.y + size.y * 0.5f - 20f, half.y - size.y * 0.5f);
+            _rect.anchoredPosition = pos;
+        }
+    }
+}

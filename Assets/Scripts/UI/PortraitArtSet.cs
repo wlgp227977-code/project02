@@ -1,0 +1,47 @@
+using System;
+using System.Collections.Generic;
+using NotMyCompanion.Data;
+using UnityEngine;
+
+namespace NotMyCompanion.UI
+{
+    /// <summary>
+    /// 인물 그림 부품의 스프라이트 묶음. 비어 있는 부품은 임시 도형으로 그린다.
+    /// 에셋이 준비되면 이 에셋에 스프라이트를 넣어 교체한다.
+    /// 머리·눈 색은 스프라이트에 색을 곱해서 적용하므로 머리·눈 스프라이트는 흰색 계열로 그린다.
+    /// </summary>
+    [CreateAssetMenu(fileName = "PortraitArtSet", menuName = "Not my Companion/Portrait Art Set")]
+    public class PortraitArtSet : ScriptableObject
+    {
+        [Serializable]
+        public class HairEntry
+        {
+            public HairStyle style;
+            public Sprite sprite;
+        }
+
+        [Serializable]
+        public class MarkEntry
+        {
+            public DistinctMark mark;
+            public Sprite sprite;
+        }
+
+        [Serializable]
+        public class BuildEntry
+        {
+            public BodyBuild build;
+            public Sprite sprite;
+        }
+
+        public Sprite head;
+        public Sprite eye;
+        public List<BuildEntry> bodies = new List<BuildEntry>();
+        public List<HairEntry> hairs = new List<HairEntry>();
+        public List<MarkEntry> marks = new List<MarkEntry>();
+
+        public Sprite Body(BodyBuild build) => bodies.Find(e => e.build == build)?.sprite;
+        public Sprite Hair(HairStyle style) => hairs.Find(e => e.style == style)?.sprite;
+        public Sprite Mark(DistinctMark mark) => marks.Find(e => e.mark == mark)?.sprite;
+    }
+}
