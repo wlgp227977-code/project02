@@ -28,6 +28,14 @@ namespace NotMyCompanion.UI
         }
 
         [Serializable]
+        public class ArmorEntry
+        {
+            /// <summary>직업 이름 (JobCatalog). 예: Shieldbearer</summary>
+            public string job;
+            public Sprite sprite;
+        }
+
+        [Serializable]
         public class BuildEntry
         {
             public BodyBuild build;
@@ -40,8 +48,12 @@ namespace NotMyCompanion.UI
         public List<HairEntry> hairs = new List<HairEntry>();
         public List<MarkEntry> marks = new List<MarkEntry>();
 
+        /// <summary>직업별 무장 모습 전체 그림 (520x640 프레임). 같은 직업이면 같은 그림이다.</summary>
+        public List<ArmorEntry> armors = new List<ArmorEntry>();
+
         public Sprite Body(BodyBuild build) => bodies.Find(e => e.build == build)?.sprite;
         public Sprite Hair(HairStyle style) => hairs.Find(e => e.style == style)?.sprite;
         public Sprite Mark(DistinctMark mark) => marks.Find(e => e.mark == mark)?.sprite;
+        public Sprite Armor(string job) => armors.Find(e => e.job == job)?.sprite;
     }
 }

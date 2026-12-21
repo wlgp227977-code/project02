@@ -12,7 +12,7 @@ namespace NotMyCompanion.UI
     /// 없으면 임시 도형으로 그린다.
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
-    public class PortraitView : MonoBehaviour
+    public partial class PortraitView : MonoBehaviour
     {
         public const float Width = 520f;
         public const float Height = 640f;
