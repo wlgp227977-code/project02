@@ -186,8 +186,30 @@ namespace NotMyCompanion.Core
             adventurers.RemoveAll(a => a == null || a.condition == AdventurerCondition.Dead);
 
             var taken = new HashSet<int>();
+            var ids = new HashSet<string>();
             foreach (var adventurer in adventurers)
             {
+                // 화면과 파티 편성은 id로 용병을 찾으므로 비었거나 겹친 id는 새로 만든다.
+                if (string.IsNullOrEmpty(adventurer.id) || !ids.Add(adventurer.id))
+                {
+                    adventurer.id = Guid.NewGuid().ToString("N");
+                    ids.Add(adventurer.id);
+                }
+
+                if (adventurer.displayIdentity == null) adventurer.displayIdentity = new IdentityInfo();
+                if (adventurer.appearance == null) adventurer.appearance = new AppearanceInfo();
+
+                // 잠입 상태와 정체 공개는 도플갱어에게만 의미가 있다 (기획서 4.3).
+                if (adventurer.IsDoppelganger)
+                {
+                    adventurer.infiltration = InfiltrationState.Infiltrating;
+                }
+                else
+                {
+                    adventurer.infiltration = InfiltrationState.None;
+                    adventurer.isExposed = false;
+                }
+
                 var rank = adventurer.partyRank;
                 var valid = rank >= 1 && rank <= GameRules.PartySize && taken.Add(rank);
                 SetRank(adventurer, valid ? rank : AdventurerData.NoRank);

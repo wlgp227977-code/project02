@@ -51,7 +51,7 @@ namespace NotMyCompanion.Core
             NotifyChanged();
         }
 
-        /// <summary>바뀐 상태를 알리고 저장한다.</summary>
+        /// <summary>바뀐 상태를 알리고 저장한다. 저장에 실패해도 게임은 계속된다 (오류는 로그로 남는다).</summary>
         public static void Commit()
         {
             NotifyChanged();

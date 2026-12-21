@@ -301,13 +301,13 @@ namespace NotMyCompanion.EditorTools
             var title = TopText("Title", box.rectTransform, 30, 60, 44, B.LightText, TextAlignmentOptions.Center);
             title.fontStyle = FontStyles.Bold;
 
-            var body = B.Text("Body", box.rectTransform, 30, B.LightText, TextAlignmentOptions.TopLeft);
+            var body = B.Text("Body", box.rectTransform, 28, B.LightText, TextAlignmentOptions.TopLeft);
             body.rectTransform.anchorMin = new Vector2(0f, 1f);
             body.rectTransform.anchorMax = new Vector2(1f, 1f);
             body.rectTransform.pivot = new Vector2(0.5f, 1f);
             body.rectTransform.offsetMin = new Vector2(60f, -480f);
             body.rectTransform.offsetMax = new Vector2(-60f, -110f);
-            body.lineSpacing = 10f;
+            body.lineSpacing = 2f;
 
             var culprits = B.NewRect("Culprits", box.rectTransform);
             culprits.anchorMin = new Vector2(0f, 1f);
