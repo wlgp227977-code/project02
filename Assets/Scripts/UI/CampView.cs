@@ -38,6 +38,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text detailNameText;
         [SerializeField] private TMP_Text detailInfoText;
         [SerializeField] private Button detailCloseButton;
+        [SerializeField] private Button dismissButton;
+        [SerializeField] private TMP_Text dismissLabel;
 
         private const float RowHeight = 116f;
 
@@ -59,6 +61,7 @@ namespace NotMyCompanion.UI
             // '탐험 다녀오기'는 5단계(#10)에서 연결한다.
             expeditionButton.interactable = false;
             detailCloseButton.onClick.AddListener(CloseDetail);
+            dismissButton.onClick.AddListener(OnDismissClicked);
             detailPanel.SetActive(false);
             rosterDropHighlight.SetActive(false);
 
@@ -167,11 +170,41 @@ namespace NotMyCompanion.UI
         private void ToggleDetail(string id)
         {
             _selectedId = _selectedId == id ? null : id;
+            _dismissArmedId = null;
             Refresh();
+        }
+
+        // 해고는 되돌릴 수 없으므로 두 번 눌러야 한다. 첫 번째 누름에서 이 용병 id를 기억한다.
+        private string _dismissArmedId;
+
+        /// <summary>상세 창의 [해고]. 한 번 누르면 확인 문구로 바뀌고, 다시 누르면 보유 목록에서 내보낸다.</summary>
+        private void OnDismissClicked()
+        {
+            var adventurer = Find(_selectedId);
+            if (adventurer == null) return;
+
+            if (_dismissArmedId != adventurer.id)
+            {
+                _dismissArmedId = adventurer.id;
+                dismissLabel.text = "정말 해고?";
+                return;
+            }
+
+            // 도플갱어를 해고해도 아무 일도 일어나지 않고 그냥 빠진다.
+            _dismissArmedId = null;
+            _selectedId = null;
+            GameSession.State.RemoveAdventurer(adventurer);
+            GameSession.Commit();
         }
 
         private void ShowDetail(AdventurerData adventurer)
         {
+            if (_dismissArmedId != adventurer.id)
+            {
+                _dismissArmedId = null;
+                dismissLabel.text = "해고";
+            }
+
             detailPanel.SetActive(true);
             detailPortrait.Show(adventurer.appearance);
 
@@ -198,6 +231,7 @@ namespace NotMyCompanion.UI
             if (_selectedId != null)
             {
                 _selectedId = null;
+                _dismissArmedId = null;
                 foreach (var slot in partySlots)
                     slot.Show(GameSession.State.GetAtRank(slot.Rank), false);
                 foreach (var row in _rows)

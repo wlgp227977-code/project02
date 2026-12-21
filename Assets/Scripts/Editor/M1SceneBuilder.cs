@@ -25,7 +25,6 @@ namespace NotMyCompanion.EditorTools
     public static class M1SceneBuilder
     {
         public const string ScenePath = "Assets/Scenes/Recruitment.unity";
-        public const string PoolPath = "Assets/Data/ApplicantPool.asset";
         private const string TmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
 
@@ -62,129 +61,18 @@ namespace NotMyCompanion.EditorTools
             if (!File.Exists(TmpSettingsPath))
                 throw new InvalidOperationException("TMP Essentials가 없습니다. 먼저 'Import TMP Essentials'를 실행하세요.");
 
-            var count = BuildScene();
+            BuildScene();
             AddSceneToBuildSettings();
-            return $"Built {ScenePath} with {count} applicants.";
-        }
-
-        [MenuItem("Tools/Not my Companion/Reset Applicant Pool (seed data)")]
-        public static string ResetApplicantPool()
-        {
-            AssetDatabase.DeleteAsset(PoolPath);
-            var pool = CreateOrLoadApplicantPool();
-            return $"Recreated {PoolPath} with {pool.applicants.Count} applicants.";
-        }
-
-        // ------------------------------------------------------------------
-        // Applicant data
-        // ------------------------------------------------------------------
-
-        private static ApplicantPool CreateOrLoadApplicantPool()
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<ApplicantPool>(PoolPath);
-            if (existing != null) return existing;
-
-            EnsureAssetFolder(Path.GetDirectoryName(PoolPath));
-            var pool = ScriptableObject.CreateInstance<ApplicantPool>();
-            pool.applicants = CreateSeedApplicants();
-            AssetDatabase.CreateAsset(pool, PoolPath);
-            AssetDatabase.SaveAssets();
-            // 저장 과정에서 에셋이 다시 임포트되면 위 인스턴스가 파괴될 수 있으므로 다시 불러온다.
-            return AssetDatabase.LoadAssetAtPath<ApplicantPool>(PoolPath);
-        }
-
-        private static RecordEntry Record(string name, string job, string affiliation, string origin, AppearanceInfo appearance)
-        {
-            return new RecordEntry { identity = new IdentityInfo(name, job, affiliation, origin), appearance = appearance };
-        }
-
-        private static ApplicantDefinition Human(string id, RecordEntry record)
-        {
-            return new ApplicantDefinition
-            {
-                id = id,
-                trueIdentity = TrueIdentity.Human,
-                actualIdentity = record.identity.Clone(),
-                visibleAppearance = record.appearance.Clone(),
-                submittedDocuments = record.identity.Clone(),
-                idCard = Copy(record),
-                hasRosterRecord = true,
-                rosterRecord = Copy(record),
-            };
-        }
-
-        private static ApplicantDefinition Doppelganger(string id, RecordEntry mimicked, Action<ApplicantDefinition> flaw)
-        {
-            var applicant = Human(id, mimicked);
-            applicant.trueIdentity = TrueIdentity.Doppelganger;
-            applicant.actualIdentity = new IdentityInfo("알 수 없음", "도플갱어", "없음", "알 수 없음");
-            flaw(applicant);
-            return applicant;
-        }
-
-        private static RecordEntry Copy(RecordEntry source)
-        {
-            return new RecordEntry { identity = source.identity.Clone(), appearance = source.appearance.Clone() };
-        }
-
-        private static List<ApplicantDefinition> CreateSeedApplicants()
-        {
-            var bran = Record("브란", "창병", "잿빛 늑대단", "북부 요새",
-                new AppearanceInfo(HairStyle.Short, HairColor.Brown, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.LeftCheekScar));
-            var elis = Record("엘리스", "궁수", "은화살 용병단", "강변 마을",
-                new AppearanceInfo(HairStyle.Long, HairColor.Blonde, EyeColor.Green, BodyBuild.Slim, DistinctMark.FaceTattoo));
-            var doren = Record("도렌", "방패병", "철벽단", "광산 도시",
-                new AppearanceInfo(HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Large, DistinctMark.CrookedNose));
-            var mira = Record("미라", "약초사", "순례자 동맹", "남부 수도원",
-                new AppearanceInfo(HairStyle.Bob, HairColor.Red, EyeColor.Blue, BodyBuild.Average, DistinctMark.Freckles));
-            var kael = Record("카엘", "검사", "잿빛 늑대단", "국경 마을",
-                new AppearanceInfo(HairStyle.Long, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.Earring));
-            var seira = Record("세이라", "척후병", "밤까마귀단", "숲 마을",
-                new AppearanceInfo(HairStyle.Tied, HairColor.Silver, EyeColor.Gray, BodyBuild.Slim, DistinctMark.NeckScar));
-            var osric = Record("오스릭", "도끼병", "철벽단", "북부 요새",
-                new AppearanceInfo(HairStyle.Bearded, HairColor.Red, EyeColor.Blue, BodyBuild.Sturdy, DistinctMark.None));
-            var rine = Record("리네", "석궁병", "은화살 용병단", "항구 도시",
-                new AppearanceInfo(HairStyle.Braided, HairColor.Brown, EyeColor.Green, BodyBuild.Average, DistinctMark.EyePatch));
-
-            var applicants = new List<ApplicantDefinition>
-            {
-                Human("A01_bran", bran),
-                // 생김새 불일치: 서류는 완벽하지만 눈 색이 붉다.
-                Doppelganger("A02_elis", elis, a => a.visibleAppearance.eyeColor = EyeColor.Red),
-                Human("A03_doren", doren),
-                // 서류 불일치: 생김새는 같지만 제출 서류의 직업이 다르다.
-                Doppelganger("A04_mira", mira, a => a.submittedDocuments.job = "치유사"),
-                Human("A05_kael", kael),
-                // 서류 불일치: 신분증의 출신지가 다르다.
-                Doppelganger("A06_seira", seira, a => a.idCard.identity.origin = "강변 마을"),
-                // 생김새 불일치: 명부에는 붉은 머리로 기록되어 있지만 갈색 머리다. 신분증도 위조됨.
-                Doppelganger("A07_osric", osric, a =>
-                {
-                    a.visibleAppearance.hairColor = HairColor.Brown;
-                    a.idCard.appearance.hairColor = HairColor.Brown;
-                }),
-                Human("A08_rine", rine),
-            };
-
-            foreach (var applicant in applicants)
-            {
-                if (!JudgmentRule.IsConsistent(applicant, out var report))
-                    throw new InvalidOperationException($"Seed applicant {applicant.id} is inconsistent: verdict {report.Verdict}");
-            }
-
-            return applicants;
+            return $"Built {ScenePath}.";
         }
 
         // ------------------------------------------------------------------
         // Scene
         // ------------------------------------------------------------------
 
-        private static int BuildScene()
+        private static void BuildScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-            // NewScene이 참조되지 않은 에셋을 언로드하므로, 지원자 세트는 씬을 만든 뒤에 불러온다.
-            var pool = CreateOrLoadApplicantPool();
 
             var cameraGo = new GameObject("Main Camera");
             cameraGo.tag = "MainCamera";
@@ -202,7 +90,7 @@ namespace NotMyCompanion.EditorTools
             var adventurerManager = systems.AddComponent<AdventurerManager>();
             var recruitmentManager = systems.AddComponent<RecruitmentManager>();
             var gameManager = systems.AddComponent<GameManager>();
-            SetRefs(recruitmentManager, ("applicantPool", pool), ("adventurerManager", adventurerManager));
+            SetRefs(recruitmentManager, ("adventurerManager", adventurerManager));
             SetRefs(gameManager, ("adventurerManager", adventurerManager), ("recruitmentManager", recruitmentManager));
 
             var canvasGo = new GameObject("Canvas", typeof(RectTransform));
@@ -303,6 +191,8 @@ namespace NotMyCompanion.EditorTools
             var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(0, -120), new Vector2(380, 90), ButtonColor, "캠프로 돌아가기", LightText, 34);
             finishedPanel.gameObject.SetActive(false);
 
+            var replacePopup = RosterReplacePopupUi(root);
+
             // --- View 연결 ---
             var view = canvasGo.AddComponent<RecruitmentView>();
             var so = new SerializedObject(view);
@@ -321,6 +211,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("finishedPanel").objectReferenceValue = finishedPanel.gameObject;
             so.FindProperty("finishedText").objectReferenceValue = finishedText;
             so.FindProperty("finishedCampButton").objectReferenceValue = finishedCamp.button;
+            so.FindProperty("replacePopup").objectReferenceValue = replacePopup;
             so.FindProperty("campButton").objectReferenceValue = campButton.button;
             so.FindProperty("adventurerListText").objectReferenceValue = adventurerList;
 
@@ -350,7 +241,55 @@ namespace NotMyCompanion.EditorTools
             EnsureAssetFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException($"Failed to save scene {ScenePath}");
-            return pool.applicants.Count;
+        }
+
+        /// <summary>보유 용병이 가득 찼을 때 내보낼 용병을 고르는 창. 처음에는 닫혀 있다.</summary>
+        private static RosterReplacePopup RosterReplacePopupUi(RectTransform root)
+        {
+            var panel = Stretch("RosterReplacePopup", root, DimColor);
+            panel.raycastTarget = true;
+            var box = Box("Box", panel.rectTransform, Vector2.zero, new Vector2(980, 900), PanelColor);
+
+            var title = Text("Title", box.rectTransform, 34, LightText, TextAlignmentOptions.Center);
+            title.rectTransform.anchorMin = new Vector2(0f, 1f);
+            title.rectTransform.offsetMin = new Vector2(30f, -130f);
+            title.rectTransform.offsetMax = new Vector2(-30f, -20f);
+
+            var viewport = NewRect("Viewport", box.rectTransform);
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(30f, 140f);
+            viewport.offsetMax = new Vector2(-30f, -140f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            AddImage(viewport.gameObject, Color.clear).raycastTarget = true;
+
+            var content = NewRect("Content", viewport);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            var confirm = Button("ConfirmButton", box.rectTransform, new Vector2(-210, -380), new Vector2(380, 90), RejectColor, "내보내고 고용", LightText, 34);
+            var cancel = Button("CancelButton", box.rectTransform, new Vector2(210, -380), new Vector2(380, 90), ButtonColor, "취소", LightText, 34);
+
+            var popup = panel.gameObject.AddComponent<RosterReplacePopup>();
+            SetRefs(popup, ("titleText", title), ("listContent", content), ("confirmButton", confirm.button), ("cancelButton", cancel.button));
+            panel.gameObject.SetActive(false);
+            return popup;
         }
 
         private static DocumentWindow DocumentWindowUi(RectTransform parent, InspectionTarget target, Vector2 position)

@@ -195,6 +195,7 @@ namespace NotMyCompanion.EditorTools
             detailInfo.rectTransform.offsetMax = new Vector2(-30f, -100f);
             detailInfo.lineSpacing = 18f;
             var close = B.Button("CloseButton", detail.rectTransform, new Vector2(370, 195), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
+            var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(300, -190), new Vector2(190, 60), B.RejectColor, "해고", B.LightText, 28);
 
             // --- 아래쪽 바: 골드 · 파티 4칸 · 탐험 · 모집 ---
             var bar = B.NewRect("BottomBar", root);
@@ -246,6 +247,8 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("detailNameText").objectReferenceValue = detailName;
             so.FindProperty("detailInfoText").objectReferenceValue = detailInfo;
             so.FindProperty("detailCloseButton").objectReferenceValue = close.button;
+            so.FindProperty("dismissButton").objectReferenceValue = dismiss.button;
+            so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
             var slotsProperty = so.FindProperty("partySlots");
             slotsProperty.arraySize = slots.Length;
             for (var i = 0; i < slots.Length; i++)

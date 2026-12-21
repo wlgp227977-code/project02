@@ -33,12 +33,11 @@ namespace NotMyCompanion.Core
                 return;
             }
 
-            recruitmentManager.Begin(GameSession.State.nextApplicantIndex);
+            recruitmentManager.Begin();
         }
 
         private void OnDecided(RecruitmentResult result)
         {
-            GameSession.State.nextApplicantIndex = recruitmentManager.NextApplicantIndex;
             GameSession.Commit();
         }
     }
