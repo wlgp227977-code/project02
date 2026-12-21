@@ -4,7 +4,7 @@
 
 ## 환경
 
-- Unity 6.7 LTS
+- Unity 6.7
 - 입력은 Input System
 - Unity 스킬, Unity Pipeline 패키지 사용
 
