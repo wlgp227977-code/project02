@@ -182,20 +182,8 @@ namespace NotMyCompanion.Core
                 nextApplicantIndex = 0;
             }
 
-            if (savedVersion < 4)
-            {
-                // 버전 3까지는 이름·직업·소속·출신지가 한국어였다.
-                foreach (var adventurer in adventurers ?? new List<AdventurerData>())
-                    LegacyKoreanText.Translate(adventurer?.displayIdentity);
-                foreach (var applicant in waitingApplicants ?? new List<ApplicantDefinition>())
-                {
-                    if (applicant == null) continue;
-                    LegacyKoreanText.Translate(applicant.actualIdentity);
-                    LegacyKoreanText.Translate(applicant.submittedDocuments);
-                    LegacyKoreanText.Translate(applicant.idCard?.identity);
-                    LegacyKoreanText.Translate(applicant.rosterRecord?.identity);
-                }
-            }
+            // 버전 4: 버전 3까지 한국어였던 이름·직업·소속·출신지를 영어로 바꾸던 단계. 변환 코드는 지웠으므로
+            // 버전 3 이하의 저장은 그 글자가 한국어로 남는다 (게임 진행에는 지장 없음).
 
             if (savedVersion < 5)
                 RemoveDuplicateLooks();
