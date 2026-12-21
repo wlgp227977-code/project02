@@ -155,7 +155,6 @@ namespace NotMyCompanion.Core
             foreach (var applicant in waitingApplicants.Where(a => a != null))
             {
                 if (applicant.visibleAppearance != null) looks.Add(applicant.visibleAppearance.LookKey);
-                if (applicant.rosterRecord?.appearance != null) looks.Add(applicant.rosterRecord.appearance.LookKey);
             }
             return looks;
         }
@@ -229,14 +228,14 @@ namespace NotMyCompanion.Core
             if (waitingApplicants == null) return;
             var rng = new Random();
             var usedNames = new HashSet<string>(
-                adventurers.Select(a => a?.displayIdentity?.name)
+                (adventurers ?? new List<AdventurerData>()).Select(a => a?.displayIdentity?.name)
                     .Concat(waitingApplicants.Select(a => a?.submittedDocuments?.name))
                     .Where(n => !string.IsNullOrEmpty(n)));
             for (var i = 0; i < waitingApplicants.Count; i++)
             {
                 var applicant = waitingApplicants[i];
                 if (applicant?.visibleAppearance == null) continue;
-                var applicantLooks = new[] { applicant.visibleAppearance.LookKey, applicant.rosterRecord?.appearance?.LookKey }
+                var applicantLooks = new[] { applicant.visibleAppearance.LookKey }
                     .Where(k => k != null).Distinct().ToArray();
                 if (!applicantLooks.Any(looks.Contains))
                 {

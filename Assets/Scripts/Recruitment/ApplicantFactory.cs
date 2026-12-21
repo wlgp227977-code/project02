@@ -214,7 +214,7 @@ namespace NotMyCompanion.Recruitment
                 // 생김새를 바꾼 도플갱어도 다른 사람과 같은 얼굴이 되면 안 된다.
                 if (usedLooks.Contains(applicant.visibleAppearance.LookKey)) continue;
                 usedNames.UnionWith(attemptNames);
-                usedLooks.Add(template.appearance.LookKey);
+                // 얼굴은 실제로 보이는 생김새만 차지한다 (서류 속 기본 용병의 얼굴은 다른 사람이 써도 된다).
                 usedLooks.Add(applicant.visibleAppearance.LookKey);
                 return applicant;
             }

@@ -91,9 +91,9 @@ namespace NotMyCompanion.Data
 
         /// <summary>
         /// 얼굴에서 보이는 생김새(머리 모양·색, 눈, 특징). 이 값이 같으면 같은 사람처럼 보이므로
-        /// 보유 용병·대기 지원자 사이에서 겹치지 않게 한다. 체격은 얼굴에서 거의 안 보여 뺀다.
+        /// 보유 용병·대기 지원자 사이에서 겹치지 않게 한다. 체격은 얼굴에서 거의 안 보여 빼고, 삭발이면 머리색도 뺀다.
         /// </summary>
-        public string LookKey => $"{hairStyle}/{hairColor}/{eyeColor}/{mark}";
+        public string LookKey => $"{hairStyle}/{(hairStyle == HairStyle.Shaved ? "-" : hairColor.ToString())}/{eyeColor}/{mark}";
 
         public AppearanceInfo Clone()
         {
