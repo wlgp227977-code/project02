@@ -1,0 +1,45 @@
+using System;
+
+namespace NotMyCompanion.Data
+{
+    /// <summary>
+    /// 보유 용병. 도플갱어 여부를 Boolean 하나로 두지 않고
+    /// 정체·고용·소속·잠입·노출·피해 상태를 따로 기록한다 (기획서 4.3).
+    /// </summary>
+    [Serializable]
+    public class AdventurerData
+    {
+        public string id;
+        public string sourceApplicantId;
+
+        /// <summary>플레이어에게 보이는 신원 (제출 서류 기준).</summary>
+        public IdentityInfo displayIdentity = new IdentityInfo();
+        public AppearanceInfo appearance = new AppearanceInfo();
+
+        // --- 상태 ---
+        public TrueIdentity trueIdentity;
+        public bool isHired;
+        public AdventurerLocation location = AdventurerLocation.Camp;
+        public InfiltrationState infiltration = InfiltrationState.None;
+        public bool isExposed;
+        public bool hasCausedDamage;
+
+        public static AdventurerData FromApplicant(ApplicantDefinition applicant)
+        {
+            var isDoppelganger = applicant.trueIdentity == TrueIdentity.Doppelganger;
+            return new AdventurerData
+            {
+                id = Guid.NewGuid().ToString("N"),
+                sourceApplicantId = applicant.id,
+                displayIdentity = applicant.submittedDocuments.Clone(),
+                appearance = applicant.visibleAppearance.Clone(),
+                trueIdentity = applicant.trueIdentity,
+                isHired = true,
+                location = AdventurerLocation.Camp,
+                infiltration = isDoppelganger ? InfiltrationState.Infiltrating : InfiltrationState.None,
+                isExposed = false,
+                hasCausedDamage = false,
+            };
+        }
+    }
+}
