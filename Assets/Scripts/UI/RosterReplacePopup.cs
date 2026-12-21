@@ -93,7 +93,7 @@ namespace NotMyCompanion.UI
             button.targetGraphic = background;
             button.onClick.AddListener(() => Select(adventurer));
 
-            var face = FaceThumbnail.Create(row, 86f, adventurer.appearance);
+            var face = FaceThumbnail.CreateArmored(row, 86f, adventurer.displayIdentity.job);
             face.anchorMin = face.anchorMax = new Vector2(0f, 0.5f);
             face.pivot = new Vector2(0f, 0.5f);
             face.anchoredPosition = new Vector2(10f, 0f);

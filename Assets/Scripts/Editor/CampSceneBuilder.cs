@@ -185,6 +185,8 @@ namespace NotMyCompanion.EditorTools
             portraitRect.localScale = Vector3.one * 0.62f;
             portraitRect.anchoredPosition = new Vector2(0f, 400f - PortraitView.Height * 0.62f);
             var detailPortrait = portraitRect.gameObject.AddComponent<PortraitView>();
+            // 초상화 아래쪽에 겹쳐 두는 맨얼굴 보기 버튼 (기획서 2.2 용병 모습)
+            var bareFace = B.Button("BareFaceButton", detail.rectTransform, new Vector2(-220, -178), new Vector2(230, 52), new Color(0.16f, 0.12f, 0.1f, 0.92f), "Bare Face", B.LightText, 26);
 
             var detailName = B.Text("Name", detail.rectTransform, 40, B.LightText, TextAlignmentOptions.TopLeft);
             detailName.rectTransform.offsetMin = new Vector2(420f, 360f);
@@ -252,6 +254,8 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("detailCloseButton").objectReferenceValue = close.button;
             so.FindProperty("dismissButton").objectReferenceValue = dismiss.button;
             so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
+            so.FindProperty("bareFaceButton").objectReferenceValue = bareFace.button;
+            so.FindProperty("bareFaceLabel").objectReferenceValue = bareFace.label;
             so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
             var slotsProperty = so.FindProperty("partySlots");
             slotsProperty.arraySize = slots.Length;

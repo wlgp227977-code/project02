@@ -42,6 +42,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button detailCloseButton;
         [SerializeField] private Button dismissButton;
         [SerializeField] private TMP_Text dismissLabel;
+        [SerializeField] private Button bareFaceButton;
+        [SerializeField] private TMP_Text bareFaceLabel;
 
         private const float RowHeight = 116f;
 
@@ -69,6 +71,7 @@ namespace NotMyCompanion.UI
             expeditionButton.onClick.AddListener(OnExpeditionClicked);
             detailCloseButton.onClick.AddListener(CloseDetail);
             dismissButton.onClick.AddListener(OnDismissClicked);
+            bareFaceButton.onClick.AddListener(OnBareFaceClicked);
             detailPanel.SetActive(false);
             rosterDropHighlight.SetActive(false);
 
@@ -176,7 +179,7 @@ namespace NotMyCompanion.UI
             var id = adventurer.id;
             button.onClick.AddListener(() => ToggleDetail(id));
 
-            var face = FaceThumbnail.Create(row, 96f, adventurer.appearance);
+            var face = FaceThumbnail.CreateArmored(row, 96f, adventurer.displayIdentity.job);
             face.anchorMin = face.anchorMax = new Vector2(0f, 0.5f);
             face.pivot = new Vector2(0f, 0.5f);
             face.anchoredPosition = new Vector2(10f, 0f);
@@ -264,6 +267,17 @@ namespace NotMyCompanion.UI
         // 해고는 되돌릴 수 없으므로 두 번 눌러야 한다. 첫 번째 누름에서 이 용병 id를 기억한다.
         private string _dismissArmedId;
 
+        /// <summary>세부사항 창에서 맨얼굴을 보고 있는 용병의 id. 기본은 무장한 모습이다.</summary>
+        private string _bareFaceId;
+
+        private void OnBareFaceClicked()
+        {
+            var adventurer = Find(_selectedId);
+            if (adventurer == null) return;
+            _bareFaceId = _bareFaceId == adventurer.id ? null : adventurer.id;
+            ShowDetail(adventurer);
+        }
+
         /// <summary>상세 창의 [해고]. 한 번 누르면 확인 문구로 바뀌고, 다시 누르면 보유 목록에서 내보낸다.</summary>
         private void OnDismissClicked()
         {
@@ -292,8 +306,16 @@ namespace NotMyCompanion.UI
                 dismissLabel.text = "Dismiss";
             }
 
+            // 다른 용병을 열면 무장한 모습부터 보여 준다.
+            if (_bareFaceId != adventurer.id) _bareFaceId = null;
+            var bare = _bareFaceId == adventurer.id;
+
             detailPanel.SetActive(true);
-            detailPortrait.Show(adventurer.appearance);
+            if (bare)
+                detailPortrait.Show(adventurer.appearance);
+            else
+                detailPortrait.ShowArmored(adventurer.displayIdentity.job);
+            bareFaceLabel.text = bare ? "Armor" : "Bare Face";
 
             var identity = adventurer.displayIdentity;
             var role = JobCatalog.GetRole(identity.job);
@@ -319,6 +341,7 @@ namespace NotMyCompanion.UI
             {
                 _selectedId = null;
                 _dismissArmedId = null;
+                _bareFaceId = null;
                 foreach (var slot in partySlots)
                     slot.Show(GameSession.State.GetAtRank(slot.Rank), false);
                 foreach (var row in _rows)
@@ -350,7 +373,7 @@ namespace NotMyCompanion.UI
             back.type = Image.Type.Sliced;
             back.color = new Color(RowSelectedColor.r, RowSelectedColor.g, RowSelectedColor.b, 0.9f);
             back.raycastTarget = false;
-            var face = FaceThumbnail.Create(_ghost, 90f, adventurer.appearance);
+            var face = FaceThumbnail.CreateArmored(_ghost, 90f, adventurer.displayIdentity.job);
             face.anchorMin = face.anchorMax = new Vector2(0f, 0.5f);
             face.pivot = new Vector2(0f, 0.5f);
             face.anchoredPosition = new Vector2(10f, 0f);

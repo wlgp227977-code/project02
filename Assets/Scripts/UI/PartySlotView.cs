@@ -54,7 +54,7 @@ namespace NotMyCompanion.UI
                 _face = null;
                 if (adventurer != null)
                 {
-                    _face = FaceThumbnail.Create(faceArea, faceArea.rect.height, adventurer.appearance);
+                    _face = FaceThumbnail.CreateArmored(faceArea, faceArea.rect.height, adventurer.displayIdentity.job);
                     _face.anchorMin = _face.anchorMax = new Vector2(0.5f, 0.5f);
                 }
                 _shownId = id;
