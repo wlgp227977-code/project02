@@ -51,6 +51,9 @@ namespace NotMyCompanion.UI
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
         private static readonly Color InjuredText = new Color(0.93f, 0.45f, 0.38f);
         private static readonly Color HealthyText = new Color(0.62f, 0.82f, 0.55f);
+        private static readonly Color HealthyCrossColor = new Color(0.96f, 0.94f, 0.90f);
+        private static readonly Color BloodColor = new Color(0.62f, 0.07f, 0.06f);
+        private static readonly Color PartyFrameColor = new Color(0.86f, 0.62f, 0.22f);
 
         private readonly List<GameObject> _rows = new List<GameObject>();
         private string _selectedId;
@@ -125,8 +128,8 @@ namespace NotMyCompanion.UI
         private void Refresh()
         {
             var state = GameSession.State;
-            goldText.text = $"골드  <b>{state.gold:N0}</b>";
-            rosterHeader.text = $"보유 용병 {state.adventurers.Count}/{GameRules.MaxRoster}";
+            goldText.text = $"Gold  <b>{state.gold:N0}</b>";
+            rosterHeader.text = $"Mercenaries {state.adventurers.Count}/{GameRules.MaxRoster}";
             // 파티에 1명 이상 있어야 탐험할 수 있다 (기획서 4.3).
             expeditionButton.interactable = Expedition.CanStart(state) && Expedition.PendingCulprits(state).Count == 0;
             RebuildRows(state.adventurers);
@@ -136,7 +139,7 @@ namespace NotMyCompanion.UI
                 var member = state.GetAtRank(slot.Rank);
                 slot.Show(member, member != null && member.id == _selectedId);
             }
-            partyHeader.text = $"파티 {state.Party.Count()}/{GameRules.PartySize}";
+            partyHeader.text = $"Party {state.Party.Count()}/{GameRules.PartySize}";
 
             var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
             if (selected == null) CloseDetail();
@@ -180,25 +183,71 @@ namespace NotMyCompanion.UI
             row.gameObject.AddComponent<CampDragItem>().AdventurerId = adventurer.id;
 
             var name = Label("Name", row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold);
-            Place(name.rectTransform, 118f, 14f, -90f, 52f);
+            Place(name.rectTransform, 118f, 14f, -64f, 52f);
 
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
             var sub = Label("Job", row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)}", 24, DimText, FontStyles.Normal);
-            Place(sub.rectTransform, 118f, 62f, -130f, 40f);
+            Place(sub.rectTransform, 118f, 62f, -16f, 40f);
 
-            var condition = Label("Condition", row, JobCatalog.Label(adventurer.condition), 24,
-                adventurer.condition == AdventurerCondition.Injured ? InjuredText : HealthyText, FontStyles.Bold);
-            condition.alignment = TextAlignmentOptions.Right;
-            Place(condition.rectTransform, -100f, 14f, -14f, 34f, fromRight: true);
+            // 목록에서는 상태를 글자 대신 아이콘으로 보여 준다 (상세 창은 글자).
+            var icon = NewUi("ConditionIcon", row);
+            icon.anchorMin = icon.anchorMax = new Vector2(1f, 1f);
+            icon.pivot = new Vector2(1f, 1f);
+            icon.sizeDelta = new Vector2(ConditionIconSize, ConditionIconSize);
+            icon.anchoredPosition = new Vector2(-16f, -16f);
+            if (adventurer.condition == AdventurerCondition.Injured) DrawBloodScratches(icon);
+            else DrawHealthyCross(icon);
 
+            // 파티에 속한 용병은 줄 둘레에 짙은 테두리를 두른다.
             if (adventurer.IsInParty)
             {
-                var rank = Label("Rank", row, $"파티 {adventurer.partyRank}열", 22, LightText, FontStyles.Normal);
-                rank.alignment = TextAlignmentOptions.Right;
-                Place(rank.rectTransform, -120f, 46f, -14f, 30f, fromRight: true);
+                var frame = NewUi("PartyFrame", row);
+                frame.anchorMin = Vector2.zero;
+                frame.anchorMax = Vector2.one;
+                frame.offsetMin = frame.offsetMax = Vector2.zero;
+                var frameImage = frame.gameObject.AddComponent<Image>();
+                frameImage.sprite = PlaceholderSprites.RoundedFrame;
+                frameImage.type = Image.Type.Sliced;
+                frameImage.color = PartyFrameColor;
+                frameImage.raycastTarget = false;
             }
 
             return row.gameObject;
+        }
+
+        private const float ConditionIconSize = 34f;
+
+        /// <summary>건강: 하얀 십자 (초록은 치료가 필요해 보여서 쓰지 않는다).</summary>
+        private static void DrawHealthyCross(RectTransform icon)
+        {
+            const float thickness = ConditionIconSize * 0.32f;
+            Bar(icon, "Vertical", new Vector2(thickness, ConditionIconSize), 0f, HealthyCrossColor);
+            Bar(icon, "Horizontal", new Vector2(ConditionIconSize, thickness), 0f, HealthyCrossColor);
+        }
+
+        /// <summary>부상: 사선으로 긁힌 핏자국 세 줄.</summary>
+        private static void DrawBloodScratches(RectTransform icon)
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                var bar = Bar(icon, "Scratch" + i, new Vector2(5f, ConditionIconSize * 1.05f), -35f, BloodColor);
+                bar.anchoredPosition = new Vector2((i - 1) * 10f, (i - 1) * 1.5f);
+            }
+        }
+
+        private static RectTransform Bar(RectTransform parent, string name, Vector2 size, float angle, Color color)
+        {
+            var bar = NewUi(name, parent);
+            bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0.5f);
+            bar.sizeDelta = size;
+            bar.localRotation = Quaternion.Euler(0f, 0f, angle);
+            var image = bar.gameObject.AddComponent<Image>();
+            image.sprite = PlaceholderSprites.Rounded;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 6f;
+            image.color = color;
+            image.raycastTarget = false;
+            return bar;
         }
 
         // ------------------------------------------------------------------
@@ -224,7 +273,7 @@ namespace NotMyCompanion.UI
             if (_dismissArmedId != adventurer.id)
             {
                 _dismissArmedId = adventurer.id;
-                dismissLabel.text = "정말 해고?";
+                dismissLabel.text = "Really dismiss?";
                 return;
             }
 
@@ -240,7 +289,7 @@ namespace NotMyCompanion.UI
             if (_dismissArmedId != adventurer.id)
             {
                 _dismissArmedId = null;
-                dismissLabel.text = "해고";
+                dismissLabel.text = "Dismiss";
             }
 
             detailPanel.SetActive(true);
@@ -248,20 +297,20 @@ namespace NotMyCompanion.UI
 
             var identity = adventurer.displayIdentity;
             var role = JobCatalog.GetRole(identity.job);
-            var place = adventurer.IsInParty ? $"파티 {adventurer.partyRank}열" : "캠프";
+            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}" : "Camp";
             var conditionColor = adventurer.condition == AdventurerCondition.Injured ? "#EE7361" : "#9ED18C";
 
             // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
             detailNameText.text = identity.name;
             detailInfoText.text =
-                $"직업  {identity.job}\n" +
-                $"분류  {JobCatalog.Label(role)}\n" +
+                $"Job<pos=5.2em>{identity.job}\n" +
+                $"Role<pos=5.2em>{JobCatalog.Label(role)}\n" +
                 // 오른쪽 칸이 1열, ●가 적합한 열
-                $"범위  <mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace>\n" +
-                $"소속  {identity.affiliation}\n" +
-                $"출신  {identity.origin}\n" +
-                $"상태  <color={conditionColor}>{JobCatalog.Label(adventurer.condition)}</color>\n" +
-                $"위치  {place}";
+                $"Ranks<pos=5.2em><mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace>\n" +
+                $"Company<pos=5.2em>{identity.affiliation}\n" +
+                $"Origin<pos=5.2em>{identity.origin}\n" +
+                $"Status<pos=5.2em><color={conditionColor}>{JobCatalog.Label(adventurer.condition)}</color>\n" +
+                $"Location<pos=5.2em>{place}";
         }
 
         private void CloseDetail()

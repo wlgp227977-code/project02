@@ -44,10 +44,10 @@ namespace NotMyCompanion.Data
         {
             switch (field)
             {
-                case DocumentField.Name: return "이름";
-                case DocumentField.Job: return "직업";
-                case DocumentField.Affiliation: return "소속";
-                case DocumentField.Origin: return "출신지";
+                case DocumentField.Name: return "Name";
+                case DocumentField.Job: return "Job";
+                case DocumentField.Affiliation: return "Company";
+                case DocumentField.Origin: return "Origin";
                 default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
             }
         }

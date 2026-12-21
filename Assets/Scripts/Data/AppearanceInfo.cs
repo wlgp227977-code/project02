@@ -89,6 +89,12 @@ namespace NotMyCompanion.Data
             }
         }
 
+        /// <summary>
+        /// 얼굴에서 보이는 생김새(머리 모양·색, 눈, 특징). 이 값이 같으면 같은 사람처럼 보이므로
+        /// 보유 용병·대기 지원자 사이에서 겹치지 않게 한다. 체격은 얼굴에서 거의 안 보여 빼고, 삭발이면 머리색도 뺀다.
+        /// </summary>
+        public string LookKey => $"{hairStyle}/{(hairStyle == HairStyle.Shaved ? "-" : hairColor.ToString())}/{eyeColor}/{mark}";
+
         public AppearanceInfo Clone()
         {
             return new AppearanceInfo(hairStyle, hairColor, eyeColor, build, mark);
@@ -98,10 +104,10 @@ namespace NotMyCompanion.Data
         {
             switch (field)
             {
-                case AppearanceField.Hair: return "머리";
-                case AppearanceField.Eyes: return "눈";
-                case AppearanceField.Build: return "체격";
-                case AppearanceField.Mark: return "특징";
+                case AppearanceField.Hair: return "Hair";
+                case AppearanceField.Eyes: return "Eyes";
+                case AppearanceField.Build: return "Build";
+                case AppearanceField.Mark: return "Mark";
                 default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
             }
         }
@@ -111,13 +117,13 @@ namespace NotMyCompanion.Data
             var c = Text(color);
             switch (style)
             {
-                case HairStyle.Short: return $"짧은 {c} 머리";
-                case HairStyle.Long: return $"긴 {c} 머리";
-                case HairStyle.Shaved: return "삭발";
-                case HairStyle.Bob: return $"{c} 단발";
-                case HairStyle.Tied: return $"묶은 {c} 머리";
-                case HairStyle.Braided: return $"땋은 {c} 머리";
-                case HairStyle.Bearded: return $"{c} 머리와 수염";
+                case HairStyle.Short: return $"short {c} hair";
+                case HairStyle.Long: return $"long {c} hair";
+                case HairStyle.Shaved: return "shaved head";
+                case HairStyle.Bob: return $"{c} bob";
+                case HairStyle.Tied: return $"tied {c} hair";
+                case HairStyle.Braided: return $"braided {c} hair";
+                case HairStyle.Bearded: return $"{c} hair and beard";
                 default: throw new ArgumentOutOfRangeException(nameof(style), style, null);
             }
         }
@@ -126,11 +132,11 @@ namespace NotMyCompanion.Data
         {
             switch (color)
             {
-                case HairColor.Brown: return "갈색";
-                case HairColor.Blonde: return "금발";
-                case HairColor.Black: return "검은";
-                case HairColor.Red: return "붉은";
-                case HairColor.Silver: return "은색";
+                case HairColor.Brown: return "brown";
+                case HairColor.Blonde: return "blonde";
+                case HairColor.Black: return "black";
+                case HairColor.Red: return "red";
+                case HairColor.Silver: return "silver";
                 default: throw new ArgumentOutOfRangeException(nameof(color), color, null);
             }
         }
@@ -139,11 +145,11 @@ namespace NotMyCompanion.Data
         {
             switch (color)
             {
-                case EyeColor.Gray: return "회색";
-                case EyeColor.Green: return "녹색";
-                case EyeColor.Brown: return "갈색";
-                case EyeColor.Blue: return "청색";
-                case EyeColor.Red: return "붉은색";
+                case EyeColor.Gray: return "gray";
+                case EyeColor.Green: return "green";
+                case EyeColor.Brown: return "brown";
+                case EyeColor.Blue: return "blue";
+                case EyeColor.Red: return "red";
                 default: throw new ArgumentOutOfRangeException(nameof(color), color, null);
             }
         }
@@ -152,10 +158,10 @@ namespace NotMyCompanion.Data
         {
             switch (build)
             {
-                case BodyBuild.Slim: return "마름";
-                case BodyBuild.Average: return "보통";
-                case BodyBuild.Sturdy: return "건장함";
-                case BodyBuild.Large: return "거구";
+                case BodyBuild.Slim: return "slim";
+                case BodyBuild.Average: return "average";
+                case BodyBuild.Sturdy: return "sturdy";
+                case BodyBuild.Large: return "huge";
                 default: throw new ArgumentOutOfRangeException(nameof(build), build, null);
             }
         }
@@ -164,14 +170,14 @@ namespace NotMyCompanion.Data
         {
             switch (mark)
             {
-                case DistinctMark.None: return "없음";
-                case DistinctMark.LeftCheekScar: return "왼뺨의 흉터";
-                case DistinctMark.FaceTattoo: return "오른눈 아래 문신";
-                case DistinctMark.CrookedNose: return "휘어진 코";
-                case DistinctMark.Freckles: return "주근깨";
-                case DistinctMark.Earring: return "왼쪽 귀걸이";
-                case DistinctMark.NeckScar: return "목의 흉터";
-                case DistinctMark.EyePatch: return "오른쪽 눈의 안대";
+                case DistinctMark.None: return "none";
+                case DistinctMark.LeftCheekScar: return "scar on the left cheek";
+                case DistinctMark.FaceTattoo: return "tattoo under the right eye";
+                case DistinctMark.CrookedNose: return "crooked nose";
+                case DistinctMark.Freckles: return "freckles";
+                case DistinctMark.Earring: return "earring in the left ear";
+                case DistinctMark.NeckScar: return "scar on the neck";
+                case DistinctMark.EyePatch: return "patch over the right eye";
                 default: throw new ArgumentOutOfRangeException(nameof(mark), mark, null);
             }
         }

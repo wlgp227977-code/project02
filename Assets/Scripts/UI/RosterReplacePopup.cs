@@ -41,7 +41,7 @@ namespace NotMyCompanion.UI
         {
             _onConfirm = onConfirm;
             _selected = null;
-            titleText.text = $"보유 용병이 가득 찼다 ({roster.Count}명).\n<size=80%>{applicantName}을(를) 고용하려면 내보낼 용병을 고르자.</size>";
+            titleText.text = $"Your roster is full ({roster.Count}).\n<size=80%>Choose a mercenary to let go so you can hire {applicantName}.</size>";
 
             foreach (var row in _rows) Destroy(row.background.gameObject);
             _rows.Clear();
@@ -99,8 +99,8 @@ namespace NotMyCompanion.UI
             face.anchoredPosition = new Vector2(10f, 0f);
 
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
-            var place = adventurer.IsInParty ? $"파티 {adventurer.partyRank}열" : "캠프";
-            var condition = adventurer.condition == AdventurerCondition.Injured ? " · <color=#EE7361>부상</color>" : "";
+            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}" : "Camp";
+            var condition = adventurer.condition == AdventurerCondition.Injured ? " · <color=#EE7361>Injured</color>" : "";
             Label(row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold, 12f, 46f);
             Label(row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)} · {place}{condition}", 24, DimText, FontStyles.Normal, 58f, 36f);
 

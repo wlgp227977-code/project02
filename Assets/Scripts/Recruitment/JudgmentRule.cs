@@ -51,16 +51,16 @@ namespace NotMyCompanion.Recruitment
             var report = new JudgmentReport();
 
             // ① 생김새: 본인 vs 신분증, 본인 vs 명부
-            CompareAppearance(applicant.visibleAppearance, applicant.idCard.appearance, "신분증", report);
+            CompareAppearance(applicant.visibleAppearance, applicant.idCard.appearance, "the ID card", report);
             if (applicant.hasRosterRecord)
-                CompareAppearance(applicant.visibleAppearance, applicant.rosterRecord.appearance, "명부", report);
+                CompareAppearance(applicant.visibleAppearance, applicant.rosterRecord.appearance, "the roster", report);
 
             // ② 서류: 제출 서류 vs 신분증, 제출 서류 vs 명부
-            CompareDocuments(applicant.submittedDocuments, applicant.idCard.identity, "신분증", report);
+            CompareDocuments(applicant.submittedDocuments, applicant.idCard.identity, "the ID card", report);
             if (applicant.hasRosterRecord)
-                CompareDocuments(applicant.submittedDocuments, applicant.rosterRecord.identity, "명부", report);
+                CompareDocuments(applicant.submittedDocuments, applicant.rosterRecord.identity, "the roster", report);
             else
-                report.documentMismatches.Add(new Mismatch(false, "명부에 제출 이름의 기록이 없음"));
+                report.documentMismatches.Add(new Mismatch(false, "No roster record for the submitted name"));
 
             return report;
         }
@@ -82,7 +82,7 @@ namespace NotMyCompanion.Recruitment
                 if (!SameText(seen.Get(field), recorded.Get(field)))
                 {
                     report.appearanceMismatches.Add(new Mismatch(true,
-                        $"생김새 '{AppearanceInfo.Label(field)}'이(가) {source}와 다름"));
+                        $"Appearance '{AppearanceInfo.Label(field)}' differs from {source}"));
                 }
             }
         }
@@ -94,7 +94,7 @@ namespace NotMyCompanion.Recruitment
                 if (!SameText(submitted.Get(field), recorded.Get(field)))
                 {
                     report.documentMismatches.Add(new Mismatch(false,
-                        $"제출 서류의 '{IdentityInfo.Label(field)}'이(가) {source}와 다름"));
+                        $"Application '{IdentityInfo.Label(field)}' differs from {source}"));
                 }
             }
         }

@@ -47,7 +47,7 @@ namespace NotMyCompanion.Recruitment
                 case InspectionTarget.Roster:
                     return Applicant.hasRosterRecord
                         ? FormatRecord(Applicant.rosterRecord)
-                        : $"'{Applicant.submittedDocuments.name}'(으)로 등록된 기록이 없다.";
+                        : $"No record under the name '{Applicant.submittedDocuments.name}'.";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(target), target, null);
             }
@@ -71,23 +71,23 @@ namespace NotMyCompanion.Recruitment
 
         public static string FormatIdentity(IdentityInfo info)
         {
-            return $"이름: {info.name}\n직업: {info.job}\n소속: {info.affiliation}\n출신지: {info.origin}";
+            return $"Name: {info.name}\nJob: {info.job}\nCompany: {info.affiliation}\nOrigin: {info.origin}";
         }
 
         public static string FormatAppearance(AppearanceInfo info)
         {
-            return $"머리: {info.Get(AppearanceField.Hair)}\n눈: {info.Get(AppearanceField.Eyes)}\n" +
-                   $"체격: {info.Get(AppearanceField.Build)}\n특징: {info.Get(AppearanceField.Mark)}";
+            return $"Hair: {info.Get(AppearanceField.Hair)}\nEyes: {info.Get(AppearanceField.Eyes)}\n" +
+                   $"Build: {info.Get(AppearanceField.Build)}\nMark: {info.Get(AppearanceField.Mark)}";
         }
 
         public static string Label(InspectionTarget target)
         {
             switch (target)
             {
-                case InspectionTarget.Appearance: return "생김새";
-                case InspectionTarget.IdCard: return "신분증";
-                case InspectionTarget.Documents: return "제출 서류";
-                case InspectionTarget.Roster: return "용병단 명부";
+                case InspectionTarget.Appearance: return "Appearance";
+                case InspectionTarget.IdCard: return "ID Card";
+                case InspectionTarget.Documents: return "Application";
+                case InspectionTarget.Roster: return "Company Roster";
                 default: throw new ArgumentOutOfRangeException(nameof(target), target, null);
             }
         }

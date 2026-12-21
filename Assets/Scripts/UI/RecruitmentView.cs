@@ -126,7 +126,7 @@ namespace NotMyCompanion.UI
             _session = session;
             resultPanel.SetActive(false);
             finishedPanel.SetActive(false);
-            headerText.text = $"대기 지원자 {recruitmentManager.WaitingCount}명";
+            headerText.text = $"Waiting applicants: {recruitmentManager.WaitingCount}";
             Play(EnterRoutine(session));
         }
 
@@ -215,19 +215,19 @@ namespace NotMyCompanion.UI
             {
                 case RecruitmentOutcome.Hired:
                     yield return UiTween.Walk(_portraitRect, _portraitHome + new Vector2(OffscreenX, 0f), WalkOutSeconds);
-                    ShowResult($"{WithJosa(name, "을", "를")} 고용했다.\n용병 목록에 등록되었다.", "다음 지원자");
+                    ShowResult($"You hired {name}.\nThey have joined your roster.", "Next Applicant");
                     break;
 
                 case RecruitmentOutcome.RejectedLeft:
                     yield return UiTween.Walk(_portraitRect, _portraitHome + new Vector2(-OffscreenX, 0f), WalkOutSeconds);
-                    ShowResult($"{WithJosa(name, "은", "는")} 고개를 숙이고 돌아갔다.", "다음 지원자");
+                    ShowResult($"{name} lowered their head and left.", "Next Applicant");
                     break;
 
                 case RecruitmentOutcome.DoppelgangerExecuted:
                     portrait.SetRevealed(true);
                     StartCoroutine(Flash(new Color(0.6f, 0f, 0f, 0.45f), 0.5f));
                     yield return UiTween.Shake(_portraitRect, 18f, 0.9f);
-                    ShowResult($"거절당한 '{name}'의 얼굴이 일그러진다.\n도플갱어가 정체를 드러내고 날뛰기 시작했다!", "처리한다");
+                    ShowResult($"Rejected, '{name}' twists their face.\nThe doppelganger reveals itself and goes berserk!", "Deal With It");
                     // 처리할 때까지 계속 날뛴다.
                     while (resultPanel.activeSelf && !_executionShown)
                         yield return UiTween.Shake(_portraitRect, 6f, 0.2f);
@@ -259,7 +259,7 @@ namespace NotMyCompanion.UI
             StartCoroutine(Flash(new Color(1f, 1f, 1f, 0.8f), 0.35f));
             StartCoroutine(UiTween.Fade(portraitGroup, 0f, 0.6f));
             yield return UiTween.Move(_portraitRect, _portraitHome + new Vector2(0f, -260f), 0.6f);
-            ShowResult("캠프의 용병들이 달려들어 도플갱어를 처리했다.", "다음 지원자");
+            ShowResult("Your mercenaries rushed in and put the doppelganger down.", "Next Applicant");
         }
 
         private void ShowResult(string message, string confirmLabel)
@@ -290,9 +290,9 @@ namespace NotMyCompanion.UI
             resultPanel.SetActive(false);
             finishedPanel.SetActive(true);
             SetBusy(true);
-            headerText.text = "대기 지원자 없음";
+            headerText.text = "No waiting applicants";
             finishedText.text =
-                $"기다리는 지원자를 모두 심사했다.\n탐험을 다녀오면 새 지원자가 온다.\n보유 용병: {adventurerManager.Adventurers.Count}명";
+                $"You have inspected every waiting applicant.\nNew applicants will come after an expedition.\nMercenaries: {adventurerManager.Adventurers.Count}";
         }
 
         // ------------------------------------------------------------------
@@ -348,10 +348,10 @@ namespace NotMyCompanion.UI
         {
             var adventurers = adventurerManager.Adventurers;
             var sb = new StringBuilder();
-            sb.Append($"<b>보유 용병 ({adventurers.Count})</b>");
+            sb.Append($"<b>Mercenaries ({adventurers.Count})</b>");
             if (adventurers.Count == 0)
             {
-                sb.Append("\n\n<size=85%>아직 고용한 용병이 없다.</size>");
+                sb.Append("\n\n<size=85%>No mercenaries hired yet.</size>");
             }
             else
             {
@@ -365,13 +365,5 @@ namespace NotMyCompanion.UI
             adventurerListText.text = sb.ToString();
         }
 
-        /// <summary>마지막 글자의 받침 유무에 따라 조사를 붙인다. 한글이 아니면 받침 없음으로 본다.</summary>
-        private static string WithJosa(string word, string afterBatchim, string afterVowel)
-        {
-            if (string.IsNullOrEmpty(word)) return word;
-            var last = word[word.Length - 1];
-            var hasBatchim = last >= '\uAC00' && last <= '\uD7A3' && (last - '\uAC00') % 28 != 0;
-            return word + (hasBatchim ? afterBatchim : afterVowel);
-        }
     }
 }

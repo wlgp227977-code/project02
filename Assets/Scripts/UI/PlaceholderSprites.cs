@@ -14,11 +14,17 @@ namespace NotMyCompanion.UI
 
         [AutoStaticsCleanup] private static Sprite _circle;
         [AutoStaticsCleanup] private static Sprite _rounded;
+        [AutoStaticsCleanup] private static Sprite _roundedFrame;
+
+        private const int FrameThickness = 6;
 
         public static Sprite Circle => _circle != null ? _circle : _circle = CreateCircle();
 
         /// <summary>9-슬라이스 테두리가 있는 둥근 사각형. Image.type = Sliced로 쓴다.</summary>
-        public static Sprite Rounded => _rounded != null ? _rounded : _rounded = CreateRounded();
+        public static Sprite Rounded => _rounded != null ? _rounded : _rounded = CreateRounded(false);
+
+        /// <summary>Rounded와 같은 모양의 속이 빈 테두리 (두께 FrameThickness). Image.type = Sliced로 쓴다.</summary>
+        public static Sprite RoundedFrame => _roundedFrame != null ? _roundedFrame : _roundedFrame = CreateRounded(true);
 
         private static Sprite CreateCircle()
         {
@@ -38,7 +44,7 @@ namespace NotMyCompanion.UI
             return sprite;
         }
 
-        private static Sprite CreateRounded()
+        private static Sprite CreateRounded(bool frameOnly)
         {
             var tex = NewTexture(RoundedSize);
             for (var y = 0; y < RoundedSize; y++)
@@ -49,14 +55,17 @@ namespace NotMyCompanion.UI
                 var cx = Mathf.Clamp(px, RoundedRadius, RoundedSize - RoundedRadius);
                 var cy = Mathf.Clamp(py, RoundedRadius, RoundedSize - RoundedRadius);
                 var d = Vector2.Distance(new Vector2(px, py), new Vector2(cx, cy));
-                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(RoundedRadius - d)));
+                var alpha = Mathf.Clamp01(RoundedRadius - d);
+                // 테두리만: 같은 모서리 중심에서 반지름을 두께만큼 줄인 안쪽을 비운다.
+                if (frameOnly) alpha *= 1f - Mathf.Clamp01(RoundedRadius - FrameThickness - d);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
             }
 
             tex.Apply();
             var border = new Vector4(RoundedRadius, RoundedRadius, RoundedRadius, RoundedRadius);
             var sprite = Sprite.Create(tex, new Rect(0, 0, RoundedSize, RoundedSize), new Vector2(0.5f, 0.5f), 100f, 0,
                 SpriteMeshType.FullRect, border);
-            sprite.name = "Placeholder Rounded";
+            sprite.name = frameOnly ? "Placeholder Rounded Frame" : "Placeholder Rounded";
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;
         }
