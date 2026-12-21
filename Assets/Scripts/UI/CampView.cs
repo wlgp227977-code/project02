@@ -341,6 +341,7 @@ namespace NotMyCompanion.UI
             {
                 _selectedId = null;
                 _dismissArmedId = null;
+                _bareFaceId = null;
                 foreach (var slot in partySlots)
                     slot.Show(GameSession.State.GetAtRank(slot.Rank), false);
                 foreach (var row in _rows)

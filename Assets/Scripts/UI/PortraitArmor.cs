@@ -113,7 +113,7 @@ namespace NotMyCompanion.UI
             var hat = new Color(0.16f, 0.13f, 0.12f);
             Rounded("Body", 0, 150, 360, 300, gambeson);
             foreach (var x in new[] { -120f, -60f, 0f, 60f, 120f })
-                Rounded("Quilt", x, 150, 6, 260, gambeson * 0.8f);
+                Rounded("Quilt", x, 150, 6, 260, Shade(gambeson, 0.8f));
             Circle("Head", 0, 440, 214, 246, Shadow);
             Rounded("Scarf", 0, 392, 236, 116, new Color(0.48f, 0.2f, 0.16f));
             Rounded("HatCrown", 0, 560, 190, 110, hat);
@@ -125,7 +125,7 @@ namespace NotMyCompanion.UI
         {
             var charcoal = new Color(0.2f, 0.2f, 0.22f);
             Rounded("Body", 0, 150, 320, 300, charcoal);
-            Circle("Cloak", 0, 285, 410, 140, charcoal * 1.2f);
+            Circle("Cloak", 0, 285, 410, 140, Shade(charcoal, 1.2f));
             Circle("Hood", 0, 450, 264, 298, charcoal);
             Rounded("Mask", 0, 435, 184, 196, Leather);
             Rounded("EyeL", -42, 462, 50, 16, Shadow);
@@ -162,6 +162,9 @@ namespace NotMyCompanion.UI
             Rounded("EyeR", 35, 456, 42, 8, Shadow);
             Rounded("MouthSlit", 0, 392, 30, 6, Shadow);
         }
+
+        /// <summary>색의 밝기만 바꾼다 (알파는 그대로).</summary>
+        private static Color Shade(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
 
         // 알 수 없는 직업: 그늘진 두건
         private void DrawUnknownJob()
