@@ -33,19 +33,11 @@ namespace NotMyCompanion.Core
                 return;
             }
 
-            recruitmentManager.Begin(GameSession.State.nextApplicantIndex);
-        }
-
-        /// <summary>저장을 지우고 새 게임으로 모집을 처음부터 다시 시작한다.</summary>
-        public void RestartFromBeginning()
-        {
-            GameSession.StartNewGame();
-            recruitmentManager.Begin(0);
+            recruitmentManager.Begin();
         }
 
         private void OnDecided(RecruitmentResult result)
         {
-            GameSession.State.nextApplicantIndex = recruitmentManager.NextApplicantIndex;
             GameSession.Commit();
         }
     }

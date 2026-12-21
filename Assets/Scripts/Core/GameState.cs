@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NotMyCompanion.Data;
+using NotMyCompanion.Recruitment;
 
 namespace NotMyCompanion.Core
 {
@@ -12,21 +13,28 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int version = CurrentVersion;
         public int gold;
         public int expeditionCount;
 
-        /// <summary>다음에 심사할 지원자 순번. 지원자 보충(#35)에서 대기 지원자 목록으로 바뀐다.</summary>
-        public int nextApplicantIndex;
+        /// <summary>심사를 기다리는 지원자. 맨 앞이 지금 심사할 지원자다 (최대 GameRules.MaxWaitingApplicants).</summary>
+        public List<ApplicantDefinition> waitingApplicants = new List<ApplicantDefinition>();
+
+        /// <summary>버전 2 이하 저장에서 다음 지원자 순번. 변환에만 쓴다.</summary>
+        [UnityEngine.SerializeField] private int nextApplicantIndex;
 
         /// <summary>살아 있는 보유 용병. 사망하거나 처리된 용병은 빠진다.</summary>
         public List<AdventurerData> adventurers = new List<AdventurerData>();
 
         public static GameState CreateNew()
         {
-            return new GameState { gold = GameRules.StartingGold };
+            return new GameState
+            {
+                gold = GameRules.StartingGold,
+                waitingApplicants = ApplicantFactory.CreateFirstBatch(),
+            };
         }
 
         // ------------------------------------------------------------------
@@ -40,6 +48,8 @@ namespace NotMyCompanion.Core
         public IEnumerable<AdventurerData> CampMembers => adventurers.Where(a => !a.IsInParty);
 
         public AdventurerData GetAtRank(int rank) => adventurers.FirstOrDefault(a => a.partyRank == rank);
+
+        public bool IsRosterFull => adventurers.Count >= GameRules.MaxRoster;
 
         // ------------------------------------------------------------------
         // 용병
@@ -109,6 +119,36 @@ namespace NotMyCompanion.Core
         }
 
         // ------------------------------------------------------------------
+        // 지원자
+        // ------------------------------------------------------------------
+
+        /// <summary>지금 심사할 지원자. 대기 지원자가 없으면 null.</summary>
+        public ApplicantDefinition CurrentApplicant => waitingApplicants.Count > 0 ? waitingApplicants[0] : null;
+
+        /// <summary>고용·거절이 끝난 지원자를 대기 목록에서 뺀다.</summary>
+        public void RemoveApplicant(ApplicantDefinition applicant)
+        {
+            waitingApplicants.Remove(applicant);
+        }
+
+        /// <summary>
+        /// 탐험을 다녀온 뒤 새 지원자를 남은 대기 지원자 뒤에 더한다 (기획서 2.2).
+        /// 대기 지원자가 최대 인원을 넘지 않을 만큼만 더하고, 더한 인원을 돌려준다.
+        /// </summary>
+        public int AddNewApplicants(Random rng)
+        {
+            var count = Math.Min(GameRules.ApplicantsPerExpedition, GameRules.MaxWaitingApplicants - waitingApplicants.Count);
+            if (count <= 0) return 0;
+
+            var usedNames = new HashSet<string>(
+                adventurers.Select(a => a.displayIdentity?.name)
+                    .Concat(waitingApplicants.Select(a => a.submittedDocuments?.name))
+                    .Where(n => !string.IsNullOrEmpty(n)));
+            waitingApplicants.AddRange(ApplicantFactory.CreateBatch(rng, count, usedNames));
+            return count;
+        }
+
+        // ------------------------------------------------------------------
         // 불러온 뒤 정리
         // ------------------------------------------------------------------
 
@@ -121,6 +161,16 @@ namespace NotMyCompanion.Core
                 gold = GameRules.StartingGold;
             }
 
+            if (savedVersion < 3)
+            {
+                // 버전 2까지는 M1 고정 지원자 8명을 순번으로 심사했다.
+                // 첫 모집 5명 중 그 순번에 아직 닿지 않은 지원자만 대기 지원자로 남긴다.
+                waitingApplicants = ApplicantFactory.CreateFirstBatch()
+                    .Where(a => ApplicantFactory.FirstBatchLegacyIndex(a.id) >= nextApplicantIndex)
+                    .ToList();
+                nextApplicantIndex = 0;
+            }
+
             version = CurrentVersion;
         }
 
@@ -131,6 +181,8 @@ namespace NotMyCompanion.Core
         public void Normalize()
         {
             if (adventurers == null) adventurers = new List<AdventurerData>();
+            if (waitingApplicants == null) waitingApplicants = new List<ApplicantDefinition>();
+            waitingApplicants.RemoveAll(a => a == null);
             adventurers.RemoveAll(a => a == null || a.condition == AdventurerCondition.Dead);
 
             var taken = new HashSet<int>();
@@ -143,7 +195,6 @@ namespace NotMyCompanion.Core
 
             if (gold < 0) gold = 0;
             if (expeditionCount < 0) expeditionCount = 0;
-            if (nextApplicantIndex < 0) nextApplicantIndex = 0;
         }
 
         /// <summary>열과 소속(캠프/파티)을 항상 함께 바꾼다. 도플갱어는 이 소속으로 습격형/잠입형이 갈린다 (기획서 4.2).</summary>

@@ -1,5 +1,6 @@
 using System;
 using NotMyCompanion.Adventurers;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using UnityEngine;
 
@@ -7,39 +8,36 @@ namespace NotMyCompanion.Recruitment
 {
     /// <summary>
     /// 모집 진행을 관리한다: 지원자 등장 → 조사 → 고용/거절 → 다음 지원자.
-    /// 준비된 지원자를 모두 심사하면 모집이 끝난다.
+    /// 지원자는 저장된 대기 지원자 목록의 맨 앞부터 나오고, 결정이 나면 목록에서 빠진다.
+    /// 대기 지원자가 없으면 모집이 끝난다 (탐험을 다녀오면 새 지원자가 온다).
     /// </summary>
     public class RecruitmentManager : MonoBehaviour
     {
-        [SerializeField] private ApplicantPool applicantPool;
         [SerializeField] private AdventurerManager adventurerManager;
 
         private bool _awaitingNext;
 
-        /// <summary>다음에 심사할 지원자 순번 (저장 대상).</summary>
-        public int NextApplicantIndex { get; private set; }
-
-        public int TotalApplicants => applicantPool != null ? applicantPool.applicants.Count : 0;
+        /// <summary>남은 대기 지원자 수 (지금 심사 중인 지원자 포함).</summary>
+        public int WaitingCount => GameSession.State.waitingApplicants.Count;
 
         public InspectionSession CurrentSession { get; private set; }
 
-        public bool IsFinished => NextApplicantIndex >= TotalApplicants;
+        public bool IsFinished => GameSession.State.CurrentApplicant == null;
 
         public event Action<InspectionSession> ApplicantPresented;
         public event Action<RecruitmentResult> Decided;
         public event Action Finished;
 
-        public void Begin(int startIndex)
+        public void Begin()
         {
-            if (applicantPool == null || adventurerManager == null)
+            if (adventurerManager == null)
             {
-                Debug.LogError("RecruitmentManager: ApplicantPool 또는 AdventurerManager가 연결되지 않았습니다.", this);
+                Debug.LogError("RecruitmentManager: AdventurerManager가 연결되지 않았습니다.", this);
                 return;
             }
 
-            ValidatePool();
+            ValidateApplicants();
             _awaitingNext = false;
-            NextApplicantIndex = Mathf.Clamp(startIndex, 0, TotalApplicants);
             PresentNext();
         }
 
@@ -49,9 +47,22 @@ namespace NotMyCompanion.Recruitment
             CurrentSession.Inspect(target);
         }
 
-        public void Hire()
+        public void Hire() => Hire(null);
+
+        /// <summary>
+        /// 고용한다. 보유 용병이 가득 찼으면 replaced를 내보내고 그 자리에 고용한다 (replaced가 없으면 고용하지 않는다).
+        /// </summary>
+        public void Hire(AdventurerData replaced)
         {
             if (!CanDecide()) return;
+
+            var state = GameSession.State;
+            if (state.IsRosterFull)
+            {
+                if (replaced == null || !state.adventurers.Contains(replaced)) return;
+                state.RemoveAdventurer(replaced);
+            }
+
             var result = RecruitmentResult.Hire(CurrentSession.Applicant);
             adventurerManager.Add(result.hiredAdventurer);
             Conclude(result);
@@ -76,7 +87,7 @@ namespace NotMyCompanion.Recruitment
         private void Conclude(RecruitmentResult result)
         {
             _awaitingNext = true;
-            NextApplicantIndex++;
+            GameSession.State.RemoveApplicant(result.applicant);
             Decided?.Invoke(result);
         }
 
@@ -89,21 +100,21 @@ namespace NotMyCompanion.Recruitment
                 return;
             }
 
-            CurrentSession = new InspectionSession(applicantPool.applicants[NextApplicantIndex]);
+            CurrentSession = new InspectionSession(GameSession.State.CurrentApplicant);
             // 생김새는 지원자 본인을 보는 것이므로 등장과 동시에 공개한다 (기획서 3.2).
             CurrentSession.Inspect(InspectionTarget.Appearance);
             ApplicantPresented?.Invoke(CurrentSession);
         }
 
-        private void ValidatePool()
+        private void ValidateApplicants()
         {
-            foreach (var applicant in applicantPool.applicants)
+            foreach (var applicant in GameSession.State.waitingApplicants)
             {
                 if (!JudgmentRule.IsConsistent(applicant, out var report))
                 {
                     Debug.LogError(
                         $"지원자 '{applicant.id}'의 실제 정체({applicant.trueIdentity})가 판별 규칙의 결론({report.Verdict})과 다릅니다.",
-                        applicantPool);
+                        this);
                 }
             }
         }

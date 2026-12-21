@@ -1,0 +1,373 @@
+using System.Collections.Generic;
+using System.Linq;
+using NotMyCompanion.Core;
+using NotMyCompanion.Data;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace NotMyCompanion.UI
+{
+    /// <summary>
+    /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 기능을 붙일 건물 5개),
+    /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·파티 4칸·탐험·모집).
+    /// 파티는 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 탐험은 6단계에서 붙인다.
+    /// </summary>
+    public class CampView : MonoBehaviour
+    {
+        [Header("Bottom Bar")]
+        [SerializeField] private TMP_Text goldText;
+        [SerializeField] private Button expeditionButton;
+        [SerializeField] private Button[] recruitButtons = new Button[0];
+
+        [Header("Roster")]
+        [SerializeField] private TMP_Text rosterHeader;
+        [SerializeField] private RectTransform rosterContent;
+        [SerializeField] private TMP_Text rosterEmptyText;
+
+        [Header("Party")]
+        [Tooltip("1열부터 4열 순서")]
+        [SerializeField] private PartySlotView[] partySlots = new PartySlotView[0];
+        [SerializeField] private TMP_Text partyHeader;
+        [SerializeField] private GameObject rosterDropHighlight;
+
+        [Header("Detail")]
+        [SerializeField] private GameObject detailPanel;
+        [SerializeField] private PortraitView detailPortrait;
+        [SerializeField] private TMP_Text detailNameText;
+        [SerializeField] private TMP_Text detailInfoText;
+        [SerializeField] private Button detailCloseButton;
+        [SerializeField] private Button dismissButton;
+        [SerializeField] private TMP_Text dismissLabel;
+
+        private const float RowHeight = 116f;
+
+        private static readonly Color RowColor = new Color(0.20f, 0.15f, 0.13f);
+        private static readonly Color RowSelectedColor = new Color(0.36f, 0.25f, 0.17f);
+        private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
+        private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
+        private static readonly Color InjuredText = new Color(0.93f, 0.45f, 0.38f);
+        private static readonly Color HealthyText = new Color(0.62f, 0.82f, 0.55f);
+
+        private readonly List<GameObject> _rows = new List<GameObject>();
+        private string _selectedId;
+
+        private void Awake()
+        {
+            foreach (var button in recruitButtons)
+                button.onClick.AddListener(SceneFlow.GoToRecruitment);
+
+            // '탐험 다녀오기'는 5단계(#10)에서 연결한다.
+            expeditionButton.interactable = false;
+            detailCloseButton.onClick.AddListener(CloseDetail);
+            dismissButton.onClick.AddListener(OnDismissClicked);
+            detailPanel.SetActive(false);
+            rosterDropHighlight.SetActive(false);
+
+            foreach (var slot in partySlots)
+            {
+                var s = slot;
+                s.Button.onClick.AddListener(() =>
+                {
+                    if (s.AdventurerId != null) ToggleDetail(s.AdventurerId);
+                });
+            }
+        }
+
+        private void OnEnable()
+        {
+            GameSession.Changed += Refresh;
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            GameSession.Changed -= Refresh;
+        }
+
+        private void Refresh()
+        {
+            var state = GameSession.State;
+            goldText.text = $"골드  <b>{state.gold:N0}</b>";
+            rosterHeader.text = $"보유 용병 {state.adventurers.Count}";
+            RebuildRows(state.adventurers);
+
+            foreach (var slot in partySlots)
+            {
+                var member = state.GetAtRank(slot.Rank);
+                slot.Show(member, member != null && member.id == _selectedId);
+            }
+            partyHeader.text = $"파티 {state.Party.Count()}/{GameRules.PartySize}";
+
+            var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
+            if (selected == null) CloseDetail();
+            else ShowDetail(selected);
+        }
+
+        // ------------------------------------------------------------------
+        // 목록
+        // ------------------------------------------------------------------
+
+        private void RebuildRows(IReadOnlyList<AdventurerData> adventurers)
+        {
+            foreach (var row in _rows) Destroy(row);
+            _rows.Clear();
+
+            rosterEmptyText.gameObject.SetActive(adventurers.Count == 0);
+            foreach (var adventurer in adventurers)
+                _rows.Add(CreateRow(adventurer));
+        }
+
+        private GameObject CreateRow(AdventurerData adventurer)
+        {
+            var row = NewUi("Row_" + adventurer.displayIdentity.name, rosterContent);
+            var layout = row.gameObject.AddComponent<LayoutElement>();
+            layout.preferredHeight = RowHeight;
+            layout.minHeight = RowHeight;
+
+            var background = row.gameObject.AddComponent<Image>();
+            background.sprite = PlaceholderSprites.Rounded;
+            background.type = Image.Type.Sliced;
+            background.color = adventurer.id == _selectedId ? RowSelectedColor : RowColor;
+            var button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            var id = adventurer.id;
+            button.onClick.AddListener(() => ToggleDetail(id));
+
+            var face = FaceThumbnail.Create(row, 96f, adventurer.appearance);
+            face.anchorMin = face.anchorMax = new Vector2(0f, 0.5f);
+            face.pivot = new Vector2(0f, 0.5f);
+            face.anchoredPosition = new Vector2(10f, 0f);
+            row.gameObject.AddComponent<CampDragItem>().AdventurerId = adventurer.id;
+
+            var name = Label("Name", row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold);
+            Place(name.rectTransform, 118f, 14f, -90f, 52f);
+
+            var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
+            var sub = Label("Job", row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)}", 24, DimText, FontStyles.Normal);
+            Place(sub.rectTransform, 118f, 62f, -130f, 40f);
+
+            var condition = Label("Condition", row, JobCatalog.Label(adventurer.condition), 24,
+                adventurer.condition == AdventurerCondition.Injured ? InjuredText : HealthyText, FontStyles.Bold);
+            condition.alignment = TextAlignmentOptions.Right;
+            Place(condition.rectTransform, -100f, 14f, -14f, 34f, fromRight: true);
+
+            if (adventurer.IsInParty)
+            {
+                var rank = Label("Rank", row, $"파티 {adventurer.partyRank}열", 22, LightText, FontStyles.Normal);
+                rank.alignment = TextAlignmentOptions.Right;
+                Place(rank.rectTransform, -120f, 46f, -14f, 30f, fromRight: true);
+            }
+
+            return row.gameObject;
+        }
+
+        // ------------------------------------------------------------------
+        // 상세
+        // ------------------------------------------------------------------
+
+        private void ToggleDetail(string id)
+        {
+            _selectedId = _selectedId == id ? null : id;
+            _dismissArmedId = null;
+            Refresh();
+        }
+
+        // 해고는 되돌릴 수 없으므로 두 번 눌러야 한다. 첫 번째 누름에서 이 용병 id를 기억한다.
+        private string _dismissArmedId;
+
+        /// <summary>상세 창의 [해고]. 한 번 누르면 확인 문구로 바뀌고, 다시 누르면 보유 목록에서 내보낸다.</summary>
+        private void OnDismissClicked()
+        {
+            var adventurer = Find(_selectedId);
+            if (adventurer == null) return;
+
+            if (_dismissArmedId != adventurer.id)
+            {
+                _dismissArmedId = adventurer.id;
+                dismissLabel.text = "정말 해고?";
+                return;
+            }
+
+            // 도플갱어를 해고해도 아무 일도 일어나지 않고 그냥 빠진다.
+            _dismissArmedId = null;
+            _selectedId = null;
+            GameSession.State.RemoveAdventurer(adventurer);
+            GameSession.Commit();
+        }
+
+        private void ShowDetail(AdventurerData adventurer)
+        {
+            if (_dismissArmedId != adventurer.id)
+            {
+                _dismissArmedId = null;
+                dismissLabel.text = "해고";
+            }
+
+            detailPanel.SetActive(true);
+            detailPortrait.Show(adventurer.appearance);
+
+            var identity = adventurer.displayIdentity;
+            var role = JobCatalog.GetRole(identity.job);
+            var place = adventurer.IsInParty ? $"파티 {adventurer.partyRank}열" : "캠프";
+            var conditionColor = adventurer.condition == AdventurerCondition.Injured ? "#EE7361" : "#9ED18C";
+
+            // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
+            detailNameText.text = identity.name;
+            detailInfoText.text =
+                $"직업  {identity.job}\n" +
+                $"분류  {JobCatalog.Label(role)}\n" +
+                // 오른쪽 칸이 1열, ●가 적합한 열
+                $"범위  <mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace>\n" +
+                $"소속  {identity.affiliation}\n" +
+                $"출신  {identity.origin}\n" +
+                $"상태  <color={conditionColor}>{JobCatalog.Label(adventurer.condition)}</color>\n" +
+                $"위치  {place}";
+        }
+
+        private void CloseDetail()
+        {
+            if (_selectedId != null)
+            {
+                _selectedId = null;
+                _dismissArmedId = null;
+                foreach (var slot in partySlots)
+                    slot.Show(GameSession.State.GetAtRank(slot.Rank), false);
+                foreach (var row in _rows)
+                    row.GetComponent<Image>().color = RowColor;
+            }
+
+            detailPanel.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------
+        // 파티 편성 (끌어 놓기)
+        // ------------------------------------------------------------------
+
+        private string _draggingId;
+        private RectTransform _ghost;
+
+        public void BeginDrag(string adventurerId, PointerEventData eventData)
+        {
+            var adventurer = Find(adventurerId);
+            if (adventurer == null) return;
+
+            CancelDrag();
+            _draggingId = adventurerId;
+
+            _ghost = NewUi("DragGhost", transform);
+            _ghost.sizeDelta = new Vector2(300f, 110f);
+            var back = _ghost.gameObject.AddComponent<Image>();
+            back.sprite = PlaceholderSprites.Rounded;
+            back.type = Image.Type.Sliced;
+            back.color = new Color(RowSelectedColor.r, RowSelectedColor.g, RowSelectedColor.b, 0.9f);
+            back.raycastTarget = false;
+            var face = FaceThumbnail.Create(_ghost, 90f, adventurer.appearance);
+            face.anchorMin = face.anchorMax = new Vector2(0f, 0.5f);
+            face.pivot = new Vector2(0f, 0.5f);
+            face.anchoredPosition = new Vector2(10f, 0f);
+            var name = Label("Name", _ghost, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold);
+            name.rectTransform.anchorMin = Vector2.zero;
+            name.rectTransform.anchorMax = Vector2.one;
+            name.rectTransform.offsetMin = new Vector2(112f, 0f);
+            name.rectTransform.offsetMax = new Vector2(-10f, 0f);
+            name.alignment = TextAlignmentOptions.Left;
+
+            rosterDropHighlight.SetActive(adventurer.IsInParty);
+            MoveDrag(eventData);
+        }
+
+        public void MoveDrag(PointerEventData eventData)
+        {
+            if (_ghost == null) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                (RectTransform)transform, eventData.position, eventData.pressEventCamera, out var local);
+            _ghost.anchoredPosition = local;
+        }
+
+        public void EndDrag() => CancelDrag();
+
+        /// <summary>끌던 용병을 놓았다. rank 1~4는 그 열로(차 있으면 자리 바꿈), 0은 파티에서 빼기.</summary>
+        public void DropOn(int rank)
+        {
+            var adventurer = Find(_draggingId);
+            CancelDrag(); // 아래 Commit이 목록을 다시 만들면 끌던 줄의 OnEndDrag가 오지 않는다.
+            if (adventurer == null) return;
+
+            if (rank == CampDropTarget.Roster)
+            {
+                if (!adventurer.IsInParty) return;
+                GameSession.State.RemoveFromParty(adventurer);
+            }
+            else
+            {
+                if (adventurer.partyRank == rank) return;
+                GameSession.State.AssignToParty(adventurer, rank);
+            }
+
+            GameSession.Commit();
+        }
+
+        public void HoverTarget(int rank, bool entered)
+        {
+            if (_draggingId == null || rank == CampDropTarget.Roster) return;
+            foreach (var slot in partySlots)
+                if (slot.Rank == rank) slot.SetHovered(entered);
+        }
+
+        public void RemoveFromParty(string adventurerId)
+        {
+            var adventurer = Find(adventurerId);
+            if (adventurer == null || !adventurer.IsInParty) return;
+            GameSession.State.RemoveFromParty(adventurer);
+            GameSession.Commit();
+        }
+
+        private void CancelDrag()
+        {
+            _draggingId = null;
+            if (_ghost != null) Destroy(_ghost.gameObject);
+            _ghost = null;
+            rosterDropHighlight.SetActive(false);
+            foreach (var slot in partySlots) slot.SetHovered(false);
+        }
+
+        private static AdventurerData Find(string id)
+            => id == null ? null : GameSession.State.adventurers.FirstOrDefault(a => a.id == id);
+
+        // ------------------------------------------------------------------
+        // UI 생성 도우미
+        // ------------------------------------------------------------------
+
+        private static RectTransform NewUi(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            return (RectTransform)go.transform;
+        }
+
+        private static TextMeshProUGUI Label(string name, Transform parent, string text, float size, Color color, FontStyles style)
+        {
+            var label = NewUi(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
+            label.text = text;
+            label.fontSize = size;
+            label.color = color;
+            label.fontStyle = style;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        /// <summary>줄의 위쪽 가장자리 기준으로 배치한다. left는 왼쪽(또는 fromRight면 오른쪽 끝에서 너비) 기준.</summary>
+        private static void Place(RectTransform rt, float left, float top, float right, float height, bool fromRight = false)
+        {
+            rt.anchorMin = new Vector2(fromRight ? 1f : 0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(left, -top - height);
+            rt.offsetMax = new Vector2(right, -top);
+        }
+    }
+}

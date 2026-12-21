@@ -27,7 +27,6 @@ namespace NotMyCompanion.UI
         }
 
         [Header("Managers")]
-        [SerializeField] private GameManager gameManager;
         [SerializeField] private RecruitmentManager recruitmentManager;
         [SerializeField] private AdventurerManager adventurerManager;
 
@@ -52,7 +51,13 @@ namespace NotMyCompanion.UI
         [Header("Finished")]
         [SerializeField] private GameObject finishedPanel;
         [SerializeField] private TMP_Text finishedText;
-        [SerializeField] private Button restartButton;
+        [SerializeField] private Button finishedCampButton;
+
+        [Header("Navigation")]
+        [SerializeField] private Button campButton;
+
+        [Header("Roster Full")]
+        [SerializeField] private RosterReplacePopup replacePopup;
 
         [Header("Roster")]
         [SerializeField] private TMP_Text adventurerListText;
@@ -80,10 +85,13 @@ namespace NotMyCompanion.UI
                 item.button.onClick.AddListener(() => OpenDocument(target));
             }
 
-            hireButton.onClick.AddListener(recruitmentManager.Hire);
+            hireButton.onClick.AddListener(OnHireClicked);
+            replacePopup.Close();
             rejectButton.onClick.AddListener(recruitmentManager.Reject);
             resultConfirmButton.onClick.AddListener(OnResultConfirm);
-            restartButton.onClick.AddListener(gameManager.RestartFromBeginning);
+            // 심사 중인 지원자는 결정 전이라 저장되지 않으므로, 돌아왔다 다시 오면 같은 지원자부터 이어진다.
+            campButton.onClick.AddListener(SceneFlow.GoToCamp);
+            finishedCampButton.onClick.AddListener(SceneFlow.GoToCamp);
         }
 
         private void OnEnable()
@@ -112,7 +120,7 @@ namespace NotMyCompanion.UI
             _session = session;
             resultPanel.SetActive(false);
             finishedPanel.SetActive(false);
-            headerText.text = $"지원자 {recruitmentManager.NextApplicantIndex + 1} / {recruitmentManager.TotalApplicants}";
+            headerText.text = $"대기 지원자 {recruitmentManager.WaitingCount}명";
             Play(EnterRoutine(session));
         }
 
@@ -276,9 +284,9 @@ namespace NotMyCompanion.UI
             resultPanel.SetActive(false);
             finishedPanel.SetActive(true);
             SetBusy(true);
-            headerText.text = "모집 종료";
+            headerText.text = "대기 지원자 없음";
             finishedText.text =
-                $"준비된 지원자를 모두 심사했다.\n보유 용병: {adventurerManager.Adventurers.Count}명";
+                $"기다리는 지원자를 모두 심사했다.\n탐험을 다녀오면 새 지원자가 온다.\n보유 용병: {adventurerManager.Adventurers.Count}명";
         }
 
         // ------------------------------------------------------------------
@@ -298,12 +306,27 @@ namespace NotMyCompanion.UI
             _routine = null;
         }
 
+        /// <summary>보유 용병이 가득 찼으면 내보낼 용병을 고르는 창을 먼저 띄운다.</summary>
+        private void OnHireClicked()
+        {
+            if (_busy || _session == null) return;
+            if (!GameSession.State.IsRosterFull)
+            {
+                recruitmentManager.Hire();
+                return;
+            }
+
+            replacePopup.Open(_session.Applicant.submittedDocuments.name, GameSession.State.adventurers,
+                replaced => recruitmentManager.Hire(replaced));
+        }
+
         /// <summary>연출 중에는 고용·거절과 서류 열기를 막는다.</summary>
         private void SetBusy(bool busy)
         {
             _busy = busy;
             hireButton.interactable = !busy;
             rejectButton.interactable = !busy;
+            campButton.interactable = !busy;
             foreach (var item in tableItems)
                 item.button.interactable = !busy;
         }

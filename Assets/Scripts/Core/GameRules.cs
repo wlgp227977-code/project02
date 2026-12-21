@@ -17,6 +17,9 @@ namespace NotMyCompanion.Core
         public const int FirstApplicantCount = 5;
         public const int ApplicantsPerExpedition = 2;
         public const int MaxWaitingApplicants = 8;
+
+        /// <summary>보유 용병 최대 인원. 가득 찬 상태에서 고용하면 기존 용병 한 명과 교체한다.</summary>
+        public const int MaxRoster = 20;
         public const float NewApplicantDoppelgangerChance = 0.30f;
     }
 }
