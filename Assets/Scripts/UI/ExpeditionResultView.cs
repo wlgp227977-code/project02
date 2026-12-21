@@ -98,31 +98,45 @@ namespace NotMyCompanion.UI
             }
         }
 
+        /// <summary>
+        /// 일어난 순서대로 적는다: 탐험하는 동안 습격 → 파티 귀환 보상 → 새 지원자.
+        /// 골드가 바뀌는 줄 바로 아래에는 보유 골드가 얼마에서 얼마가 됐는지 적는다.
+        /// </summary>
         private static string Describe(ExpeditionReport report)
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"파티가 탐험을 마치고 돌아왔다. 골드 <color=#E8C060>+{report.goldEarned}</color>");
+            var gold = report.goldBefore;
 
             if (report.HadRaid)
             {
-                sb.AppendLine();
-                sb.AppendLine($"그 사이 캠프에 남은 도플갱어 {report.raiders.Count}명이 캠프를 습격했다.");
+                sb.AppendLine($"탐험하는 동안 캠프에 남은 도플갱어 {report.raiders.Count}명이 캠프를 습격했다.");
                 if (report.victim == null)
                     sb.AppendLine("· 캠프에 다른 용병이 없어 다친 사람은 없다.");
                 else if (report.victimOutcome == AdventurerCondition.Dead)
                     sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name}이(가) 죽었다.</color>");
                 else
                     sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name}이(가) 다쳤다.</color>");
-                sb.AppendLine($"· 골드 <color=#EE7361>-{report.goldLost}</color>");
+                var beforeRaid = gold;
+                gold -= report.goldLost;
+                sb.AppendLine($"· 골드 <color=#EE7361>-{report.goldLost:N0}</color>");
+                sb.AppendLine(GoldTotal(beforeRaid, gold));
+                sb.AppendLine();
             }
 
+            var beforeReward = gold;
+            gold += report.goldEarned;
+            sb.AppendLine($"파티가 탐험을 마치고 돌아왔다. 골드 <color=#E8C060>+{report.goldEarned:N0}</color>");
+            sb.AppendLine(GoldTotal(beforeReward, gold));
             sb.AppendLine();
-            sb.AppendLine(report.applicantsAdded > 0
+
+            sb.Append(report.applicantsAdded > 0
                 ? $"새 지원자 {report.applicantsAdded}명이 모집 천막에 왔다."
                 : "대기 지원자가 가득 차 새 지원자는 오지 않았다.");
-            sb.Append($"골드 {report.goldBefore:N0} → <b>{report.goldAfter:N0}</b>");
             return sb.ToString();
         }
+
+        private static string GoldTotal(int before, int after)
+            => $"<size=85%><color=#B8AC98>   보유 골드 {before:N0} →</color> <b>{after:N0}</b></size>";
 
         private static string Names(IEnumerable<AdventurerData> adventurers)
             => string.Join(", ", adventurers.Select(a => a.displayIdentity.name));
