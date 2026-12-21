@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
+
+namespace NotMyCompanion.Data
+{
+    /// <summary>
+    /// 직업과 분류, 분류별로 주로 서는 열 (기획서 2.3 표).
+    /// 열은 1(최전방)~4(최후방)이다.
+    /// </summary>
+    [NoAutoStaticsCleanup] // 바뀌지 않는 직업 표라서 초기화할 필요가 없다.
+    public static class JobCatalog
+    {
+        private static readonly Dictionary<string, MercenaryRole> RoleByJob = new Dictionary<string, MercenaryRole>
+        {
+            { "방패병", MercenaryRole.Tank },
+            { "창병", MercenaryRole.Tank },
+            { "검사", MercenaryRole.MeleeDealer },
+            { "도끼병", MercenaryRole.MeleeDealer },
+            { "궁수", MercenaryRole.SubDealer },
+            { "석궁병", MercenaryRole.SubDealer },
+            { "척후병", MercenaryRole.SubDealer },
+            { "약초사", MercenaryRole.Healer },
+            { "수도사", MercenaryRole.Healer },
+        };
+
+        public static IEnumerable<string> Jobs => RoleByJob.Keys;
+
+        public static MercenaryRole GetRole(string job)
+        {
+            return job != null && RoleByJob.TryGetValue(job, out var role) ? role : MercenaryRole.Unknown;
+        }
+
+        /// <summary>분류가 주로 서는 열의 범위 (포함).</summary>
+        public static (int first, int last) GetPreferredRanks(MercenaryRole role)
+        {
+            switch (role)
+            {
+                case MercenaryRole.Tank:
+                case MercenaryRole.MeleeDealer:
+                    return (1, 2);
+                case MercenaryRole.SubDealer:
+                    return (2, 4);
+                case MercenaryRole.Healer:
+                    return (4, 4);
+                default:
+                    return (1, 4);
+            }
+        }
+
+        public static string Label(MercenaryRole role)
+        {
+            switch (role)
+            {
+                case MercenaryRole.Tank: return "탱커";
+                case MercenaryRole.MeleeDealer: return "근접딜러";
+                case MercenaryRole.SubDealer: return "서브딜러";
+                case MercenaryRole.Healer: return "힐러";
+                default: return "분류 없음";
+            }
+        }
+
+        public static string Label(AdventurerCondition condition)
+        {
+            switch (condition)
+            {
+                case AdventurerCondition.Injured: return "부상";
+                case AdventurerCondition.Dead: return "사망";
+                default: return "정상";
+            }
+        }
+    }
+}

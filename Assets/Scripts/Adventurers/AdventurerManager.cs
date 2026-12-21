@@ -1,32 +1,32 @@
 using System;
 using System.Collections.Generic;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using UnityEngine;
 
 namespace NotMyCompanion.Adventurers
 {
-    /// <summary>보유 용병 목록을 관리한다.</summary>
+    /// <summary>
+    /// 씬에서 보유 용병 목록을 다루는 창구. 실제 목록은 GameSession의 게임 상태에 있어서
+    /// 씬이 바뀌어도 유지된다.
+    /// </summary>
     public class AdventurerManager : MonoBehaviour
     {
-        private readonly List<AdventurerData> _adventurers = new List<AdventurerData>();
+        public IReadOnlyList<AdventurerData> Adventurers => GameSession.State.adventurers;
 
-        public IReadOnlyList<AdventurerData> Adventurers => _adventurers;
-
+        /// <summary>게임 상태가 바뀔 때 (용병 추가·편성·골드 등).</summary>
         public event Action Changed;
+
+        private void OnEnable() => GameSession.Changed += RaiseChanged;
+
+        private void OnDisable() => GameSession.Changed -= RaiseChanged;
 
         public void Add(AdventurerData adventurer)
         {
-            if (adventurer == null) throw new ArgumentNullException(nameof(adventurer));
-            _adventurers.Add(adventurer);
-            Changed?.Invoke();
+            GameSession.State.AddAdventurer(adventurer);
+            GameSession.NotifyChanged();
         }
 
-        public void ReplaceAll(IEnumerable<AdventurerData> adventurers)
-        {
-            _adventurers.Clear();
-            if (adventurers != null)
-                _adventurers.AddRange(adventurers);
-            Changed?.Invoke();
-        }
+        private void RaiseChanged() => Changed?.Invoke();
     }
 }
