@@ -10,8 +10,8 @@ namespace NotMyCompanion.Recruitment
     /// <summary>
     /// 지원자를 만든다 (기획서 2.2).
     /// 첫 모집은 고정 5명(사람 4명 + 도플갱어 엘리스)이다.
-    /// 이후에는 기본 용병 20종 중 하나를 골라 직업·생김새를 그대로 쓰고, 이름·소속·출신지만 무작위로 정한다.
-    /// 같은 기본 용병이 여러 번 나올 수 있다 (이름이 다른 같은 직업·생김새의 용병).
+    /// 이후에는 기본 용병 30종 중 하나를 골라 직업·생김새를 그대로 쓰고, 이름·소속·출신지만 무작위로 정한다.
+    /// 보유 용병·대기 지원자와 같은 얼굴의 기본 용병은 고르지 않는다 (같은 사람처럼 보여서).
     /// 도플갱어에게는 판별 규칙(기획서 3.3)에 맞는 불일치를 하나만 무작위로 넣는다.
     /// </summary>
     [NoAutoStaticsCleanup]
@@ -30,58 +30,69 @@ namespace NotMyCompanion.Recruitment
             }
         }
 
-        /// <summary>기본 용병 20종 (임시 데이터). 직업마다 2~3종.</summary>
+        /// <summary>기본 용병 30종 (임시 데이터). 직업마다 3~4종. 얼굴(LookKey)은 모두 다르다.</summary>
         private static readonly Template[] Templates =
         {
             // 탱커
-            new Template("방패병", HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Large, DistinctMark.CrookedNose),
-            new Template("방패병", HairStyle.Bearded, HairColor.Blonde, EyeColor.Blue, BodyBuild.Large, DistinctMark.NeckScar),
-            new Template("창병", HairStyle.Short, HairColor.Brown, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.LeftCheekScar),
-            new Template("창병", HairStyle.Tied, HairColor.Black, EyeColor.Green, BodyBuild.Average, DistinctMark.None),
-            new Template("창병", HairStyle.Short, HairColor.Silver, EyeColor.Blue, BodyBuild.Sturdy, DistinctMark.EyePatch),
+            new Template("Shieldbearer", HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Large, DistinctMark.CrookedNose),
+            new Template("Shieldbearer", HairStyle.Bearded, HairColor.Blonde, EyeColor.Blue, BodyBuild.Large, DistinctMark.NeckScar),
+            new Template("Spearman", HairStyle.Short, HairColor.Brown, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.LeftCheekScar),
+            new Template("Spearman", HairStyle.Tied, HairColor.Black, EyeColor.Green, BodyBuild.Average, DistinctMark.None),
+            new Template("Spearman", HairStyle.Short, HairColor.Silver, EyeColor.Blue, BodyBuild.Sturdy, DistinctMark.EyePatch),
             // 근접딜러
-            new Template("검사", HairStyle.Long, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.Earring),
-            new Template("검사", HairStyle.Bob, HairColor.Blonde, EyeColor.Gray, BodyBuild.Slim, DistinctMark.LeftCheekScar),
-            new Template("검사", HairStyle.Short, HairColor.Red, EyeColor.Green, BodyBuild.Sturdy, DistinctMark.FaceTattoo),
-            new Template("도끼병", HairStyle.Bearded, HairColor.Red, EyeColor.Blue, BodyBuild.Sturdy, DistinctMark.None),
-            new Template("도끼병", HairStyle.Shaved, HairColor.Brown, EyeColor.Gray, BodyBuild.Large, DistinctMark.FaceTattoo),
+            new Template("Swordsman", HairStyle.Long, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.Earring),
+            new Template("Swordsman", HairStyle.Bob, HairColor.Blonde, EyeColor.Gray, BodyBuild.Slim, DistinctMark.LeftCheekScar),
+            new Template("Swordsman", HairStyle.Short, HairColor.Red, EyeColor.Green, BodyBuild.Sturdy, DistinctMark.FaceTattoo),
+            new Template("Axeman", HairStyle.Bearded, HairColor.Red, EyeColor.Blue, BodyBuild.Sturdy, DistinctMark.None),
+            new Template("Axeman", HairStyle.Shaved, HairColor.Brown, EyeColor.Gray, BodyBuild.Large, DistinctMark.FaceTattoo),
             // 서브딜러
-            new Template("궁수", HairStyle.Long, HairColor.Blonde, EyeColor.Green, BodyBuild.Slim, DistinctMark.FaceTattoo),
-            new Template("궁수", HairStyle.Braided, HairColor.Black, EyeColor.Brown, BodyBuild.Slim, DistinctMark.Freckles),
-            new Template("석궁병", HairStyle.Braided, HairColor.Brown, EyeColor.Green, BodyBuild.Average, DistinctMark.EyePatch),
-            new Template("석궁병", HairStyle.Short, HairColor.Black, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.Earring),
-            new Template("척후병", HairStyle.Tied, HairColor.Silver, EyeColor.Gray, BodyBuild.Slim, DistinctMark.NeckScar),
-            new Template("척후병", HairStyle.Bob, HairColor.Brown, EyeColor.Blue, BodyBuild.Slim, DistinctMark.CrookedNose),
+            new Template("Archer", HairStyle.Long, HairColor.Blonde, EyeColor.Green, BodyBuild.Slim, DistinctMark.FaceTattoo),
+            new Template("Archer", HairStyle.Braided, HairColor.Black, EyeColor.Brown, BodyBuild.Slim, DistinctMark.Freckles),
+            new Template("Crossbowman", HairStyle.Braided, HairColor.Brown, EyeColor.Green, BodyBuild.Average, DistinctMark.EyePatch),
+            new Template("Crossbowman", HairStyle.Short, HairColor.Black, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.Earring),
+            new Template("Scout", HairStyle.Tied, HairColor.Silver, EyeColor.Gray, BodyBuild.Slim, DistinctMark.NeckScar),
+            new Template("Scout", HairStyle.Bob, HairColor.Brown, EyeColor.Blue, BodyBuild.Slim, DistinctMark.CrookedNose),
             // 힐러
-            new Template("약초사", HairStyle.Bob, HairColor.Red, EyeColor.Blue, BodyBuild.Average, DistinctMark.Freckles),
-            new Template("약초사", HairStyle.Long, HairColor.Silver, EyeColor.Green, BodyBuild.Slim, DistinctMark.None),
-            new Template("수도사", HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.NeckScar),
-            new Template("수도사", HairStyle.Long, HairColor.Brown, EyeColor.Gray, BodyBuild.Large, DistinctMark.Earring),
+            new Template("Herbalist", HairStyle.Bob, HairColor.Red, EyeColor.Blue, BodyBuild.Average, DistinctMark.Freckles),
+            new Template("Herbalist", HairStyle.Long, HairColor.Silver, EyeColor.Green, BodyBuild.Slim, DistinctMark.None),
+            new Template("Monk", HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.NeckScar),
+            new Template("Monk", HairStyle.Long, HairColor.Brown, EyeColor.Gray, BodyBuild.Large, DistinctMark.Earring),
+            // 추가 10종: 보유 20명 + 대기 8명이 모두 다른 얼굴일 수 있도록 30종으로 늘린다.
+            new Template("Shieldbearer", HairStyle.Bearded, HairColor.Black, EyeColor.Gray, BodyBuild.Large, DistinctMark.Freckles),
+            new Template("Shieldbearer", HairStyle.Short, HairColor.Blonde, EyeColor.Brown, BodyBuild.Sturdy, DistinctMark.EyePatch),
+            new Template("Swordsman", HairStyle.Tied, HairColor.Brown, EyeColor.Blue, BodyBuild.Slim, DistinctMark.NeckScar),
+            new Template("Axeman", HairStyle.Braided, HairColor.Red, EyeColor.Gray, BodyBuild.Large, DistinctMark.CrookedNose),
+            new Template("Archer", HairStyle.Short, HairColor.Brown, EyeColor.Green, BodyBuild.Slim, DistinctMark.Earring),
+            new Template("Crossbowman", HairStyle.Bob, HairColor.Black, EyeColor.Green, BodyBuild.Average, DistinctMark.FaceTattoo),
+            new Template("Scout", HairStyle.Long, HairColor.Red, EyeColor.Gray, BodyBuild.Slim, DistinctMark.LeftCheekScar),
+            new Template("Herbalist", HairStyle.Braided, HairColor.Blonde, EyeColor.Blue, BodyBuild.Slim, DistinctMark.None),
+            new Template("Herbalist", HairStyle.Tied, HairColor.Red, EyeColor.Brown, BodyBuild.Average, DistinctMark.Earring),
+            new Template("Monk", HairStyle.Bearded, HairColor.Silver, EyeColor.Gray, BodyBuild.Average, DistinctMark.Freckles),
         };
 
         public static int TemplateCount => Templates.Length;
 
         /// <summary>보유 용병 20명 + 대기 지원자 8명이 모두 다른 이름을 쓸 수 있을 만큼.</summary>
-        private static readonly string[] Names =
+        internal static readonly string[] Names =
         {
-            "브란", "엘리스", "도렌", "카엘", "리네", "미라", "세이라", "오스릭",
-            "하겐", "루시엔", "베른", "이사", "토르빈", "네리", "가렛", "실바",
-            "로웬", "에다", "말콤", "피아", "케인", "유르", "아스트리드", "델",
-            "브리아", "코넬", "마르타", "울릭", "제나", "할버드", "알릭", "테사",
-            "고드윈", "레나", "바르크", "이본", "펠릭스", "시그리드", "모건", "니아",
-            "에드릭", "카라", "롤란", "웬디", "그림", "오델", "타냐", "벡", "솔베이", "헤른",
+            "Bran", "Elise", "Doren", "Kael", "Rine", "Mira", "Seira", "Osric",
+            "Hagen", "Lucien", "Bern", "Isa", "Torvin", "Neri", "Garrett", "Silva",
+            "Rowen", "Edda", "Malcolm", "Pia", "Kane", "Yur", "Astrid", "Dell",
+            "Bria", "Cornel", "Marta", "Ulric", "Jenna", "Halvard", "Alric", "Tessa",
+            "Godwin", "Lena", "Barric", "Yvonne", "Felix", "Sigrid", "Morgan", "Nia",
+            "Edric", "Kara", "Roland", "Wendy", "Grim", "Odell", "Tanya", "Beck", "Solvei", "Hern",
         };
 
         public static int NameCount => Names.Length;
 
-        private static readonly string[] Affiliations =
+        internal static readonly string[] Affiliations =
         {
-            "잿빛 늑대단", "은화살 용병단", "철벽단", "순례자 동맹", "밤까마귀단", "붉은 방패단", "떠돌이 창기사단",
+            "Ashen Wolves", "Silver Arrow Company", "Ironwall Band", "Pilgrims' League", "Night Ravens", "Red Shields", "Wandering Lancers",
         };
 
-        private static readonly string[] Origins =
+        internal static readonly string[] Origins =
         {
-            "북부 요새", "강변 마을", "광산 도시", "남부 수도원", "국경 마을", "숲 마을", "항구 도시", "늪지 마을",
+            "Northern Fort", "Riverside Village", "Mining Town", "Southern Monastery", "Border Village", "Forest Village", "Port City", "Marsh Village",
         };
 
         private static readonly string[] Jobs = JobCatalog.Jobs.ToArray();
@@ -111,15 +122,15 @@ namespace NotMyCompanion.Recruitment
 
         public static List<ApplicantDefinition> CreateFirstBatch()
         {
-            var bran = Record("브란", "창병", "잿빛 늑대단", "북부 요새",
+            var bran = Record("Bran", "Spearman", "Ashen Wolves", "Northern Fort",
                 new AppearanceInfo(HairStyle.Short, HairColor.Brown, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.LeftCheekScar));
-            var elis = Record("엘리스", "궁수", "은화살 용병단", "강변 마을",
+            var elis = Record("Elise", "Archer", "Silver Arrow Company", "Riverside Village",
                 new AppearanceInfo(HairStyle.Long, HairColor.Blonde, EyeColor.Green, BodyBuild.Slim, DistinctMark.FaceTattoo));
-            var doren = Record("도렌", "방패병", "철벽단", "광산 도시",
+            var doren = Record("Doren", "Shieldbearer", "Ironwall Band", "Mining Town",
                 new AppearanceInfo(HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Large, DistinctMark.CrookedNose));
-            var kael = Record("카엘", "검사", "잿빛 늑대단", "국경 마을",
+            var kael = Record("Kael", "Swordsman", "Ashen Wolves", "Border Village",
                 new AppearanceInfo(HairStyle.Long, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.Earring));
-            var rine = Record("리네", "석궁병", "은화살 용병단", "항구 도시",
+            var rine = Record("Rine", "Crossbowman", "Silver Arrow Company", "Port City",
                 new AppearanceInfo(HairStyle.Braided, HairColor.Brown, EyeColor.Green, BodyBuild.Average, DistinctMark.EyePatch));
 
             // id의 번호는 M1 지원자 순번이다 (이전 저장 변환에 쓴다).
@@ -156,9 +167,11 @@ namespace NotMyCompanion.Recruitment
         /// <summary>
         /// 새 지원자 count명. 각자 도플갱어 확률을 따르되, 2명 이상이면 전원 도플갱어는 되지 않게 한다.
         /// usedNames에 있는 이름은 되도록 피하고, 만든 이름은 여기에 더한다.
+        /// usedLooks(AppearanceInfo.LookKey)에 있는 얼굴은 쓰지 않고, 만든 얼굴은 여기에 더한다.
         /// </summary>
-        public static List<ApplicantDefinition> CreateBatch(Random rng, int count, ISet<string> usedNames)
+        public static List<ApplicantDefinition> CreateBatch(Random rng, int count, ISet<string> usedNames, ISet<string> usedLooks = null)
         {
+            usedLooks ??= new HashSet<string>();
             var doppelgangers = new bool[count];
             for (var i = 0; i < count; i++)
                 doppelgangers[i] = rng.NextDouble() < GameRules.NewApplicantDoppelgangerChance;
@@ -167,35 +180,56 @@ namespace NotMyCompanion.Recruitment
 
             var batch = new List<ApplicantDefinition>();
             for (var i = 0; i < count; i++)
-                batch.Add(CreateRandom(rng, doppelgangers[i], usedNames));
+                batch.Add(CreateRandom(rng, doppelgangers[i], usedNames, usedLooks));
             return batch;
         }
 
-        public static ApplicantDefinition CreateRandom(Random rng, bool doppelganger, ISet<string> usedNames)
+        public static ApplicantDefinition CreateRandom(Random rng, bool doppelganger, ISet<string> usedNames, ISet<string> usedLooks = null)
         {
             var freeNames = Names.Where(n => !usedNames.Contains(n)).ToArray();
             var name = Pick(rng, freeNames.Length > 0 ? freeNames : Names);
             usedNames.Add(name);
 
-            var template = Pick(rng, Templates);
+            // 보유 용병·대기 지원자와 같은 얼굴은 같은 사람처럼 보이므로 고르지 않는다.
+            usedLooks ??= new HashSet<string>();
+            var freeTemplates = Templates.Where(t => !usedLooks.Contains(t.appearance.LookKey)).ToArray();
+            var template = Pick(rng, freeTemplates.Length > 0 ? freeTemplates : Templates);
             var record = Record(name, template.job, Pick(rng, Affiliations), Pick(rng, Origins), template.appearance.Clone());
             var id = "R_" + Guid.NewGuid().ToString("N").Substring(0, 8);
 
-            if (!doppelganger) return Human(id, record);
+            if (!doppelganger)
+            {
+                usedLooks.Add(template.appearance.LookKey);
+                return Human(id, record);
+            }
 
             // 바꾼 값이 원래 문구와 같아지는 경우(예: 삭발의 머리색)를 피하려고 규칙으로 확인하며 다시 만든다.
-            for (var attempt = 0; attempt < 20; attempt++)
+            for (var attempt = 0; attempt < 60; attempt++)
             {
                 var flaw = (Flaw)rng.Next(Enum.GetValues(typeof(Flaw)).Length);
                 // 실패한 시도에서 고른 이름이 쓰인 이름으로 남지 않도록 사본에 기록하고, 성공했을 때만 반영한다.
                 var attemptNames = new HashSet<string>(usedNames);
                 var applicant = Doppelganger(id, record, a => ApplyFlaw(rng, a, flaw, attemptNames));
                 if (!JudgmentRule.IsConsistent(applicant, out _)) continue;
+                // 생김새를 바꾼 도플갱어도 다른 사람과 같은 얼굴이 되면 안 된다.
+                if (usedLooks.Contains(applicant.visibleAppearance.LookKey)) continue;
                 usedNames.UnionWith(attemptNames);
+                usedLooks.Add(template.appearance.LookKey);
+                usedLooks.Add(applicant.visibleAppearance.LookKey);
                 return applicant;
             }
 
             throw new InvalidOperationException("판별 규칙에 맞는 도플갱어를 만들지 못했습니다.");
+        }
+
+        /// <summary>
+        /// usedLooks와 겹치지 않는 기본 용병의 생김새. 같은 직업을 먼저 찾고, 없으면 다른 직업에서 찾는다. 모두 겹치면 null.
+        /// </summary>
+        public static AppearanceInfo FreeAppearance(string job, ISet<string> usedLooks)
+        {
+            var free = Templates.Where(t => !usedLooks.Contains(t.appearance.LookKey)).ToArray();
+            var pick = free.FirstOrDefault(t => t.job == job).appearance ?? free.FirstOrDefault().appearance;
+            return pick?.Clone();
         }
 
         private static void ApplyFlaw(Random rng, ApplicantDefinition applicant, Flaw flaw, ISet<string> usedNames)
@@ -291,7 +325,7 @@ namespace NotMyCompanion.Recruitment
         {
             var applicant = Human(id, mimicked);
             applicant.trueIdentity = TrueIdentity.Doppelganger;
-            applicant.actualIdentity = new IdentityInfo("알 수 없음", "도플갱어", "없음", "알 수 없음");
+            applicant.actualIdentity = new IdentityInfo("Unknown", "Doppelganger", "None", "Unknown");
             flaw(applicant);
             return applicant;
         }

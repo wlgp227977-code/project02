@@ -46,8 +46,8 @@ namespace NotMyCompanion.UI
         public void Show(ExpeditionReport report, List<AdventurerData> culprits, Func<List<AdventurerData>> onDispose)
         {
             _onDispose = onDispose;
-            titleText.text = report == null ? "처리하지 않은 범인" : report.HadRaid ? "탐험 결과 — 캠프 습격!" : "탐험 결과";
-            bodyText.text = report == null ? "캠프를 습격한 범인이 아직 남아 있다." : Describe(report);
+            titleText.text = report == null ? "Culprits Not Dealt With" : report.HadRaid ? "Expedition Report — Camp Raided!" : "Expedition Report";
+            bodyText.text = report == null ? "The culprits who raided the camp are still here." : Describe(report);
 
             ShowCulprits(culprits);
             var hasCulprits = culprits.Count > 0;
@@ -62,8 +62,8 @@ namespace NotMyCompanion.UI
         {
             var disposed = _onDispose?.Invoke() ?? new List<AdventurerData>();
             culpritText.text = disposed.Count > 0
-                ? $"범인 {Names(disposed)}을(를) 처리했다."
-                : "처리할 범인이 없다.";
+                ? $"You dealt with {Names(disposed)}."
+                : "There are no culprits to deal with.";
             foreach (var face in _faces) face.SetActive(false);
             disposeButton.gameObject.SetActive(false);
             confirmButton.gameObject.SetActive(true);
@@ -84,7 +84,7 @@ namespace NotMyCompanion.UI
             culpritText.gameObject.SetActive(culprits.Count > 0);
             if (culprits.Count == 0) return;
 
-            culpritText.text = $"범인은 <color=#EE7361>{Names(culprits)}</color>였다. 정체는 도플갱어!";
+            culpritText.text = $"The {(culprits.Count == 1 ? "culprit was" : "culprits were")} <color=#EE7361>{Names(culprits)}</color>. {(culprits.Count == 1 ? "A doppelganger" : "Doppelgangers")}!";
             for (var i = 0; i < culprits.Count; i++)
             {
                 var face = FaceThumbnail.Create(culpritArea, FaceSize, culprits[i].appearance);
@@ -109,34 +109,34 @@ namespace NotMyCompanion.UI
 
             if (report.HadRaid)
             {
-                sb.AppendLine($"탐험하는 동안 캠프에 남은 도플갱어 {report.raiders.Count}명이 캠프를 습격했다.");
+                sb.AppendLine(report.raiders.Count == 1 ? "While the party was away, a doppelganger left in camp raided it." : $"While the party was away, {report.raiders.Count} doppelgangers left in camp raided it.");
                 if (report.victim == null)
-                    sb.AppendLine("· 캠프에 다른 용병이 없어 다친 사람은 없다.");
+                    sb.AppendLine("· No one else was in camp, so no one was hurt.");
                 else if (report.victimOutcome == AdventurerCondition.Dead)
-                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name}이(가) 죽었다.</color>");
+                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name} was killed.</color>");
                 else
-                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name}이(가) 다쳤다.</color>");
+                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name} was injured.</color>");
                 var beforeRaid = gold;
                 gold -= report.goldLost;
-                sb.AppendLine($"· 골드 <color=#EE7361>-{report.goldLost:N0}</color>");
+                sb.AppendLine($"· Gold <color=#EE7361>-{report.goldLost:N0}</color>");
                 sb.AppendLine(GoldTotal(beforeRaid, gold));
                 sb.AppendLine();
             }
 
             var beforeReward = gold;
             gold += report.goldEarned;
-            sb.AppendLine($"파티가 탐험을 마치고 돌아왔다. 골드 <color=#E8C060>+{report.goldEarned:N0}</color>");
+            sb.AppendLine($"The party returned from the expedition. Gold <color=#E8C060>+{report.goldEarned:N0}</color>");
             sb.AppendLine(GoldTotal(beforeReward, gold));
             sb.AppendLine();
 
             sb.Append(report.applicantsAdded > 0
-                ? $"새 지원자 {report.applicantsAdded}명이 모집 천막에 왔다."
-                : "대기 지원자가 가득 차 새 지원자는 오지 않았다.");
+                ? (report.applicantsAdded == 1 ? "A new applicant arrived at the recruitment tent." : $"{report.applicantsAdded} new applicants arrived at the recruitment tent.")
+                : "The waiting line is full, so no new applicants came.");
             return sb.ToString();
         }
 
         private static string GoldTotal(int before, int after)
-            => $"<size=85%><color=#B8AC98>   보유 골드 {before:N0} →</color> <b>{after:N0}</b></size>";
+            => $"<size=85%><color=#B8AC98>   Gold {before:N0} →</color> <b>{after:N0}</b></size>";
 
         private static string Names(IEnumerable<AdventurerData> adventurers)
             => string.Join(", ", adventurers.Select(a => a.displayIdentity.name));

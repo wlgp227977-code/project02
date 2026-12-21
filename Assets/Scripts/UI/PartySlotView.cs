@@ -45,7 +45,7 @@ namespace NotMyCompanion.UI
         public void Show(AdventurerData adventurer, bool selected)
         {
             _selected = selected;
-            rankText.text = $"{rank}열";
+            rankText.text = $"Rank {rank}";
 
             var id = adventurer?.id;
             if (id != _shownId)
@@ -74,7 +74,7 @@ namespace NotMyCompanion.UI
                 var (first, last) = JobCatalog.GetPreferredRanks(role);
                 nameText.text = adventurer.displayIdentity.name;
                 roleText.text = adventurer.condition == AdventurerCondition.Injured
-                    ? $"{JobCatalog.Label(role)} · <color=#EE7361>부상</color>"
+                    ? $"{JobCatalog.Label(role)} · <color=#EE7361>Injured</color>"
                     : JobCatalog.Label(role);
                 warningText.gameObject.SetActive(rank < first || rank > last);
             }

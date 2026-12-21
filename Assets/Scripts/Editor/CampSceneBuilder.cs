@@ -91,11 +91,11 @@ namespace NotMyCompanion.EditorTools
             // 좌표는 화면 아래 가운데 기준. 오른쪽 용병 목록(폭 430)을 피해 x는 520보다 왼쪽에 둔다.
             var buildings = B.AnchorPoint("Buildings", root, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
-            Building(buildings, "Building_Infirmary", "치료소", new Vector2(-420, 480), new Vector2(230, 260), 2);
-            Building(buildings, "Building_Dungeon", "던전 입구", new Vector2(-130, 500), new Vector2(280, 360), 3);
-            Building(buildings, "Building_Empty1", "미정", new Vector2(170, 460), new Vector2(210, 280), 2);
-            Building(buildings, "Building_Empty2", "미정", new Vector2(390, 430), new Vector2(190, 240), 1);
-            Building(buildings, "Building_Empty3", "미정", new Vector2(-830, 600), new Vector2(160, 210), 1);
+            Building(buildings, "Building_Infirmary", "Infirmary", new Vector2(-420, 480), new Vector2(230, 260), 2);
+            Building(buildings, "Building_Dungeon", "Dungeon", new Vector2(-130, 500), new Vector2(280, 360), 3);
+            Building(buildings, "Building_Empty1", "TBD", new Vector2(170, 460), new Vector2(210, 280), 2);
+            Building(buildings, "Building_Empty2", "TBD", new Vector2(390, 430), new Vector2(190, 240), 1);
+            Building(buildings, "Building_Empty3", "TBD", new Vector2(-830, 600), new Vector2(160, 210), 1);
 
             // 모닥불
             B.Circle("FireGlow", buildings, new Vector2(-300, 210), new Vector2(520, 300), new Color(1f, 0.55f, 0.22f, 0.10f));
@@ -110,7 +110,7 @@ namespace NotMyCompanion.EditorTools
             var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
             var plate = B.Box("CampPlate", topLeft, new Vector2(230, -56), new Vector2(400, 76), PlateColor);
             var title = B.Text("Title", plate.rectTransform, 38, B.LightText, TextAlignmentOptions.Center);
-            title.text = "캠프";
+            title.text = "Camp";
             title.fontStyle = FontStyles.Bold;
 
             // --- 오른쪽 보유 용병 목록 ---
@@ -160,14 +160,14 @@ namespace NotMyCompanion.EditorTools
             scroll.scrollSensitivity = 30f;
 
             var empty = B.Text("EmptyText", viewport, 26, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top, 20f);
-            empty.text = "아직 고용한 용병이 없다.\n모집 천막에서 지원자를 심사하자.";
+            empty.text = "No mercenaries hired yet.\nInspect applicants at the recruitment tent.";
 
             // 파티 용병을 목록으로 끌어 놓으면 파티에서 빠진다.
             var rosterDrop = roster.gameObject.AddComponent<CampDropTarget>();
             rosterDrop.Rank = CampDropTarget.Roster;
             var dropHighlight = B.Stretch("DropHighlight", roster, new Color(0.85f, 0.66f, 0.25f, 0.16f));
             var dropLabel = B.Text("Label", dropHighlight.rectTransform, 28, B.LightText, TextAlignmentOptions.Bottom, 0f, 24f);
-            dropLabel.text = "여기에 놓으면 파티에서 뺌";
+            dropLabel.text = "Drop here to remove from the party";
 
             // --- 용병 상세 ---
             var detail = B.Box("DetailPanel", buildings, new Vector2(-220, 600), new Vector2(820, 470), B.PanelColor);
@@ -195,7 +195,7 @@ namespace NotMyCompanion.EditorTools
             detailInfo.rectTransform.offsetMax = new Vector2(-30f, -100f);
             detailInfo.lineSpacing = 18f;
             var close = B.Button("CloseButton", detail.rectTransform, new Vector2(370, 195), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
-            var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(300, -190), new Vector2(190, 60), B.RejectColor, "해고", B.LightText, 28);
+            var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(300, -190), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
 
             // --- 아래쪽 바: 골드 · 파티 4칸 · 탐험 · 모집 ---
             var bar = B.NewRect("BottomBar", root);
@@ -226,9 +226,9 @@ namespace NotMyCompanion.EditorTools
             for (var rank = 1; rank <= 4; rank++)
                 slots[rank - 1] = PartySlot(barLeft, rank, new Vector2(420 + (4 - rank) * (SlotWidth + 10), 0));
 
-            var expedition = B.Button("ExpeditionButton", barCenter, new Vector2(250, 0), new Vector2(380, 80), ExpeditionColor, "탐험 다녀오기", B.LightText, 36);
+            var expedition = B.Button("ExpeditionButton", barCenter, new Vector2(250, 0), new Vector2(380, 80), ExpeditionColor, "Go on Expedition", B.LightText, 36);
             expedition.label.fontStyle = FontStyles.Bold;
-            var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "모집 천막", B.LightText, 32);
+            var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "Recruitment Tent", B.LightText, 32);
 
             // --- 탐험 결과 (맨 위에 그린다) ---
             var expeditionResult = ExpeditionResultUi(root);
@@ -324,9 +324,9 @@ namespace NotMyCompanion.EditorTools
             faces.offsetMin = new Vector2(0f, -180f);
             faces.offsetMax = new Vector2(0f, -60f);
 
-            var dispose = B.Button("DisposeButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.RejectColor, "처리한다", B.LightText, 36);
+            var dispose = B.Button("DisposeButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.RejectColor, "Deal With Them", B.LightText, 36);
             dispose.label.fontStyle = FontStyles.Bold;
-            var confirm = B.Button("ConfirmButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.ButtonColor, "확인", B.LightText, 36);
+            var confirm = B.Button("ConfirmButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.ButtonColor, "OK", B.LightText, 36);
 
             var view = panel.gameObject.AddComponent<ExpeditionResultView>();
             B.SetRefs(view, ("titleText", title), ("bodyText", body), ("culpritArea", faces), ("culpritText", culpritText),
@@ -353,7 +353,7 @@ namespace NotMyCompanion.EditorTools
             var rankText = TopText("Rank", rt, 4, 28, 24, B.LightText, TextAlignmentOptions.TopLeft);
             rankText.fontStyle = FontStyles.Bold;
             var warning = TopText("Warning", rt, 6, 26, 20, new Color(0.93f, 0.45f, 0.38f), TextAlignmentOptions.TopRight);
-            warning.text = "범위 밖";
+            warning.text = "Out of range";
 
             var face = B.NewRect("FaceArea", rt);
             face.anchorMin = face.anchorMax = new Vector2(0.5f, 1f);
@@ -365,7 +365,7 @@ namespace NotMyCompanion.EditorTools
             name.fontStyle = FontStyles.Bold;
             var role = TopText("Role", rt, 148, 24, 20, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top);
             var empty = B.Text("Empty", rt, 22, new Color(0.55f, 0.50f, 0.44f), TextAlignmentOptions.Center);
-            empty.text = "비어 있음";
+            empty.text = "Empty";
 
             var view = background.gameObject.AddComponent<PartySlotView>();
             var so = new SerializedObject(view);
@@ -379,7 +379,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("warningText").objectReferenceValue = warning;
             so.FindProperty("emptyText").objectReferenceValue = empty;
             so.ApplyModifiedPropertiesWithoutUndo();
-            rankText.text = $"{rank}열";
+            rankText.text = $"Rank {rank}";
             return view;
         }
 
@@ -417,7 +417,7 @@ namespace NotMyCompanion.EditorTools
             colors.highlightedColor = new Color(1.25f, 1.2f, 1.1f);
             button.colors = colors;
 
-            Nameplate(group, "모집 천막", new Vector2(0, -145));
+            Nameplate(group, "Recruitment Tent", new Vector2(0, -145));
             return button;
         }
 

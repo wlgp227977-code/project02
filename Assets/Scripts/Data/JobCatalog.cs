@@ -12,15 +12,15 @@ namespace NotMyCompanion.Data
     {
         private static readonly Dictionary<string, MercenaryRole> RoleByJob = new Dictionary<string, MercenaryRole>
         {
-            { "방패병", MercenaryRole.Tank },
-            { "창병", MercenaryRole.Tank },
-            { "검사", MercenaryRole.MeleeDealer },
-            { "도끼병", MercenaryRole.MeleeDealer },
-            { "궁수", MercenaryRole.SubDealer },
-            { "석궁병", MercenaryRole.SubDealer },
-            { "척후병", MercenaryRole.SubDealer },
-            { "약초사", MercenaryRole.Healer },
-            { "수도사", MercenaryRole.Healer },
+            { "Shieldbearer", MercenaryRole.Tank },
+            { "Spearman", MercenaryRole.Tank },
+            { "Swordsman", MercenaryRole.MeleeDealer },
+            { "Axeman", MercenaryRole.MeleeDealer },
+            { "Archer", MercenaryRole.SubDealer },
+            { "Crossbowman", MercenaryRole.SubDealer },
+            { "Scout", MercenaryRole.SubDealer },
+            { "Herbalist", MercenaryRole.Healer },
+            { "Monk", MercenaryRole.Healer },
         };
 
         public static IEnumerable<string> Jobs => RoleByJob.Keys;
@@ -64,11 +64,11 @@ namespace NotMyCompanion.Data
         {
             switch (role)
             {
-                case MercenaryRole.Tank: return "탱커";
-                case MercenaryRole.MeleeDealer: return "근접딜러";
-                case MercenaryRole.SubDealer: return "서브딜러";
-                case MercenaryRole.Healer: return "힐러";
-                default: return "분류 없음";
+                case MercenaryRole.Tank: return "Tank";
+                case MercenaryRole.MeleeDealer: return "Melee DPS";
+                case MercenaryRole.SubDealer: return "Support DPS";
+                case MercenaryRole.Healer: return "Healer";
+                default: return "No role";
             }
         }
 
@@ -76,9 +76,9 @@ namespace NotMyCompanion.Data
         {
             switch (condition)
             {
-                case AdventurerCondition.Injured: return "부상";
-                case AdventurerCondition.Dead: return "사망";
-                default: return "정상";
+                case AdventurerCondition.Injured: return "Injured";
+                case AdventurerCondition.Dead: return "Dead";
+                default: return "Healthy";
             }
         }
     }

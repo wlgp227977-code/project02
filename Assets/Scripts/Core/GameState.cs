@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 5;
 
         public int version = CurrentVersion;
         public int gold;
@@ -144,8 +144,20 @@ namespace NotMyCompanion.Core
                 adventurers.Select(a => a.displayIdentity?.name)
                     .Concat(waitingApplicants.Select(a => a.submittedDocuments?.name))
                     .Where(n => !string.IsNullOrEmpty(n)));
-            waitingApplicants.AddRange(ApplicantFactory.CreateBatch(rng, count, usedNames));
+            waitingApplicants.AddRange(ApplicantFactory.CreateBatch(rng, count, usedNames, UsedLooks()));
             return count;
+        }
+
+        /// <summary>보유 용병과 대기 지원자가 쓰고 있는 얼굴 (AppearanceInfo.LookKey).</summary>
+        private HashSet<string> UsedLooks()
+        {
+            var looks = new HashSet<string>(adventurers.Where(a => a?.appearance != null).Select(a => a.appearance.LookKey));
+            foreach (var applicant in waitingApplicants.Where(a => a != null))
+            {
+                if (applicant.visibleAppearance != null) looks.Add(applicant.visibleAppearance.LookKey);
+                if (applicant.rosterRecord?.appearance != null) looks.Add(applicant.rosterRecord.appearance.LookKey);
+            }
+            return looks;
         }
 
         // ------------------------------------------------------------------
@@ -171,7 +183,70 @@ namespace NotMyCompanion.Core
                 nextApplicantIndex = 0;
             }
 
+            if (savedVersion < 4)
+            {
+                // 버전 3까지는 이름·직업·소속·출신지가 한국어였다.
+                foreach (var adventurer in adventurers ?? new List<AdventurerData>())
+                    LegacyKoreanText.Translate(adventurer?.displayIdentity);
+                foreach (var applicant in waitingApplicants ?? new List<ApplicantDefinition>())
+                {
+                    if (applicant == null) continue;
+                    LegacyKoreanText.Translate(applicant.actualIdentity);
+                    LegacyKoreanText.Translate(applicant.submittedDocuments);
+                    LegacyKoreanText.Translate(applicant.idCard?.identity);
+                    LegacyKoreanText.Translate(applicant.rosterRecord?.identity);
+                }
+            }
+
+            if (savedVersion < 5)
+                RemoveDuplicateLooks();
+
             version = CurrentVersion;
+        }
+
+        /// <summary>
+        /// 버전 4까지는 같은 기본 용병이 여러 번 나와 같은 얼굴의 사람이 함께 있을 수 있었다.
+        /// 보유 용병은 앞사람을 남기고 뒷사람의 생김새를 겹치지 않는 기본 용병의 생김새로 바꾼다 (직업은 그대로).
+        /// 대기 지원자는 서류와 생김새를 함께 맞춰야 하므로, 겹치는 지원자를 같은 정체의 새 지원자로 바꾼다.
+        /// </summary>
+        private void RemoveDuplicateLooks()
+        {
+            // 바꿀 얼굴은 보유 용병 누구와도 겹치지 않게 고른다 (뒤에 있는 사람의 얼굴과도).
+            var roster = (adventurers ?? new List<AdventurerData>()).Where(a => a?.appearance != null).ToList();
+            var taken = new HashSet<string>(roster.Select(a => a.appearance.LookKey));
+            var looks = new HashSet<string>();
+            foreach (var adventurer in roster)
+            {
+                if (looks.Add(adventurer.appearance.LookKey)) continue;
+
+                var replacement = ApplicantFactory.FreeAppearance(adventurer.displayIdentity?.job, taken);
+                if (replacement == null) continue;
+                adventurer.appearance = replacement;
+                looks.Add(replacement.LookKey);
+                taken.Add(replacement.LookKey);
+            }
+
+            if (waitingApplicants == null) return;
+            var rng = new Random();
+            var usedNames = new HashSet<string>(
+                adventurers.Select(a => a?.displayIdentity?.name)
+                    .Concat(waitingApplicants.Select(a => a?.submittedDocuments?.name))
+                    .Where(n => !string.IsNullOrEmpty(n)));
+            for (var i = 0; i < waitingApplicants.Count; i++)
+            {
+                var applicant = waitingApplicants[i];
+                if (applicant?.visibleAppearance == null) continue;
+                var applicantLooks = new[] { applicant.visibleAppearance.LookKey, applicant.rosterRecord?.appearance?.LookKey }
+                    .Where(k => k != null).Distinct().ToArray();
+                if (!applicantLooks.Any(looks.Contains))
+                {
+                    looks.UnionWith(applicantLooks);
+                    continue;
+                }
+
+                waitingApplicants[i] = ApplicantFactory.CreateRandom(
+                    rng, applicant.trueIdentity == TrueIdentity.Doppelganger, usedNames, looks);
+            }
         }
 
         /// <summary>

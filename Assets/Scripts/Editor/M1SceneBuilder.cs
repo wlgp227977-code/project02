@@ -144,11 +144,11 @@ namespace NotMyCompanion.EditorTools
 
             var tableArea = AnchorPoint("TableItems", root, new Vector2(0.5f, 0f));
 
-            var rosterItem = TableButton("Item_Roster", tableArea, new Vector2(-700, 180), new Vector2(240, 180), BookColor, "용병단 명부", LightText, 0f);
-            var idItem = TableButton("Item_IdCard", tableArea, new Vector2(-300, 190), new Vector2(230, 150), CardColor, "신분증", InkColor, 3f);
-            var docItem = TableButton("Item_Documents", tableArea, new Vector2(-10, 175), new Vector2(210, 250), PaperColor, "제출 서류", InkColor, -4f);
-            var hire = TableButton("HireStamp", tableArea, new Vector2(520, 180), new Vector2(210, 150), HireColor, "고용", LightText, 0f);
-            var reject = TableButton("RejectStamp", tableArea, new Vector2(770, 180), new Vector2(210, 150), RejectColor, "거절", LightText, 0f);
+            var rosterItem = TableButton("Item_Roster", tableArea, new Vector2(-700, 180), new Vector2(240, 180), BookColor, "Company Roster", LightText, 0f);
+            var idItem = TableButton("Item_IdCard", tableArea, new Vector2(-300, 190), new Vector2(230, 150), CardColor, "ID Card", InkColor, 3f);
+            var docItem = TableButton("Item_Documents", tableArea, new Vector2(-10, 175), new Vector2(210, 250), PaperColor, "Application", InkColor, -4f);
+            var hire = TableButton("HireStamp", tableArea, new Vector2(520, 180), new Vector2(210, 150), HireColor, "HIRE", LightText, 0f);
+            var reject = TableButton("RejectStamp", tableArea, new Vector2(770, 180), new Vector2(210, 150), RejectColor, "REJECT", LightText, 0f);
 
             // --- 벽에 붙은 메모: 진행 상황, 보유 용병 ---
             var header = Text("Header", Box("HeaderNote", topLeft, new Vector2(210, -60), new Vector2(330, 80), PaperColor).rectTransform,
@@ -157,7 +157,7 @@ namespace NotMyCompanion.EditorTools
             var listNote = Box("AdventurerNote", topRight, new Vector2(-230, -270), new Vector2(380, 440), PaperColor);
             Circle("Pin", listNote.rectTransform, new Vector2(0, 205), new Vector2(26, 26), RejectColor);
             var adventurerList = Text("AdventurerList", listNote.rectTransform, 26, InkColor, TextAlignmentOptions.TopLeft, 26f);
-            var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "캠프로 돌아가기", LightText, 28);
+            var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "Back to Camp", LightText, 28);
 
             // --- 펼친 서류 창 ---
             var docLayer = NewRect("DocumentLayer", root);
@@ -181,14 +181,14 @@ namespace NotMyCompanion.EditorTools
             var resultBottom = AnchorPoint("BottomAnchor", resultPanel.rectTransform, new Vector2(0.5f, 0f));
             var resultBox = Box("Box", resultBottom, new Vector2(0, 190), new Vector2(1040, 300), PanelColor);
             var resultText = Text("ResultText", resultBox.rectTransform, 34, LightText, TextAlignmentOptions.Center, 30f, 110f);
-            var resultConfirm = Button("ConfirmButton", resultBox.rectTransform, new Vector2(0, -95), new Vector2(360, 80), ButtonColor, "다음 지원자", LightText, 34);
+            var resultConfirm = Button("ConfirmButton", resultBox.rectTransform, new Vector2(0, -95), new Vector2(360, 80), ButtonColor, "Next Applicant", LightText, 34);
             resultPanel.gameObject.SetActive(false);
 
             var finishedPanel = Stretch("FinishedPanel", root, DimColor);
             finishedPanel.raycastTarget = true;
             var finishedBox = Box("Box", finishedPanel.rectTransform, new Vector2(0, 40), new Vector2(980, 380), PanelColor);
             var finishedText = Text("FinishedText", finishedBox.rectTransform, 36, LightText, TextAlignmentOptions.Center, 40f, 120f);
-            var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(0, -120), new Vector2(380, 90), ButtonColor, "캠프로 돌아가기", LightText, 34);
+            var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(0, -120), new Vector2(380, 90), ButtonColor, "Back to Camp", LightText, 34);
             finishedPanel.gameObject.SetActive(false);
 
             var replacePopup = RosterReplacePopupUi(root);
@@ -283,8 +283,8 @@ namespace NotMyCompanion.EditorTools
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 30f;
 
-            var confirm = Button("ConfirmButton", box.rectTransform, new Vector2(-210, -380), new Vector2(380, 90), RejectColor, "내보내고 고용", LightText, 34);
-            var cancel = Button("CancelButton", box.rectTransform, new Vector2(210, -380), new Vector2(380, 90), ButtonColor, "취소", LightText, 34);
+            var confirm = Button("ConfirmButton", box.rectTransform, new Vector2(-210, -380), new Vector2(380, 90), RejectColor, "Let Go and Hire", LightText, 34);
+            var cancel = Button("CancelButton", box.rectTransform, new Vector2(210, -380), new Vector2(380, 90), ButtonColor, "Cancel", LightText, 34);
 
             var popup = panel.gameObject.AddComponent<RosterReplacePopup>();
             SetRefs(popup, ("titleText", title), ("listContent", content), ("confirmButton", confirm.button), ("cancelButton", cancel.button));
