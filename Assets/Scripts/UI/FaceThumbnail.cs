@@ -12,13 +12,17 @@ namespace NotMyCompanion.UI
         // 초상화(520x640)에서 얼굴 중심 높이
         private const float FaceCenterY = 450f;
 
-        /// <summary>맨얼굴 섬네일 (면접, 정체 공개).</summary>
+        /// <summary>맨얼굴 섬네일.</summary>
         public static RectTransform Create(Transform parent, float size, AppearanceInfo appearance)
             => Create(parent, size, view => view.Show(appearance));
 
         /// <summary>직업별 무장 섬네일 (캠프의 보유 용병).</summary>
         public static RectTransform CreateArmored(Transform parent, float size, string job)
             => Create(parent, size, view => view.ShowArmored(job));
+
+        /// <summary>정체를 드러낸 도플갱어의 괴물 얼굴 섬네일 (습격 범인 공개).</summary>
+        public static RectTransform CreateMonster(Transform parent, float size)
+            => Create(parent, size, view => view.ShowMonster());
 
         private static RectTransform Create(Transform parent, float size, System.Action<PortraitView> draw)
         {
