@@ -300,14 +300,12 @@ namespace NotMyCompanion.EditorTools
             finishedPanel.raycastTarget = true;
             var finishedBox = Box("Box", finishedPanel.rectTransform, new Vector2(0, 40), new Vector2(980, 380), PanelColor);
             var finishedText = Text("FinishedText", finishedBox.rectTransform, 36, LightText, TextAlignmentOptions.Center, 40f, 120f);
-            var restart = Button("RestartButton", finishedBox.rectTransform, new Vector2(-210, -120), new Vector2(380, 90), ButtonColor, "처음부터 다시", LightText, 34);
-            var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(210, -120), new Vector2(380, 90), ButtonColor, "캠프로 돌아가기", LightText, 34);
+            var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(0, -120), new Vector2(380, 90), ButtonColor, "캠프로 돌아가기", LightText, 34);
             finishedPanel.gameObject.SetActive(false);
 
             // --- View 연결 ---
             var view = canvasGo.AddComponent<RecruitmentView>();
             var so = new SerializedObject(view);
-            so.FindProperty("gameManager").objectReferenceValue = gameManager;
             so.FindProperty("recruitmentManager").objectReferenceValue = recruitmentManager;
             so.FindProperty("adventurerManager").objectReferenceValue = adventurerManager;
             so.FindProperty("headerText").objectReferenceValue = header;
@@ -322,7 +320,6 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("resultConfirmLabel").objectReferenceValue = resultConfirm.label;
             so.FindProperty("finishedPanel").objectReferenceValue = finishedPanel.gameObject;
             so.FindProperty("finishedText").objectReferenceValue = finishedText;
-            so.FindProperty("restartButton").objectReferenceValue = restart.button;
             so.FindProperty("finishedCampButton").objectReferenceValue = finishedCamp.button;
             so.FindProperty("campButton").objectReferenceValue = campButton.button;
             so.FindProperty("adventurerListText").objectReferenceValue = adventurerList;

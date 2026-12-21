@@ -47,6 +47,19 @@ namespace NotMyCompanion.Data
             }
         }
 
+        /// <summary>
+        /// 적합한 열을 4칸 표시로 나타낸다. 오른쪽 칸이 1열(최전방)이고 ●가 적합한 열이다.
+        /// 예: 1~2열 적합 → "○○●●"
+        /// </summary>
+        public static string RankPattern(MercenaryRole role)
+        {
+            var (first, last) = GetPreferredRanks(role);
+            var chars = new char[4];
+            for (var rank = 4; rank >= 1; rank--)
+                chars[4 - rank] = rank >= first && rank <= last ? '●' : '○';
+            return new string(chars);
+        }
+
         public static string Label(MercenaryRole role)
         {
             switch (role)
