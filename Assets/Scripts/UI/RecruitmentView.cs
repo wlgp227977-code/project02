@@ -53,6 +53,10 @@ namespace NotMyCompanion.UI
         [SerializeField] private GameObject finishedPanel;
         [SerializeField] private TMP_Text finishedText;
         [SerializeField] private Button restartButton;
+        [SerializeField] private Button finishedCampButton;
+
+        [Header("Navigation")]
+        [SerializeField] private Button campButton;
 
         [Header("Roster")]
         [SerializeField] private TMP_Text adventurerListText;
@@ -84,6 +88,9 @@ namespace NotMyCompanion.UI
             rejectButton.onClick.AddListener(recruitmentManager.Reject);
             resultConfirmButton.onClick.AddListener(OnResultConfirm);
             restartButton.onClick.AddListener(gameManager.RestartFromBeginning);
+            // 심사 중인 지원자는 결정 전이라 저장되지 않으므로, 돌아왔다 다시 오면 같은 지원자부터 이어진다.
+            campButton.onClick.AddListener(SceneFlow.GoToCamp);
+            finishedCampButton.onClick.AddListener(SceneFlow.GoToCamp);
         }
 
         private void OnEnable()
@@ -304,6 +311,7 @@ namespace NotMyCompanion.UI
             _busy = busy;
             hireButton.interactable = !busy;
             rejectButton.interactable = !busy;
+            campButton.interactable = !busy;
             foreach (var item in tableItems)
                 item.button.interactable = !busy;
         }

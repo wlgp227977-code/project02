@@ -35,17 +35,17 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color FlapColor = new Color(0.36f, 0.21f, 0.17f);
         private static readonly Color TableColor = new Color(0.45f, 0.29f, 0.17f);
         private static readonly Color TableEdgeColor = new Color(0.33f, 0.20f, 0.11f);
-        private static readonly Color PaperColor = new Color(0.93f, 0.89f, 0.79f);
+        internal static readonly Color PaperColor = new Color(0.93f, 0.89f, 0.79f);
         private static readonly Color CardColor = new Color(0.82f, 0.75f, 0.60f);
         private static readonly Color BookColor = new Color(0.42f, 0.12f, 0.12f);
-        private static readonly Color InkColor = new Color(0.16f, 0.11f, 0.08f);
-        private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
+        internal static readonly Color InkColor = new Color(0.16f, 0.11f, 0.08f);
+        internal static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
         private static readonly Color TitleBarColor = new Color(0.36f, 0.25f, 0.17f);
         private static readonly Color HireColor = new Color(0.27f, 0.42f, 0.27f);
-        private static readonly Color RejectColor = new Color(0.55f, 0.18f, 0.16f);
-        private static readonly Color ButtonColor = new Color(0.40f, 0.30f, 0.21f);
-        private static readonly Color PanelColor = new Color(0.20f, 0.15f, 0.13f);
-        private static readonly Color DimColor = new Color(0f, 0f, 0f, 0.6f);
+        internal static readonly Color RejectColor = new Color(0.55f, 0.18f, 0.16f);
+        internal static readonly Color ButtonColor = new Color(0.40f, 0.30f, 0.21f);
+        internal static readonly Color PanelColor = new Color(0.20f, 0.15f, 0.13f);
+        internal static readonly Color DimColor = new Color(0f, 0f, 0f, 0.6f);
 
         [MenuItem("Tools/Not my Companion/1. Import TMP Essentials")]
         public static string ImportTmpEssentials()
@@ -269,6 +269,7 @@ namespace NotMyCompanion.EditorTools
             var listNote = Box("AdventurerNote", topRight, new Vector2(-230, -270), new Vector2(380, 440), PaperColor);
             Circle("Pin", listNote.rectTransform, new Vector2(0, 205), new Vector2(26, 26), RejectColor);
             var adventurerList = Text("AdventurerList", listNote.rectTransform, 26, InkColor, TextAlignmentOptions.TopLeft, 26f);
+            var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "캠프로 돌아가기", LightText, 28);
 
             // --- 펼친 서류 창 ---
             var docLayer = NewRect("DocumentLayer", root);
@@ -299,7 +300,8 @@ namespace NotMyCompanion.EditorTools
             finishedPanel.raycastTarget = true;
             var finishedBox = Box("Box", finishedPanel.rectTransform, new Vector2(0, 40), new Vector2(980, 380), PanelColor);
             var finishedText = Text("FinishedText", finishedBox.rectTransform, 36, LightText, TextAlignmentOptions.Center, 40f, 120f);
-            var restart = Button("RestartButton", finishedBox.rectTransform, new Vector2(0, -120), new Vector2(380, 90), ButtonColor, "처음부터 다시", LightText, 34);
+            var restart = Button("RestartButton", finishedBox.rectTransform, new Vector2(-210, -120), new Vector2(380, 90), ButtonColor, "처음부터 다시", LightText, 34);
+            var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(210, -120), new Vector2(380, 90), ButtonColor, "캠프로 돌아가기", LightText, 34);
             finishedPanel.gameObject.SetActive(false);
 
             // --- View 연결 ---
@@ -321,6 +323,8 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("finishedPanel").objectReferenceValue = finishedPanel.gameObject;
             so.FindProperty("finishedText").objectReferenceValue = finishedText;
             so.FindProperty("restartButton").objectReferenceValue = restart.button;
+            so.FindProperty("finishedCampButton").objectReferenceValue = finishedCamp.button;
+            so.FindProperty("campButton").objectReferenceValue = campButton.button;
             so.FindProperty("adventurerListText").objectReferenceValue = adventurerList;
 
             var items = new[]
@@ -399,7 +403,7 @@ namespace NotMyCompanion.EditorTools
         // ------------------------------------------------------------------
 
         /// <summary>프로젝트의 InputSystem_Actions 에셋에 있는 UI 액션 맵을 UI 입력 모듈에 연결한다.</summary>
-        private static void AssignProjectUiActions(InputSystemUIInputModule module)
+        internal static void AssignProjectUiActions(InputSystemUIInputModule module)
         {
             var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath)
                         ?? throw new InvalidOperationException($"{InputActionsPath}를 찾을 수 없습니다.");
@@ -428,7 +432,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>AssetDatabase가 인식하도록 에셋 폴더를 만든다 (Directory.CreateDirectory 사용 금지).</summary>
-        private static void EnsureAssetFolder(string folder)
+        internal static void EnsureAssetFolder(string folder)
         {
             folder = folder.Replace('\\', '/');
             if (AssetDatabase.IsValidFolder(folder)) return;
@@ -440,10 +444,17 @@ namespace NotMyCompanion.EditorTools
             AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
 
-        private static void AddSceneToBuildSettings()
+        private static void AddSceneToBuildSettings() => SetBuildScenes();
+
+        /// <summary>
+        /// 빌드 씬 목록을 캠프(시작 씬) → 모집 순서로 맞춘다. 아직 만들지 않은 씬은 건너뛰고,
+        /// 그 밖에 등록된 씬은 뒤에 그대로 둔다.
+        /// </summary>
+        internal static void SetBuildScenes()
         {
-            var scenes = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
-            scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+            var ordered = new[] { CampSceneBuilder.ScenePath, ScenePath }.Where(File.Exists).ToList();
+            var scenes = ordered.Select(p => new EditorBuildSettingsScene(p, true)).ToList();
+            scenes.AddRange(EditorBuildSettings.scenes.Where(s => !ordered.Contains(s.path)));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 
@@ -451,7 +462,7 @@ namespace NotMyCompanion.EditorTools
         // UI helpers (가운데 기준 좌표, 1920x1080)
         // ------------------------------------------------------------------
 
-        private static RectTransform NewRect(string name, Transform parent)
+        internal static RectTransform NewRect(string name, Transform parent)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -459,7 +470,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>부모의 한 지점(anchor)에 붙은 크기 0의 기준점. 자식은 이 점에서의 상대 좌표로 배치한다.</summary>
-        private static RectTransform AnchorPoint(string name, Transform parent, Vector2 anchor)
+        internal static RectTransform AnchorPoint(string name, Transform parent, Vector2 anchor)
         {
             var rt = NewRect(name, parent);
             rt.anchorMin = rt.anchorMax = anchor;
@@ -469,7 +480,7 @@ namespace NotMyCompanion.EditorTools
             return rt;
         }
 
-        private static Image AddImage(GameObject go, Color color)
+        internal static Image AddImage(GameObject go, Color color)
         {
             var image = go.AddComponent<Image>();
             image.color = color;
@@ -477,7 +488,7 @@ namespace NotMyCompanion.EditorTools
             return image;
         }
 
-        private static Image Stretch(string name, Transform parent, Color color)
+        internal static Image Stretch(string name, Transform parent, Color color)
         {
             var rt = NewRect(name, parent);
             rt.anchorMin = Vector2.zero;
@@ -486,7 +497,7 @@ namespace NotMyCompanion.EditorTools
             return AddImage(rt.gameObject, color);
         }
 
-        private static Image Box(string name, Transform parent, Vector2 position, Vector2 size, Color color)
+        internal static Image Box(string name, Transform parent, Vector2 position, Vector2 size, Color color)
         {
             var rt = NewRect(name, parent);
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -496,20 +507,20 @@ namespace NotMyCompanion.EditorTools
             return AddImage(rt.gameObject, color);
         }
 
-        private static Image Circle(string name, Transform parent, Vector2 position, Vector2 size, Color color)
+        internal static Image Circle(string name, Transform parent, Vector2 position, Vector2 size, Color color)
         {
             var image = Box(name, parent, position, size, color);
             image.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             return image;
         }
 
-        private static Image Rotate(Image image, float degrees)
+        internal static Image Rotate(Image image, float degrees)
         {
             image.rectTransform.localRotation = Quaternion.Euler(0f, 0f, degrees);
             return image;
         }
 
-        private static TextMeshProUGUI Text(string name, RectTransform parent, float size, Color color,
+        internal static TextMeshProUGUI Text(string name, RectTransform parent, float size, Color color,
             TextAlignmentOptions alignment, float padding = 0f, float bottomPadding = -1f)
         {
             var rt = NewRect(name, parent);
@@ -526,7 +537,7 @@ namespace NotMyCompanion.EditorTools
             return text;
         }
 
-        private static (Button button, TextMeshProUGUI label) Button(string name, RectTransform parent, Vector2 position,
+        internal static (Button button, TextMeshProUGUI label) Button(string name, RectTransform parent, Vector2 position,
             Vector2 size, Color color, string label, Color labelColor, float fontSize)
         {
             var image = Box(name, parent, position, size, color);
@@ -550,7 +561,7 @@ namespace NotMyCompanion.EditorTools
             return b.button;
         }
 
-        private static void SetRefs(UnityEngine.Object target, params (string field, UnityEngine.Object value)[] refs)
+        internal static void SetRefs(UnityEngine.Object target, params (string field, UnityEngine.Object value)[] refs)
         {
             var so = new SerializedObject(target);
             foreach (var (field, value) in refs)
