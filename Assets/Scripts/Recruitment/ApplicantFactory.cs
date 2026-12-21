@@ -187,8 +187,12 @@ namespace NotMyCompanion.Recruitment
             for (var attempt = 0; attempt < 20; attempt++)
             {
                 var flaw = (Flaw)rng.Next(Enum.GetValues(typeof(Flaw)).Length);
-                var applicant = Doppelganger(id, record, a => ApplyFlaw(rng, a, flaw, usedNames));
-                if (JudgmentRule.IsConsistent(applicant, out _)) return applicant;
+                // 실패한 시도에서 고른 이름이 쓰인 이름으로 남지 않도록 사본에 기록하고, 성공했을 때만 반영한다.
+                var attemptNames = new HashSet<string>(usedNames);
+                var applicant = Doppelganger(id, record, a => ApplyFlaw(rng, a, flaw, attemptNames));
+                if (!JudgmentRule.IsConsistent(applicant, out _)) continue;
+                usedNames.UnionWith(attemptNames);
+                return applicant;
             }
 
             throw new InvalidOperationException("판별 규칙에 맞는 도플갱어를 만들지 못했습니다.");

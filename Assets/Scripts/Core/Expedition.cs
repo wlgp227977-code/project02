@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NotMyCompanion.Data;
+
+namespace NotMyCompanion.Core
+{
+    /// <summary>탐험 1회의 결과. 결과 화면에 보여 준다.</summary>
+    public sealed class ExpeditionReport
+    {
+        public int goldBefore;
+        public int goldLost;
+        public int goldEarned;
+        public int goldAfter;
+
+        /// <summary>습격한 도플갱어 (공개된 범인). 없으면 습격이 없었다.</summary>
+        public readonly List<AdventurerData> raiders = new List<AdventurerData>();
+
+        /// <summary>습격으로 피해를 입은 용병. 캠프에 사람 용병이 없었으면 null.</summary>
+        public AdventurerData victim;
+
+        /// <summary>피해 결과: Injured 또는 Dead.</summary>
+        public AdventurerCondition victimOutcome;
+
+        public int applicantsAdded;
+
+        public bool HadRaid => raiders.Count > 0;
+    }
+
+    /// <summary>
+    /// 1차 빌드의 '탐험 다녀오기' (기획서 4.2 A, 4.3).
+    /// 탐험하는 동안 캠프에 남은 도플갱어가 습격하고, 파티는 골드를 얻어 돌아오며, 새 지원자가 온다.
+    /// </summary>
+    public static class Expedition
+    {
+        public static bool CanStart(GameState state) => state.Party.Any();
+
+        public static ExpeditionReport Run(GameState state, Random rng)
+        {
+            if (!CanStart(state))
+                throw new InvalidOperationException("파티에 1명 이상 있어야 탐험할 수 있습니다.");
+
+            var report = new ExpeditionReport { goldBefore = state.gold };
+
+            // 1. 탐험하는 동안 캠프 습격. 이미 공개되고 아직 처리되지 않은 범인도 다시 습격한다.
+            var raiders = state.CampMembers.Where(a => a.IsDoppelganger).ToList();
+            if (raiders.Count > 0)
+                Raid(state, raiders, rng, report);
+
+            // 2. 파티는 편성을 유지한 채 돌아와 보상을 받는다.
+            state.expeditionCount++;
+            state.AddGold(GameRules.ExpeditionReward);
+            report.goldEarned = GameRules.ExpeditionReward;
+
+            // 3. 새 지원자가 온다.
+            report.applicantsAdded = state.AddNewApplicants(rng);
+
+            report.goldAfter = state.gold;
+            return report;
+        }
+
+        private static void Raid(GameState state, List<AdventurerData> raiders, Random rng, ExpeditionReport report)
+        {
+            report.raiders.AddRange(raiders);
+            foreach (var raider in raiders)
+            {
+                raider.hasCausedDamage = true;
+                raider.isExposed = true; // 습격 후 범인을 바로 공개한다.
+            }
+
+            // 피해 용병: 캠프에 남은 사람 용병 중 무작위. 없으면 골드만 잃는다.
+            var humans = state.CampMembers.Where(a => !a.IsDoppelganger).ToList();
+            if (humans.Count > 0)
+            {
+                var victim = humans[rng.Next(humans.Count)];
+                var dies = raiders.Count >= 2 || victim.condition == AdventurerCondition.Injured;
+                report.victim = victim;
+                report.victimOutcome = dies ? AdventurerCondition.Dead : AdventurerCondition.Injured;
+                victim.condition = report.victimOutcome;
+                if (dies) state.RemoveAdventurer(victim);
+            }
+
+            // 골드 손실: 도플갱어 1명당 10% (1명이면 10%).
+            var rate = Math.Min(1f, GameRules.RaidGoldLossPerDoppelganger * raiders.Count);
+            report.goldLost = state.LoseGold((int)Math.Round(state.gold * rate, MidpointRounding.AwayFromZero));
+        }
+
+        /// <summary>공개된 범인 중 아직 처리하지 않은 도플갱어.</summary>
+        public static List<AdventurerData> PendingCulprits(GameState state)
+            => state.adventurers.Where(a => a.IsDoppelganger && a.isExposed).ToList();
+
+        /// <summary>공개된 범인을 처리한다 (보유 목록에서 뺀다). 처리한 범인을 돌려준다.</summary>
+        public static List<AdventurerData> DisposeCulprits(GameState state)
+        {
+            var culprits = PendingCulprits(state);
+            foreach (var culprit in culprits)
+                state.RemoveAdventurer(culprit);
+            return culprits;
+        }
+    }
+}

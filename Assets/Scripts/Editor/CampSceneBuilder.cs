@@ -230,6 +230,9 @@ namespace NotMyCompanion.EditorTools
             expedition.label.fontStyle = FontStyles.Bold;
             var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "모집 천막", B.LightText, 32);
 
+            // --- 탐험 결과 (맨 위에 그린다) ---
+            var expeditionResult = ExpeditionResultUi(root);
+
             // --- View 연결 ---
             var view = canvasGo.AddComponent<CampView>();
             var so = new SerializedObject(view);
@@ -249,6 +252,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("detailCloseButton").objectReferenceValue = close.button;
             so.FindProperty("dismissButton").objectReferenceValue = dismiss.button;
             so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
+            so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
             var slotsProperty = so.FindProperty("partySlots");
             slotsProperty.arraySize = slots.Length;
             for (var i = 0; i < slots.Length; i++)
@@ -282,6 +286,53 @@ namespace NotMyCompanion.EditorTools
             }
 
             Nameplate(group, label, new Vector2(0, -size.y * 0.5f - 26));
+        }
+
+        /// <summary>탐험 결과 화면. 처음에는 닫혀 있다.</summary>
+        private static ExpeditionResultView ExpeditionResultUi(RectTransform root)
+        {
+            var panel = B.Stretch("ExpeditionResult", root, B.DimColor);
+            panel.raycastTarget = true;
+            var box = B.Box("Box", panel.rectTransform, Vector2.zero, new Vector2(1040, 860), B.PanelColor);
+            var outline = box.gameObject.AddComponent<Outline>();
+            outline.effectColor = BarEdge;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var title = TopText("Title", box.rectTransform, 30, 60, 44, B.LightText, TextAlignmentOptions.Center);
+            title.fontStyle = FontStyles.Bold;
+
+            var body = B.Text("Body", box.rectTransform, 30, B.LightText, TextAlignmentOptions.TopLeft);
+            body.rectTransform.anchorMin = new Vector2(0f, 1f);
+            body.rectTransform.anchorMax = new Vector2(1f, 1f);
+            body.rectTransform.pivot = new Vector2(0.5f, 1f);
+            body.rectTransform.offsetMin = new Vector2(60f, -480f);
+            body.rectTransform.offsetMax = new Vector2(-60f, -110f);
+            body.lineSpacing = 10f;
+
+            var culprits = B.NewRect("Culprits", box.rectTransform);
+            culprits.anchorMin = new Vector2(0f, 1f);
+            culprits.anchorMax = new Vector2(1f, 1f);
+            culprits.pivot = new Vector2(0.5f, 1f);
+            culprits.offsetMin = new Vector2(40f, -730f);
+            culprits.offsetMax = new Vector2(-40f, -490f);
+            var culpritText = TopText("Text", culprits, 0, 44, 30, B.LightText, TextAlignmentOptions.Top);
+            culpritText.textWrappingMode = TextWrappingModes.Normal;
+            var faces = B.NewRect("Faces", culprits);
+            faces.anchorMin = new Vector2(0f, 1f);
+            faces.anchorMax = new Vector2(1f, 1f);
+            faces.pivot = new Vector2(0.5f, 1f);
+            faces.offsetMin = new Vector2(0f, -180f);
+            faces.offsetMax = new Vector2(0f, -60f);
+
+            var dispose = B.Button("DisposeButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.RejectColor, "처리한다", B.LightText, 36);
+            dispose.label.fontStyle = FontStyles.Bold;
+            var confirm = B.Button("ConfirmButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.ButtonColor, "확인", B.LightText, 36);
+
+            var view = panel.gameObject.AddComponent<ExpeditionResultView>();
+            B.SetRefs(view, ("titleText", title), ("bodyText", body), ("culpritArea", faces), ("culpritText", culpritText),
+                ("disposeButton", dispose.button), ("confirmButton", confirm.button));
+            panel.gameObject.SetActive(false);
+            return view;
         }
 
         /// <summary>파티 한 칸. 끌어 놓기 대상이자 끌기 시작점이고, 누르면 그 용병의 상세가 열린다.</summary>

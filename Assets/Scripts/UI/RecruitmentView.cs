@@ -87,10 +87,16 @@ namespace NotMyCompanion.UI
 
             hireButton.onClick.AddListener(OnHireClicked);
             replacePopup.Close();
-            rejectButton.onClick.AddListener(recruitmentManager.Reject);
+            rejectButton.onClick.AddListener(() =>
+            {
+                if (!replacePopup.IsOpen) recruitmentManager.Reject();
+            });
             resultConfirmButton.onClick.AddListener(OnResultConfirm);
             // 심사 중인 지원자는 결정 전이라 저장되지 않으므로, 돌아왔다 다시 오면 같은 지원자부터 이어진다.
-            campButton.onClick.AddListener(SceneFlow.GoToCamp);
+            campButton.onClick.AddListener(() =>
+            {
+                if (!replacePopup.IsOpen) SceneFlow.GoToCamp();
+            });
             finishedCampButton.onClick.AddListener(SceneFlow.GoToCamp);
         }
 
@@ -309,15 +315,20 @@ namespace NotMyCompanion.UI
         /// <summary>보유 용병이 가득 찼으면 내보낼 용병을 고르는 창을 먼저 띄운다.</summary>
         private void OnHireClicked()
         {
-            if (_busy || _session == null) return;
+            if (_busy || _session == null || replacePopup.IsOpen) return;
             if (!GameSession.State.IsRosterFull)
             {
                 recruitmentManager.Hire();
                 return;
             }
 
-            replacePopup.Open(_session.Applicant.submittedDocuments.name, GameSession.State.adventurers,
-                replaced => recruitmentManager.Hire(replaced));
+            // 창이 열린 사이에 지원자가 바뀌었으면 (그럴 일은 없어야 하지만) 고용하지 않는다.
+            var applicant = _session.Applicant;
+            replacePopup.Open(applicant.submittedDocuments.name, GameSession.State.adventurers, replaced =>
+            {
+                if (recruitmentManager.CurrentSession?.Applicant == applicant)
+                    recruitmentManager.Hire(replaced);
+            });
         }
 
         /// <summary>연출 중에는 고용·거절과 서류 열기를 막는다.</summary>

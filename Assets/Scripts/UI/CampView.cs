@@ -12,7 +12,8 @@ namespace NotMyCompanion.UI
     /// <summary>
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 기능을 붙일 건물 5개),
     /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·파티 4칸·탐험·모집).
-    /// 파티는 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 탐험은 6단계에서 붙인다.
+    /// 파티는 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다.
+    /// [탐험 다녀오기]는 1차 빌드의 탐험 1회를 대신하며, 결과 화면에서 습격 범인을 공개하고 처리한다.
     /// </summary>
     public class CampView : MonoBehaviour
     {
@@ -20,6 +21,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text goldText;
         [SerializeField] private Button expeditionButton;
         [SerializeField] private Button[] recruitButtons = new Button[0];
+        [SerializeField] private ExpeditionResultView expeditionResult;
 
         [Header("Roster")]
         [SerializeField] private TMP_Text rosterHeader;
@@ -56,10 +58,12 @@ namespace NotMyCompanion.UI
         private void Awake()
         {
             foreach (var button in recruitButtons)
-                button.onClick.AddListener(SceneFlow.GoToRecruitment);
+                button.onClick.AddListener(() =>
+                {
+                    if (!expeditionResult.IsOpen) SceneFlow.GoToRecruitment();
+                });
 
-            // '탐험 다녀오기'는 5단계(#10)에서 연결한다.
-            expeditionButton.interactable = false;
+            expeditionButton.onClick.AddListener(OnExpeditionClicked);
             detailCloseButton.onClick.AddListener(CloseDetail);
             dismissButton.onClick.AddListener(OnDismissClicked);
             detailPanel.SetActive(false);
@@ -81,6 +85,38 @@ namespace NotMyCompanion.UI
             Refresh();
         }
 
+        private void Start()
+        {
+            // 결과 화면에서 범인을 처리하기 전에 게임을 껐으면, 다시 켰을 때 처리부터 하게 한다.
+            if (Expedition.PendingCulprits(GameSession.State).Count > 0)
+                ShowExpeditionResult(null);
+        }
+
+        // ------------------------------------------------------------------
+        // 탐험 다녀오기 (1차 빌드)
+        // ------------------------------------------------------------------
+
+        private void OnExpeditionClicked()
+        {
+            var state = GameSession.State;
+            if (expeditionResult.IsOpen || !Expedition.CanStart(state) || Expedition.PendingCulprits(state).Count > 0) return;
+
+            CloseDetail();
+            var report = Expedition.Run(state, new System.Random());
+            GameSession.Commit();
+            ShowExpeditionResult(report);
+        }
+
+        private void ShowExpeditionResult(ExpeditionReport report)
+        {
+            expeditionResult.Show(report, Expedition.PendingCulprits(GameSession.State), () =>
+            {
+                var disposed = Expedition.DisposeCulprits(GameSession.State);
+                GameSession.Commit();
+                return disposed;
+            });
+        }
+
         private void OnDisable()
         {
             GameSession.Changed -= Refresh;
@@ -90,7 +126,9 @@ namespace NotMyCompanion.UI
         {
             var state = GameSession.State;
             goldText.text = $"골드  <b>{state.gold:N0}</b>";
-            rosterHeader.text = $"보유 용병 {state.adventurers.Count}";
+            rosterHeader.text = $"보유 용병 {state.adventurers.Count}/{GameRules.MaxRoster}";
+            // 파티에 1명 이상 있어야 탐험할 수 있다 (기획서 4.3).
+            expeditionButton.interactable = Expedition.CanStart(state) && Expedition.PendingCulprits(state).Count == 0;
             RebuildRows(state.adventurers);
 
             foreach (var slot in partySlots)
