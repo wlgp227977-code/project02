@@ -138,7 +138,6 @@ namespace NotMyCompanion.UI
             flashOverlay.color = Color.clear;
 
             portrait.Show(session.Applicant.visibleAppearance);
-            portrait.SetRevealed(false);
             portraitGroup.alpha = 1f;
             _portraitRect.anchoredPosition = _portraitHome + new Vector2(-OffscreenX, 0f);
             yield return UiTween.Walk(_portraitRect, _portraitHome, WalkInSeconds);
@@ -224,7 +223,7 @@ namespace NotMyCompanion.UI
                     break;
 
                 case RecruitmentOutcome.DoppelgangerExecuted:
-                    portrait.SetRevealed(true);
+                    portrait.ShowMonster();
                     StartCoroutine(Flash(new Color(0.6f, 0f, 0f, 0.45f), 0.5f));
                     yield return UiTween.Shake(_portraitRect, 18f, 0.9f);
                     ShowResult($"Rejected, '{name}' twists their face.\nThe doppelganger reveals itself and goes berserk!", "Deal With It");

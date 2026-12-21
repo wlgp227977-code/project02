@@ -26,9 +26,6 @@ namespace NotMyCompanion.UI
         private static readonly Color Dark = new Color(0.12f, 0.08f, 0.07f);
 
         private readonly List<GameObject> _parts = new List<GameObject>();
-        private Image _mouth;
-        private readonly List<Image> _irises = new List<Image>();
-        private readonly List<Image> _sclerae = new List<Image>();
 
         public void Show(AppearanceInfo appearance)
         {
@@ -78,14 +75,14 @@ namespace NotMyCompanion.UI
             var eyeColor = EyeTint(appearance.eyeColor);
             foreach (var x in new[] { -48f, 48f })
             {
-                _sclerae.Add(Circle("Sclera", x, 458, 48, 30, Color.white).GetComponent<Image>());
-                var iris = artSet != null && artSet.eye != null
-                    ? Sprite("Iris", artSet.eye, x, 458, 26, 26, eyeColor)
-                    : Circle("Iris", x, 458, 24, 24, eyeColor);
-                _irises.Add(iris.GetComponent<Image>());
+                Circle("Sclera", x, 458, 48, 30, Color.white);
+                if (artSet != null && artSet.eye != null)
+                    Sprite("Iris", artSet.eye, x, 458, 26, 26, eyeColor);
+                else
+                    Circle("Iris", x, 458, 24, 24, eyeColor);
             }
 
-            _mouth = Rounded("Mouth", 0, 378, 62, 10, Dark).GetComponent<Image>();
+            Rounded("Mouth", 0, 378, 62, 10, Dark);
 
             // 머리카락
             var hairArt = artSet != null ? artSet.Hair(appearance.hairStyle) : null;
@@ -100,22 +97,6 @@ namespace NotMyCompanion.UI
                 Layer("Mark", markArt, Color.white);
             else
                 DrawMark(appearance.mark);
-        }
-
-        /// <summary>도플갱어가 정체를 드러낸 모습: 눈이 검게 변하고 입이 찢어진다.</summary>
-        public void SetRevealed(bool revealed)
-        {
-            foreach (var s in _sclerae)
-                s.color = revealed ? Dark : Color.white;
-            foreach (var i in _irises)
-                i.color = revealed ? new Color(0.9f, 0.1f, 0.1f) : i.color;
-            if (_mouth != null)
-            {
-                var rt = _mouth.rectTransform;
-                rt.sizeDelta = revealed ? new Vector2(170, 110) : new Vector2(62, 10);
-                rt.anchoredPosition = revealed ? new Vector2(0, 372) : new Vector2(0, 378);
-                _mouth.sprite = revealed ? PlaceholderSprites.Circle : PlaceholderSprites.Rounded;
-            }
         }
 
         private void DrawHairFront(HairStyle style, Color color)
@@ -133,7 +114,7 @@ namespace NotMyCompanion.UI
                 case HairStyle.Bearded:
                     Rounded("HairTop", 0, 530, 230, 100, color);
                     Rounded("Beard", 0, 360, 200, 120, color);
-                    _mouth = Rounded("MouthOverBeard", 0, 386, 60, 10, Dark).GetComponent<Image>();
+                    Rounded("MouthOverBeard", 0, 386, 60, 10, Dark);
                     break;
                 default:
                     Rounded("HairTop", 0, 528, 236, 110, color);
@@ -181,9 +162,6 @@ namespace NotMyCompanion.UI
             }
 
             _parts.Clear();
-            _irises.Clear();
-            _sclerae.Clear();
-            _mouth = null;
         }
 
         private bool HasArt(HairStyle style) => artSet != null && artSet.Hair(style) != null;

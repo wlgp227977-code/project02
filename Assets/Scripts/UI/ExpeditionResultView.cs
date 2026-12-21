@@ -87,7 +87,7 @@ namespace NotMyCompanion.UI
             culpritText.text = $"The {(culprits.Count == 1 ? "culprit was" : "culprits were")} <color=#EE7361>{Names(culprits)}</color>. {(culprits.Count == 1 ? "A doppelganger" : "Doppelgangers")}!";
             for (var i = 0; i < culprits.Count; i++)
             {
-                var face = FaceThumbnail.Create(culpritArea, FaceSize, culprits[i].appearance);
+                var face = FaceThumbnail.CreateMonster(culpritArea, FaceSize);
                 face.anchorMin = face.anchorMax = new Vector2(0.5f, 1f);
                 face.pivot = new Vector2(0.5f, 1f);
                 face.anchoredPosition = new Vector2((i - (culprits.Count - 1) * 0.5f) * FaceSpacing, 0f);

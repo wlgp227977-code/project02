@@ -44,6 +44,9 @@ namespace NotMyCompanion.UI
 
         public Sprite head;
         public Sprite eye;
+
+        /// <summary>정체를 드러낸 도플갱어의 괴물 얼굴 전체 그림 (520x640 프레임).</summary>
+        public Sprite monster;
         public List<BuildEntry> bodies = new List<BuildEntry>();
         public List<HairEntry> hairs = new List<HairEntry>();
         public List<MarkEntry> marks = new List<MarkEntry>();
