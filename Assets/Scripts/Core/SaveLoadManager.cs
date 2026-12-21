@@ -30,10 +30,23 @@ namespace NotMyCompanion.Core
                 File.WriteAllText(TempPath, JsonUtility.ToJson(state, true));
 
                 // 쓰는 도중에 꺼져도 기존 저장이 깨지지 않도록 다 쓴 뒤에 교체한다.
-                if (File.Exists(SavePath))
-                    File.Replace(TempPath, SavePath, BackupPath);
-                else
+                if (!File.Exists(SavePath))
+                {
                     File.Move(TempPath, SavePath);
+                    return true;
+                }
+
+                try
+                {
+                    File.Replace(TempPath, SavePath, BackupPath);
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    // 백업 파일이 잠겨 교체가 계속 실패하면 저장이 매번 사라진다. 백업 없이라도 새 저장을 덮어쓴다.
+                    Debug.LogWarning($"백업을 남기지 못해 백업 없이 저장합니다: {e.Message}");
+                    File.Copy(TempPath, SavePath, true);
+                    File.Delete(TempPath);
+                }
                 return true;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
@@ -69,9 +82,21 @@ namespace NotMyCompanion.Core
             state = null;
             if (!File.Exists(path)) return false;
 
+            string json;
             try
             {
-                state = FromJson(File.ReadAllText(path));
+                json = File.ReadAllText(path);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                // 다른 프로그램이 잠시 잡고 있는 등 읽기 자체가 실패한 것은 파일이 깨진 것이 아니므로 그대로 둔다.
+                Debug.LogWarning($"저장 파일을 열지 못했습니다: {path}\n{e.Message}");
+                return false;
+            }
+
+            try
+            {
+                state = FromJson(json);
                 if (state != null) return true;
                 throw new InvalidDataException("내용이 비어 있습니다.");
             }
@@ -113,13 +138,23 @@ namespace NotMyCompanion.Core
             return state;
         }
 
-        /// <summary>저장과 백업, 임시 파일을 지운다 (읽을 수 없어 옮겨 둔 파일은 남긴다).</summary>
+        /// <summary>
+        /// 저장과 백업, 임시 파일을 지운다 (읽을 수 없어 옮겨 둔 파일은 남긴다).
+        /// 하나를 지우지 못해도 나머지는 계속 지운다. 남은 파일은 다음 저장이 덮어쓴다.
+        /// </summary>
         public static void Delete()
         {
-            foreach (var path in new[] { SavePath, BackupPath, TempPath })
+            foreach (var path in new[] { BackupPath, TempPath, SavePath })
             {
-                if (File.Exists(path))
-                    File.Delete(path);
+                try
+                {
+                    if (File.Exists(path))
+                        File.Delete(path);
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    Debug.LogError($"저장 파일을 지우지 못했습니다: {path}\n{e.Message}");
+                }
             }
         }
     }
