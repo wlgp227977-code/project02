@@ -6,6 +6,7 @@ using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
@@ -53,6 +54,8 @@ namespace NotMyCompanion.UI
             disposeButton.gameObject.SetActive(hasCulprits);
             confirmButton.gameObject.SetActive(!hasCulprits);
             gameObject.SetActive(true);
+            // 키보드(Enter)로 뒤에 가려진 버튼이 눌리지 않도록 선택을 비운다.
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
 
         private void Dispose()

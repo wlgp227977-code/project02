@@ -58,7 +58,10 @@ namespace NotMyCompanion.UI
         private void Awake()
         {
             foreach (var button in recruitButtons)
-                button.onClick.AddListener(SceneFlow.GoToRecruitment);
+                button.onClick.AddListener(() =>
+                {
+                    if (!expeditionResult.IsOpen) SceneFlow.GoToRecruitment();
+                });
 
             expeditionButton.onClick.AddListener(OnExpeditionClicked);
             detailCloseButton.onClick.AddListener(CloseDetail);
@@ -96,7 +99,7 @@ namespace NotMyCompanion.UI
         private void OnExpeditionClicked()
         {
             var state = GameSession.State;
-            if (!Expedition.CanStart(state) || Expedition.PendingCulprits(state).Count > 0) return;
+            if (expeditionResult.IsOpen || !Expedition.CanStart(state) || Expedition.PendingCulprits(state).Count > 0) return;
 
             CloseDetail();
             var report = Expedition.Run(state, new System.Random());
