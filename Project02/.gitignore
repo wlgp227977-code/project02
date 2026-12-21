@@ -60,3 +60,8 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Assets/Imported is a separate, independent Git repository
+# (https://github.com/wlgp227977-code/Imported). Its folder .meta
+# (Assets/Imported.meta) stays tracked here to keep the folder GUID stable.
+/[Aa]ssets/[Ii]mported/
