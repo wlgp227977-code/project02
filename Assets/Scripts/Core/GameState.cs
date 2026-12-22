@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         public int version = CurrentVersion;
         public int gold;
@@ -253,6 +253,13 @@ namespace NotMyCompanion.Core
 
             // 버전 6: 치료소 칸(infirmarySlot)과 업그레이드 횟수(infirmaryUpgrades) 추가. 이전 저장에는 없어 0으로 읽히므로 바꿀 것이 없다.
 
+            if (savedVersion < 7 && adventurers != null)
+            {
+                // 버전 6까지는 체력이 없었다. 모두 가득 찬 상태로 시작한다.
+                foreach (var adventurer in adventurers)
+                    if (adventurer != null) adventurer.health = adventurer.MaxHealth;
+            }
+
             version = CurrentVersion;
         }
 
@@ -303,7 +310,7 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목·사망자 제거, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
+        /// 빈 항목·사망자 제거, 체력을 1~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
         /// </summary>
         public void Normalize()
         {
@@ -328,6 +335,8 @@ namespace NotMyCompanion.Core
 
                 if (adventurer.displayIdentity == null) adventurer.displayIdentity = new IdentityInfo();
                 if (adventurer.appearance == null) adventurer.appearance = new AppearanceInfo();
+
+                adventurer.health = Math.Max(1, Math.Min(adventurer.health, adventurer.MaxHealth));
 
                 // 잠입 상태와 정체 공개는 도플갱어에게만 의미가 있다 (기획서 4.3).
                 if (adventurer.IsDoppelganger)

@@ -36,6 +36,7 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color BarColor = new Color(0.09f, 0.07f, 0.06f);
         private static readonly Color BarEdge = new Color(0.35f, 0.24f, 0.15f);
         private static readonly Color PlateColor = new Color(0.08f, 0.06f, 0.05f, 0.85f);
+        private static readonly Color RosterBackColor = new Color(0.10f, 0.08f, 0.07f, 0.45f); // 뒤의 마을이 비쳐 보이는 반투명
         private static readonly Color ExpeditionColor = new Color(0.45f, 0.13f, 0.11f);
 
         [MenuItem("Tools/Not my Companion/3. Build Camp Scene")]
@@ -106,7 +107,7 @@ namespace NotMyCompanion.EditorTools
             title.fontStyle = FontStyles.Bold;
 
             // --- 오른쪽 보유 용병 목록 ---
-            var (roster, rosterHeader, content, empty) = B.RosterPanel(root, BarHeight,
+            var (roster, rosterHeader, content, empty) = B.RosterPanel(root, BarHeight, RosterBackColor,
                 "No mercenaries hired yet.\nInspect applicants at the recruitment tent.");
 
             // 파티나 치료소의 용병을 목록으로 끌어 놓으면 거기서 빠진다.

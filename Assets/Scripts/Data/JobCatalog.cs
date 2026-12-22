@@ -47,6 +47,17 @@ namespace NotMyCompanion.Data
             }
         }
 
+        /// <summary>분류별 체력 칸 수. 한 칸의 체력은 GameRules.HealthPerCell이다.</summary>
+        public static int GetHealthCells(MercenaryRole role)
+        {
+            switch (role)
+            {
+                case MercenaryRole.Tank: return 10;
+                case MercenaryRole.MeleeDealer: return 8;
+                default: return 6;
+            }
+        }
+
         /// <summary>
         /// 적합한 열을 4칸 표시로 나타낸다. 오른쪽 칸이 1열(최전방)이고 ●가 적합한 열이다.
         /// 예: 1~2열 적합 → "○○●●"
