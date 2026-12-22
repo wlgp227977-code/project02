@@ -96,13 +96,17 @@ namespace NotMyCompanion.EditorTools
             var buildings = B.AnchorPoint("Buildings", scenery, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
             // 먼저 놓은 건물이 뒤에 그려진다: 언덕 위(TBD, 치료소, 던전) → 앞쪽(상점, 모집 천막) → 모닥불
-            Building(buildings, "Building_Empty1", "TBD", new Vector2(440, 650), new Vector2(160, 210), 1);
-            Building(buildings, "Building_Empty2", "TBD", new Vector2(-705, 630), new Vector2(190, 260), 1);
-            ArtBuilding(buildings, "Building_Infirmary", "Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-192, 637), 620f, new Vector2(2, -223));
-            ArtBuilding(buildings, "Building_Dungeon", "Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(189, 629), 560f, new Vector2(-152, -203));
-            ArtBuilding(buildings, "Building_Shop", "Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(231, 366), 600f, new Vector2(19, -207));
+            Building(buildings, "Building_Empty1", "TBD", new Vector2(125, 570), new Vector2(190, 260), 1);
+            ArtBuilding(buildings, "Building_Infirmary", "Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-612, 618), 560f, new Vector2(73, 228));
+            ArtBuilding(buildings, "Building_Dungeon", "Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-201, 642), 600f, new Vector2(4, 237));
+            ArtBuilding(buildings, "Building_Shop", "Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(251, 366), 600f, new Vector2(134, 236));
             var tent = Tent(buildings, new Vector2(-656, 319));
-            Campfire(buildings, new Vector2(-176, 296));
+            Campfire(buildings, new Vector2(-190, 296));
+
+            // 이름판은 앞 건물에 가리지 않게 모두 맨 위로 옮긴다.
+            var nameplates = B.AnchorPoint("Nameplates", buildings, new Vector2(0.5f, 0.5f));
+            foreach (var glow in buildings.GetComponentsInChildren<BuildingHoverGlow>())
+                glow.transform.Find("Nameplate").SetParent(nameplates, true);
 
             // --- 왼쪽 위 현판 ---
             var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
@@ -245,8 +249,8 @@ namespace NotMyCompanion.EditorTools
             }
 
             foreach (var shape in new[] { roof, wall, door }) Camp2DLighting.MakeLit(shape.transform);
-            Nameplate(group, label, new Vector2(0, -size.y * 0.5f - 26));
             HoverGlow(group, roof, wall);
+            Nameplate(group, label, new Vector2(0, size.y * 0.5f + roofSize * 0.71f + 45f));
         }
 
         /// <summary>건물에 마우스를 올리면 shapes의 바깥 윤곽이 빛나게 한다.</summary>
@@ -386,7 +390,7 @@ namespace NotMyCompanion.EditorTools
             colors.highlightedColor = new Color(1.25f, 1.2f, 1.1f);
             button.colors = colors;
 
-            Nameplate(group, "Recruitment Tent", new Vector2(16, -155));
+            Nameplate(group, "Recruitment Tent", new Vector2(71, 314));
             return button;
         }
 
@@ -436,11 +440,18 @@ namespace NotMyCompanion.EditorTools
             return canvas;
         }
 
+        /// <summary>건물 꼭대기 위의 이름판. 평소에는 안 보이고 외곽선이 빛날 때 함께 나타난다. HoverGlow 다음에 부른다.</summary>
         private static void Nameplate(RectTransform parent, string label, Vector2 position)
         {
             var plate = B.Box("Nameplate", parent, position, new Vector2(Mathf.Max(100, label.Length * 14 + 40), 42), PlateColor);
             var text = B.Text("Label", plate.rectTransform, 26, B.LightText, TextAlignmentOptions.Center);
             text.text = label;
+
+            var canvasGroup = plate.gameObject.AddComponent<CanvasGroup>();
+            canvasGroup.alpha = 0f;
+            canvasGroup.blocksRaycasts = false;
+            canvasGroup.interactable = false;
+            B.SetRefs(parent.GetComponent<BuildingHoverGlow>(), ("nameplate", canvasGroup));
         }
     }
 }

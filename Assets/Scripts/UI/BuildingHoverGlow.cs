@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 캠프 건물에 마우스를 올리면 둘레가 밝은 외곽선으로 빛나게 한다.
+    /// 캠프 건물에 마우스를 올리면 둘레가 밝은 외곽선으로 빛나고 이름판이 나타나게 한다.
     /// 건물 윤곽을 이루는 도형마다 조금 더 큰 사각형을 건물 뒤에 깔아, 바깥으로 삐져나온 부분만 보이게 한다.
     /// 그림으로 된 건물은 그림 윤곽대로 미리 만들어 둔 외곽선(outline)을 뒤에 깐다.
     /// 자식 도형의 raycastTarget이 켜져 있어야 마우스를 감지한다.
@@ -25,11 +25,15 @@ namespace NotMyCompanion.UI
         [Tooltip("그림으로 된 건물의 외곽선. 있으면 shapes의 첫 그림 뒤에 이것만 깐다")]
         [SerializeField] private Sprite outline;
 
+        [Tooltip("외곽선과 함께 나타나는 이름판")]
+        [SerializeField] private CanvasGroup nameplate;
+
         /// <summary>외곽선 그림이 건물 그림보다 사방으로 더 큰 폭.</summary>
         public const float OutlineMargin = PlaceholderSprites.GlowRadius;
 
         private CanvasGroup _glow;
         private Coroutine _fade;
+        private Coroutine _nameplateFade;
 
         private void Awake()
         {
@@ -53,7 +57,9 @@ namespace NotMyCompanion.UI
         private void OnDisable()
         {
             _fade = null; // 비활성화되면 코루틴도 함께 멈춘다.
+            _nameplateFade = null;
             _glow.alpha = 0f;
+            if (nameplate != null) nameplate.alpha = 0f;
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -69,6 +75,10 @@ namespace NotMyCompanion.UI
             if (!isActiveAndEnabled) return;
             if (_fade != null) StopCoroutine(_fade);
             _fade = StartCoroutine(UiTween.Fade(_glow, alpha, FadeDuration));
+
+            if (nameplate == null) return;
+            if (_nameplateFade != null) StopCoroutine(_nameplateFade);
+            _nameplateFade = StartCoroutine(UiTween.Fade(nameplate, alpha, FadeDuration));
         }
 
         private void CreateGlow()
