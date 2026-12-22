@@ -15,8 +15,12 @@ namespace NotMyCompanion.UI
         [AutoStaticsCleanup] private static Sprite _circle;
         [AutoStaticsCleanup] private static Sprite _rounded;
         [AutoStaticsCleanup] private static Sprite _roundedFrame;
+        [AutoStaticsCleanup] private static Sprite _glow;
 
         private const int FrameThickness = 6;
+
+        /// <summary>Glow 스프라이트의 가장자리에서 빛이 사라지기까지의 폭.</summary>
+        public const int GlowRadius = 28;
 
         public static Sprite Circle => _circle != null ? _circle : _circle = CreateCircle();
 
@@ -25,6 +29,30 @@ namespace NotMyCompanion.UI
 
         /// <summary>Rounded와 같은 모양의 속이 빈 테두리 (두께 FrameThickness). Image.type = Sliced로 쓴다.</summary>
         public static Sprite RoundedFrame => _roundedFrame != null ? _roundedFrame : _roundedFrame = CreateRounded(true);
+
+        /// <summary>가장자리로 갈수록 부드럽게 사라지는 사각형 빛. Image.type = Sliced로 쓴다.</summary>
+        public static Sprite Glow => _glow != null ? _glow : _glow = CreateGlow();
+
+        private static Sprite CreateGlow()
+        {
+            const int size = GlowRadius * 2 + 4;
+            var tex = NewTexture(size);
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var p = new Vector2(x + 0.5f, y + 0.5f);
+                var inner = new Vector2(Mathf.Clamp(p.x, GlowRadius, size - GlowRadius), Mathf.Clamp(p.y, GlowRadius, size - GlowRadius));
+                var alpha = Mathf.Clamp01(1f - Vector2.Distance(p, inner) / GlowRadius);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha * alpha));
+            }
+
+            tex.Apply();
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
+                SpriteMeshType.FullRect, Vector4.one * GlowRadius);
+            sprite.name = "Placeholder Glow";
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
 
         private static Sprite CreateCircle()
         {

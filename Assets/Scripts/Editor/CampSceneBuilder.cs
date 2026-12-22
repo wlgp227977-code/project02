@@ -226,15 +226,15 @@ namespace NotMyCompanion.EditorTools
             return $"Built {ScenePath}. Build scenes: {string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, s => s.path))}";
         }
 
-        /// <summary>지붕·벽·불 켜진 창문과 이름판으로 된 임시 건물. 아직 기능이 없어 누를 수 없다.</summary>
+        /// <summary>지붕·벽·불 켜진 창문과 이름판으로 된 임시 건물. 아직 기능이 없어 누를 수 없고, 마우스를 올리면 빛나기만 한다.</summary>
         private static void Building(RectTransform parent, string name, string label, Vector2 position, Vector2 size, int windows)
         {
             var group = B.AnchorPoint(name, parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
 
             var roofSize = size.x * 0.74f;
-            B.Rotate(B.Box("Roof", group, new Vector2(0, size.y * 0.5f), new Vector2(roofSize, roofSize), RoofColor), 45f);
-            B.Box("Wall", group, Vector2.zero, size, WallColor);
+            var roof = B.Rotate(B.Box("Roof", group, new Vector2(0, size.y * 0.5f), new Vector2(roofSize, roofSize), RoofColor), 45f);
+            var wall = B.Box("Wall", group, Vector2.zero, size, WallColor);
             B.Box("Door", group, new Vector2(0, -size.y * 0.5f + 45), new Vector2(54, 90), WallDark);
             for (var i = 0; i < windows; i++)
             {
@@ -243,6 +243,20 @@ namespace NotMyCompanion.EditorTools
             }
 
             Nameplate(group, label, new Vector2(0, -size.y * 0.5f - 26));
+            HoverGlow(group, roof, wall);
+        }
+
+        /// <summary>건물에 마우스를 올리면 shapes의 바깥 윤곽이 빛나게 한다.</summary>
+        private static void HoverGlow(RectTransform group, params Image[] shapes)
+        {
+            foreach (var shape in shapes) shape.raycastTarget = true;
+
+            var so = new SerializedObject(group.gameObject.AddComponent<BuildingHoverGlow>());
+            var property = so.FindProperty("shapes");
+            property.arraySize = shapes.Length;
+            for (var i = 0; i < shapes.Length; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = shapes[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>탐험 결과 화면. 처음에는 닫혀 있다.</summary>
@@ -362,19 +376,20 @@ namespace NotMyCompanion.EditorTools
             group.anchoredPosition = position;
 
             var body = B.Box("Body", group, Vector2.zero, new Vector2(380, 230), TentColor);
-            body.raycastTarget = true;
-            B.Rotate(B.Box("RoofL", group, new Vector2(-98, 150), new Vector2(250, 44), TentDark), 26f);
-            B.Rotate(B.Box("RoofR", group, new Vector2(98, 150), new Vector2(250, 44), TentDark), -26f);
+            var roofL = B.Rotate(B.Box("RoofL", group, new Vector2(-98, 150), new Vector2(250, 44), TentDark), 26f);
+            var roofR = B.Rotate(B.Box("RoofR", group, new Vector2(98, 150), new Vector2(250, 44), TentDark), -26f);
             B.Box("Door", group, new Vector2(0, -35), new Vector2(120, 160), TentDark);
             B.Box("Lamp", group, new Vector2(0, 60), new Vector2(30, 30), WindowLit);
 
-            var button = body.gameObject.AddComponent<Button>();
+            // 버튼을 묶음에 두어 몸통뿐 아니라 지붕을 눌러도 들어가게 한다.
+            var button = group.gameObject.AddComponent<Button>();
             button.targetGraphic = body;
             var colors = button.colors;
             colors.highlightedColor = new Color(1.25f, 1.2f, 1.1f);
             button.colors = colors;
 
             Nameplate(group, "Recruitment Tent", new Vector2(0, -145));
+            HoverGlow(group, body, roofL, roofR);
             return button;
         }
 
