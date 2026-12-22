@@ -53,6 +53,17 @@ namespace NotMyCompanion.Recruitment
             }
         }
 
+        /// <summary>
+        /// 확인한 자료에 붙은 초상화의 생김새. 지금은 명부에만 있다. 확인하지 않았거나 기록이 없으면 null.
+        /// 지원자의 현재 모습이 아니라 명부에 기록된 생김새다.
+        /// </summary>
+        public AppearanceInfo GetRevealedPortrait(InspectionTarget target)
+        {
+            return target == InspectionTarget.Roster && IsInspected(target) && Applicant.hasRosterRecord
+                ? Applicant.rosterRecord.appearance
+                : null;
+        }
+
         /// <summary>신원 아래에 생김새를 표시한다. 용병단 이름이 길어 두 열로 나란히 놓으면 겹친다.</summary>
         public static string FormatRecord(RecordEntry record)
         {
