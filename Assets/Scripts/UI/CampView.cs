@@ -50,6 +50,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text dismissLabel;
         [SerializeField] private Button bareFaceButton;
         [SerializeField] private TMP_Text bareFaceLabel;
+        [SerializeField] private SkillPanel detailSkills;
 
         private static readonly Color RowSelectedColor = new Color(0.36f, 0.25f, 0.17f);
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
@@ -260,6 +261,8 @@ namespace NotMyCompanion.UI
             var bare = _bareFaceId == adventurer.id;
 
             detailPanel.SetActive(true);
+            CampPanelFit.Fit((RectTransform)detailPanel.transform);
+            detailSkills.Show(adventurer);
             if (bare)
                 detailPortrait.Show(adventurer.appearance);
             else
