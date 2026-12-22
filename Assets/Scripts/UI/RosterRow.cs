@@ -16,8 +16,8 @@ namespace NotMyCompanion.UI
         private const float ConditionIconSize = 34f;
         private const float TextLeft = 118f;
 
-        // 칸 크기는 분류와 관계없이 같아서 체력이 많을수록 막대가 길다. 탱커의 10칸이 줄 안에 들어가는 크기다.
-        private const float HealthCellWidth = 24f;
+        // 막대 전체 길이는 모두 같고, 칸 수가 적을수록 한 칸이 넓다.
+        private const float HealthBarWidth = 267f;
         private const float HealthCellHeight = 16f;
         private const float HealthCellGap = 3f;
 
@@ -89,12 +89,13 @@ namespace NotMyCompanion.UI
             bar.anchoredPosition = new Vector2(TextLeft, 13f);
 
             var cells = adventurer.MaxHealth / GameRules.HealthPerCell;
+            var cellWidth = (HealthBarWidth - HealthCellGap * (cells - 1)) / cells;
             for (var i = 0; i < cells; i++)
             {
                 var cell = NewUi("Cell" + (i + 1), bar);
                 cell.anchorMin = cell.anchorMax = cell.pivot = Vector2.zero;
-                cell.anchoredPosition = new Vector2(i * (HealthCellWidth + HealthCellGap), 0f);
-                cell.sizeDelta = new Vector2(HealthCellWidth, HealthCellHeight);
+                cell.anchoredPosition = new Vector2(i * (cellWidth + HealthCellGap), 0f);
+                cell.sizeDelta = new Vector2(cellWidth, HealthCellHeight);
                 AddFlatImage(cell, EmptyHealthColor);
 
                 var filled = Mathf.Clamp01((adventurer.health - i * GameRules.HealthPerCell) / (float)GameRules.HealthPerCell);
