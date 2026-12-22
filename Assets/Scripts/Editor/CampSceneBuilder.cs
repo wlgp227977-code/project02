@@ -13,7 +13,7 @@ using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 namespace NotMyCompanion.EditorTools
 {
     /// <summary>
-    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. 모집 천막 말고는 아직 임시 도형이다.
+    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. 모집 천막과 치료소 말고는 아직 임시 도형이다.
     /// 배경 하늘·마을 실루엣은 Background 아래에, 건물은 Buildings 아래에 모아 두어 나중에 그림으로 바꿔 끼우기 쉽게 한다.
     /// </summary>
     public static class CampSceneBuilder
@@ -21,9 +21,7 @@ namespace NotMyCompanion.EditorTools
         public const string ScenePath = "Assets/Scenes/Camp.unity";
 
         private const float BarHeight = 200f;
-        private const string TentArtPath = "Assets/Imported/Buildings/고딕 판타지 용병단 텐트 캠프.png";
-        private const string TentOutlinePath = "Assets/Imported/Buildings/RecruitTentOutline.png";
-        private static readonly Vector2 TentSize = new Vector2(580f, 580f * 1024f / 1536f);
+        private const string BuildingArtFolder = "Assets/Imported/Buildings/";
 
         private const float SlotWidth = 150f;
         private const float SlotHeight = 176f;
@@ -91,7 +89,7 @@ namespace NotMyCompanion.EditorTools
             // 좌표는 화면 아래 가운데 기준. 오른쪽 용병 목록(폭 430)을 피해 x는 520보다 왼쪽에 둔다.
             var buildings = B.AnchorPoint("Buildings", root, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
-            Building(buildings, "Building_Infirmary", "Infirmary", new Vector2(-420, 480), new Vector2(230, 260), 2);
+            Infirmary(buildings, new Vector2(-455, 555));
             Building(buildings, "Building_Dungeon", "Dungeon", new Vector2(-130, 500), new Vector2(280, 360), 3);
             Building(buildings, "Building_Empty1", "TBD", new Vector2(170, 460), new Vector2(210, 280), 2);
             Building(buildings, "Building_Empty2", "TBD", new Vector2(390, 430), new Vector2(190, 240), 1);
@@ -377,9 +375,7 @@ namespace NotMyCompanion.EditorTools
             var group = B.AnchorPoint("Building_RecruitTent", parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
 
-            var (art, outline) = BuildingOutlineBaker.Bake(TentArtPath, TentOutlinePath, TentSize);
-            var tent = B.Box("Art", group, new Vector2(0, 65), TentSize, Color.white);
-            tent.sprite = art;
+            var tent = BuildingArt(group, "Recruiment tent.png", "RecruitTentOutline.png", new Vector2(0, 65), 580f);
 
             var button = group.gameObject.AddComponent<Button>();
             button.targetGraphic = tent;
@@ -388,9 +384,28 @@ namespace NotMyCompanion.EditorTools
             button.colors = colors;
 
             Nameplate(group, "Recruitment Tent", new Vector2(0, -145));
-            HoverGlow(group, tent);
-            B.SetRefs(group.GetComponent<BuildingHoverGlow>(), ("outline", outline));
             return button;
+        }
+
+        /// <summary>치료소. 아직 기능이 없어 누를 수 없고, 마우스를 올리면 빛나기만 한다.</summary>
+        private static void Infirmary(RectTransform parent, Vector2 position)
+        {
+            var group = B.AnchorPoint("Building_Infirmary", parent, new Vector2(0.5f, 0.5f));
+            group.anchoredPosition = position;
+            BuildingArt(group, "치료소.png", "InfirmaryOutline.png", Vector2.zero, 480f);
+            Nameplate(group, "Infirmary", new Vector2(35, -181));
+        }
+
+        /// <summary>건물 그림을 폭 width로 놓고, 마우스를 올리면 그림 윤곽대로 빛나게 한다. 외곽선 그림은 새로 만든다.</summary>
+        private static Image BuildingArt(RectTransform group, string artFile, string outlineFile, Vector2 position, float width)
+        {
+            var size = new Vector2(width, width * 1024f / 1536f); // 건물 그림은 모두 1536x1024
+            var (sprite, outline) = BuildingOutlineBaker.Bake(BuildingArtFolder + artFile, BuildingArtFolder + outlineFile, size);
+            var art = B.Box("Art", group, position, size, Color.white);
+            art.sprite = sprite;
+            HoverGlow(group, art);
+            B.SetRefs(group.GetComponent<BuildingHoverGlow>(), ("outline", outline));
+            return art;
         }
 
         private static void Nameplate(RectTransform parent, string label, Vector2 position)
