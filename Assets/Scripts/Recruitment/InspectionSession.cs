@@ -53,20 +53,10 @@ namespace NotMyCompanion.Recruitment
             }
         }
 
-        /// <summary>신원(왼쪽 열)과 생김새(오른쪽 열)를 나란히 표시한다. TMP의 &lt;pos&gt; 태그를 쓴다.</summary>
+        /// <summary>신원 아래에 생김새를 표시한다. 용병단 이름이 길어 두 열로 나란히 놓으면 겹친다.</summary>
         public static string FormatRecord(RecordEntry record)
         {
-            var identity = FormatIdentity(record.identity).Split('\n');
-            var appearance = FormatAppearance(record.appearance).Split('\n');
-            var lines = new string[Math.Max(identity.Length, appearance.Length)];
-            for (var i = 0; i < lines.Length; i++)
-            {
-                var left = i < identity.Length ? identity[i] : string.Empty;
-                var right = i < appearance.Length ? appearance[i] : string.Empty;
-                lines[i] = $"{left}<pos=50%>{right}";
-            }
-
-            return string.Join("\n", lines);
+            return $"{FormatIdentity(record.identity)}\n<size=40%> </size>\n{FormatAppearance(record.appearance)}";
         }
 
         public static string FormatIdentity(IdentityInfo info)
