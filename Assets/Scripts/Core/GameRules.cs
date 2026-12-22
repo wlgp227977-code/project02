@@ -8,6 +8,24 @@ namespace NotMyCompanion.Core
     {
         public const int PartySize = 4;
 
+        /// <summary>치료소 칸 수 (3칸씩 3줄).</summary>
+        public const int InfirmarySlots = 9;
+
+        /// <summary>업그레이드하기 전에 열려 있는 치료소 칸 수. 업그레이드할 때마다 한 칸씩 더 열린다.</summary>
+        public const int StartingInfirmarySlots = 3;
+
+        /// <summary>치료소 첫 업그레이드 비용 (임시값).</summary>
+        public const int InfirmaryUpgradeBaseCost = 200;
+
+        /// <summary>치료소를 업그레이드할 때마다 다음 비용이 커지는 배율.</summary>
+        public const double InfirmaryUpgradeCostGrowth = 1.5;
+
+        /// <summary>치료소 업그레이드 1회 비용의 상한.</summary>
+        public const int InfirmaryUpgradeMaxCost = 1000;
+
+        /// <summary>업그레이드 비용은 이 단위로 반올림한다.</summary>
+        public const int UpgradeCostStep = 10;
+
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;
 

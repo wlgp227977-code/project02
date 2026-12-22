@@ -3,26 +3,34 @@ using UnityEngine.EventSystems;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>끌어 온 용병을 놓는 곳. rank 1~4는 파티 칸, 0은 보유 용병 목록(파티에서 빼기).</summary>
+    /// <summary>끌어 온 용병을 놓을 수 있는 곳의 종류.</summary>
+    public enum CampDropZone
+    {
+        /// <summary>보유 용병 목록. 놓으면 파티나 치료소에서 빠진다.</summary>
+        Roster,
+        Party,
+        Infirmary,
+    }
+
+    /// <summary>끌어 온 용병을 놓는 곳. number는 파티의 열(1~4)이나 치료소의 칸(1~9)이고, 목록에서는 쓰지 않는다.</summary>
     public class CampDropTarget : MonoBehaviour, IDropHandler, IPointerEnterHandler, IPointerExitHandler
     {
-        public const int Roster = 0;
-
-        [SerializeField] private int rank;
-
-        public int Rank
-        {
-            get => rank;
-            set => rank = value;
-        }
+        [SerializeField] private CampDropZone zone;
+        [SerializeField] private int number;
 
         private CampView _owner;
         private CampView Owner => _owner != null ? _owner : _owner = GetComponentInParent<CampView>();
 
-        public void OnDrop(PointerEventData eventData) => Owner.DropOn(rank);
+        public void Set(CampDropZone dropZone, int dropNumber = 0)
+        {
+            zone = dropZone;
+            number = dropNumber;
+        }
 
-        public void OnPointerEnter(PointerEventData eventData) => Owner.HoverTarget(rank, true);
+        public void OnDrop(PointerEventData eventData) => Owner.DropOn(zone, number);
 
-        public void OnPointerExit(PointerEventData eventData) => Owner.HoverTarget(rank, false);
+        public void OnPointerEnter(PointerEventData eventData) => Owner.HoverTarget(zone, number, true);
+
+        public void OnPointerExit(PointerEventData eventData) => Owner.HoverTarget(zone, number, false);
     }
 }

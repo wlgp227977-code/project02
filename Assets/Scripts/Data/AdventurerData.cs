@@ -33,6 +33,13 @@ namespace NotMyCompanion.Data
 
         public bool IsInParty => partyRank != NoRank;
 
+        /// <summary>치료소에서 차지한 칸 (1부터). 0이면 치료소에 없다. 파티와 치료소에 함께 있을 수는 없다.</summary>
+        public int infirmarySlot;
+
+        public const int NoInfirmarySlot = 0;
+
+        public bool IsInInfirmary => infirmarySlot != NoInfirmarySlot;
+
         public bool IsDoppelganger => trueIdentity == TrueIdentity.Doppelganger;
 
         /// <summary>플레이어에게 보이는 직업 기준의 분류.</summary>

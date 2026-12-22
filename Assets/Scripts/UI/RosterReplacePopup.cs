@@ -99,7 +99,8 @@ namespace NotMyCompanion.UI
             face.anchoredPosition = new Vector2(10f, 0f);
 
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
-            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}" : "Camp";
+            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}"
+                : adventurer.IsInInfirmary ? "Infirmary" : "Camp";
             var condition = adventurer.condition == AdventurerCondition.Injured ? " · <color=#EE7361>Injured</color>" : "";
             Label(row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold, 12f, 46f);
             Label(row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)} · {place}{condition}", 24, DimText, FontStyles.Normal, 58f, 36f);
