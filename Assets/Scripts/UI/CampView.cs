@@ -5,6 +5,7 @@ using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
@@ -13,6 +14,7 @@ namespace NotMyCompanion.UI
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 치료소·던전·상점 등),
     /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·파티 4칸·탐험·모집).
     /// 파티는 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다.
+    /// 치료소를 누르면 9칸짜리 창이 열리고, 같은 방법으로 용병을 넣고 뺀다.
     /// [탐험 다녀오기]는 1차 빌드의 탐험 1회를 대신하며, 결과 화면에서 습격 범인을 공개하고 처리한다.
     /// </summary>
     public class CampView : MonoBehaviour
@@ -33,6 +35,10 @@ namespace NotMyCompanion.UI
         [SerializeField] private PartySlotView[] partySlots = new PartySlotView[0];
         [SerializeField] private TMP_Text partyHeader;
         [SerializeField] private GameObject rosterDropHighlight;
+
+        [Header("Infirmary")]
+        [SerializeField] private Button infirmaryButton;
+        [SerializeField] private InfirmaryPanel infirmary;
 
         [Header("Detail")]
         [SerializeField] private GameObject detailPanel;
@@ -76,6 +82,30 @@ namespace NotMyCompanion.UI
                     if (s.AdventurerId != null) ToggleDetail(s.AdventurerId);
                 });
             }
+
+            infirmaryButton.onClick.AddListener(OnInfirmaryClicked);
+            infirmary.CloseButton.onClick.AddListener(() => infirmary.SetOpen(false));
+            infirmary.UpgradeButton.onClick.AddListener(() =>
+            {
+                if (GameSession.State.UpgradeInfirmary()) GameSession.Commit();
+            });
+            infirmary.SetOpen(false);
+            foreach (var slot in infirmary.Slots)
+            {
+                var s = slot;
+                s.Button.onClick.AddListener(() =>
+                {
+                    if (s.AdventurerId != null) ToggleDetail(s.AdventurerId);
+                });
+            }
+        }
+
+        private void OnInfirmaryClicked()
+        {
+            if (expeditionResult.IsOpen) return;
+            CloseDetail(); // 상세 창이 치료소 칸을 가리지 않게 한다.
+            infirmary.SetOpen(!infirmary.IsOpen);
+            if (infirmary.IsOpen) infirmary.Show(GameSession.State, _selectedId);
         }
 
         private void OnEnable()
@@ -101,6 +131,7 @@ namespace NotMyCompanion.UI
             if (expeditionResult.IsOpen || !Expedition.CanStart(state) || Expedition.PendingCulprits(state).Count > 0) return;
 
             CloseDetail();
+            infirmary.SetOpen(false);
             var report = Expedition.Run(state, new System.Random());
             GameSession.Commit();
             ShowExpeditionResult(report);
@@ -123,6 +154,7 @@ namespace NotMyCompanion.UI
 
         private void Refresh()
         {
+            CancelDrag(); // 목록을 다시 만들면 끌던 줄이 사라져 끌기를 이어 갈 수 없다.
             var state = GameSession.State;
             goldText.text = $"Gold  <b>{state.gold:N0}</b>";
             rosterHeader.text = $"Mercenaries {state.adventurers.Count}/{GameRules.MaxRoster}";
@@ -135,6 +167,7 @@ namespace NotMyCompanion.UI
                 var member = state.GetAtRank(slot.Rank);
                 slot.Show(member, member != null && member.id == _selectedId);
             }
+            if (infirmary.IsOpen) infirmary.Show(state, _selectedId);
             partyHeader.text = $"Party {state.Party.Count()}/{GameRules.PartySize}";
 
             var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
@@ -235,7 +268,8 @@ namespace NotMyCompanion.UI
 
             var identity = adventurer.displayIdentity;
             var role = JobCatalog.GetRole(identity.job);
-            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}" : "Camp";
+            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}"
+                : adventurer.IsInInfirmary ? "Infirmary" : "Camp";
             var conditionColor = adventurer.condition == AdventurerCondition.Injured ? "#EE7361" : "#9ED18C";
 
             // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
@@ -261,6 +295,7 @@ namespace NotMyCompanion.UI
                 _bareFaceId = null;
                 foreach (var slot in partySlots)
                     slot.Show(GameSession.State.GetAtRank(slot.Rank), false);
+                if (infirmary.IsOpen) infirmary.Show(GameSession.State, null);
                 foreach (var row in _rows)
                     row.GetComponent<Image>().color = RosterRow.RowColor;
             }
@@ -269,7 +304,7 @@ namespace NotMyCompanion.UI
         }
 
         // ------------------------------------------------------------------
-        // 파티 편성 (끌어 놓기)
+        // 파티 편성과 치료소 배치 (끌어 놓기)
         // ------------------------------------------------------------------
 
         private string _draggingId;
@@ -281,7 +316,10 @@ namespace NotMyCompanion.UI
             if (adventurer == null) return;
 
             CancelDrag();
+            if (infirmary.IsOpen) CloseDetail(); // 상세 창이 치료소 칸을 가리지 않게 한다.
             _draggingId = adventurerId;
+            // 끌다가 제자리에 놓아도 클릭으로 처리되어 상세 창이 열리지 않게 한다.
+            eventData.eligibleForClick = false;
 
             _ghost = NewUi("DragGhost", transform);
             _ghost.sizeDelta = new Vector2(300f, 110f);
@@ -301,7 +339,7 @@ namespace NotMyCompanion.UI
             name.rectTransform.offsetMax = new Vector2(-10f, 0f);
             name.alignment = TextAlignmentOptions.Left;
 
-            rosterDropHighlight.SetActive(adventurer.IsInParty);
+            rosterDropHighlight.SetActive(adventurer.IsInParty || adventurer.IsInInfirmary);
             MoveDrag(eventData);
         }
 
@@ -315,39 +353,64 @@ namespace NotMyCompanion.UI
 
         public void EndDrag() => CancelDrag();
 
-        /// <summary>끌던 용병을 놓았다. rank 1~4는 그 열로(차 있으면 자리 바꿈), 0은 파티에서 빼기.</summary>
-        public void DropOn(int rank)
+        /// <summary>
+        /// 끌던 줄이 사라지거나 게임 창 밖에서 버튼을 떼면 OnEndDrag가 오지 않아 끌던 그림이 화면에 남는다.
+        /// 버튼이 떨어져 있으면 여기서 정리한다. 놓기(OnDrop)는 Update에서 먼저 처리되므로 LateUpdate에서 확인한다.
+        /// </summary>
+        private void LateUpdate()
+        {
+            if (_draggingId == null) return;
+            var pointer = Pointer.current;
+            if (pointer == null || !pointer.press.isPressed) CancelDrag();
+        }
+
+        /// <summary>끌던 용병을 놓았다. 파티·치료소 칸이 차 있으면 자리를 바꾸고, 목록에 놓으면 파티나 치료소에서 뺀다.</summary>
+        public void DropOn(CampDropZone zone, int number)
         {
             var adventurer = Find(_draggingId);
             CancelDrag(); // 아래 Commit이 목록을 다시 만들면 끌던 줄의 OnEndDrag가 오지 않는다.
             if (adventurer == null) return;
 
-            if (rank == CampDropTarget.Roster)
+            switch (zone)
             {
-                if (!adventurer.IsInParty) return;
-                GameSession.State.RemoveFromParty(adventurer);
+                case CampDropZone.Party:
+                    if (adventurer.partyRank == number) return;
+                    GameSession.State.AssignToParty(adventurer, number);
+                    GameSession.Commit();
+                    break;
+                case CampDropZone.Infirmary:
+                    if (adventurer.infirmarySlot == number || number > GameSession.State.OpenInfirmarySlots) return;
+                    GameSession.State.AssignToInfirmary(adventurer, number);
+                    GameSession.Commit();
+                    break;
+                default:
+                    SendToCamp(adventurer.id);
+                    break;
             }
-            else
-            {
-                if (adventurer.partyRank == rank) return;
-                GameSession.State.AssignToParty(adventurer, rank);
-            }
-
-            GameSession.Commit();
         }
 
-        public void HoverTarget(int rank, bool entered)
+        public void HoverTarget(CampDropZone zone, int number, bool entered)
         {
-            if (_draggingId == null || rank == CampDropTarget.Roster) return;
-            foreach (var slot in partySlots)
-                if (slot.Rank == rank) slot.SetHovered(entered);
+            if (_draggingId == null) return;
+            if (zone == CampDropZone.Party)
+            {
+                foreach (var slot in partySlots)
+                    if (slot.Rank == number) slot.SetHovered(entered);
+            }
+            else if (zone == CampDropZone.Infirmary)
+            {
+                foreach (var slot in infirmary.Slots)
+                    if (slot.Slot == number) slot.SetHovered(entered);
+            }
         }
 
-        public void RemoveFromParty(string adventurerId)
+        /// <summary>파티나 치료소에 있는 용병을 빼서 캠프로 돌려보낸다.</summary>
+        public void SendToCamp(string adventurerId)
         {
             var adventurer = Find(adventurerId);
-            if (adventurer == null || !adventurer.IsInParty) return;
+            if (adventurer == null || !(adventurer.IsInParty || adventurer.IsInInfirmary)) return;
             GameSession.State.RemoveFromParty(adventurer);
+            GameSession.State.RemoveFromInfirmary(adventurer);
             GameSession.Commit();
         }
 
@@ -358,6 +421,7 @@ namespace NotMyCompanion.UI
             _ghost = null;
             rosterDropHighlight.SetActive(false);
             foreach (var slot in partySlots) slot.SetHovered(false);
+            foreach (var slot in infirmary.Slots) slot.SetHovered(false);
         }
 
         private static AdventurerData Find(string id)

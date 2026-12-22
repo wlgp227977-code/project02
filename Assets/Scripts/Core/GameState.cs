@@ -13,11 +13,14 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 6;
 
         public int version = CurrentVersion;
         public int gold;
         public int expeditionCount;
+
+        /// <summary>치료소를 업그레이드한 횟수.</summary>
+        public int infirmaryUpgrades;
 
         /// <summary>심사를 기다리는 지원자. 맨 앞이 지금 심사할 지원자다 (최대 GameRules.MaxWaitingApplicants).</summary>
         public List<ApplicantDefinition> waitingApplicants = new List<ApplicantDefinition>();
@@ -49,6 +52,11 @@ namespace NotMyCompanion.Core
 
         public AdventurerData GetAtRank(int rank) => adventurers.FirstOrDefault(a => a.partyRank == rank);
 
+        public AdventurerData GetAtInfirmarySlot(int slot) => adventurers.FirstOrDefault(a => a.infirmarySlot == slot);
+
+        /// <summary>지금 열려 있는 치료소 칸 수. 1번 칸부터 차례로 열린다.</summary>
+        public int OpenInfirmarySlots => Math.Min(GameRules.InfirmarySlots, GameRules.StartingInfirmarySlots + infirmaryUpgrades);
+
         public bool IsRosterFull => adventurers.Count >= GameRules.MaxRoster;
 
         // ------------------------------------------------------------------
@@ -59,6 +67,7 @@ namespace NotMyCompanion.Core
         {
             if (adventurer == null) throw new ArgumentNullException(nameof(adventurer));
             SetRank(adventurer, AdventurerData.NoRank);
+            adventurer.infirmarySlot = AdventurerData.NoInfirmarySlot;
             adventurers.Add(adventurer);
         }
 
@@ -97,6 +106,60 @@ namespace NotMyCompanion.Core
         {
             RequireOwned(adventurer);
             SetRank(adventurer, AdventurerData.NoRank);
+        }
+
+        // ------------------------------------------------------------------
+        // 치료소
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// 용병을 치료소의 지정한 칸에 넣는다. 파티에 있던 용병은 파티에서 빠진다. 그 칸에 다른 용병이 있으면,
+        /// 옮겨 오는 용병이 치료소에 있었을 때는 자리를 맞바꾸고 아니면 그 용병을 캠프로 돌려보낸다.
+        /// </summary>
+        public void AssignToInfirmary(AdventurerData adventurer, int slot)
+        {
+            RequireOwned(adventurer);
+            if (slot < 1 || slot > OpenInfirmarySlots)
+                throw new ArgumentOutOfRangeException(nameof(slot), slot, $"열려 있는 칸은 1~{OpenInfirmarySlots}입니다.");
+
+            var previousSlot = adventurer.infirmarySlot;
+            if (previousSlot == slot) return;
+
+            var occupant = GetAtInfirmarySlot(slot);
+            if (occupant != null)
+                occupant.infirmarySlot = previousSlot;
+            SetRank(adventurer, AdventurerData.NoRank);
+            adventurer.infirmarySlot = slot;
+        }
+
+        public bool IsInfirmaryFullyUpgraded => OpenInfirmarySlots >= GameRules.InfirmarySlots;
+
+        /// <summary>다음 치료소 업그레이드 비용. 반올림한 값이 아니라 첫 비용에서 바로 계산해 오차가 쌓이지 않는다.</summary>
+        public int InfirmaryUpgradeCost
+        {
+            get
+            {
+                var cost = GameRules.InfirmaryUpgradeBaseCost * Math.Pow(GameRules.InfirmaryUpgradeCostGrowth, infirmaryUpgrades);
+                var rounded = (int)Math.Round(cost / GameRules.UpgradeCostStep, MidpointRounding.AwayFromZero) * GameRules.UpgradeCostStep;
+                return Math.Min(rounded, GameRules.InfirmaryUpgradeMaxCost);
+            }
+        }
+
+        public bool CanUpgradeInfirmary => !IsInfirmaryFullyUpgraded && gold >= InfirmaryUpgradeCost;
+
+        /// <summary>골드를 내고 치료소를 업그레이드해 한 칸을 더 연다. 골드가 모자라거나 모든 칸이 열려 있으면 false.</summary>
+        public bool UpgradeInfirmary()
+        {
+            if (!CanUpgradeInfirmary) return false;
+            LoseGold(InfirmaryUpgradeCost);
+            infirmaryUpgrades++;
+            return true;
+        }
+
+        public void RemoveFromInfirmary(AdventurerData adventurer)
+        {
+            RequireOwned(adventurer);
+            adventurer.infirmarySlot = AdventurerData.NoInfirmarySlot;
         }
 
         // ------------------------------------------------------------------
@@ -188,6 +251,8 @@ namespace NotMyCompanion.Core
             if (savedVersion < 5)
                 RemoveDuplicateLooks();
 
+            // 버전 6: 치료소 칸(infirmarySlot)과 업그레이드 횟수(infirmaryUpgrades) 추가. 이전 저장에는 없어 0으로 읽히므로 바꿀 것이 없다.
+
             version = CurrentVersion;
         }
 
@@ -238,7 +303,7 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목·사망자 제거, 범위 밖이거나 겹친 열 해제, 소속을 열과 맞춤, 골드 음수 방지.
+        /// 빈 항목·사망자 제거, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
         /// </summary>
         public void Normalize()
         {
@@ -247,7 +312,10 @@ namespace NotMyCompanion.Core
             waitingApplicants.RemoveAll(a => a == null);
             adventurers.RemoveAll(a => a == null || a.condition == AdventurerCondition.Dead);
 
+            infirmaryUpgrades = Math.Max(0, Math.Min(infirmaryUpgrades, GameRules.InfirmarySlots - GameRules.StartingInfirmarySlots));
+
             var taken = new HashSet<int>();
+            var takenBeds = new HashSet<int>();
             var ids = new HashSet<string>();
             foreach (var adventurer in adventurers)
             {
@@ -275,17 +343,23 @@ namespace NotMyCompanion.Core
                 var rank = adventurer.partyRank;
                 var valid = rank >= 1 && rank <= GameRules.PartySize && taken.Add(rank);
                 SetRank(adventurer, valid ? rank : AdventurerData.NoRank);
+
+                // 파티에 있으면 SetRank가 치료소 칸을 이미 비웠다.
+                var bed = adventurer.infirmarySlot;
+                if (bed < 1 || bed > OpenInfirmarySlots || !takenBeds.Add(bed))
+                    adventurer.infirmarySlot = AdventurerData.NoInfirmarySlot;
             }
 
             if (gold < 0) gold = 0;
             if (expeditionCount < 0) expeditionCount = 0;
         }
 
-        /// <summary>열과 소속(캠프/파티)을 항상 함께 바꾼다. 도플갱어는 이 소속으로 습격형/잠입형이 갈린다 (기획서 4.2).</summary>
+        /// <summary>열과 소속(캠프/파티)을 항상 함께 바꾼다. 도플갱어는 이 소속으로 습격형/잠입형이 갈린다 (기획서 4.2). 파티에 서면 치료소에서 나온다.</summary>
         private static void SetRank(AdventurerData adventurer, int rank)
         {
             adventurer.partyRank = rank;
             adventurer.location = rank == AdventurerData.NoRank ? AdventurerLocation.Camp : AdventurerLocation.Party;
+            if (rank != AdventurerData.NoRank) adventurer.infirmarySlot = AdventurerData.NoInfirmarySlot;
         }
 
         private void RequireOwned(AdventurerData adventurer)

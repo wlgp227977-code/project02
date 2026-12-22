@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 끌어서 파티에 넣거나 뺄 수 있는 용병(목록의 줄, 파티 칸). 오른쪽 클릭은 파티에서 빼기.
+    /// 끌어서 파티나 치료소에 넣거나 뺄 수 있는 용병(목록의 줄, 파티 칸, 치료소 칸). 오른쪽 클릭은 파티·치료소에서 빼기.
     /// </summary>
     public class CampDragItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
@@ -26,7 +26,7 @@ namespace NotMyCompanion.UI
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Right && !string.IsNullOrEmpty(AdventurerId))
-                Owner.RemoveFromParty(AdventurerId);
+                Owner.SendToCamp(AdventurerId);
         }
     }
 }

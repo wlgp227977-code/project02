@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using NotMyCompanion.Core;
 using NotMyCompanion.UI;
 using TMPro;
 using UnityEditor;
@@ -85,9 +86,10 @@ namespace NotMyCompanion.EditorTools
             // 먼저 놓은 건물이 뒤에 그려진다. 던전 → 훈련소 → 대장간 → 상점은 오른쪽 아래로 계단처럼 이어지고, 왼쪽은 치료소 앞에 모집 천막이 겹친다.
             ArtBuilding(buildings, "Building_Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-151, 714), 600f, new Vector2(4, 215), "banner_dungeon.png");
             ArtBuilding(buildings, "Building_TrainingGround", "training_ground.png", "TrainingGroundOutline.png", new Vector2(116, 608), 380f, new Vector2(-10, 162), "banner_training_ground.png");
-            ArtBuilding(buildings, "Building_Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-484, 617), 500f, new Vector2(65, 207), "banner_infirmary.png");
+            var infirmaryBuilding = ArtBuilding(buildings, "Building_Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-484, 617), 500f, new Vector2(65, 207), "banner_infirmary.png");
             ArtBuilding(buildings, "Building_Blacksmith", "blacksmith.png", "BlacksmithOutline.png", new Vector2(229, 464), 420f, new Vector2(0, 170), "banner_blacksmith.png");
             ArtBuilding(buildings, "Building_Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(298, 344), 540f, new Vector2(74, 212), "banner_shop.png");
+            var infirmaryButton = Clickable(infirmaryBuilding);
             var tent = Tent(buildings, new Vector2(-660, 415));
             Campfire(buildings, new Vector2(-200, 319));
 
@@ -107,12 +109,15 @@ namespace NotMyCompanion.EditorTools
             var (roster, rosterHeader, content, empty) = B.RosterPanel(root, BarHeight,
                 "No mercenaries hired yet.\nInspect applicants at the recruitment tent.");
 
-            // 파티 용병을 목록으로 끌어 놓으면 파티에서 빠진다.
+            // 파티나 치료소의 용병을 목록으로 끌어 놓으면 거기서 빠진다.
             var rosterDrop = roster.gameObject.AddComponent<CampDropTarget>();
-            rosterDrop.Rank = CampDropTarget.Roster;
+            rosterDrop.Set(CampDropZone.Roster);
             var dropHighlight = B.Stretch("DropHighlight", roster, new Color(0.85f, 0.66f, 0.25f, 0.16f));
             var dropLabel = B.Text("Label", dropHighlight.rectTransform, 28, B.LightText, TextAlignmentOptions.Bottom, 0f, 24f);
-            dropLabel.text = "Drop here to remove from the party";
+            dropLabel.text = "Drop here to return to camp";
+
+            // --- 치료소 창 (상세 창보다 뒤에 그린다) ---
+            var infirmary = InfirmaryUi(root, buildings.anchoredPosition);
 
             // --- 용병 상세 ---
             var detailAnchor = B.AnchorPoint("DetailAnchor", root, new Vector2(0.5f, 0f));
@@ -204,6 +209,8 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
             so.FindProperty("bareFaceButton").objectReferenceValue = bareFace.button;
             so.FindProperty("bareFaceLabel").objectReferenceValue = bareFace.label;
+            so.FindProperty("infirmaryButton").objectReferenceValue = infirmaryButton;
+            so.FindProperty("infirmary").objectReferenceValue = infirmary;
             so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
             var slotsProperty = so.FindProperty("partySlots");
             slotsProperty.arraySize = slots.Length;
@@ -281,6 +288,94 @@ namespace NotMyCompanion.EditorTools
             return view;
         }
 
+        /// <summary>치료소 창: 3칸씩 3줄. 용병 목록과 아래쪽 바를 가리지 않는 자리에 두고, 처음에는 닫혀 있다.</summary>
+        private static InfirmaryPanel InfirmaryUi(RectTransform root, Vector2 anchorOffset)
+        {
+            const int columns = 3;
+            const float columnGap = 28f;
+            const float rowGap = 44f;
+            const float rightPadding = 36f;
+            const float titleHeight = 90f;
+            var slotSize = new Vector2(230f, 180f);
+            var size = new Vector2(1108f, 770f);
+            // 칸은 오른쪽에 붙이고, 왼쪽 공간의 아래에 업그레이드 버튼을 둔다.
+            var gridLeft = size.x / 2f - rightPadding - columns * slotSize.x - (columns - 1) * columnGap;
+
+            var anchor = B.AnchorPoint("InfirmaryAnchor", root, new Vector2(0.5f, 0f));
+            anchor.anchoredPosition = anchorOffset;
+            var box = B.Box("InfirmaryPanel", anchor, Vector2.zero, size, B.PanelColor);
+            box.rectTransform.pivot = new Vector2(0.5f, 0f); // 자리가 모자라면 아래쪽 가운데를 기준으로 줄어든다 (InfirmaryPanel)
+            box.rectTransform.anchoredPosition = new Vector2(-78f, 144f);
+            box.raycastTarget = true;
+            var outline = box.gameObject.AddComponent<Outline>();
+            outline.effectColor = BarEdge;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
+            title.text = "Infirmary";
+            title.fontStyle = FontStyles.Bold;
+            var close = B.Button("CloseButton", box.rectTransform, new Vector2(size.x / 2f - 42f, size.y / 2f - 37f), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
+
+            var panel = box.gameObject.AddComponent<InfirmaryPanel>();
+
+            // 버튼 아래쪽을 마지막 줄 칸의 아래쪽에 맞춘다.
+            var leftCenter = (gridLeft - size.x / 2f) / 2f;
+            var openSlots = B.Text("Text", B.Box("OpenSlots", box.rectTransform, new Vector2(leftCenter, -205f), new Vector2(270f, 44f), Color.clear).rectTransform,
+                28, B.LightText, TextAlignmentOptions.Center);
+            var upgrade = B.Button("UpgradeButton", box.rectTransform, new Vector2(leftCenter, -283f), new Vector2(250f, 100f), B.ButtonColor, "Upgrade", B.LightText, 32);
+            B.SetRefs(panel, ("closeButton", close.button), ("openSlotsText", openSlots), ("upgradeButton", upgrade.button), ("upgradeLabel", upgrade.label));
+            var so = new SerializedObject(panel);
+            var slots = so.FindProperty("slots");
+            slots.arraySize = GameRules.InfirmarySlots;
+            for (var i = 0; i < GameRules.InfirmarySlots; i++)
+            {
+                var position = new Vector2(
+                    gridLeft + slotSize.x / 2f + i % columns * (slotSize.x + columnGap),
+                    size.y / 2f - titleHeight - slotSize.y / 2f - i / columns * (slotSize.y + rowGap));
+                slots.GetArrayElementAtIndex(i).objectReferenceValue = InfirmarySlot(box.rectTransform, i + 1, position, slotSize);
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            box.gameObject.SetActive(false);
+            return panel;
+        }
+
+        /// <summary>치료소 한 칸. 파티 칸처럼 끌어 놓기 대상이자 끌기 시작점이고, 누르면 그 용병의 상세가 열린다.</summary>
+        private static InfirmarySlotView InfirmarySlot(RectTransform parent, int slot, Vector2 position, Vector2 size)
+        {
+            var background = B.Box($"InfirmarySlot{slot}", parent, position, size, Color.white);
+            background.raycastTarget = true;
+            var rt = background.rectTransform;
+            var button = background.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
+            var outline = background.gameObject.AddComponent<Outline>();
+            outline.effectColor = BarEdge;
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            background.gameObject.AddComponent<CampDropTarget>().Set(CampDropZone.Infirmary, slot);
+            background.gameObject.AddComponent<CampDragItem>();
+
+            var face = B.NewRect("FaceArea", rt);
+            face.anchorMin = face.anchorMax = new Vector2(0.5f, 1f);
+            face.pivot = new Vector2(0.5f, 1f);
+            face.anchoredPosition = new Vector2(0f, -10f);
+            face.sizeDelta = new Vector2(96f, 96f);
+
+            var name = TopText("Name", rt, 110, 28, 24, B.LightText, TextAlignmentOptions.Top);
+            name.fontStyle = FontStyles.Bold;
+            var condition = TopText("Condition", rt, 138, 24, 20, B.LightText, TextAlignmentOptions.Top);
+            var empty = B.Text("Empty", rt, 22, new Color(0.55f, 0.50f, 0.44f), TextAlignmentOptions.Center);
+            empty.text = "Empty";
+
+            var view = background.gameObject.AddComponent<InfirmarySlotView>();
+            B.SetRefs(view, ("background", background), ("button", button), ("faceArea", face),
+                ("nameText", name), ("conditionText", condition), ("emptyText", empty));
+            var so = new SerializedObject(view);
+            so.FindProperty("slot").intValue = slot;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return view;
+        }
+
         /// <summary>파티 한 칸. 끌어 놓기 대상이자 끌기 시작점이고, 누르면 그 용병의 상세가 열린다.</summary>
         private static PartySlotView PartySlot(RectTransform parent, int rank, Vector2 position)
         {
@@ -293,7 +388,7 @@ namespace NotMyCompanion.EditorTools
             outline.effectColor = BarEdge;
             outline.effectDistance = new Vector2(2f, -2f);
 
-            background.gameObject.AddComponent<CampDropTarget>().Rank = rank;
+            background.gameObject.AddComponent<CampDropTarget>().Set(CampDropZone.Party, rank);
             background.gameObject.AddComponent<CampDragItem>();
 
             var rankText = TopText("Rank", rt, 4, 28, 24, B.LightText, TextAlignmentOptions.TopLeft);
@@ -352,24 +447,30 @@ namespace NotMyCompanion.EditorTools
 
             var tent = BuildingArt(group, "Recruiment tent.png", "RecruitTentOutline.png", new Vector2(0, 65), 520f);
 
-            var button = group.gameObject.AddComponent<Button>();
-            button.targetGraphic = tent;
+            Nameplate(group, new Vector2(59, 276), "banner_recruitment_tent.png");
+            return Clickable(tent);
+        }
+
+        /// <summary>건물 그림(BuildingArt)을 누를 수 있게 한다.</summary>
+        private static Button Clickable(Image art)
+        {
+            var button = art.transform.parent.gameObject.AddComponent<Button>();
+            button.targetGraphic = art;
             var colors = button.colors;
             colors.highlightedColor = new Color(1.25f, 1.2f, 1.1f);
             button.colors = colors;
-
-            Nameplate(group, new Vector2(59, 276), "banner_recruitment_tent.png");
             return button;
         }
 
-        /// <summary>그림으로 된 건물. 아직 기능이 없어 누를 수 없고, 마우스를 올리면 빛나기만 한다.</summary>
-        private static void ArtBuilding(RectTransform parent, string name, string artFile, string outlineFile,
+        /// <summary>그림으로 된 건물. 마우스를 올리면 빛나기만 하고, 누를 수 있는 건물은 Clickable을 더한다.</summary>
+        private static Image ArtBuilding(RectTransform parent, string name, string artFile, string outlineFile,
             Vector2 position, float width, Vector2 nameplatePosition, string bannerFile)
         {
             var group = B.AnchorPoint(name, parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
-            BuildingArt(group, artFile, outlineFile, Vector2.zero, width);
+            var art = BuildingArt(group, artFile, outlineFile, Vector2.zero, width);
             Nameplate(group, nameplatePosition, bannerFile);
+            return art;
         }
 
         /// <summary>건물 그림을 폭 width로 놓고, 마우스를 올리면 그림 윤곽대로 빛나게 한다. 외곽선 그림은 새로 만든다.</summary>
