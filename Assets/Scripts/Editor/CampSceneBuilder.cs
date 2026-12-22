@@ -142,12 +142,12 @@ namespace NotMyCompanion.EditorTools
             var bareFace = B.Button("BareFaceButton", detail.rectTransform, new Vector2(-220, -178), new Vector2(230, 52), new Color(0.16f, 0.12f, 0.1f, 0.92f), "Bare Face", B.LightText, 26);
 
             var detailName = B.Text("Name", detail.rectTransform, 40, B.LightText, TextAlignmentOptions.TopLeft);
-            detailName.rectTransform.offsetMin = new Vector2(420f, 360f);
+            detailName.rectTransform.offsetMin = new Vector2(380f, 360f);
             detailName.rectTransform.offsetMax = new Vector2(-70f, -24f);
             detailName.fontStyle = FontStyles.Bold;
             var detailInfo = B.Text("Info", detail.rectTransform, 28, B.LightText, TextAlignmentOptions.TopLeft);
-            detailInfo.rectTransform.offsetMin = new Vector2(420f, 30f);
-            detailInfo.rectTransform.offsetMax = new Vector2(-30f, -100f);
+            detailInfo.rectTransform.offsetMin = new Vector2(380f, 30f);
+            detailInfo.rectTransform.offsetMax = new Vector2(-20f, -100f);
             detailInfo.lineSpacing = 18f;
             var close = B.Button("CloseButton", detail.rectTransform, new Vector2(370, 195), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
             var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(300, -190), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
