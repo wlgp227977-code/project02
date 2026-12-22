@@ -159,7 +159,7 @@ namespace NotMyCompanion.EditorTools
             var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "Back to Camp", LightText, 28);
 
             // --- 오른쪽 보유 용병 목록 (캠프와 같은 모양, 테이블 위까지). 나가는 지원자는 목록 뒤로 지나간다. ---
-            var (_, rosterHeader, rosterContent, rosterEmpty) = RosterPanel(root, TableHeight, "No mercenaries hired yet.");
+            var (_, rosterHeader, rosterContent, rosterEmpty) = RosterPanel(root, TableHeight, RosterBackColor, "No mercenaries hired yet.");
 
             // --- 펼친 서류 창 ---
             var docLayer = NewRect("DocumentLayer", root);
@@ -249,7 +249,7 @@ namespace NotMyCompanion.EditorTools
 
         /// <summary>화면 오른쪽 끝의 보유 용병 목록(스크롤). 줄은 실행 중에 RosterRow로 채운다. bottom은 아래쪽을 비워 둘 높이.</summary>
         internal static (RectTransform panel, TextMeshProUGUI header, RectTransform content, TextMeshProUGUI empty) RosterPanel(
-            RectTransform root, float bottom, string emptyMessage)
+            RectTransform root, float bottom, Color backColor, string emptyMessage)
         {
             const float width = 430f;
             var panel = NewRect("RosterPanel", root);
@@ -258,7 +258,7 @@ namespace NotMyCompanion.EditorTools
             panel.pivot = new Vector2(1f, 0.5f);
             panel.offsetMin = new Vector2(-width, bottom);
             panel.offsetMax = Vector2.zero;
-            AddImage(panel.gameObject, RosterBackColor).raycastTarget = true;
+            AddImage(panel.gameObject, backColor).raycastTarget = true;
 
             var header = Text("Header", panel, 32, LightText, TextAlignmentOptions.Left, 22f);
             header.rectTransform.anchorMin = new Vector2(0f, 1f);

@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Data
 {
@@ -26,6 +27,12 @@ namespace NotMyCompanion.Data
 
         public AdventurerCondition condition = AdventurerCondition.Healthy;
 
+        /// <summary>현재 체력 (1~MaxHealth).</summary>
+        public int health;
+
+        /// <summary>플레이어에게 보이는 직업 기준의 최대 체력.</summary>
+        public int MaxHealth => JobCatalog.GetHealthCells(Role) * GameRules.HealthPerCell;
+
         /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
         public int partyRank;
 
@@ -48,7 +55,7 @@ namespace NotMyCompanion.Data
         public static AdventurerData FromApplicant(ApplicantDefinition applicant)
         {
             var isDoppelganger = applicant.trueIdentity == TrueIdentity.Doppelganger;
-            return new AdventurerData
+            var adventurer = new AdventurerData
             {
                 id = Guid.NewGuid().ToString("N"),
                 sourceApplicantId = applicant.id,
@@ -63,6 +70,8 @@ namespace NotMyCompanion.Data
                 condition = AdventurerCondition.Healthy,
                 partyRank = NoRank,
             };
+            adventurer.health = adventurer.MaxHealth;
+            return adventurer;
         }
     }
 }

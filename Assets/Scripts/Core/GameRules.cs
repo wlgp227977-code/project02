@@ -26,6 +26,9 @@ namespace NotMyCompanion.Core
         /// <summary>업그레이드 비용은 이 단위로 반올림한다.</summary>
         public const int UpgradeCostStep = 10;
 
+        /// <summary>체력 막대 한 칸이 나타내는 체력.</summary>
+        public const int HealthPerCell = 10;
+
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;
 
