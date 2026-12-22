@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 8;
 
         public int version = CurrentVersion;
         public int gold;
@@ -90,8 +90,6 @@ namespace NotMyCompanion.Core
             RequireOwned(adventurer);
             if (rank < 1 || rank > GameRules.PartySize)
                 throw new ArgumentOutOfRangeException(nameof(rank), rank, $"열은 1~{GameRules.PartySize}이어야 합니다.");
-            if (adventurer.condition == AdventurerCondition.Dead)
-                throw new InvalidOperationException("사망한 용병은 편성할 수 없습니다.");
 
             var previousRank = adventurer.partyRank;
             if (previousRank == rank) return;
@@ -260,6 +258,8 @@ namespace NotMyCompanion.Core
                     if (adventurer != null) adventurer.health = adventurer.MaxHealth;
             }
 
+            // 버전 8: 부상 상태(condition)를 없앴다. 이전 저장의 부상은 읽지 않고 버리며, 체력은 그대로 둔다.
+
             version = CurrentVersion;
         }
 
@@ -310,14 +310,14 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목·사망자 제거, 체력을 1~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
+        /// 빈 항목 제거, 체력을 1~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
         /// </summary>
         public void Normalize()
         {
             if (adventurers == null) adventurers = new List<AdventurerData>();
             if (waitingApplicants == null) waitingApplicants = new List<ApplicantDefinition>();
             waitingApplicants.RemoveAll(a => a == null);
-            adventurers.RemoveAll(a => a == null || a.condition == AdventurerCondition.Dead);
+            adventurers.RemoveAll(a => a == null);
 
             infirmaryUpgrades = Math.Max(0, Math.Min(infirmaryUpgrades, GameRules.InfirmarySlots - GameRules.StartingInfirmarySlots));
 

@@ -54,8 +54,6 @@ namespace NotMyCompanion.UI
 
         private static readonly Color RowSelectedColor = new Color(0.36f, 0.25f, 0.17f);
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
-        private static readonly Color InjuredText = new Color(0.93f, 0.45f, 0.38f);
-        private static readonly Color HealthyText = new Color(0.62f, 0.82f, 0.55f);
 
         private readonly List<GameObject> _rows = new List<GameObject>();
         private string _selectedId;
@@ -273,7 +271,6 @@ namespace NotMyCompanion.UI
             var role = JobCatalog.GetRole(identity.job);
             var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}"
                 : adventurer.IsInInfirmary ? "Infirmary" : "Camp";
-            var conditionColor = adventurer.condition == AdventurerCondition.Injured ? "#EE7361" : "#9ED18C";
 
             // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
             detailNameText.text = identity.name;
@@ -285,7 +282,7 @@ namespace NotMyCompanion.UI
                 $"Ranks<indent=4.6em><mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace></indent>\n" +
                 $"Company<indent=4.6em>{identity.affiliation}</indent>\n" +
                 $"Origin<indent=4.6em>{identity.origin}</indent>\n" +
-                $"Status<indent=4.6em><color={conditionColor}>{JobCatalog.Label(adventurer.condition)}</color></indent>\n" +
+                $"Health<indent=4.6em>{RosterRow.HealthText(adventurer)}</indent>\n" +
                 $"Location<indent=4.6em>{place}</indent>";
         }
 

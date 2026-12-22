@@ -14,14 +14,6 @@ namespace NotMyCompanion.Data
         Party,
     }
 
-    /// <summary>용병의 몸 상태. 사망한 용병은 보유 목록에서 빠진다 (기획서 4.3).</summary>
-    public enum AdventurerCondition
-    {
-        Healthy,
-        Injured,
-        Dead,
-    }
-
     /// <summary>직업에 따른 용병 분류 (기획서 2.3).</summary>
     public enum MercenaryRole
     {

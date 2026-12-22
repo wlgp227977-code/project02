@@ -112,10 +112,10 @@ namespace NotMyCompanion.UI
                 sb.AppendLine(report.raiders.Count == 1 ? "While the party was away, a doppelganger left in camp raided it." : $"While the party was away, {report.raiders.Count} doppelgangers left in camp raided it.");
                 if (report.victim == null)
                     sb.AppendLine("· No one else was in camp, so no one was hurt.");
-                else if (report.victimOutcome == AdventurerCondition.Dead)
+                else if (report.victimDied)
                     sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name} was killed.</color>");
                 else
-                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name} was injured.</color>");
+                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name} lost {report.healthLost} health.</color>");
                 var beforeRaid = gold;
                 gold -= report.goldLost;
                 sb.AppendLine($"· Gold <color=#EE7361>-{report.goldLost:N0}</color>");

@@ -1,11 +1,12 @@
 using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>치료소 한 칸. 들어온 용병의 얼굴·이름·상태를 보여 준다. 업그레이드 전의 칸은 닫혀 있다.</summary>
+    /// <summary>치료소 한 칸. 들어온 용병의 얼굴·이름·체력을 보여 준다. 업그레이드 전의 칸은 닫혀 있다.</summary>
     public class InfirmarySlotView : MonoBehaviour
     {
         [Tooltip("칸 번호 (1부터)")]
@@ -14,7 +15,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button button;
         [SerializeField] private RectTransform faceArea;
         [SerializeField] private TMP_Text nameText;
-        [SerializeField] private TMP_Text conditionText;
+        [FormerlySerializedAs("conditionText")]
+        [SerializeField] private TMP_Text healthText;
         [SerializeField] private TMP_Text emptyText;
 
         private static readonly Color EmptyColor = new Color(0.14f, 0.11f, 0.10f);
@@ -63,12 +65,11 @@ namespace NotMyCompanion.UI
             emptyText.gameObject.SetActive(adventurer == null);
             emptyText.text = unlocked ? "Empty" : "Locked";
             nameText.gameObject.SetActive(adventurer != null);
-            conditionText.gameObject.SetActive(adventurer != null);
+            healthText.gameObject.SetActive(adventurer != null);
             if (adventurer != null)
             {
                 nameText.text = adventurer.displayIdentity.name;
-                var color = adventurer.condition == AdventurerCondition.Injured ? "#EE7361" : "#9ED18C";
-                conditionText.text = $"<color={color}>{JobCatalog.Label(adventurer.condition)}</color>";
+                healthText.text = RosterRow.HealthText(adventurer);
             }
 
             ApplyColor();
