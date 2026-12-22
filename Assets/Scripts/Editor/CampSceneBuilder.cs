@@ -23,7 +23,6 @@ namespace NotMyCompanion.EditorTools
         private const float BarHeight = 200f;
         private const float SlotWidth = 150f;
         private const float SlotHeight = 176f;
-        private const float RosterWidth = 430f;
 
         private static readonly Color SkyTop = new Color(0.08f, 0.05f, 0.07f);
         private static readonly Color SkyGlow = new Color(0.55f, 0.16f, 0.11f);
@@ -40,7 +39,6 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color FlameInner = new Color(1f, 0.80f, 0.35f);
         private static readonly Color BarColor = new Color(0.09f, 0.07f, 0.06f);
         private static readonly Color BarEdge = new Color(0.35f, 0.24f, 0.15f);
-        private static readonly Color PanelBack = new Color(0.10f, 0.08f, 0.07f, 0.92f);
         private static readonly Color PlateColor = new Color(0.08f, 0.06f, 0.05f, 0.85f);
         private static readonly Color ExpeditionColor = new Color(0.45f, 0.13f, 0.11f);
 
@@ -114,53 +112,8 @@ namespace NotMyCompanion.EditorTools
             title.fontStyle = FontStyles.Bold;
 
             // --- 오른쪽 보유 용병 목록 ---
-            var roster = B.NewRect("RosterPanel", root);
-            roster.anchorMin = new Vector2(1f, 0f);
-            roster.anchorMax = new Vector2(1f, 1f);
-            roster.pivot = new Vector2(1f, 0.5f);
-            roster.offsetMin = new Vector2(-RosterWidth, BarHeight);
-            roster.offsetMax = Vector2.zero;
-            var rosterImage = B.AddImage(roster.gameObject, PanelBack);
-            rosterImage.raycastTarget = true;
-
-            var rosterHeader = B.Text("Header", roster, 32, B.LightText, TextAlignmentOptions.Left, 22f);
-            rosterHeader.rectTransform.anchorMin = new Vector2(0f, 1f);
-            rosterHeader.rectTransform.offsetMin = new Vector2(22f, -70f);
-            rosterHeader.rectTransform.offsetMax = new Vector2(-22f, -10f);
-            rosterHeader.fontStyle = FontStyles.Bold;
-
-            var viewport = B.NewRect("Viewport", roster);
-            viewport.anchorMin = Vector2.zero;
-            viewport.anchorMax = Vector2.one;
-            viewport.offsetMin = new Vector2(12f, 12f);
-            viewport.offsetMax = new Vector2(-12f, -78f);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            var viewportImage = B.AddImage(viewport.gameObject, Color.clear);
-            viewportImage.raycastTarget = true; // 빈 곳에서도 스크롤되도록
-
-            var content = B.NewRect("Content", viewport);
-            content.anchorMin = new Vector2(0f, 1f);
-            content.anchorMax = new Vector2(1f, 1f);
-            content.pivot = new Vector2(0.5f, 1f);
-            content.sizeDelta = Vector2.zero;
-            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 8f;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var scroll = roster.gameObject.AddComponent<ScrollRect>();
-            scroll.viewport = viewport;
-            scroll.content = content;
-            scroll.horizontal = false;
-            scroll.movementType = ScrollRect.MovementType.Clamped;
-            scroll.scrollSensitivity = 30f;
-
-            var empty = B.Text("EmptyText", viewport, 26, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top, 20f);
-            empty.text = "No mercenaries hired yet.\nInspect applicants at the recruitment tent.";
+            var (roster, rosterHeader, content, empty) = B.RosterPanel(root, BarHeight,
+                "No mercenaries hired yet.\nInspect applicants at the recruitment tent.");
 
             // 파티 용병을 목록으로 끌어 놓으면 파티에서 빠진다.
             var rosterDrop = roster.gameObject.AddComponent<CampDropTarget>();

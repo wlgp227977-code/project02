@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Text;
 using NotMyCompanion.Adventurers;
 using NotMyCompanion.Core;
 using NotMyCompanion.Data;
@@ -60,7 +59,9 @@ namespace NotMyCompanion.UI
         [SerializeField] private RosterReplacePopup replacePopup;
 
         [Header("Roster")]
-        [SerializeField] private TMP_Text adventurerListText;
+        [SerializeField] private TMP_Text rosterHeader;
+        [SerializeField] private RectTransform rosterContent;
+        [SerializeField] private TMP_Text rosterEmptyText;
 
         private const float OffscreenX = 1300f;
         private const float WalkInSeconds = 1.1f;
@@ -343,26 +344,16 @@ namespace NotMyCompanion.UI
 
         public bool IsBusy => _busy;
 
+        /// <summary>캠프와 같은 모양의 보유 용병 목록. 여기서는 보기만 한다 (상세·편성은 캠프에서).</summary>
         private void RefreshAdventurerList()
         {
             var adventurers = adventurerManager.Adventurers;
-            var sb = new StringBuilder();
-            sb.Append($"<b>Mercenaries ({adventurers.Count})</b>");
-            if (adventurers.Count == 0)
-            {
-                sb.Append("\n\n<size=85%>No mercenaries hired yet.</size>");
-            }
-            else
-            {
-                foreach (var a in adventurers)
-                {
-                    // 실제 정체는 표시하지 않는다 (기획서 4.1).
-                    sb.Append($"\n\n{a.displayIdentity.name}\n<size=80%>{a.displayIdentity.job} · {a.displayIdentity.affiliation}</size>");
-                }
-            }
+            rosterHeader.text = $"Mercenaries {adventurers.Count}/{GameRules.MaxRoster}";
+            rosterEmptyText.gameObject.SetActive(adventurers.Count == 0);
 
-            adventurerListText.text = sb.ToString();
+            foreach (Transform row in rosterContent) Destroy(row.gameObject);
+            foreach (var adventurer in adventurers)
+                RosterRow.Create(rosterContent, adventurer);
         }
-
     }
 }
