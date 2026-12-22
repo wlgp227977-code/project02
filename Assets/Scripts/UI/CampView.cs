@@ -240,15 +240,16 @@ namespace NotMyCompanion.UI
 
             // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
             detailNameText.text = identity.name;
+            // <pos>는 첫 줄만 옮긴다. 긴 값이 줄바꿈돼도 오른쪽 칸에 맞도록 <indent>를 쓴다.
             detailInfoText.text =
-                $"Job<pos=5.2em>{identity.job}\n" +
-                $"Role<pos=5.2em>{JobCatalog.Label(role)}\n" +
+                $"Job<indent=4.6em>{identity.job}</indent>\n" +
+                $"Role<indent=4.6em>{JobCatalog.Label(role)}</indent>\n" +
                 // 오른쪽 칸이 1열, ●가 적합한 열
-                $"Ranks<pos=5.2em><mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace>\n" +
-                $"Company<pos=5.2em>{identity.affiliation}\n" +
-                $"Origin<pos=5.2em>{identity.origin}\n" +
-                $"Status<pos=5.2em><color={conditionColor}>{JobCatalog.Label(adventurer.condition)}</color>\n" +
-                $"Location<pos=5.2em>{place}";
+                $"Ranks<indent=4.6em><mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace></indent>\n" +
+                $"Company<indent=4.6em>{identity.affiliation}</indent>\n" +
+                $"Origin<indent=4.6em>{identity.origin}</indent>\n" +
+                $"Status<indent=4.6em><color={conditionColor}>{JobCatalog.Label(adventurer.condition)}</color></indent>\n" +
+                $"Location<indent=4.6em>{place}</indent>";
         }
 
         private void CloseDetail()
