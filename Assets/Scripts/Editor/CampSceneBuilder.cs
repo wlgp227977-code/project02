@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using NotMyCompanion.Core;
+using NotMyCompanion.Data;
 using NotMyCompanion.UI;
 using TMPro;
 using UnityEditor;
@@ -123,34 +124,36 @@ namespace NotMyCompanion.EditorTools
             // --- 용병 상세 ---
             var detailAnchor = B.AnchorPoint("DetailAnchor", root, new Vector2(0.5f, 0f));
             detailAnchor.anchoredPosition = buildings.anchoredPosition;
-            var detail = B.Box("DetailPanel", detailAnchor, new Vector2(-220, 600), new Vector2(820, 470), B.PanelColor);
+            // 왼쪽은 이름·초상화·세부 정보를 세로 한 줄로, 오른쪽은 스킬 4칸과 설명
+            var detail = B.Box("DetailPanel", detailAnchor, Vector2.zero, new Vector2(1140, 760), B.PanelColor);
+            detail.rectTransform.pivot = new Vector2(0.5f, 0f); // 자리가 모자라면 아래쪽 가운데를 기준으로 줄어든다 (CampPanelFit)
+            detail.rectTransform.anchoredPosition = new Vector2(-72f, 144f);
             detail.raycastTarget = true;
             var detailOutline = detail.gameObject.AddComponent<Outline>();
             detailOutline.effectColor = BarEdge;
             detailOutline.effectDistance = new Vector2(3f, -3f);
 
-            var frame = B.Box("PortraitFrame", detail.rectTransform, new Vector2(-220, -10), new Vector2(320, 400), new Color(0.11f, 0.08f, 0.07f));
+            var frame = B.Box("PortraitFrame", detail.rectTransform, new Vector2(-346, 131), new Vector2(400, 330), new Color(0.11f, 0.08f, 0.07f));
             frame.gameObject.AddComponent<RectMask2D>();
             var portraitRect = B.NewRect("Portrait", frame.rectTransform);
             portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0.5f, 0f);
             portraitRect.pivot = new Vector2(0.5f, 0f);
             portraitRect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
             portraitRect.localScale = Vector3.one * 0.62f;
-            portraitRect.anchoredPosition = new Vector2(0f, 400f - PortraitView.Height * 0.62f);
+            portraitRect.anchoredPosition = new Vector2(0f, 330f - PortraitView.Height * 0.62f);
             var detailPortrait = portraitRect.gameObject.AddComponent<PortraitView>();
             // 초상화 아래쪽에 겹쳐 두는 맨얼굴 보기 버튼 (기획서 2.2 용병 모습)
-            var bareFace = B.Button("BareFaceButton", detail.rectTransform, new Vector2(-220, -178), new Vector2(230, 52), new Color(0.16f, 0.12f, 0.1f, 0.92f), "Bare Face", B.LightText, 26);
+            var bareFace = B.Button("BareFaceButton", detail.rectTransform, new Vector2(-346, -2), new Vector2(230, 52), new Color(0.16f, 0.12f, 0.1f, 0.92f), "Bare Face", B.LightText, 26);
 
-            var detailName = B.Text("Name", detail.rectTransform, 40, B.LightText, TextAlignmentOptions.TopLeft);
-            detailName.rectTransform.offsetMin = new Vector2(380f, 360f);
-            detailName.rectTransform.offsetMax = new Vector2(-70f, -24f);
+            var detailName = B.Text("Name", B.Box("NameArea", detail.rectTransform, new Vector2(-346, 330), new Vector2(400, 56), Color.clear).rectTransform,
+                40, B.LightText, TextAlignmentOptions.Left);
             detailName.fontStyle = FontStyles.Bold;
-            var detailInfo = B.Text("Info", detail.rectTransform, 28, B.LightText, TextAlignmentOptions.TopLeft);
-            detailInfo.rectTransform.offsetMin = new Vector2(380f, 30f);
-            detailInfo.rectTransform.offsetMax = new Vector2(-20f, -100f);
+            var detailInfo = B.Text("Info", B.Box("InfoArea", detail.rectTransform, new Vector2(-346, -205), new Vector2(400, 310), Color.clear).rectTransform,
+                28, B.LightText, TextAlignmentOptions.TopLeft);
             detailInfo.lineSpacing = 18f;
-            var close = B.Button("CloseButton", detail.rectTransform, new Vector2(370, 195), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
-            var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(300, -190), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
+            var close = B.Button("CloseButton", detail.rectTransform, new Vector2(528, 340), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
+            var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(451, -326), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
+            var skills = SkillsUi(detail.rectTransform);
             detail.gameObject.SetActive(false); // 용병을 누를 때 CampView가 연다
 
             // --- 아래쪽 바: 골드 · 파티 4칸 · 탐험 · 모집 ---
@@ -210,6 +213,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
             so.FindProperty("bareFaceButton").objectReferenceValue = bareFace.button;
             so.FindProperty("bareFaceLabel").objectReferenceValue = bareFace.label;
+            so.FindProperty("detailSkills").objectReferenceValue = skills;
             so.FindProperty("infirmaryButton").objectReferenceValue = infirmaryButton;
             so.FindProperty("infirmary").objectReferenceValue = infirmary;
             so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
@@ -338,6 +342,51 @@ namespace NotMyCompanion.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
 
             box.gameObject.SetActive(false);
+            return panel;
+        }
+
+        /// <summary>용병 상세 창 오른쪽의 스킬 4칸과, 누른 스킬의 설명이 나오는 상자.</summary>
+        private static SkillPanel SkillsUi(RectTransform detail)
+        {
+            const float slotSize = 150f;
+            const float gap = 20f;
+            const float width = SkillCatalog.SkillsPerJob * slotSize + (SkillCatalog.SkillsPerJob - 1) * gap;
+
+            var area = B.Box("Skills", detail, new Vector2(216, 41), new Vector2(width, 634), Color.clear).rectTransform;
+            var title = TopText("Title", area, 0, 56, 32, B.LightText, TextAlignmentOptions.Left);
+            title.text = "Skills";
+            title.margin = new Vector4(-8f, 0f, 0f, 0f); // TopText의 안쪽 여백만큼 당겨 칸의 왼쪽 끝에 맞춘다.
+            title.fontStyle = FontStyles.Bold;
+
+            var panel = area.gameObject.AddComponent<SkillPanel>();
+            var so = new SerializedObject(panel);
+            var slots = so.FindProperty("slots");
+            var labels = so.FindProperty("slotLabels");
+            slots.arraySize = labels.arraySize = SkillCatalog.SkillsPerJob;
+            for (var i = 0; i < SkillCatalog.SkillsPerJob; i++)
+            {
+                var x = -width / 2f + slotSize / 2f + i * (slotSize + gap);
+                var slot = B.Button($"SkillSlot{i + 1}", area, new Vector2(x, 180), new Vector2(slotSize, slotSize), Color.white, "", B.LightText, 26);
+                var outline = slot.button.gameObject.AddComponent<Outline>();
+                outline.effectColor = BarEdge;
+                outline.effectDistance = new Vector2(2f, -2f);
+                slot.label.margin = new Vector4(8f, 8f, 8f, 8f);
+                slot.label.enableAutoSizing = true;
+                slot.label.fontSizeMin = 18f;
+                slot.label.fontSizeMax = 26f;
+                slots.GetArrayElementAtIndex(i).objectReferenceValue = slot.button;
+                labels.GetArrayElementAtIndex(i).objectReferenceValue = slot.label;
+            }
+
+            var box = B.Box("SkillDescription", area, new Vector2(0, -112), new Vector2(width, 394), new Color(0.11f, 0.08f, 0.07f)).rectTransform;
+            var skillName = TopText("Name", box, 20, 50, 34, B.LightText, TextAlignmentOptions.Left);
+            skillName.margin = new Vector4(16f, 0f, 16f, 0f);
+            skillName.fontStyle = FontStyles.Bold;
+            var description = B.Text("Description", box, 28, B.LightText, TextAlignmentOptions.TopLeft, 24f);
+            description.rectTransform.offsetMax = new Vector2(-24f, -84f);
+            so.FindProperty("nameText").objectReferenceValue = skillName;
+            so.FindProperty("descriptionText").objectReferenceValue = description;
+            so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
         }
 
