@@ -13,7 +13,7 @@ using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 namespace NotMyCompanion.EditorTools
 {
     /// <summary>
-    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. 모집 천막과 치료소 말고는 아직 임시 도형이다.
+    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. 모집 천막, 치료소, 모닥불 말고는 아직 임시 도형이다.
     /// 배경 하늘·마을 실루엣은 Background 아래에, 건물은 Buildings 아래에 모아 두어 나중에 그림으로 바꿔 끼우기 쉽게 한다.
     /// </summary>
     public static class CampSceneBuilder
@@ -34,9 +34,8 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color WallDark = new Color(0.17f, 0.11f, 0.11f);
         private static readonly Color RoofColor = new Color(0.12f, 0.08f, 0.08f);
         private static readonly Color WindowLit = new Color(0.95f, 0.55f, 0.22f);
-        private static readonly Color LogColor = new Color(0.30f, 0.19f, 0.11f);
-        private static readonly Color FlameOuter = new Color(0.93f, 0.42f, 0.13f);
-        private static readonly Color FlameInner = new Color(1f, 0.80f, 0.35f);
+        private static readonly Color AmbientColor = new Color(0.92f, 0.90f, 1f);
+        private static readonly Color FireLight = new Color(1f, 0.55f, 0.22f);
         private static readonly Color BarColor = new Color(0.09f, 0.07f, 0.06f);
         private static readonly Color BarEdge = new Color(0.35f, 0.24f, 0.15f);
         private static readonly Color PlateColor = new Color(0.08f, 0.06f, 0.05f, 0.85f);
@@ -61,18 +60,21 @@ namespace NotMyCompanion.EditorTools
             eventSystemGo.AddComponent<EventSystem>();
             B.AssignProjectUiActions(eventSystemGo.AddComponent<InputSystemUIInputModule>());
 
-            var canvasGo = new GameObject("Canvas", typeof(RectTransform));
-            var canvas = canvasGo.AddComponent<Canvas>();
+            // 배경과 건물은 2D 라이트를 받도록 카메라로 그리고, 조작 UI는 그 위에 빛의 영향 없이 덮는다.
+            Camp2DLighting.UseRenderer2D(camera);
+            var sceneryCanvas = NewCanvas("SceneryCanvas");
+            sceneryCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            sceneryCanvas.worldCamera = camera;
+            sceneryCanvas.planeDistance = 10f;
+            var scenery = (RectTransform)sceneryCanvas.transform;
+
+            var canvas = NewCanvas("Canvas");
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-            canvasGo.AddComponent<GraphicRaycaster>();
+            var canvasGo = canvas.gameObject;
             var root = (RectTransform)canvasGo.transform;
 
             // --- 배경: 붉은 저녁 하늘, 먼 언덕, 땅 ---
-            var background = B.Stretch("Background", root, SkyTop).rectTransform;
+            var background = B.Stretch("Background", scenery, SkyTop).rectTransform;
             var bgBottom = B.AnchorPoint("BottomAnchor", background, new Vector2(0.5f, 0f));
             for (var i = 0; i < 5; i++)
                 B.Box($"Glow{i}", bgBottom, new Vector2(0, 470 + i * 60), new Vector2(3000, 120), new Color(SkyGlow.r, SkyGlow.g, SkyGlow.b, 0.30f - i * 0.055f));
@@ -85,9 +87,12 @@ namespace NotMyCompanion.EditorTools
             ground.sizeDelta = new Vector2(0f, 420f);
             B.AddImage(ground.gameObject, GroundColor);
 
+            Camp2DLighting.MakeLit(background);
+            Camp2DLighting.Ambient(scenery, AmbientColor, 0.8f);
+
             // --- 마을 건물: 모집 천막(왼쪽 아래) + 기능을 붙일 건물 5개 ---
             // 좌표는 화면 아래 가운데 기준. 오른쪽 용병 목록(폭 430)을 피해 x는 520보다 왼쪽에 둔다.
-            var buildings = B.AnchorPoint("Buildings", root, new Vector2(0.5f, 0f));
+            var buildings = B.AnchorPoint("Buildings", scenery, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
             Infirmary(buildings, new Vector2(-455, 555));
             Building(buildings, "Building_Dungeon", "Dungeon", new Vector2(-130, 500), new Vector2(280, 360), 3);
@@ -96,11 +101,7 @@ namespace NotMyCompanion.EditorTools
             Building(buildings, "Building_Empty3", "TBD", new Vector2(-830, 600), new Vector2(160, 210), 1);
 
             // 모닥불
-            B.Circle("FireGlow", buildings, new Vector2(-300, 210), new Vector2(520, 300), new Color(1f, 0.55f, 0.22f, 0.10f));
-            B.Rotate(B.Box("LogA", buildings, new Vector2(-300, 175), new Vector2(170, 26), LogColor), 14f);
-            B.Rotate(B.Box("LogB", buildings, new Vector2(-300, 175), new Vector2(170, 26), LogColor), -14f);
-            B.Circle("FlameOuter", buildings, new Vector2(-300, 222), new Vector2(90, 120), FlameOuter);
-            B.Circle("FlameInner", buildings, new Vector2(-300, 212), new Vector2(48, 70), FlameInner);
+            Campfire(buildings, new Vector2(-290, 240));
 
             var tent = Tent(buildings, new Vector2(-695, 290));
 
@@ -123,7 +124,9 @@ namespace NotMyCompanion.EditorTools
             dropLabel.text = "Drop here to remove from the party";
 
             // --- 용병 상세 ---
-            var detail = B.Box("DetailPanel", buildings, new Vector2(-220, 600), new Vector2(820, 470), B.PanelColor);
+            var detailAnchor = B.AnchorPoint("DetailAnchor", root, new Vector2(0.5f, 0f));
+            detailAnchor.anchoredPosition = buildings.anchoredPosition;
+            var detail = B.Box("DetailPanel", detailAnchor, new Vector2(-220, 600), new Vector2(820, 470), B.PanelColor);
             detail.raycastTarget = true;
             var detailOutline = detail.gameObject.AddComponent<Outline>();
             detailOutline.effectColor = BarEdge;
@@ -235,13 +238,14 @@ namespace NotMyCompanion.EditorTools
             var roofSize = size.x * 0.74f;
             var roof = B.Rotate(B.Box("Roof", group, new Vector2(0, size.y * 0.5f), new Vector2(roofSize, roofSize), RoofColor), 45f);
             var wall = B.Box("Wall", group, Vector2.zero, size, WallColor);
-            B.Box("Door", group, new Vector2(0, -size.y * 0.5f + 45), new Vector2(54, 90), WallDark);
+            var door = B.Box("Door", group, new Vector2(0, -size.y * 0.5f + 45), new Vector2(54, 90), WallDark);
             for (var i = 0; i < windows; i++)
             {
                 var x = (i - (windows - 1) * 0.5f) * 62f;
                 B.Box($"Window{i}", group, new Vector2(x, size.y * 0.18f), new Vector2(34, 46), WindowLit);
             }
 
+            foreach (var shape in new[] { roof, wall, door }) Camp2DLighting.MakeLit(shape.transform);
             Nameplate(group, label, new Vector2(0, -size.y * 0.5f - 26));
             HoverGlow(group, roof, wall);
         }
@@ -403,9 +407,33 @@ namespace NotMyCompanion.EditorTools
             var (sprite, outline) = BuildingOutlineBaker.Bake(BuildingArtFolder + artFile, BuildingArtFolder + outlineFile, size);
             var art = B.Box("Art", group, position, size, Color.white);
             art.sprite = sprite;
+            Camp2DLighting.MakeLit(art.transform);
             HoverGlow(group, art);
             B.SetRefs(group.GetComponent<BuildingHoverGlow>(), ("outline", outline));
             return art;
+        }
+
+        /// <summary>모닥불. 스스로 빛나므로 그림은 라이트를 받지 않고, 주변은 2D 라이트로 밝힌다. 누르거나 빛나는 외곽선은 없다.</summary>
+        private static void Campfire(RectTransform parent, Vector2 position)
+        {
+            var group = B.AnchorPoint("Campfire", parent, new Vector2(0.5f, 0.5f));
+            group.anchoredPosition = position;
+            var art = B.Box("Art", group, Vector2.zero, new Vector2(250f, 250f * 1024f / 1536f), Color.white);
+            art.sprite = BuildingOutlineBaker.ImportSprite(BuildingArtFolder + "campfire.png", false);
+            Camp2DLighting.Point("FireLight2D", group, FireLight, 7f, 4.8f);
+        }
+
+        /// <summary>1920x1080 기준으로 화면에 맞춰 커지는 캔버스.</summary>
+        private static Canvas NewCanvas(string name)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var canvas = go.AddComponent<Canvas>();
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+            return canvas;
         }
 
         private static void Nameplate(RectTransform parent, string label, Vector2 position)

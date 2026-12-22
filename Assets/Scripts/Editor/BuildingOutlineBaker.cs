@@ -112,7 +112,7 @@ namespace NotMyCompanion.EditorTools
             }
         }
 
-        private static Sprite ImportSprite(string path, bool readable)
+        internal static Sprite ImportSprite(string path, bool readable)
         {
             AssetDatabase.ImportAsset(path);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
