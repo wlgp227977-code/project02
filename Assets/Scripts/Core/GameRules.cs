@@ -35,6 +35,9 @@ namespace NotMyCompanion.Core
         /// <summary>습격한 도플갱어 1명당 잃는 골드 비율.</summary>
         public const float RaidGoldLossPerDoppelganger = 0.10f;
 
+        /// <summary>도플갱어 1명의 습격이 용병에게서 깎는 체력 (최대 체력 대비).</summary>
+        public const float RaidHealthLoss = 0.5f;
+
         public const int FirstApplicantCount = 5;
         public const int ApplicantsPerExpedition = 2;
         public const int MaxWaitingApplicants = 8;

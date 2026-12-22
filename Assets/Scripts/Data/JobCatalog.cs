@@ -82,15 +82,5 @@ namespace NotMyCompanion.Data
                 default: return "No role";
             }
         }
-
-        public static string Label(AdventurerCondition condition)
-        {
-            switch (condition)
-            {
-                case AdventurerCondition.Injured: return "Injured";
-                case AdventurerCondition.Dead: return "Dead";
-                default: return "Healthy";
-            }
-        }
     }
 }

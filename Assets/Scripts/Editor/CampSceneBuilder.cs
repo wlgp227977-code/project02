@@ -413,13 +413,13 @@ namespace NotMyCompanion.EditorTools
 
             var name = TopText("Name", rt, 110, 28, 24, B.LightText, TextAlignmentOptions.Top);
             name.fontStyle = FontStyles.Bold;
-            var condition = TopText("Condition", rt, 138, 24, 20, B.LightText, TextAlignmentOptions.Top);
+            var health = TopText("Health", rt, 138, 24, 20, B.LightText, TextAlignmentOptions.Top);
             var empty = B.Text("Empty", rt, 22, new Color(0.55f, 0.50f, 0.44f), TextAlignmentOptions.Center);
             empty.text = "Empty";
 
             var view = background.gameObject.AddComponent<InfirmarySlotView>();
             B.SetRefs(view, ("background", background), ("button", button), ("faceArea", face),
-                ("nameText", name), ("conditionText", condition), ("emptyText", empty));
+                ("nameText", name), ("healthText", health), ("emptyText", empty));
             var so = new SerializedObject(view);
             so.FindProperty("slot").intValue = slot;
             so.ApplyModifiedPropertiesWithoutUndo();

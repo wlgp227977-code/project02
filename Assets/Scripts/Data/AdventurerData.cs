@@ -25,9 +25,7 @@ namespace NotMyCompanion.Data
         public bool isExposed;
         public bool hasCausedDamage;
 
-        public AdventurerCondition condition = AdventurerCondition.Healthy;
-
-        /// <summary>현재 체력 (1~MaxHealth).</summary>
+        /// <summary>현재 체력 (1~MaxHealth). 0이 된 용병은 사망해 보유 목록에서 빠진다 (기획서 4.3).</summary>
         public int health;
 
         /// <summary>플레이어에게 보이는 직업 기준의 최대 체력.</summary>
@@ -67,7 +65,6 @@ namespace NotMyCompanion.Data
                 infiltration = isDoppelganger ? InfiltrationState.Infiltrating : InfiltrationState.None,
                 isExposed = false,
                 hasCausedDamage = false,
-                condition = AdventurerCondition.Healthy,
                 partyRank = NoRank,
             };
             adventurer.health = adventurer.MaxHealth;

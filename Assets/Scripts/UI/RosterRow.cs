@@ -7,13 +7,12 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 보유 용병 목록의 한 줄: 무장한 얼굴, 이름, 직업·분류, 체력 막대, 부상 표시, 파티 테두리.
+    /// 보유 용병 목록의 한 줄: 무장한 얼굴, 이름, 직업·분류, 체력 막대, 파티 테두리.
     /// 캠프와 모집 천막이 같은 모양을 쓴다. 누르기·끌기는 쓰는 쪽에서 붙인다.
     /// </summary>
     public static class RosterRow
     {
         private const float Height = 116f;
-        private const float ConditionIconSize = 34f;
         private const float TextLeft = 118f;
 
         // 막대 전체 길이는 모두 같고, 칸 수가 적을수록 한 칸이 넓다.
@@ -26,7 +25,6 @@ namespace NotMyCompanion.UI
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f, 0.85f);
-        private static readonly Color BloodColor = new Color(0.62f, 0.07f, 0.06f);
         private static readonly Color PartyFrameColor = new Color(0.86f, 0.62f, 0.22f);
 
         /// <summary>content(세로 레이아웃) 아래에 줄을 만들고 배경 이미지를 돌려준다.</summary>
@@ -48,21 +46,10 @@ namespace NotMyCompanion.UI
             face.pivot = new Vector2(0f, 0.5f);
             face.anchoredPosition = new Vector2(10f, 0f);
 
-            var injured = adventurer.condition == AdventurerCondition.Injured;
-            Label("Name", row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold, 6f, injured ? -64f : -16f, 42f);
+            Label("Name", row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold, 6f, -16f, 42f);
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
             Label("Job", row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)}", 24, DimText, FontStyles.Normal, 47f, -16f, 34f);
             DrawHealthBar(row, adventurer);
-
-            if (injured)
-            {
-                var icon = NewUi("ConditionIcon", row);
-                icon.anchorMin = icon.anchorMax = new Vector2(1f, 1f);
-                icon.pivot = new Vector2(1f, 1f);
-                icon.sizeDelta = new Vector2(ConditionIconSize, ConditionIconSize);
-                icon.anchoredPosition = new Vector2(-16f, -10f);
-                DrawBloodScratches(icon);
-            }
 
             // 파티에 속한 용병은 줄 둘레에 짙은 테두리를 두른다.
             if (adventurer.IsInParty)
@@ -79,6 +66,13 @@ namespace NotMyCompanion.UI
             }
 
             return background;
+        }
+
+        /// <summary>"40/80" 꼴의 체력 글자. 가득 차 있으면 초록, 잃었으면 빨강.</summary>
+        public static string HealthText(AdventurerData adventurer)
+        {
+            var color = adventurer.health < adventurer.MaxHealth ? "#EE7361" : "#9ED18C";
+            return $"<color={color}>{adventurer.health}/{adventurer.MaxHealth}</color>";
         }
 
         /// <summary>칸으로 나뉜 빨간 체력 막대. 잃은 체력은 어두운 칸으로 남고, 한 칸이 덜 찼으면 그만큼만 칠한다.</summary>
@@ -113,31 +107,6 @@ namespace NotMyCompanion.UI
             var image = rect.gameObject.AddComponent<Image>();
             image.color = color;
             image.raycastTarget = false;
-        }
-
-        /// <summary>부상: 사선으로 긁힌 핏자국 세 줄.</summary>
-        private static void DrawBloodScratches(RectTransform icon)
-        {
-            for (var i = 0; i < 3; i++)
-            {
-                var bar = Bar(icon, "Scratch" + i, new Vector2(5f, ConditionIconSize * 1.05f), -35f, BloodColor);
-                bar.anchoredPosition = new Vector2((i - 1) * 10f, (i - 1) * 1.5f);
-            }
-        }
-
-        private static RectTransform Bar(RectTransform parent, string name, Vector2 size, float angle, Color color)
-        {
-            var bar = NewUi(name, parent);
-            bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0.5f);
-            bar.sizeDelta = size;
-            bar.localRotation = Quaternion.Euler(0f, 0f, angle);
-            var image = bar.gameObject.AddComponent<Image>();
-            image.sprite = PlaceholderSprites.Rounded;
-            image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = 6f;
-            image.color = color;
-            image.raycastTarget = false;
-            return bar;
         }
 
         private static RectTransform NewUi(string name, Transform parent)

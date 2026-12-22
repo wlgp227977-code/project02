@@ -73,9 +73,7 @@ namespace NotMyCompanion.UI
                 var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
                 var (first, last) = JobCatalog.GetPreferredRanks(role);
                 nameText.text = adventurer.displayIdentity.name;
-                roleText.text = adventurer.condition == AdventurerCondition.Injured
-                    ? $"{JobCatalog.Label(role)} · <color=#EE7361>Injured</color>"
-                    : JobCatalog.Label(role);
+                roleText.text = JobCatalog.Label(role);
                 warningText.gameObject.SetActive(rank < first || rank > last);
             }
 

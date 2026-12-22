@@ -19,8 +19,11 @@ namespace NotMyCompanion.Core
         /// <summary>습격으로 피해를 입은 용병. 캠프에 사람 용병이 없었으면 null.</summary>
         public AdventurerData victim;
 
-        /// <summary>피해 결과: Injured 또는 Dead.</summary>
-        public AdventurerCondition victimOutcome;
+        /// <summary>피해 용병이 잃은 체력.</summary>
+        public int healthLost;
+
+        /// <summary>피해 용병이 사망했는지.</summary>
+        public bool victimDied;
 
         public int applicantsAdded;
 
@@ -73,11 +76,13 @@ namespace NotMyCompanion.Core
             if (humans.Count > 0)
             {
                 var victim = humans[rng.Next(humans.Count)];
-                var dies = raiders.Count >= 2 || victim.condition == AdventurerCondition.Injured;
+                // 1명이면 체력을 깎고, 2명 이상이면 남은 체력과 관계없이 사망한다.
+                var damage = raiders.Count >= 2 ? victim.health : (int)Math.Ceiling(victim.MaxHealth * GameRules.RaidHealthLoss);
                 report.victim = victim;
-                report.victimOutcome = dies ? AdventurerCondition.Dead : AdventurerCondition.Injured;
-                victim.condition = report.victimOutcome;
-                if (dies) state.RemoveAdventurer(victim);
+                report.healthLost = Math.Min(damage, victim.health);
+                victim.health -= report.healthLost;
+                report.victimDied = victim.health <= 0;
+                if (report.victimDied) state.RemoveAdventurer(victim);
             }
 
             // 골드 손실: 도플갱어 1명당 10% (1명이면 10%).
