@@ -33,7 +33,7 @@ namespace NotMyCompanion.EditorTools
         private const float SlotHeight = 176f;
 
         private static readonly Color SkyTop = new Color(0.05f, 0.04f, 0.06f); // 배경 그림보다 넓은 화면의 바깥쪽
-        private static readonly Color AmbientColor = new Color(0.92f, 0.90f, 1f);
+        private static readonly Color AmbientColor = new Color(0.163f, 0.1054f, 0.217f);
         private static readonly Color FireLight = new Color(1f, 0.55f, 0.22f);
         private static readonly Color BarColor = new Color(0.09f, 0.07f, 0.06f);
         private static readonly Color BarEdge = new Color(0.35f, 0.24f, 0.15f);
