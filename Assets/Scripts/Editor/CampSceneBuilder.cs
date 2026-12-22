@@ -80,6 +80,7 @@ namespace NotMyCompanion.EditorTools
                 B.Box($"Glow{i}", bgBottom, new Vector2(0, 470 + i * 60), new Vector2(3000, 120), new Color(SkyGlow.r, SkyGlow.g, SkyGlow.b, 0.30f - i * 0.055f));
             B.Circle("HillA", bgBottom, new Vector2(-620, 400), new Vector2(1100, 380), FarHills);
             B.Circle("HillB", bgBottom, new Vector2(300, 390), new Vector2(1400, 330), FarHills);
+            B.Circle("TownHill", bgBottom, new Vector2(-215, 420), new Vector2(2600, 470), FarHills); // 뒤쪽 건물이 서는 언덕
             var ground = B.NewRect("Ground", background);
             ground.anchorMin = new Vector2(0f, 0f);
             ground.anchorMax = new Vector2(1f, 0f);
@@ -90,21 +91,18 @@ namespace NotMyCompanion.EditorTools
             Camp2DLighting.MakeLit(background);
             Camp2DLighting.Ambient(scenery, AmbientColor, 0.8f);
 
-            // --- 마을 건물: 모집 천막(왼쪽 아래) + 기능을 붙일 건물 5개 ---
+            // --- 마을 건물: 가운데 모닥불을 둘러싸고 앞뒤로 겹쳐 모아 놓는다 ---
             // 좌표는 화면 아래 가운데 기준. 오른쪽 용병 목록(폭 430)을 피해 x는 520보다 왼쪽에 둔다.
             var buildings = B.AnchorPoint("Buildings", scenery, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
-            // 먼저 놓은 건물이 뒤에 그려진다.
-            ArtBuilding(buildings, "Building_Infirmary", "Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-455, 555), 480f, new Vector2(35, -181));
-            Building(buildings, "Building_Empty1", "TBD", new Vector2(282, 574), new Vector2(160, 210), 1);
-            Building(buildings, "Building_Empty2", "TBD", new Vector2(-830, 600), new Vector2(160, 210), 1);
-            ArtBuilding(buildings, "Building_Dungeon", "Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-75, 493), 540f, new Vector2(0, -199));
-            ArtBuilding(buildings, "Building_Shop", "Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(265, 344), 570f, new Vector2(18, -199));
-
-            // 모닥불
-            Campfire(buildings, new Vector2(-290, 240));
-
-            var tent = Tent(buildings, new Vector2(-695, 290));
+            // 먼저 놓은 건물이 뒤에 그려진다: 언덕 위(TBD, 치료소, 던전) → 앞쪽(상점, 모집 천막) → 모닥불
+            Building(buildings, "Building_Empty1", "TBD", new Vector2(440, 650), new Vector2(160, 210), 1);
+            Building(buildings, "Building_Empty2", "TBD", new Vector2(-705, 630), new Vector2(190, 260), 1);
+            ArtBuilding(buildings, "Building_Infirmary", "Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-192, 637), 620f, new Vector2(2, -223));
+            ArtBuilding(buildings, "Building_Dungeon", "Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(189, 629), 560f, new Vector2(-152, -203));
+            ArtBuilding(buildings, "Building_Shop", "Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(231, 366), 600f, new Vector2(19, -207));
+            var tent = Tent(buildings, new Vector2(-656, 319));
+            Campfire(buildings, new Vector2(-176, 296));
 
             // --- 왼쪽 위 현판 ---
             var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
@@ -380,7 +378,7 @@ namespace NotMyCompanion.EditorTools
             var group = B.AnchorPoint("Building_RecruitTent", parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
 
-            var tent = BuildingArt(group, "Recruiment tent.png", "RecruitTentOutline.png", new Vector2(0, 65), 580f);
+            var tent = BuildingArt(group, "Recruiment tent.png", "RecruitTentOutline.png", new Vector2(0, 65), 620f);
 
             var button = group.gameObject.AddComponent<Button>();
             button.targetGraphic = tent;
@@ -388,7 +386,7 @@ namespace NotMyCompanion.EditorTools
             colors.highlightedColor = new Color(1.25f, 1.2f, 1.1f);
             button.colors = colors;
 
-            Nameplate(group, "Recruitment Tent", new Vector2(0, -145));
+            Nameplate(group, "Recruitment Tent", new Vector2(16, -155));
             return button;
         }
 
@@ -420,9 +418,9 @@ namespace NotMyCompanion.EditorTools
         {
             var group = B.AnchorPoint("Campfire", parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
-            var art = B.Box("Art", group, Vector2.zero, new Vector2(250f, 250f * 1024f / 1536f), Color.white);
+            var art = B.Box("Art", group, Vector2.zero, new Vector2(300f, 200f), Color.white);
             art.sprite = BuildingOutlineBaker.ImportSprite(BuildingArtFolder + "campfire.png", false);
-            Camp2DLighting.Point("FireLight2D", group, FireLight, 7f, 4.8f);
+            Camp2DLighting.Point("FireLight2D", group, FireLight, 7f, 5.5f);
         }
 
         /// <summary>1920x1080 기준으로 화면에 맞춰 커지는 캔버스.</summary>
@@ -440,7 +438,7 @@ namespace NotMyCompanion.EditorTools
 
         private static void Nameplate(RectTransform parent, string label, Vector2 position)
         {
-            var plate = B.Box("Nameplate", parent, position, new Vector2(Mathf.Max(130, label.Length * 34 + 40), 42), PlateColor);
+            var plate = B.Box("Nameplate", parent, position, new Vector2(Mathf.Max(100, label.Length * 14 + 40), 42), PlateColor);
             var text = B.Text("Label", plate.rectTransform, 26, B.LightText, TextAlignmentOptions.Center);
             text.text = label;
         }
