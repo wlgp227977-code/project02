@@ -16,6 +16,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private InspectionTarget target;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
+        /// <summary>기록된 생김새로 그리는 초상화. 초상화가 없는 서류는 비워 둔다.</summary>
+        [SerializeField] private PortraitView portrait;
         [SerializeField] private Button closeButton;
         [SerializeField] private RectTransform dragHandle;
 
@@ -35,10 +37,17 @@ namespace NotMyCompanion.UI
             closeButton.onClick.AddListener(Close);
         }
 
-        public void Open(string title, string body)
+        /// <summary>appearance가 null이면 초상화 자리를 빈 채로 둔다.</summary>
+        public void Open(string title, string body, AppearanceInfo appearance = null)
         {
             titleText.text = title;
             bodyText.text = body;
+            if (portrait != null)
+            {
+                portrait.gameObject.SetActive(appearance != null);
+                if (appearance != null) portrait.Show(appearance);
+            }
+
             gameObject.SetActive(true);
             BringToFront();
         }

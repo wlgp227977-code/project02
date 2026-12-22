@@ -164,7 +164,7 @@ namespace NotMyCompanion.UI
             if (window.IsOpen)
                 window.BringToFront();
             else
-                window.Open(InspectionSession.Label(target), _session.GetRevealedText(target));
+                window.Open(InspectionSession.Label(target), _session.GetRevealedText(target), _session.GetRevealedPortrait(target));
         }
 
         private DocumentWindow FindWindow(InspectionTarget target)

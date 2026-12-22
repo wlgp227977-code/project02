@@ -37,6 +37,7 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color TableEdgeColor = new Color(0.33f, 0.20f, 0.11f);
         internal static readonly Color PaperColor = new Color(0.93f, 0.89f, 0.79f);
         private static readonly Color CardColor = new Color(0.82f, 0.75f, 0.60f);
+        private static readonly Color PortraitBackColor = new Color(0.11f, 0.08f, 0.07f);
         private static readonly Color BookColor = new Color(0.42f, 0.12f, 0.12f);
         internal static readonly Color InkColor = new Color(0.16f, 0.11f, 0.08f);
         internal static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
@@ -167,7 +168,7 @@ namespace NotMyCompanion.EditorTools
             docLayer.sizeDelta = Vector2.zero;
             var windows = new[]
             {
-                DocumentWindowUi(docLayer, InspectionTarget.Roster, new Vector2(-420, 130)),
+                DocumentWindowUi(docLayer, InspectionTarget.Roster, new Vector2(-540, 130)),
                 DocumentWindowUi(docLayer, InspectionTarget.IdCard, new Vector2(-80, 90)),
                 DocumentWindowUi(docLayer, InspectionTarget.Documents, new Vector2(250, 50)),
             };
@@ -349,7 +350,12 @@ namespace NotMyCompanion.EditorTools
 
         private static DocumentWindow DocumentWindowUi(RectTransform parent, InspectionTarget target, Vector2 position)
         {
-            var size = new Vector2(620, 440);
+            // 명부에는 실제 얼굴과 대조할 초상화가 왼쪽에 붙는다. 지원자의 얼굴을 가리지 않도록 글자 너비를 조금 줄인다.
+            const float portraitScale = 0.4f;
+            var portraitSize = new Vector2(PortraitView.Width, PortraitView.Height) * portraitScale;
+            var hasPortrait = target == InspectionTarget.Roster;
+            var portraitSpace = hasPortrait ? portraitSize.x + 24f : 0f;
+            var size = new Vector2(hasPortrait ? 580f + portraitSpace : 620f, 440f);
             var paper = Box($"Window_{target}", parent, position, size, target == InspectionTarget.Roster ? new Color(0.88f, 0.82f, 0.68f) : PaperColor);
             paper.raycastTarget = true;
             var shadow = paper.gameObject.AddComponent<Shadow>();
@@ -373,14 +379,31 @@ namespace NotMyCompanion.EditorTools
 
             var body = Text("Body", paper.rectTransform, 28, InkColor, TextAlignmentOptions.TopLeft, 28f);
             var bodyRect = body.rectTransform;
+            bodyRect.offsetMin = new Vector2(28f + portraitSpace, 28f);
             bodyRect.offsetMax = new Vector2(-28f, -84f);
             body.lineSpacing = 12f;
+
+            PortraitView portrait = null;
+            if (hasPortrait)
+            {
+                var frame = Box("PortraitFrame", paper.rectTransform, Vector2.zero, portraitSize, PortraitBackColor);
+                frame.rectTransform.anchorMin = frame.rectTransform.anchorMax = new Vector2(0f, 1f);
+                frame.rectTransform.pivot = new Vector2(0f, 1f);
+                frame.rectTransform.anchoredPosition = new Vector2(28f, -88f);
+                var portraitRect = NewRect("Portrait", frame.rectTransform);
+                portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0.5f, 0f);
+                portraitRect.pivot = new Vector2(0.5f, 0f);
+                portraitRect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
+                portraitRect.localScale = Vector3.one * portraitScale;
+                portrait = portraitRect.gameObject.AddComponent<PortraitView>();
+            }
 
             var window = paper.gameObject.AddComponent<DocumentWindow>();
             var so = new SerializedObject(window);
             so.FindProperty("target").enumValueIndex = (int)target;
             so.FindProperty("titleText").objectReferenceValue = title;
             so.FindProperty("bodyText").objectReferenceValue = body;
+            so.FindProperty("portrait").objectReferenceValue = portrait;
             so.FindProperty("closeButton").objectReferenceValue = close.button;
             so.FindProperty("dragHandle").objectReferenceValue = titleBar;
             so.ApplyModifiedPropertiesWithoutUndo();
