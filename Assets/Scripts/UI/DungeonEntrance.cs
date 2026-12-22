@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
@@ -39,6 +40,7 @@ namespace NotMyCompanion.UI
         {
             if (IsEntering) return;
             IsEntering = true;
+            EventSystem.current.SetSelectedGameObject(null); // 연출 중에 키보드로 뒤의 버튼을 누르지 못하게 한다.
             StartCoroutine(Zoom(onCovered));
         }
 
