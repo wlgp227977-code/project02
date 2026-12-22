@@ -14,7 +14,7 @@ namespace NotMyCompanion.EditorTools
     {
         private const float PixelsPerUnit = 2f; // 캔버스 1단위당 외곽선 그림의 픽셀 수
         private const float SolidAlpha = 0.5f;
-        private const float Far = 1e12f;
+        internal const float Far = 1e12f;
 
         /// <summary>그림을 스프라이트로 맞추고, 화면에서 displaySize로 보일 때의 외곽선을 outlinePath에 저장한다.</summary>
         public static (Sprite art, Sprite outline) Bake(string artPath, string outlinePath, Vector2 displaySize)
@@ -71,7 +71,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>0인 칸까지의 거리 제곱을 가로·세로로 나누어 구한다 (Felzenszwalb 거리 변환).</summary>
-        private static void SquaredDistances(float[] grid, int width, int height)
+        internal static void SquaredDistances(float[] grid, int width, int height)
         {
             for (var x = 0; x < width; x++) TransformLine(grid, x, width, height);
             for (var y = 0; y < height; y++) TransformLine(grid, y * width, 1, width);

@@ -96,6 +96,7 @@ namespace NotMyCompanion.EditorTools
             var infirmaryButton = Clickable(infirmaryBuilding);
             var tent = Tent(buildings, new Vector2(-660, 415));
             Campfire(buildings, new Vector2(-200, 319));
+            AddShadows(buildings);
 
             // 이름판은 앞 건물에 가리지 않게 모두 맨 위로 옮긴다.
             var nameplates = B.AnchorPoint("Nameplates", buildings, new Vector2(0.5f, 0.5f));
@@ -563,6 +564,28 @@ namespace NotMyCompanion.EditorTools
             HoverGlow(group, art);
             B.SetRefs(group.GetComponent<BuildingHoverGlow>(), ("outline", outline));
             return art;
+        }
+
+        /// <summary>
+        /// 던전을 뺀 건물 밑에 그림자를 깐다. 앞 건물의 그림자가 뒤 건물을 덮지 않게 모든 건물보다 뒤에 모아 그린다.
+        /// 그림자의 모닥불 쪽 가장자리가 불에서 멀어지게 기울어 있으므로, 건물을 모닥불 반대편으로 옮기면 다시 만들어야 한다.
+        /// </summary>
+        public static RectTransform AddShadows(RectTransform buildings)
+        {
+            var shadows = B.AnchorPoint("Shadows", buildings, new Vector2(0.5f, 0.5f));
+            shadows.SetAsFirstSibling();
+            var fire = ((RectTransform)buildings.Find("Campfire")).anchoredPosition;
+            foreach (var name in new[] { "TrainingGround", "Infirmary", "Blacksmith", "Shop", "RecruitTent" })
+            {
+                var group = (RectTransform)buildings.Find("Building_" + name);
+                var art = group.Find("Art").GetComponent<Image>();
+                var size = art.rectTransform.sizeDelta;
+                var position = group.anchoredPosition + art.rectTransform.anchoredPosition;
+                var sprite = BuildingShadowBaker.Bake(art.sprite.texture, BuildingArtFolder + name + "Shadow.png", size, fire.x < position.x);
+                B.Box("Shadow_" + name, shadows, position, size + Vector2.one * (BuildingShadowBaker.Margin * 2f), Color.white).sprite = sprite;
+            }
+
+            return shadows;
         }
 
         /// <summary>모닥불. 스스로 빛나므로 그림은 라이트를 받지 않고, 주변은 2D 라이트로 밝힌다. 누르거나 빛나는 외곽선은 없다.</summary>
