@@ -13,7 +13,7 @@ using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 namespace NotMyCompanion.EditorTools
 {
     /// <summary>
-    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. 모집 천막, 치료소, 모닥불 말고는 아직 임시 도형이다.
+    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. TBD 건물과 배경은 아직 임시 도형이다.
     /// 배경 하늘·마을 실루엣은 Background 아래에, 건물은 Buildings 아래에 모아 두어 나중에 그림으로 바꿔 끼우기 쉽게 한다.
     /// </summary>
     public static class CampSceneBuilder
@@ -94,11 +94,12 @@ namespace NotMyCompanion.EditorTools
             // 좌표는 화면 아래 가운데 기준. 오른쪽 용병 목록(폭 430)을 피해 x는 520보다 왼쪽에 둔다.
             var buildings = B.AnchorPoint("Buildings", scenery, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
-            Infirmary(buildings, new Vector2(-455, 555));
-            Building(buildings, "Building_Dungeon", "Dungeon", new Vector2(-130, 500), new Vector2(280, 360), 3);
-            Building(buildings, "Building_Empty1", "TBD", new Vector2(170, 460), new Vector2(210, 280), 2);
-            Building(buildings, "Building_Empty2", "TBD", new Vector2(390, 430), new Vector2(190, 240), 1);
-            Building(buildings, "Building_Empty3", "TBD", new Vector2(-830, 600), new Vector2(160, 210), 1);
+            // 먼저 놓은 건물이 뒤에 그려진다.
+            ArtBuilding(buildings, "Building_Infirmary", "Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-455, 555), 480f, new Vector2(35, -181));
+            Building(buildings, "Building_Empty1", "TBD", new Vector2(282, 574), new Vector2(160, 210), 1);
+            Building(buildings, "Building_Empty2", "TBD", new Vector2(-830, 600), new Vector2(160, 210), 1);
+            ArtBuilding(buildings, "Building_Dungeon", "Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-75, 493), 540f, new Vector2(0, -199));
+            ArtBuilding(buildings, "Building_Shop", "Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(265, 344), 570f, new Vector2(18, -199));
 
             // 모닥불
             Campfire(buildings, new Vector2(-290, 240));
@@ -391,13 +392,14 @@ namespace NotMyCompanion.EditorTools
             return button;
         }
 
-        /// <summary>치료소. 아직 기능이 없어 누를 수 없고, 마우스를 올리면 빛나기만 한다.</summary>
-        private static void Infirmary(RectTransform parent, Vector2 position)
+        /// <summary>그림으로 된 건물. 아직 기능이 없어 누를 수 없고, 마우스를 올리면 빛나기만 한다.</summary>
+        private static void ArtBuilding(RectTransform parent, string name, string label, string artFile, string outlineFile,
+            Vector2 position, float width, Vector2 nameplatePosition)
         {
-            var group = B.AnchorPoint("Building_Infirmary", parent, new Vector2(0.5f, 0.5f));
+            var group = B.AnchorPoint(name, parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
-            BuildingArt(group, "치료소.png", "InfirmaryOutline.png", Vector2.zero, 480f);
-            Nameplate(group, "Infirmary", new Vector2(35, -181));
+            BuildingArt(group, artFile, outlineFile, Vector2.zero, width);
+            Nameplate(group, label, nameplatePosition);
         }
 
         /// <summary>건물 그림을 폭 width로 놓고, 마우스를 올리면 그림 윤곽대로 빛나게 한다. 외곽선 그림은 새로 만든다.</summary>
