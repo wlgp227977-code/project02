@@ -95,10 +95,11 @@ namespace NotMyCompanion.EditorTools
             // 좌표는 화면 아래 가운데 기준. 오른쪽 용병 목록(폭 430)을 피해 x는 520보다 왼쪽에 둔다.
             var buildings = B.AnchorPoint("Buildings", scenery, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
-            // 3단으로 쌓는다. 먼저 놓은 건물이 뒤에 그려진다: 맨 위 가운데 던전 → 치료소·TBD → 맨 아래 상점·모집 천막 → 모닥불
-            ArtBuilding(buildings, "Building_Dungeon", "Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-206, 737), 520f, new Vector2(4, 212));
-            ArtBuilding(buildings, "Building_Infirmary", "Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-562, 565), 520f, new Vector2(68, 215));
-            Building(buildings, "Building_Empty1", "TBD", new Vector2(100, 535), new Vector2(210, 250), 1);
+            // 3단으로 쌓는다. 먼저 놓은 건물이 뒤에 그려진다: 맨 위 가운데 던전 → 던전과 치료소 사이 TBD → 치료소·TBD → 맨 아래 상점·모집 천막 → 모닥불
+            ArtBuilding(buildings, "Building_Dungeon", "Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-136, 737), 520f, new Vector2(4, 212));
+            Building(buildings, "Building_Empty2", "TBD", new Vector2(-400, 610), new Vector2(160, 220), 1);
+            ArtBuilding(buildings, "Building_Infirmary", "Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-562, 525), 520f, new Vector2(68, 215));
+            Building(buildings, "Building_Empty1", "TBD", new Vector2(150, 535), new Vector2(210, 250), 1);
             ArtBuilding(buildings, "Building_Shop", "Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(246, 351), 600f, new Vector2(134, 236));
             var tent = Tent(buildings, new Vector2(-686, 293));
             Campfire(buildings, new Vector2(-200, 319));
