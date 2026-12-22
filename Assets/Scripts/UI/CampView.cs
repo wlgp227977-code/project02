@@ -15,6 +15,7 @@ namespace NotMyCompanion.UI
     /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·파티 4칸·탐험·모집).
     /// 파티는 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다.
     /// 치료소를 누르면 9칸짜리 창이 열리고, 같은 방법으로 용병을 넣고 뺀다.
+    /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다.
     /// [탐험 다녀오기]는 1차 빌드의 탐험 1회를 대신하며, 결과 화면에서 습격 범인을 공개하고 처리한다.
     /// </summary>
     public class CampView : MonoBehaviour
@@ -39,6 +40,10 @@ namespace NotMyCompanion.UI
         [Header("Infirmary")]
         [SerializeField] private Button infirmaryButton;
         [SerializeField] private InfirmaryPanel infirmary;
+
+        [Header("Dungeon")]
+        [SerializeField] private Button dungeonButton;
+        [SerializeField] private DungeonEntrance dungeonEntrance;
 
         [Header("Detail")]
         [SerializeField] private GameObject detailPanel;
@@ -82,6 +87,7 @@ namespace NotMyCompanion.UI
                 });
             }
 
+            dungeonButton.onClick.AddListener(OnDungeonClicked);
             infirmaryButton.onClick.AddListener(OnInfirmaryClicked);
             infirmary.CloseButton.onClick.AddListener(() => infirmary.SetOpen(false));
             infirmary.UpgradeButton.onClick.AddListener(() =>
@@ -97,6 +103,14 @@ namespace NotMyCompanion.UI
                     if (s.AdventurerId != null) ToggleDetail(s.AdventurerId);
                 });
             }
+        }
+
+        private void OnDungeonClicked()
+        {
+            if (expeditionResult.IsOpen || dungeonEntrance.IsEntering) return;
+            CloseDetail();
+            infirmary.SetOpen(false);
+            dungeonEntrance.Enter(SceneFlow.GoToDungeon);
         }
 
         private void OnInfirmaryClicked()
