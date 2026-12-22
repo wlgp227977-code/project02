@@ -26,6 +26,7 @@ namespace NotMyCompanion.EditorTools
     {
         public const string ScenePath = "Assets/Scenes/Recruitment.unity";
         private const string TmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
+        private const float TableHeight = 370f;
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
 
         private static readonly Color TentColor = new Color(0.30f, 0.17f, 0.14f);
@@ -43,6 +44,7 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color HireColor = new Color(0.27f, 0.42f, 0.27f);
         internal static readonly Color RejectColor = new Color(0.55f, 0.18f, 0.16f);
         internal static readonly Color ButtonColor = new Color(0.40f, 0.30f, 0.21f);
+        private static readonly Color RosterBackColor = new Color(0.10f, 0.08f, 0.07f, 0.92f);
         internal static readonly Color PanelColor = new Color(0.20f, 0.15f, 0.13f);
         internal static readonly Color DimColor = new Color(0f, 0f, 0f, 0.6f);
 
@@ -116,7 +118,6 @@ namespace NotMyCompanion.EditorTools
             // --- 지원자 (테이블 뒤에 서도록 테이블보다 먼저 그린다) ---
             // 화면 비율이 달라도 배치가 유지되도록 위쪽 구석·아래쪽 가운데 기준점에 붙인다.
             var topLeft = AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
-            var topRight = AnchorPoint("TopRightAnchor", root, new Vector2(1f, 1f));
 
             var portraitRect = NewRect("Applicant", root);
             portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0.5f, 0f);
@@ -132,7 +133,7 @@ namespace NotMyCompanion.EditorTools
             table.anchorMin = new Vector2(0f, 0f);
             table.anchorMax = new Vector2(1f, 0f);
             table.pivot = new Vector2(0.5f, 0f);
-            table.sizeDelta = new Vector2(0f, 370f);
+            table.sizeDelta = new Vector2(0f, TableHeight);
             table.anchoredPosition = Vector2.zero;
             AddImage(table.gameObject, TableColor);
             var edge = NewRect("Edge", table);
@@ -150,14 +151,14 @@ namespace NotMyCompanion.EditorTools
             var hire = TableButton("HireStamp", tableArea, new Vector2(520, 180), new Vector2(210, 150), HireColor, "HIRE", LightText, 0f);
             var reject = TableButton("RejectStamp", tableArea, new Vector2(770, 180), new Vector2(210, 150), RejectColor, "REJECT", LightText, 0f);
 
-            // --- 벽에 붙은 메모: 진행 상황, 보유 용병 ---
+            // --- 벽에 붙은 메모: 진행 상황 ---
             var header = Text("Header", Box("HeaderNote", topLeft, new Vector2(210, -60), new Vector2(330, 80), PaperColor).rectTransform,
                 34, InkColor, TextAlignmentOptions.Center);
             header.fontStyle = FontStyles.Bold;
-            var listNote = Box("AdventurerNote", topRight, new Vector2(-230, -270), new Vector2(380, 440), PaperColor);
-            Circle("Pin", listNote.rectTransform, new Vector2(0, 205), new Vector2(26, 26), RejectColor);
-            var adventurerList = Text("AdventurerList", listNote.rectTransform, 26, InkColor, TextAlignmentOptions.TopLeft, 26f);
             var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "Back to Camp", LightText, 28);
+
+            // --- 오른쪽 보유 용병 목록 (캠프와 같은 모양, 테이블 위까지). 나가는 지원자는 목록 뒤로 지나간다. ---
+            var (_, rosterHeader, rosterContent, rosterEmpty) = RosterPanel(root, TableHeight, "No mercenaries hired yet.");
 
             // --- 펼친 서류 창 ---
             var docLayer = NewRect("DocumentLayer", root);
@@ -213,7 +214,9 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("finishedCampButton").objectReferenceValue = finishedCamp.button;
             so.FindProperty("replacePopup").objectReferenceValue = replacePopup;
             so.FindProperty("campButton").objectReferenceValue = campButton.button;
-            so.FindProperty("adventurerListText").objectReferenceValue = adventurerList;
+            so.FindProperty("rosterHeader").objectReferenceValue = rosterHeader;
+            so.FindProperty("rosterContent").objectReferenceValue = rosterContent;
+            so.FindProperty("rosterEmptyText").objectReferenceValue = rosterEmpty;
 
             var items = new[]
             {
@@ -241,6 +244,58 @@ namespace NotMyCompanion.EditorTools
             EnsureAssetFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException($"Failed to save scene {ScenePath}");
+        }
+
+        /// <summary>화면 오른쪽 끝의 보유 용병 목록(스크롤). 줄은 실행 중에 RosterRow로 채운다. bottom은 아래쪽을 비워 둘 높이.</summary>
+        internal static (RectTransform panel, TextMeshProUGUI header, RectTransform content, TextMeshProUGUI empty) RosterPanel(
+            RectTransform root, float bottom, string emptyMessage)
+        {
+            const float width = 430f;
+            var panel = NewRect("RosterPanel", root);
+            panel.anchorMin = new Vector2(1f, 0f);
+            panel.anchorMax = new Vector2(1f, 1f);
+            panel.pivot = new Vector2(1f, 0.5f);
+            panel.offsetMin = new Vector2(-width, bottom);
+            panel.offsetMax = Vector2.zero;
+            AddImage(panel.gameObject, RosterBackColor).raycastTarget = true;
+
+            var header = Text("Header", panel, 32, LightText, TextAlignmentOptions.Left, 22f);
+            header.rectTransform.anchorMin = new Vector2(0f, 1f);
+            header.rectTransform.offsetMin = new Vector2(22f, -70f);
+            header.rectTransform.offsetMax = new Vector2(-22f, -10f);
+            header.fontStyle = FontStyles.Bold;
+
+            var viewport = NewRect("Viewport", panel);
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(12f, 12f);
+            viewport.offsetMax = new Vector2(-12f, -78f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            AddImage(viewport.gameObject, Color.clear).raycastTarget = true; // 빈 곳에서도 스크롤되도록
+
+            var content = NewRect("Content", viewport);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var scroll = panel.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+
+            var empty = Text("EmptyText", viewport, 26, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top, 20f);
+            empty.text = emptyMessage;
+            return (panel, header, content, empty);
         }
 
         /// <summary>보유 용병이 가득 찼을 때 내보낼 용병을 고르는 창. 처음에는 닫혀 있다.</summary>
