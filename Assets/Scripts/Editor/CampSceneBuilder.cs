@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using NotMyCompanion.Core;
 using NotMyCompanion.Data;
@@ -86,11 +87,12 @@ namespace NotMyCompanion.EditorTools
             var buildings = B.AnchorPoint("Buildings", scenery, new Vector2(0.5f, 0f));
             buildings.anchoredPosition = new Vector2(0f, BarHeight - 110f); // 아래쪽 바 위로 올림
             // 먼저 놓은 건물이 뒤에 그려진다. 던전 → 훈련소 → 대장간 → 상점은 오른쪽 아래로 계단처럼 이어지고, 왼쪽은 치료소 앞에 모집 천막이 겹친다.
-            ArtBuilding(buildings, "Building_Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-151, 714), 600f, new Vector2(4, 215), "banner_dungeon.png");
+            var dungeonBuilding = ArtBuilding(buildings, "Building_Dungeon", "어둠 속 고딕 던전 입구.png", "DungeonOutline.png", new Vector2(-151, 714), 600f, new Vector2(4, 215), "banner_dungeon.png");
             ArtBuilding(buildings, "Building_TrainingGround", "training_ground.png", "TrainingGroundOutline.png", new Vector2(116, 608), 380f, new Vector2(-10, 162), "banner_training_ground.png");
             var infirmaryBuilding = ArtBuilding(buildings, "Building_Infirmary", "치료소.png", "InfirmaryOutline.png", new Vector2(-484, 617), 500f, new Vector2(65, 207), "banner_infirmary.png");
             ArtBuilding(buildings, "Building_Blacksmith", "blacksmith.png", "BlacksmithOutline.png", new Vector2(229, 464), 420f, new Vector2(0, 170), "banner_blacksmith.png");
             ArtBuilding(buildings, "Building_Shop", "보랏빛 판타지 연금술 상점가.png", "ShopOutline.png", new Vector2(298, 344), 540f, new Vector2(74, 212), "banner_shop.png");
+            var dungeonButton = Clickable(dungeonBuilding);
             var infirmaryButton = Clickable(infirmaryBuilding);
             var tent = Tent(buildings, new Vector2(-660, 415));
             Campfire(buildings, new Vector2(-200, 319));
@@ -192,6 +194,9 @@ namespace NotMyCompanion.EditorTools
             // --- 탐험 결과 (맨 위에 그린다) ---
             var expeditionResult = ExpeditionResultUi(root);
 
+            // --- 던전 입구 연출 ---
+            var dungeonEntrance = DungeonEntranceUi(canvasGo, dungeonBuilding, background, buildings);
+
             // --- View 연결 ---
             var view = canvasGo.AddComponent<CampView>();
             var so = new SerializedObject(view);
@@ -214,6 +219,8 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("bareFaceButton").objectReferenceValue = bareFace.button;
             so.FindProperty("bareFaceLabel").objectReferenceValue = bareFace.label;
             so.FindProperty("detailSkills").objectReferenceValue = skills;
+            so.FindProperty("dungeonButton").objectReferenceValue = dungeonButton;
+            so.FindProperty("dungeonEntrance").objectReferenceValue = dungeonEntrance;
             so.FindProperty("infirmaryButton").objectReferenceValue = infirmaryButton;
             so.FindProperty("infirmary").objectReferenceValue = infirmary;
             so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
@@ -244,6 +251,28 @@ namespace NotMyCompanion.EditorTools
             for (var i = 0; i < shapes.Length; i++)
                 property.GetArrayElementAtIndex(i).objectReferenceValue = shapes[i];
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>던전을 누르면 입구로 확대되는 연출. 화면을 덮는 검은 그림은 조작 UI보다 위의 캔버스에 둔다.</summary>
+        private static DungeonEntrance DungeonEntranceUi(GameObject uiCanvas, Image dungeonArt, RectTransform background, RectTransform buildings)
+        {
+            var canvas = NewCanvas("TransitionCanvas");
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var blackout = B.Stretch("Blackout", canvas.transform, Color.black);
+            blackout.raycastTarget = true;
+            blackout.gameObject.SetActive(false); // 던전을 누를 때 DungeonEntrance가 켠다
+
+            // 던전을 뺀 나머지 건물은 던전 그림을 가리지 않게 사라진다.
+            var fading = new List<CanvasGroup>();
+            foreach (Transform building in buildings)
+                if (building != dungeonArt.transform.parent) fading.Add(building.gameObject.AddComponent<CanvasGroup>());
+
+            var entrance = canvas.gameObject.AddComponent<DungeonEntrance>();
+            B.SetRefs(entrance, ("dungeonArt", dungeonArt.rectTransform), ("ui", uiCanvas.AddComponent<CanvasGroup>()), ("blackout", blackout));
+            B.SetRefArray(entrance, "zoomTargets", background, buildings);
+            B.SetRefArray(entrance, "fadingBuildings", fading.ToArray());
+            return entrance;
         }
 
         /// <summary>탐험 결과 화면. 처음에는 닫혀 있다.</summary>
@@ -547,7 +576,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>1920x1080 기준으로 화면에 맞춰 커지는 캔버스.</summary>
-        private static Canvas NewCanvas(string name)
+        internal static Canvas NewCanvas(string name)
         {
             var go = new GameObject(name, typeof(RectTransform));
             var canvas = go.AddComponent<Canvas>();

@@ -10,9 +10,12 @@ namespace NotMyCompanion.Core
     {
         public const string CampScene = "Camp";
         public const string RecruitmentScene = "Recruitment";
+        public const string DungeonScene = "Dungeon";
 
         public static void GoToCamp() => SceneManager.LoadScene(CampScene);
 
         public static void GoToRecruitment() => SceneManager.LoadScene(RecruitmentScene);
+
+        public static void GoToDungeon() => SceneManager.LoadScene(DungeonScene);
     }
 }
