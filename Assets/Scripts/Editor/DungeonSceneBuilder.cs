@@ -68,6 +68,8 @@ namespace NotMyCompanion.EditorTools
             {
                 var lit = i == 0;
                 circles[i] = B.Box($"Stage{i + 1}", stages, StagePositions[i], Vector2.one * StageSize, lit ? LitColor : UnlitColor);
+                circles[i].raycastTarget = true;
+                circles[i].gameObject.AddComponent<StageHoverGlow>();
                 var number = B.Text("Number", circles[i].rectTransform, 60, lit ? LitText : UnlitText, TextAlignmentOptions.Center);
                 number.text = (i + 1).ToString();
                 number.fontStyle = FontStyles.Bold;
