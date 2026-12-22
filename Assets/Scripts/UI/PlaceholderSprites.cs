@@ -16,6 +16,7 @@ namespace NotMyCompanion.UI
         [AutoStaticsCleanup] private static Sprite _rounded;
         [AutoStaticsCleanup] private static Sprite _roundedFrame;
         [AutoStaticsCleanup] private static Sprite _glow;
+        [AutoStaticsCleanup] private static Sprite _circleOutline;
 
         private const int FrameThickness = 6;
 
@@ -32,6 +33,35 @@ namespace NotMyCompanion.UI
 
         /// <summary>가장자리로 갈수록 부드럽게 사라지는 사각형 빛. Image.type = Sliced로 쓴다.</summary>
         public static Sprite Glow => _glow != null ? _glow : _glow = CreateGlow();
+
+        /// <summary>원 둘레의 빛나는 외곽선. 안쪽은 비어 있다. 원 크기의 CircleOutlineScale배로 놓으면 원에 꼭 맞는다.</summary>
+        public static Sprite CircleOutline => _circleOutline != null ? _circleOutline : _circleOutline = CreateCircleOutline();
+
+        public const float CircleOutlineScale = (OutlinedDiameter + BuildingHoverGlow.OutlineMargin * 2f) / OutlinedDiameter;
+
+        private const float OutlinedDiameter = 150f; // 외곽선 굵기의 기준이 되는 원의 지름
+
+        private static Sprite CreateCircleOutline()
+        {
+            const float pixelsPerUnit = 2f; // 큰 화면에서도 선이 또렷하도록 두 배로 그린다.
+            var size = Mathf.RoundToInt(OutlinedDiameter * CircleOutlineScale * pixelsPerUnit);
+            var center = Vector2.one * (size * 0.5f);
+            var tex = NewTexture(size);
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center) / pixelsPerUnit - OutlinedDiameter * 0.5f;
+                var color = BuildingHoverGlow.OutlineColorAt(distance, 1f);
+                color.a *= Mathf.Clamp01(distance + 1.5f); // 원의 가장자리와 틈이 생기지 않게 살짝 겹친다.
+                tex.SetPixel(x, y, color);
+            }
+
+            tex.Apply();
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            sprite.name = "Placeholder Circle Outline";
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
 
         private static Sprite CreateGlow()
         {
