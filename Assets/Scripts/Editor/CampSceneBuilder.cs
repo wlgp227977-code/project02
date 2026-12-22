@@ -13,7 +13,7 @@ using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 namespace NotMyCompanion.EditorTools
 {
     /// <summary>
-    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. 아트는 임시 도형이다.
+    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다. 모집 천막 말고는 아직 임시 도형이다.
     /// 배경 하늘·마을 실루엣은 Background 아래에, 건물은 Buildings 아래에 모아 두어 나중에 그림으로 바꿔 끼우기 쉽게 한다.
     /// </summary>
     public static class CampSceneBuilder
@@ -21,6 +21,10 @@ namespace NotMyCompanion.EditorTools
         public const string ScenePath = "Assets/Scenes/Camp.unity";
 
         private const float BarHeight = 200f;
+        private const string TentArtPath = "Assets/Imported/Buildings/고딕 판타지 용병단 텐트 캠프.png";
+        private const string TentOutlinePath = "Assets/Imported/Buildings/RecruitTentOutline.png";
+        private static readonly Vector2 TentSize = new Vector2(580f, 580f * 1024f / 1536f);
+
         private const float SlotWidth = 150f;
         private const float SlotHeight = 176f;
 
@@ -32,8 +36,6 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color WallDark = new Color(0.17f, 0.11f, 0.11f);
         private static readonly Color RoofColor = new Color(0.12f, 0.08f, 0.08f);
         private static readonly Color WindowLit = new Color(0.95f, 0.55f, 0.22f);
-        private static readonly Color TentColor = new Color(0.42f, 0.22f, 0.16f);
-        private static readonly Color TentDark = new Color(0.28f, 0.14f, 0.11f);
         private static readonly Color LogColor = new Color(0.30f, 0.19f, 0.11f);
         private static readonly Color FlameOuter = new Color(0.93f, 0.42f, 0.13f);
         private static readonly Color FlameInner = new Color(1f, 0.80f, 0.35f);
@@ -102,7 +104,7 @@ namespace NotMyCompanion.EditorTools
             B.Circle("FlameOuter", buildings, new Vector2(-300, 222), new Vector2(90, 120), FlameOuter);
             B.Circle("FlameInner", buildings, new Vector2(-300, 212), new Vector2(48, 70), FlameInner);
 
-            var tent = Tent(buildings, new Vector2(-700, 290));
+            var tent = Tent(buildings, new Vector2(-695, 290));
 
             // --- 왼쪽 위 현판 ---
             var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
@@ -375,21 +377,19 @@ namespace NotMyCompanion.EditorTools
             var group = B.AnchorPoint("Building_RecruitTent", parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
 
-            var body = B.Box("Body", group, Vector2.zero, new Vector2(380, 230), TentColor);
-            var roofL = B.Rotate(B.Box("RoofL", group, new Vector2(-98, 150), new Vector2(250, 44), TentDark), 26f);
-            var roofR = B.Rotate(B.Box("RoofR", group, new Vector2(98, 150), new Vector2(250, 44), TentDark), -26f);
-            B.Box("Door", group, new Vector2(0, -35), new Vector2(120, 160), TentDark);
-            B.Box("Lamp", group, new Vector2(0, 60), new Vector2(30, 30), WindowLit);
+            var (art, outline) = BuildingOutlineBaker.Bake(TentArtPath, TentOutlinePath, TentSize);
+            var tent = B.Box("Art", group, new Vector2(0, 65), TentSize, Color.white);
+            tent.sprite = art;
 
-            // 버튼을 묶음에 두어 몸통뿐 아니라 지붕을 눌러도 들어가게 한다.
             var button = group.gameObject.AddComponent<Button>();
-            button.targetGraphic = body;
+            button.targetGraphic = tent;
             var colors = button.colors;
             colors.highlightedColor = new Color(1.25f, 1.2f, 1.1f);
             button.colors = colors;
 
             Nameplate(group, "Recruitment Tent", new Vector2(0, -145));
-            HoverGlow(group, body, roofL, roofR);
+            HoverGlow(group, tent);
+            B.SetRefs(group.GetComponent<BuildingHoverGlow>(), ("outline", outline));
             return button;
         }
 
