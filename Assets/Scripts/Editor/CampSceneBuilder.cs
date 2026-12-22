@@ -567,7 +567,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>
-        /// 던전을 뺀 건물 밑에 그림자를 깐다. 앞 건물의 그림자가 뒤 건물을 덮지 않게 모든 건물보다 뒤에 모아 그린다.
+        /// 던전을 뺀 건물과 모닥불 밑에 그림자를 깐다. 앞 건물의 그림자가 뒤 건물을 덮지 않게 모든 건물보다 뒤에 모아 그린다.
         /// 그림자의 모닥불 쪽 가장자리가 불에서 멀어지게 기울어 있으므로, 건물을 모닥불 반대편으로 옮기면 다시 만들어야 한다.
         /// </summary>
         public static RectTransform AddShadows(RectTransform buildings)
@@ -578,14 +578,22 @@ namespace NotMyCompanion.EditorTools
             foreach (var name in new[] { "TrainingGround", "Infirmary", "Blacksmith", "Shop", "RecruitTent" })
             {
                 var group = (RectTransform)buildings.Find("Building_" + name);
-                var art = group.Find("Art").GetComponent<Image>();
-                var size = art.rectTransform.sizeDelta;
-                var position = group.anchoredPosition + art.rectTransform.anchoredPosition;
-                var sprite = BuildingShadowBaker.Bake(art.sprite.texture, BuildingArtFolder + name + "Shadow.png", size, fire.x < position.x);
-                B.Box("Shadow_" + name, shadows, position, size + Vector2.one * (BuildingShadowBaker.Margin * 2f), Color.white).sprite = sprite;
+                AddShadow(shadows, group, name, fire.x < group.anchoredPosition.x ? -1 : 1);
             }
 
+            // 돌이 둥글게 놓여 양옆의 밑면이 더 높으므로 땅에 닿은 것으로 보는 범위를 넓힌다.
+            AddShadow(shadows, (RectTransform)buildings.Find("Campfire"), "Campfire", 0, 0.4f, 0.08f);
+
             return shadows;
+        }
+
+        private static void AddShadow(RectTransform shadows, RectTransform group, string name, int lightSide, float spread = 1f, float groundTolerance = 0.05f)
+        {
+            var art = group.Find("Art").GetComponent<Image>();
+            var size = art.rectTransform.sizeDelta;
+            var sprite = BuildingShadowBaker.Bake(art.sprite.texture, BuildingArtFolder + name + "Shadow.png", size, lightSide, spread, groundTolerance);
+            B.Box("Shadow_" + name, shadows, group.anchoredPosition + art.rectTransform.anchoredPosition,
+                size + Vector2.one * (BuildingShadowBaker.Margin * 2f), Color.white).sprite = sprite;
         }
 
         /// <summary>모닥불. 스스로 빛나므로 그림은 라이트를 받지 않고, 주변은 2D 라이트로 밝힌다. 누르거나 빛나는 외곽선은 없다.</summary>
@@ -594,7 +602,7 @@ namespace NotMyCompanion.EditorTools
             var group = B.AnchorPoint("Campfire", parent, new Vector2(0.5f, 0.5f));
             group.anchoredPosition = position;
             var art = B.Box("Art", group, Vector2.zero, new Vector2(279f, 186f), Color.white);
-            art.sprite = BuildingOutlineBaker.ImportSprite(BuildingArtFolder + "campfire.png", false);
+            art.sprite = BuildingOutlineBaker.ImportSprite(BuildingArtFolder + "campfire.png", true); // 그림자를 만들 때 픽셀을 읽는다
             Camp2DLighting.Point("FireLight2D", group, FireLight, 7f, 5.5f);
         }
 
