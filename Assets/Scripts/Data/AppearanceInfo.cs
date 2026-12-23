@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Data
 {
@@ -76,15 +77,30 @@ namespace NotMyCompanion.Data
             this.mark = mark;
         }
 
-        /// <summary>대조용 문구. 판별 규칙과 서류 표시에 함께 쓴다.</summary>
+        /// <summary>서류와 화면에 보여 줄 글자. 대조에는 Matches를 쓴다.</summary>
         public string Get(AppearanceField field)
         {
             switch (field)
             {
-                case AppearanceField.Hair: return HairText(hairStyle, hairColor);
-                case AppearanceField.Eyes: return Text(eyeColor);
-                case AppearanceField.Build: return Text(build);
-                case AppearanceField.Mark: return Text(mark);
+                case AppearanceField.Hair: return GameText.Get($"appearance.hair_style.{hairStyle}",
+                    ("color", GameText.Get($"appearance.hair_color.{hairColor}")));
+                case AppearanceField.Eyes: return GameText.Get($"appearance.eye_color.{eyeColor}");
+                case AppearanceField.Build: return GameText.Get($"appearance.build.{build}");
+                case AppearanceField.Mark: return GameText.Get($"appearance.mark.{mark}");
+                default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
+            }
+        }
+
+        /// <summary>이 항목이 같게 보이는지. 번역에 따라 판별이 달라지지 않도록 글자가 아니라 값을 비교한다. 삭발이면 머리색은 보이지 않는다.</summary>
+        public bool Matches(AppearanceInfo other, AppearanceField field)
+        {
+            switch (field)
+            {
+                case AppearanceField.Hair:
+                    return hairStyle == other.hairStyle && (hairStyle == HairStyle.Shaved || hairColor == other.hairColor);
+                case AppearanceField.Eyes: return eyeColor == other.eyeColor;
+                case AppearanceField.Build: return build == other.build;
+                case AppearanceField.Mark: return mark == other.mark;
                 default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
             }
         }
@@ -104,81 +120,11 @@ namespace NotMyCompanion.Data
         {
             switch (field)
             {
-                case AppearanceField.Hair: return "Hair";
-                case AppearanceField.Eyes: return "Eyes";
-                case AppearanceField.Build: return "Build";
-                case AppearanceField.Mark: return "Mark";
+                case AppearanceField.Hair: return GameText.Get("appearance.hair");
+                case AppearanceField.Eyes: return GameText.Get("appearance.eyes");
+                case AppearanceField.Build: return GameText.Get("appearance.build");
+                case AppearanceField.Mark: return GameText.Get("appearance.mark");
                 default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
-            }
-        }
-
-        private static string HairText(HairStyle style, HairColor color)
-        {
-            var c = Text(color);
-            switch (style)
-            {
-                case HairStyle.Short: return $"short {c} hair";
-                case HairStyle.Long: return $"long {c} hair";
-                case HairStyle.Shaved: return "shaved head";
-                case HairStyle.Bob: return $"{c} bob";
-                case HairStyle.Tied: return $"tied {c} hair";
-                case HairStyle.Braided: return $"braided {c} hair";
-                case HairStyle.Bearded: return $"{c} hair and beard";
-                default: throw new ArgumentOutOfRangeException(nameof(style), style, null);
-            }
-        }
-
-        private static string Text(HairColor color)
-        {
-            switch (color)
-            {
-                case HairColor.Brown: return "brown";
-                case HairColor.Blonde: return "blonde";
-                case HairColor.Black: return "black";
-                case HairColor.Red: return "red";
-                case HairColor.Silver: return "silver";
-                default: throw new ArgumentOutOfRangeException(nameof(color), color, null);
-            }
-        }
-
-        private static string Text(EyeColor color)
-        {
-            switch (color)
-            {
-                case EyeColor.Gray: return "gray";
-                case EyeColor.Green: return "green";
-                case EyeColor.Brown: return "brown";
-                case EyeColor.Blue: return "blue";
-                case EyeColor.Red: return "red";
-                default: throw new ArgumentOutOfRangeException(nameof(color), color, null);
-            }
-        }
-
-        private static string Text(BodyBuild build)
-        {
-            switch (build)
-            {
-                case BodyBuild.Slim: return "slim";
-                case BodyBuild.Average: return "average";
-                case BodyBuild.Sturdy: return "sturdy";
-                case BodyBuild.Large: return "huge";
-                default: throw new ArgumentOutOfRangeException(nameof(build), build, null);
-            }
-        }
-
-        private static string Text(DistinctMark mark)
-        {
-            switch (mark)
-            {
-                case DistinctMark.None: return "none";
-                case DistinctMark.LeftCheekScar: return "scar on the left cheek";
-                case DistinctMark.FaceTattoo: return "tattoo under the right eye";
-                case DistinctMark.CrookedNose: return "crooked nose";
-                case DistinctMark.Freckles: return "freckles";
-                case DistinctMark.Earring: return "earring in the left ear";
-                case DistinctMark.NeckScar: return "scar on the neck";
-                case DistinctMark.EyePatch: return "patch over the right eye";
-                default: throw new ArgumentOutOfRangeException(nameof(mark), mark, null);
             }
         }
     }

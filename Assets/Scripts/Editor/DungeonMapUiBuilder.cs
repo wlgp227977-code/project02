@@ -48,7 +48,7 @@ namespace NotMyCompanion.EditorTools
             }
 
             var topLeft = B.AnchorPoint("TopLeftAnchor", screen, new Vector2(0f, 1f));
-            var leave = B.Button("LeaveButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "Leave Dungeon", B.LightText, 30);
+            var leave = B.Button("LeaveButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "dungeon.leave", B.LightText, 30);
 
             var view = panel.gameObject.AddComponent<DungeonMapView>();
             B.SetRefs(view, ("content", content), ("pathArea", paths), ("leaveButton", leave.button));

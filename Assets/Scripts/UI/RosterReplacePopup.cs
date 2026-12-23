@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
@@ -41,7 +42,8 @@ namespace NotMyCompanion.UI
         {
             _onConfirm = onConfirm;
             _selected = null;
-            titleText.text = $"Your roster is full ({roster.Count}).\n<size=80%>Choose a mercenary to let go so you can hire {applicantName}.</size>";
+            titleText.text = GameText.Get("recruit.replace.title", ("count", roster.Count))
+                + $"\n<size=80%>{GameText.Get("recruit.replace.hint", ("name", applicantName))}</size>";
 
             foreach (var row in _rows) Destroy(row.background.gameObject);
             _rows.Clear();
@@ -99,10 +101,9 @@ namespace NotMyCompanion.UI
             face.anchoredPosition = new Vector2(10f, 0f);
 
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
-            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}"
-                : adventurer.IsInInfirmary ? "Infirmary" : "Camp";
+            var place = RosterRow.PlaceText(adventurer);
             Label(row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold, 12f, 46f);
-            Label(row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)} · {place} · {RosterRow.HealthText(adventurer)}", 24, DimText, FontStyles.Normal, 58f, 36f);
+            Label(row, $"{adventurer.displayIdentity.JobText} · {JobCatalog.Label(role)} · {place} · {RosterRow.HealthText(adventurer)}", 24, DimText, FontStyles.Normal, 58f, 36f);
 
             return background;
         }

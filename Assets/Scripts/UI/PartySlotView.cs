@@ -1,3 +1,4 @@
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
@@ -45,7 +46,7 @@ namespace NotMyCompanion.UI
         public void Show(AdventurerData adventurer, bool selected)
         {
             _selected = selected;
-            rankText.text = $"Rank {rank}";
+            rankText.text = GameText.Get("common.rank", ("rank", rank));
 
             var id = adventurer?.id;
             if (id != _shownId)

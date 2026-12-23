@@ -48,7 +48,7 @@ namespace NotMyCompanion.Combat
         /// <summary>맞은 대상을 한 열 뒤로 민다.</summary>
         public bool PushesTarget { get; private set; }
 
-        /// <summary>설명에는 있지만 3차 빌드에 들어가 아직 일어나지 않는 추가 효과 (화면 표시용). 없으면 null.</summary>
+        /// <summary>설명에는 있지만 3차 빌드에 들어가 아직 일어나지 않는 추가 효과의 ID (스트링 테이블의 effect.{ID}). 없으면 null.</summary>
         public string PlannedEffect { get; private set; }
 
         public bool HasEffect => DamagePercent > 0 || MaxHeal > 0;

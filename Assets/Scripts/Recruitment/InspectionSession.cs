@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Recruitment
@@ -47,7 +48,7 @@ namespace NotMyCompanion.Recruitment
                 case InspectionTarget.Roster:
                     return Applicant.hasRosterRecord
                         ? FormatRecord(Applicant.rosterRecord)
-                        : $"No record under the name '{Applicant.submittedDocuments.name}'.";
+                        : GameText.Get("document.no_record", ("name", Applicant.submittedDocuments.name));
                 default:
                     throw new ArgumentOutOfRangeException(nameof(target), target, null);
             }
@@ -80,23 +81,28 @@ namespace NotMyCompanion.Recruitment
 
         public static string FormatIdentity(IdentityInfo info)
         {
-            return $"Name: {info.name}\nJob: {info.job}\nCompany: {info.affiliation}\nOrigin: {info.origin}";
+            return string.Join("\n", Line(DocumentField.Name), Line(DocumentField.Job), Line(DocumentField.Affiliation), Line(DocumentField.Origin));
+
+            string Line(DocumentField field) => FormatLine(IdentityInfo.Label(field), info.GetText(field));
         }
 
         public static string FormatAppearance(AppearanceInfo info)
         {
-            return $"Hair: {info.Get(AppearanceField.Hair)}\nEyes: {info.Get(AppearanceField.Eyes)}\n" +
-                   $"Build: {info.Get(AppearanceField.Build)}\nMark: {info.Get(AppearanceField.Mark)}";
+            return string.Join("\n", Line(AppearanceField.Hair), Line(AppearanceField.Eyes), Line(AppearanceField.Build), Line(AppearanceField.Mark));
+
+            string Line(AppearanceField field) => FormatLine(AppearanceInfo.Label(field), info.Get(field));
         }
+
+        private static string FormatLine(string label, string value) => GameText.Get("document.line", ("label", label), ("value", value));
 
         public static string Label(InspectionTarget target)
         {
             switch (target)
             {
-                case InspectionTarget.Appearance: return "Appearance";
-                case InspectionTarget.IdCard: return "ID Card";
-                case InspectionTarget.Documents: return "Application";
-                case InspectionTarget.Roster: return "Company Roster";
+                case InspectionTarget.Appearance: return GameText.Get("document.title.appearance");
+                case InspectionTarget.IdCard: return GameText.Get("document.title.id_card");
+                case InspectionTarget.Documents: return GameText.Get("document.title.application");
+                case InspectionTarget.Roster: return GameText.Get("document.title.roster");
                 default: throw new ArgumentOutOfRangeException(nameof(target), target, null);
             }
         }

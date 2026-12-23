@@ -65,7 +65,7 @@ namespace NotMyCompanion.UI
             if (_isFading || battleView.IsOpen) return;
             if (!GameSession.State.Party.Any())
             {
-                noticeText.text = "You need a party to enter. Form one at the camp first.";
+                noticeText.text = GameText.Get("dungeon.need_party");
                 return;
             }
 
@@ -109,9 +109,9 @@ namespace NotMyCompanion.UI
         {
             switch (room.Type)
             {
-                case RoomType.Entrance: return ("Entrance", "");
-                case RoomType.Battle: return ("Cleared Room", "The enemies here have been defeated.");
-                default: return ("Empty Room", "There is nothing here.");
+                case RoomType.Entrance: return (GameText.Get("dungeon.room.entrance.title"), "");
+                case RoomType.Battle: return (GameText.Get("dungeon.room.cleared.title"), GameText.Get("dungeon.room.cleared.message"));
+                default: return (GameText.Get("dungeon.room.empty.title"), GameText.Get("dungeon.room.empty.message"));
             }
         }
 
@@ -131,7 +131,7 @@ namespace NotMyCompanion.UI
             if (_run.HasFought && GameSession.State.HealInfirmaryPatients().Count > 0)
             {
                 GameSession.Commit();
-                notice = $"{notice} Infirmary patients recovered health.".TrimStart();
+                notice = $"{notice} {GameText.Get("dungeon.patients_recovered")}".TrimStart();
             }
             _run = null;
             noticeText.text = notice;
@@ -156,10 +156,10 @@ namespace NotMyCompanion.UI
             switch (_run.State)
             {
                 case DungeonRunState.Cleared:
-                    ExitDungeon("Stage 1 cleared!");
+                    ExitDungeon(GameText.Get("dungeon.stage_cleared"));
                     break;
                 case DungeonRunState.Failed:
-                    ExitDungeon("The expedition has failed.");
+                    ExitDungeon(GameText.Get("dungeon.failed"));
                     break;
                 default:
                     ShowCurrentRoom();

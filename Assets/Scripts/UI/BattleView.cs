@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NotMyCompanion.Combat;
+using NotMyCompanion.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -108,7 +109,7 @@ namespace NotMyCompanion.UI
             PlaceUnits();
 
             resultPanel.Hide();
-            roundText.text = $"Round {_battle.Round}";
+            roundText.text = GameText.Get("battle.round", ("round", _battle.Round));
             messageText.text = "";
             CloseCommands();
             StartCoroutine(Run());
@@ -146,8 +147,8 @@ namespace NotMyCompanion.UI
             commands.interactable = false; // 보이지 않는 버튼에 키보드로 닿지 않게 한다.
             roundText.text = title;
             messageText.text = message;
-            actorText.text = "Choose the next room";
-            hintText.text = "Click a connected room on the map.";
+            actorText.text = GameText.Get("battle.room.choose_next");
+            hintText.text = GameText.Get("battle.room.choose_next_hint");
         }
 
         public void Close()
@@ -209,7 +210,7 @@ namespace NotMyCompanion.UI
             actorText.text = unit.Name;
             forwardButton.interactable = _battle.CanMove(unit, -1);
             backButton.interactable = _battle.CanMove(unit, 1);
-            fleeLabel.text = $"Flee ({_battle.FleeChance}%)";
+            fleeLabel.text = GameText.Get("battle.flee", ("chance", _battle.FleeChance));
             RedrawSkills();
         }
 
@@ -269,12 +270,12 @@ namespace NotMyCompanion.UI
             foreach (var view in AllViews()) view.ClearTarget();
             if (_selected == null)
             {
-                hintText.text = unit.Skills.Count > 0 ? "Choose a skill or another action."
-                    : "This job has no skills yet. Move, flee or pass.";
+                hintText.text = GameText.Get(unit.Skills.Count > 0 ? "battle.hint.choose_skill" : "battle.hint.no_skills");
                 return;
             }
 
-            var planned = _selected.PlannedEffect != null ? $" <color=#EE7361>({_selected.PlannedEffect}: not available yet)</color>" : "";
+            var planned = _selected.PlannedEffect != null
+                ? " " + Warning(GameText.Get("battle.hint.planned_effect", ("effect", GameText.Get($"effect.{_selected.PlannedEffect}")))) : "";
             hintText.text = $"{_selected.Info.Description}{planned}\n{Guide(unit, _selected)}";
             foreach (var target in _battle.GetTargets(unit, _selected))
                 ViewOf(target).MarkTarget(_selected.TargetsEnemies ? Battle.HitChance(_selected, target) : (int?)null);
@@ -283,15 +284,19 @@ namespace NotMyCompanion.UI
         /// <summary>쓰는 방법 또는 지금 쓸 수 없는 이유.</summary>
         private string Guide(CombatUnit unit, CombatSkill skill)
         {
-            if (!skill.HasEffect) return "<color=#EE7361>Not available yet.</color>";
+            if (!skill.HasEffect) return Warning(GameText.Get("battle.guide.unavailable"));
             if (!skill.CanUseFrom(_battle.RankOf(unit)))
-                return $"<color=#EE7361>Can only be used from {Ranks(skill.FirstUseRank, skill.LastUseRank)}.</color>";
+                return Warning(RankText("battle.guide.use_rank", skill.FirstUseRank, skill.LastUseRank));
             if (!_battle.CanUse(unit, skill))
-                return $"<color=#EE7361>No enemy in {Ranks(skill.FirstTargetRank, skill.LastTargetRank)}.</color>";
-            return skill.NeedsTargetChoice ? "Click a highlighted target." : "Click any highlighted target to use it.";
+                return Warning(RankText("battle.guide.no_enemy_rank", skill.FirstTargetRank, skill.LastTargetRank));
+            return GameText.Get(skill.NeedsTargetChoice ? "battle.guide.choose_target" : "battle.guide.any_target");
         }
 
-        private static string Ranks(int first, int last) => first == last ? $"rank {first}" : $"ranks {first}-{last}";
+        private static string Warning(string text) => $"<color=#EE7361>{text}</color>";
+
+        /// <summary>열이 하나면 key, 여러 열이면 key에 s를 붙인 글자를 쓴다.</summary>
+        private static string RankText(string key, int first, int last)
+            => first == last ? GameText.Get(key, ("rank", first)) : GameText.Get(key + "s", ("first", first), ("last", last));
 
         // ------------------------------------------------------------------
         // 연출
@@ -303,21 +308,21 @@ namespace NotMyCompanion.UI
             switch (battleEvent.Type)
             {
                 case BattleEventType.SkillUsed:
-                    messageText.text = $"{battleEvent.Unit.Name}: {battleEvent.Skill.Info.Name}";
+                    messageText.text = GameText.Get("battle.log.skill", ("name", battleEvent.Unit.Name), ("skill", battleEvent.Skill.Info.Name));
                     if (!view.IsAlly && battleEvent.Skill.TargetsEnemies) MarkAttacked();
                     yield return new WaitForSeconds(view.IsAlly ? SkillNameTime : EnemySkillNameTime);
                     if (battleEvent.Skill.TargetsEnemies) yield return Lunge(view);
                     break;
 
                 case BattleEventType.Missed:
-                    view.ShowFloat("Miss", LightText, 34f, FloatTime);
+                    view.ShowFloat(GameText.Get("battle.float.miss"), LightText, 34f, FloatTime);
                     yield return new WaitForSeconds(HitTime);
                     break;
 
                 case BattleEventType.Damaged:
                     view.SetHealth(battleEvent.HealthAfter);
                     if (battleEvent.IsCritical)
-                        view.ShowFloat($"Crit! {battleEvent.Amount}", CriticalText, 44f, FloatTime);
+                        view.ShowFloat(GameText.Get("battle.float.critical", ("amount", battleEvent.Amount)), CriticalText, 44f, FloatTime);
                     else
                         view.ShowFloat(battleEvent.Amount.ToString(), DamageText, 40f, FloatTime);
                     yield return WorldTween.Shake(view.transform, battleEvent.IsCritical ? CriticalShake : HitShake, HitTime);
@@ -331,7 +336,7 @@ namespace NotMyCompanion.UI
                     break;
 
                 case BattleEventType.Died:
-                    messageText.text = $"{battleEvent.Unit.Name} has died.";
+                    messageText.text = GameText.Get("battle.log.died", ("name", battleEvent.Unit.Name));
                     yield return view.FadeOut(0.5f);
                     SideOf(view).Remove(view);
                     Destroy(view.gameObject);
@@ -349,22 +354,22 @@ namespace NotMyCompanion.UI
                     break;
 
                 case BattleEventType.Passed:
-                    messageText.text = $"{battleEvent.Unit.Name} waits.";
+                    messageText.text = GameText.Get("battle.log.waits", ("name", battleEvent.Unit.Name));
                     yield return new WaitForSeconds(0.5f);
                     break;
 
                 case BattleEventType.FleeFailed:
-                    messageText.text = "Couldn't escape!";
+                    messageText.text = GameText.Get("battle.log.flee_failed");
                     yield return new WaitForSeconds(0.9f);
                     break;
 
                 case BattleEventType.Fled:
-                    messageText.text = "The party escapes!";
+                    messageText.text = GameText.Get("battle.log.fled");
                     yield return new WaitForSeconds(0.9f);
                     break;
 
                 case BattleEventType.RoundStarted:
-                    roundText.text = $"Round {_battle.Round}";
+                    roundText.text = GameText.Get("battle.round", ("round", _battle.Round));
                     break;
 
                 case BattleEventType.Ended:

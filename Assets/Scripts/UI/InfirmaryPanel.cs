@@ -38,12 +38,15 @@ namespace NotMyCompanion.UI
                     slot.Slot <= state.OpenInfirmarySlots, showRemove);
             }
 
-            openSlotsText.text = $"Open Beds  <b>{state.OpenInfirmarySlots}/{GameRules.InfirmarySlots}</b>";
+            openSlotsText.text = GameText.Get("camp.infirmary.open_beds",
+                ("open", state.OpenInfirmarySlots), ("max", GameRules.InfirmarySlots));
             upgradeButton.interactable = state.CanUpgradeInfirmary;
             // 골드가 모자라면 비용을 붉게 보여 준다.
-            var cost = $"{state.InfirmaryUpgradeCost:N0} Gold";
+            var cost = GameText.Get("camp.infirmary.upgrade_cost", ("cost", state.InfirmaryUpgradeCost));
             if (!state.CanUpgradeInfirmary) cost = $"<color=#EE7361>{cost}</color>";
-            upgradeLabel.text = state.IsInfirmaryFullyUpgraded ? "Fully Upgraded" : $"Upgrade\n<size=80%>{cost}</size>";
+            upgradeLabel.text = state.IsInfirmaryFullyUpgraded
+                ? GameText.Get("camp.infirmary.fully_upgraded")
+                : $"{GameText.Get("camp.infirmary.upgrade")}\n<size=80%>{cost}</size>";
         }
 
         private void OnEnable() => CampPanelFit.Fit((RectTransform)transform);

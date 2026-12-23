@@ -60,7 +60,7 @@ namespace NotMyCompanion.UI
 
             Label("Name", row, adventurer.displayIdentity.name, 30, off ? OffNameText : LightText, FontStyles.Bold, 6f, -16f, 42f);
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
-            Label("Job", row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)}", 24, off ? OffJobText : DimText, FontStyles.Normal, 47f, -16f, 34f);
+            Label("Job", row, $"{adventurer.displayIdentity.JobText} · {JobCatalog.Label(role)}", 24, off ? OffJobText : DimText, FontStyles.Normal, 47f, -16f, 34f);
             DrawHealthBar(row, adventurer, off ? OffHealthColor : HealthColor);
 
             // 파티에 속한 용병은 줄 둘레에 짙은 테두리를 두른다.
@@ -79,6 +79,11 @@ namespace NotMyCompanion.UI
 
             return background;
         }
+
+        /// <summary>용병이 지금 있는 곳: 파티의 몇 열, 치료소, 캠프.</summary>
+        public static string PlaceText(AdventurerData adventurer)
+            => adventurer.IsInParty ? GameText.Get("common.place.party", ("rank", adventurer.partyRank))
+                : GameText.Get(adventurer.IsInInfirmary ? "common.place.infirmary" : "common.place.camp");
 
         /// <summary>"40/80" 꼴의 체력 글자. 가득 차 있으면 초록, 잃었으면 빨강.</summary>
         public static string HealthText(AdventurerData adventurer)

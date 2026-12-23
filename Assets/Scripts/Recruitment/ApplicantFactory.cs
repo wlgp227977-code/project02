@@ -85,16 +85,6 @@ namespace NotMyCompanion.Recruitment
 
         public static int NameCount => Names.Length;
 
-        internal static readonly string[] Affiliations =
-        {
-            "Ashen Wolves", "Silver Arrow Company", "Ironwall Band", "Pilgrims' League", "Night Ravens", "Red Shields", "Wandering Lancers",
-        };
-
-        internal static readonly string[] Origins =
-        {
-            "Northern Fort", "Riverside Village", "Mining Town", "Southern Monastery", "Border Village", "Forest Village", "Port City", "Marsh Village",
-        };
-
         private static readonly string[] Jobs = JobCatalog.Jobs.ToArray();
 
         private static readonly AppearanceField[] AppearanceFields =
@@ -122,15 +112,15 @@ namespace NotMyCompanion.Recruitment
 
         public static List<ApplicantDefinition> CreateFirstBatch()
         {
-            var bran = Record("Bran", "Spearman", "Ashen Wolves", "Northern Fort",
+            var bran = Record("Bran", "Spearman", "AshenWolves", "NorthernFort",
                 new AppearanceInfo(HairStyle.Short, HairColor.Brown, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.LeftCheekScar));
-            var elis = Record("Elise", "Archer", "Silver Arrow Company", "Riverside Village",
+            var elis = Record("Elise", "Archer", "SilverArrowCompany", "RiversideVillage",
                 new AppearanceInfo(HairStyle.Long, HairColor.Blonde, EyeColor.Green, BodyBuild.Slim, DistinctMark.FaceTattoo));
-            var doren = Record("Doren", "Shieldbearer", "Ironwall Band", "Mining Town",
+            var doren = Record("Doren", "Shieldbearer", "IronwallBand", "MiningTown",
                 new AppearanceInfo(HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Large, DistinctMark.CrookedNose));
-            var kael = Record("Kael", "Swordsman", "Ashen Wolves", "Border Village",
+            var kael = Record("Kael", "Swordsman", "AshenWolves", "BorderVillage",
                 new AppearanceInfo(HairStyle.Long, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.Earring));
-            var rine = Record("Rine", "Crossbowman", "Silver Arrow Company", "Port City",
+            var rine = Record("Rine", "Crossbowman", "SilverArrowCompany", "PortCity",
                 new AppearanceInfo(HairStyle.Braided, HairColor.Brown, EyeColor.Green, BodyBuild.Average, DistinctMark.EyePatch));
 
             // id의 번호는 M1 지원자 순번이다 (이전 저장 변환에 쓴다).
@@ -194,7 +184,7 @@ namespace NotMyCompanion.Recruitment
             usedLooks ??= new HashSet<string>();
             var freeTemplates = Templates.Where(t => !usedLooks.Contains(t.appearance.LookKey)).ToArray();
             var template = Pick(rng, freeTemplates.Length > 0 ? freeTemplates : Templates);
-            var record = Record(name, template.job, Pick(rng, Affiliations), Pick(rng, Origins), template.appearance.Clone());
+            var record = Record(name, template.job, Pick(rng, IdentityCatalog.Affiliations), Pick(rng, IdentityCatalog.Origins), template.appearance.Clone());
             var id = "R_" + Guid.NewGuid().ToString("N").Substring(0, 8);
 
             if (!doppelganger)
@@ -203,7 +193,7 @@ namespace NotMyCompanion.Recruitment
                 return Human(id, record);
             }
 
-            // 바꾼 값이 원래 문구와 같아지는 경우(예: 삭발의 머리색)를 피하려고 규칙으로 확인하며 다시 만든다.
+            // 바꾼 값이 원래와 같게 보이는 경우(예: 삭발의 머리색)를 피하려고 규칙으로 확인하며 다시 만든다.
             for (var attempt = 0; attempt < 60; attempt++)
             {
                 var flaw = (Flaw)rng.Next(Enum.GetValues(typeof(Flaw)).Length);
@@ -275,7 +265,7 @@ namespace NotMyCompanion.Recruitment
                         break;
                 }
 
-                if (changed.Get(field) != original.Get(field)) return changed;
+                if (!changed.Matches(original, field)) return changed;
             }
 
             return original.Clone();
@@ -292,8 +282,8 @@ namespace NotMyCompanion.Recruitment
                     usedNames.Add(identity.name);
                     break;
                 case DocumentField.Job: identity.job = PickOther(rng, Jobs, identity.job); break;
-                case DocumentField.Affiliation: identity.affiliation = PickOther(rng, Affiliations, identity.affiliation); break;
-                case DocumentField.Origin: identity.origin = PickOther(rng, Origins, identity.origin); break;
+                case DocumentField.Affiliation: identity.affiliation = PickOther(rng, IdentityCatalog.Affiliations, identity.affiliation); break;
+                case DocumentField.Origin: identity.origin = PickOther(rng, IdentityCatalog.Origins, identity.origin); break;
             }
         }
 

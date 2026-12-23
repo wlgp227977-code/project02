@@ -79,7 +79,7 @@ namespace NotMyCompanion.EditorTools
             }
 
             var topLeft = B.AnchorPoint("TopLeftAnchor", select, new Vector2(0f, 1f));
-            var camp = B.Button("CampButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "Back to Camp", B.LightText, 30);
+            var camp = B.Button("CampButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "common.back_to_camp", B.LightText, 30);
 
             var bottom = B.AnchorPoint("BottomAnchor", select, new Vector2(0.5f, 0f));
             var noticeRect = B.NewRect("Notice", bottom);

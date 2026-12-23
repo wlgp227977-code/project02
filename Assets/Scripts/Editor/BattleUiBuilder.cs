@@ -97,9 +97,9 @@ namespace NotMyCompanion.EditorTools
                 skillLabels[i] = skill.label;
             }
 
-            var forward = B.Button("MoveForward", commandsRect, new Vector2(940, -38), new Vector2(170, 60), B.ButtonColor, "Move Forward", B.LightText, 23);
-            var back = B.Button("MoveBack", commandsRect, new Vector2(940, -106), new Vector2(170, 60), B.ButtonColor, "Move Back", B.LightText, 23);
-            var pass = B.Button("Pass", commandsRect, new Vector2(1118, -38), new Vector2(170, 60), B.ButtonColor, "Pass", B.LightText, 23);
+            var forward = B.Button("MoveForward", commandsRect, new Vector2(940, -38), new Vector2(170, 60), B.ButtonColor, "battle.move_forward", B.LightText, 23);
+            var back = B.Button("MoveBack", commandsRect, new Vector2(940, -106), new Vector2(170, 60), B.ButtonColor, "battle.move_back", B.LightText, 23);
+            var pass = B.Button("Pass", commandsRect, new Vector2(1118, -38), new Vector2(170, 60), B.ButtonColor, "battle.pass", B.LightText, 23);
             var flee = B.Button("Flee", commandsRect, new Vector2(1118, -106), new Vector2(170, 60), FleeColor, "Flee", B.LightText, 23);
 
             var map = DungeonMapUiBuilder.Build(panel, area);
@@ -113,7 +113,7 @@ namespace NotMyCompanion.EditorTools
             var summary = Label("Summary", box.rectTransform, new Vector2(0, 165), new Vector2(860, 44), 30, B.LightText);
             var members = B.NewRect("Members", box.rectTransform);
             members.anchoredPosition = new Vector2(0, 10);
-            var resultButton = B.Button("Continue", box.rectTransform, new Vector2(0, -230), new Vector2(300, 76), B.ButtonColor, "Continue", B.LightText, 34);
+            var resultButton = B.Button("Continue", box.rectTransform, new Vector2(0, -230), new Vector2(300, 76), B.ButtonColor, "common.continue", B.LightText, 34);
             var resultPanel = result.gameObject.AddComponent<BattleResultPanel>();
             B.SetRefs(resultPanel, ("titleText", resultText), ("summaryText", summary), ("memberArea", members), ("continueButton", resultButton.button));
             result.gameObject.SetActive(false);

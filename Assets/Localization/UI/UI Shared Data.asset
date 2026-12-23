@@ -1,0 +1,1473 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuid: f6495ba9495ad2747bb9b378cb9752ad
+  m_KeyGenerator:
+    rid: 4297332867044999241
+  m_Entries:
+  - m_Id: 5704507392
+    m_Key: battle.result.victory.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090304
+    m_Key: battle.result.victory.summary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090305
+    m_Key: battle.result.escaped.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090306
+    m_Key: battle.result.escaped.summary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090307
+    m_Key: battle.result.defeat.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090308
+    m_Key: battle.result.defeat.summary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090309
+    m_Key: battle.result.died
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090310
+    m_Key: battle.round
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090311
+    m_Key: battle.room.choose_next
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090312
+    m_Key: battle.room.choose_next_hint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090313
+    m_Key: battle.flee
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090314
+    m_Key: battle.hint.choose_skill
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090315
+    m_Key: battle.hint.no_skills
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090316
+    m_Key: battle.hint.planned_effect
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090317
+    m_Key: battle.guide.unavailable
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090318
+    m_Key: battle.guide.use_rank
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090319
+    m_Key: battle.guide.use_ranks
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090320
+    m_Key: battle.guide.no_enemy_rank
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090321
+    m_Key: battle.guide.no_enemy_ranks
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090322
+    m_Key: battle.guide.choose_target
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090323
+    m_Key: battle.guide.any_target
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090324
+    m_Key: battle.log.skill
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090325
+    m_Key: battle.log.died
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090326
+    m_Key: battle.log.waits
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090327
+    m_Key: battle.log.flee_failed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090328
+    m_Key: battle.log.fled
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090329
+    m_Key: battle.float.miss
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090330
+    m_Key: battle.float.critical
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090331
+    m_Key: battle.unit.hit_chance
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5717090332
+    m_Key: common.rank
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771699429376
+    m_Key: common.gold
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206592
+    m_Key: common.roster_count
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206593
+    m_Key: common.place.party
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206594
+    m_Key: common.place.infirmary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206595
+    m_Key: common.place.camp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206596
+    m_Key: role.tank
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206597
+    m_Key: role.melee_dealer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206598
+    m_Key: role.sub_dealer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206599
+    m_Key: role.healer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206600
+    m_Key: role.unknown
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206601
+    m_Key: identity.job
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206602
+    m_Key: identity.affiliation
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206603
+    m_Key: identity.origin
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206604
+    m_Key: camp.party_count
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206605
+    m_Key: camp.detail.role
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206606
+    m_Key: camp.detail.ranks
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206607
+    m_Key: camp.detail.health
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206608
+    m_Key: camp.detail.location
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206609
+    m_Key: camp.detail.dismiss
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206610
+    m_Key: camp.detail.dismiss_confirm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206611
+    m_Key: camp.detail.show_armor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206612
+    m_Key: camp.detail.show_bare_face
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206613
+    m_Key: camp.skills.select
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206614
+    m_Key: camp.skills.none
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206615
+    m_Key: camp.infirmary.open_beds
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206616
+    m_Key: camp.infirmary.upgrade
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206617
+    m_Key: camp.infirmary.upgrade_cost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206618
+    m_Key: camp.infirmary.fully_upgraded
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206619
+    m_Key: camp.infirmary.empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206620
+    m_Key: camp.infirmary.locked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206621
+    m_Key: camp.infirmary.heal_after_trip
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1771716206622
+    m_Key: camp.infirmary.remove
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694400
+    m_Key: identity.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694401
+    m_Key: appearance.hair
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694402
+    m_Key: appearance.eyes
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694403
+    m_Key: appearance.build
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694404
+    m_Key: appearance.mark
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694405
+    m_Key: document.line
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694406
+    m_Key: document.no_record
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694407
+    m_Key: document.title.appearance
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694408
+    m_Key: document.title.id_card
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694409
+    m_Key: document.title.application
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694410
+    m_Key: document.title.roster
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694411
+    m_Key: recruit.waiting
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694412
+    m_Key: recruit.waiting_none
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694413
+    m_Key: recruit.finished
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694414
+    m_Key: recruit.result.hired
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694415
+    m_Key: recruit.result.rejected
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694416
+    m_Key: recruit.result.berserk
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694417
+    m_Key: recruit.result.executed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694418
+    m_Key: recruit.result.next
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694419
+    m_Key: recruit.result.execute
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694420
+    m_Key: recruit.replace.title
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694421
+    m_Key: recruit.replace.hint
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694422
+    m_Key: dungeon.need_party
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694423
+    m_Key: dungeon.room.entrance.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694424
+    m_Key: dungeon.room.cleared.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694425
+    m_Key: dungeon.room.cleared.message
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694426
+    m_Key: dungeon.room.empty.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694427
+    m_Key: dungeon.room.empty.message
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694428
+    m_Key: dungeon.patients_recovered
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694429
+    m_Key: dungeon.stage_cleared
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694430
+    m_Key: dungeon.failed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694431
+    m_Key: dungeon.map.entrance
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694432
+    m_Key: dungeon.map.cleared
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694433
+    m_Key: dungeon.map.enemies
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694434
+    m_Key: dungeon.map.final
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694435
+    m_Key: dungeon.map.empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694436
+    m_Key: expedition.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694437
+    m_Key: expedition.title_raided
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694438
+    m_Key: expedition.title_culprits_left
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694439
+    m_Key: expedition.culprits_left
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694440
+    m_Key: expedition.disposed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694441
+    m_Key: expedition.no_culprits
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694442
+    m_Key: expedition.culprits
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694443
+    m_Key: expedition.raid
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694444
+    m_Key: expedition.raid_no_victim
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694445
+    m_Key: expedition.raid_killed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694446
+    m_Key: expedition.raid_hurt
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694447
+    m_Key: expedition.raid_gold
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694448
+    m_Key: expedition.returned
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694449
+    m_Key: expedition.gold_total
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694450
+    m_Key: expedition.healed_one
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694451
+    m_Key: expedition.healed_many
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694452
+    m_Key: expedition.applicants
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2711982694453
+    m_Key: expedition.applicants_none
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213705338880
+    m_Key: common.ok
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533184
+    m_Key: common.cancel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533185
+    m_Key: common.continue
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533186
+    m_Key: common.back_to_camp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533187
+    m_Key: camp.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533188
+    m_Key: camp.roster_empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533189
+    m_Key: camp.drop_to_camp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533190
+    m_Key: camp.go_expedition
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533191
+    m_Key: camp.recruitment_tent
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533192
+    m_Key: camp.infirmary.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533193
+    m_Key: camp.detail.open_infirmary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533194
+    m_Key: camp.skills.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533195
+    m_Key: camp.party.out_of_range
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533196
+    m_Key: camp.party.empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533197
+    m_Key: expedition.dispose
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533198
+    m_Key: recruit.hire
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533199
+    m_Key: recruit.reject
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533200
+    m_Key: recruit.roster_empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533201
+    m_Key: recruit.replace.confirm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533202
+    m_Key: dungeon.leave
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533203
+    m_Key: battle.move_forward
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533204
+    m_Key: battle.move_back
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3213709533205
+    m_Key: battle.pass
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215232
+    m_Key: skill.Taunt.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215233
+    m_Key: skill.Taunt.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215234
+    m_Key: skill.HeavyStrike.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215235
+    m_Key: skill.HeavyStrike.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215236
+    m_Key: skill.Rally.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215237
+    m_Key: skill.Rally.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215238
+    m_Key: skill.BasicAttack.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215239
+    m_Key: skill.BasicAttack.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215240
+    m_Key: skill.DeepThrust.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215241
+    m_Key: skill.DeepThrust.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215242
+    m_Key: skill.GuardAlly.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215243
+    m_Key: skill.GuardAlly.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215244
+    m_Key: skill.ShieldBash.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215245
+    m_Key: skill.ShieldBash.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215246
+    m_Key: skill.WarCry.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215247
+    m_Key: skill.WarCry.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215248
+    m_Key: skill.SkullSplitter.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215249
+    m_Key: skill.SkullSplitter.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215250
+    m_Key: skill.Stomp.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215251
+    m_Key: skill.Stomp.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215252
+    m_Key: skill.Thrust.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215253
+    m_Key: skill.Thrust.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215254
+    m_Key: skill.Block.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215255
+    m_Key: skill.Block.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441013215256
+    m_Key: skill.AxeThrow.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409536
+    m_Key: skill.AxeThrow.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409537
+    m_Key: skill.TwinAxeFlurry.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409538
+    m_Key: skill.TwinAxeFlurry.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409539
+    m_Key: skill.Unyielding.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409540
+    m_Key: skill.Unyielding.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409541
+    m_Key: skill.Frenzy.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409542
+    m_Key: skill.Frenzy.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409543
+    m_Key: skill.ArrowStab.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409544
+    m_Key: skill.ArrowStab.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409545
+    m_Key: skill.ShootArrow.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409546
+    m_Key: skill.ShootArrow.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409547
+    m_Key: skill.Stealth.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409548
+    m_Key: skill.Stealth.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409549
+    m_Key: skill.FallBack.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409550
+    m_Key: skill.FallBack.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409551
+    m_Key: skill.RapidFire.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409552
+    m_Key: skill.RapidFire.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409553
+    m_Key: skill.AimedShot.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409554
+    m_Key: skill.AimedShot.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409555
+    m_Key: skill.KnockBack.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409556
+    m_Key: skill.KnockBack.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409557
+    m_Key: skill.PoisonBolt.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409558
+    m_Key: skill.PoisonBolt.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409559
+    m_Key: skill.DogAttack.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409560
+    m_Key: skill.DogAttack.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409561
+    m_Key: skill.SnackTime.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409562
+    m_Key: skill.SnackTime.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409563
+    m_Key: skill.ThrowDagger.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409564
+    m_Key: skill.ThrowDagger.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409565
+    m_Key: skill.MarkTarget.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409566
+    m_Key: skill.MarkTarget.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409567
+    m_Key: skill.Heal.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409568
+    m_Key: skill.Heal.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409569
+    m_Key: skill.GroupHeal.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409570
+    m_Key: skill.GroupHeal.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409571
+    m_Key: skill.Strike.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409572
+    m_Key: skill.Strike.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409573
+    m_Key: skill.Protection.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409574
+    m_Key: skill.Protection.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409575
+    m_Key: skill.Mend.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409576
+    m_Key: skill.Mend.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409577
+    m_Key: skill.Antidote.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409578
+    m_Key: skill.Antidote.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409579
+    m_Key: skill.PoisonGrenade.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409580
+    m_Key: skill.PoisonGrenade.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409581
+    m_Key: skill.DaggerSlash.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409582
+    m_Key: skill.DaggerSlash.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409583
+    m_Key: skill.Slash.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409584
+    m_Key: skill.Slash.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409585
+    m_Key: skill.Lunge.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409586
+    m_Key: skill.Lunge.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409587
+    m_Key: skill.Smash.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409588
+    m_Key: skill.Smash.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409589
+    m_Key: skill.Shove.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409590
+    m_Key: skill.Shove.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409591
+    m_Key: skill.Shoot.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409592
+    m_Key: skill.Shoot.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409593
+    m_Key: skill.Jab.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409594
+    m_Key: skill.Jab.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409595
+    m_Key: enemy.Melee
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409596
+    m_Key: enemy.Defender
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409597
+    m_Key: enemy.Ranged
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409598
+    m_Key: enemy.numbered
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409599
+    m_Key: effect.Stun
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409600
+    m_Key: effect.Bleeding
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409601
+    m_Key: effect.Poison
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409602
+    m_Key: affiliation.AshenWolves
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409603
+    m_Key: affiliation.SilverArrowCompany
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409604
+    m_Key: affiliation.IronwallBand
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409605
+    m_Key: affiliation.PilgrimsLeague
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409606
+    m_Key: affiliation.NightRavens
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409607
+    m_Key: affiliation.RedShields
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409608
+    m_Key: affiliation.WanderingLancers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409609
+    m_Key: origin.NorthernFort
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409610
+    m_Key: origin.RiversideVillage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409611
+    m_Key: origin.MiningTown
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409612
+    m_Key: origin.SouthernMonastery
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409613
+    m_Key: origin.BorderVillage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409614
+    m_Key: origin.ForestVillage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409615
+    m_Key: origin.PortCity
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409616
+    m_Key: origin.MarshVillage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409617
+    m_Key: job.Shieldbearer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409618
+    m_Key: job.Spearman
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409619
+    m_Key: job.Swordsman
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409620
+    m_Key: job.Axeman
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409621
+    m_Key: job.Archer
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409622
+    m_Key: job.Crossbowman
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409623
+    m_Key: job.Scout
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409624
+    m_Key: job.Herbalist
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409625
+    m_Key: job.Monk
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409626
+    m_Key: appearance.hair_style.Short
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409627
+    m_Key: appearance.hair_style.Long
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409628
+    m_Key: appearance.hair_style.Shaved
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409629
+    m_Key: appearance.hair_style.Bob
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409630
+    m_Key: appearance.hair_style.Tied
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409631
+    m_Key: appearance.hair_style.Braided
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409632
+    m_Key: appearance.hair_style.Bearded
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409633
+    m_Key: appearance.hair_color.Brown
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409634
+    m_Key: appearance.hair_color.Blonde
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409635
+    m_Key: appearance.hair_color.Black
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409636
+    m_Key: appearance.hair_color.Red
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409637
+    m_Key: appearance.hair_color.Silver
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409638
+    m_Key: appearance.eye_color.Gray
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409639
+    m_Key: appearance.eye_color.Green
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409640
+    m_Key: appearance.eye_color.Brown
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409641
+    m_Key: appearance.eye_color.Blue
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409642
+    m_Key: appearance.eye_color.Red
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409643
+    m_Key: appearance.build.Slim
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409644
+    m_Key: appearance.build.Average
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409645
+    m_Key: appearance.build.Sturdy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409646
+    m_Key: appearance.build.Large
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409647
+    m_Key: appearance.mark.None
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409648
+    m_Key: appearance.mark.LeftCheekScar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409649
+    m_Key: appearance.mark.FaceTattoo
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409650
+    m_Key: appearance.mark.CrookedNose
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409651
+    m_Key: appearance.mark.Freckles
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409652
+    m_Key: appearance.mark.Earring
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409653
+    m_Key: appearance.mark.NeckScar
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409654
+    m_Key: appearance.mark.EyePatch
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409655
+    m_Key: letter.1
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409656
+    m_Key: letter.2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409657
+    m_Key: letter.3
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409658
+    m_Key: letter.4
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409659
+    m_Key: letter.5
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4441017409660
+    m_Key: letter.6
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 4297332867044999241
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1798002703522

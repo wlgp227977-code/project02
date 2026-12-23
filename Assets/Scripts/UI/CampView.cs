@@ -189,8 +189,8 @@ namespace NotMyCompanion.UI
         {
             CancelDrag(); // 목록을 다시 만들면 끌던 줄이 사라져 끌기를 이어 갈 수 없다.
             var state = GameSession.State;
-            goldText.text = $"Gold  <b>{state.gold:N0}</b>";
-            rosterHeader.text = $"Mercenaries {state.adventurers.Count}/{GameRules.MaxRoster}";
+            goldText.text = GameText.Get("common.gold", ("gold", state.gold));
+            rosterHeader.text = GameText.Get("common.roster_count", ("count", state.adventurers.Count), ("max", GameRules.MaxRoster));
             // 파티에 1명 이상 있어야 탐험할 수 있다 (기획서 4.3).
             expeditionButton.interactable = Expedition.CanStart(state) && Expedition.PendingCulprits(state).Count == 0;
             RebuildRows(state.adventurers);
@@ -201,7 +201,7 @@ namespace NotMyCompanion.UI
                 slot.Show(member, member != null && member.id == _selectedId);
             }
             ShowInfirmary();
-            partyHeader.text = $"Party {state.Party.Count()}/{GameRules.PartySize}";
+            partyHeader.text = GameText.Get("camp.party_count", ("count", state.Party.Count()), ("max", GameRules.PartySize));
 
             var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
             if (selected == null) CloseDetail();
@@ -272,7 +272,7 @@ namespace NotMyCompanion.UI
             if (_dismissArmedId != adventurer.id)
             {
                 _dismissArmedId = adventurer.id;
-                dismissLabel.text = "Really dismiss?";
+                dismissLabel.text = GameText.Get("camp.detail.dismiss_confirm");
                 return;
             }
 
@@ -288,7 +288,7 @@ namespace NotMyCompanion.UI
             if (_dismissArmedId != adventurer.id)
             {
                 _dismissArmedId = null;
-                dismissLabel.text = "Dismiss";
+                dismissLabel.text = GameText.Get("camp.detail.dismiss");
             }
 
             // 다른 용병을 열면 무장한 모습부터 보여 준다.
@@ -302,27 +302,27 @@ namespace NotMyCompanion.UI
                 detailPortrait.Show(adventurer.appearance);
             else
                 detailPortrait.ShowArmored(adventurer.displayIdentity.job);
-            bareFaceLabel.text = bare ? "Armor" : "Bare Face";
+            bareFaceLabel.text = GameText.Get(bare ? "camp.detail.show_armor" : "camp.detail.show_bare_face");
             detailInfirmaryButton.gameObject.SetActive(adventurer.IsInInfirmary);
 
             var identity = adventurer.displayIdentity;
             var role = JobCatalog.GetRole(identity.job);
-            var place = adventurer.IsInParty ? $"Party · Rank {adventurer.partyRank}"
-                : adventurer.IsInInfirmary ? "Infirmary" : "Camp";
 
             // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
             detailNameText.text = identity.name;
             // <pos>는 첫 줄만 옮긴다. 긴 값이 줄바꿈돼도 오른쪽 칸에 맞도록 <indent>를 쓴다.
             detailInfoText.text =
-                $"Job<indent=4.6em>{identity.job}</indent>\n" +
-                $"Role<indent=4.6em>{JobCatalog.Label(role)}</indent>\n" +
+                InfoLine("identity.job", identity.JobText) +
+                InfoLine("camp.detail.role", JobCatalog.Label(role)) +
                 // 오른쪽 칸이 1열, ●가 적합한 열
-                $"Ranks<indent=4.6em><mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace></indent>\n" +
-                $"Company<indent=4.6em>{identity.affiliation}</indent>\n" +
-                $"Origin<indent=4.6em>{identity.origin}</indent>\n" +
-                $"Health<indent=4.6em>{RosterRow.HealthText(adventurer)}</indent>\n" +
-                $"Location<indent=4.6em>{place}</indent>";
+                InfoLine("camp.detail.ranks", $"<mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace>") +
+                InfoLine("identity.affiliation", identity.AffiliationText) +
+                InfoLine("identity.origin", identity.OriginText) +
+                InfoLine("camp.detail.health", RosterRow.HealthText(adventurer)) +
+                InfoLine("camp.detail.location", RosterRow.PlaceText(adventurer)).TrimEnd();
         }
+
+        private static string InfoLine(string labelKey, string value) => $"{GameText.Get(labelKey)}<indent=4.6em>{value}</indent>\n";
 
         private void CloseDetail()
         {
