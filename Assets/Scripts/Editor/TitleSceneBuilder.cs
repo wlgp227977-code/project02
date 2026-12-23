@@ -67,7 +67,26 @@ namespace NotMyCompanion.EditorTools
             var options = WoodButton("OptionsButton", left, new Vector2(MenuX, -184f), "title.options");
             var quit = WoodButton("QuitButton", left, new Vector2(MenuX, -322f), "title.quit");
 
-            // --- 옵션 창 ---
+            var optionsUi = OptionsUi(root);
+            var quitUi = QuitUi(root);
+
+            var view = canvas.gameObject.AddComponent<TitleView>();
+            B.SetRefs(view, ("inputModule", input), ("menu", menu),
+                ("startButton", start), ("optionsButton", options), ("quitButton", quit),
+                ("optionsPanel", optionsUi.panel), ("optionsFirst", optionsUi.volume), ("optionsCloseButton", optionsUi.close),
+                ("quitPanel", quitUi.panel), ("quitConfirmButton", quitUi.confirm), ("quitCancelButton", quitUi.cancel));
+
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new InvalidOperationException($"Failed to save scene {ScenePath}");
+
+            B.SetBuildScenes();
+            AssetDatabase.SaveAssets();
+            return $"Built {ScenePath}. Build scenes: {string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, s => s.path))}";
+        }
+
+        /// <summary>옵션 창. Esc 창(PauseMenuBuilder)도 함께 쓴다. 처음에는 닫혀 있다.</summary>
+        internal static (GameObject panel, Slider volume, Toggle fullscreen, Button previous, Button next, Button close) OptionsUi(RectTransform root)
+        {
             var (optionsDim, optionsBox) = Window("OptionsPanel", root, new Vector2(860f, 580f), "title.options");
             var volume = Row(optionsBox, 110f, "title.options.volume");
             var slider = VolumeSlider(volume, new Vector2(130f, 0f), new Vector2(330f, 40f));
@@ -81,31 +100,22 @@ namespace NotMyCompanion.EditorTools
             var optionsPanel = optionsDim.AddComponent<OptionsPanel>();
             B.SetRefs(optionsPanel, ("volumeSlider", slider), ("volumeText", volumeText), ("fullscreenToggle", fullscreen),
                 ("previousResolutionButton", previous), ("nextResolutionButton", next), ("resolutionText", resolutionText));
+            optionsDim.SetActive(false);
+            return (optionsDim, slider, fullscreen, previous, next, close);
+        }
 
-            // --- 종료 확인 창 ---
+        /// <summary>종료 확인 창. Esc 창도 함께 쓴다. 처음에는 닫혀 있다.</summary>
+        internal static (GameObject panel, Button confirm, Button cancel) QuitUi(RectTransform root)
+        {
             var (quitDim, quitBox) = Window("QuitPanel", root, new Vector2(640f, 300f), "title.quit.confirm");
             var quitConfirm = PanelButton("ConfirmButton", quitBox, new Vector2(-140f, -70f), new Vector2(240f, 70f), B.RejectColor, "title.quit");
             var quitCancel = PanelButton("CancelButton", quitBox, new Vector2(140f, -70f), new Vector2(240f, 70f), B.ButtonColor, "common.cancel");
-
-            var view = canvas.gameObject.AddComponent<TitleView>();
-            B.SetRefs(view, ("inputModule", input), ("menu", menu),
-                ("startButton", start), ("optionsButton", options), ("quitButton", quit),
-                ("optionsPanel", optionsDim), ("optionsFirst", slider), ("optionsCloseButton", close),
-                ("quitPanel", quitDim), ("quitConfirmButton", quitConfirm), ("quitCancelButton", quitCancel));
-
-            optionsDim.SetActive(false);
             quitDim.SetActive(false);
-
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
-                throw new InvalidOperationException($"Failed to save scene {ScenePath}");
-
-            B.SetBuildScenes();
-            AssetDatabase.SaveAssets();
-            return $"Built {ScenePath}. Build scenes: {string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, s => s.path))}";
+            return (quitDim, quitConfirm, quitCancel);
         }
 
         /// <summary>나무판 그림(2172x724) 버튼. 그림 둘레의 투명한 여백은 눌리지 않는다.</summary>
-        private static Button WoodButton(string name, RectTransform parent, Vector2 position, string label)
+        internal static Button WoodButton(string name, RectTransform parent, Vector2 position, string label)
         {
             const float scale = 0.225f;
             var image = B.Box(name, parent, position, new Vector2(2172f, 724f) * scale, Color.white);
