@@ -59,6 +59,12 @@
 
 Camp → Recruitment → Party Management → Dungeon → Return to Camp
 
+게임을 켜면 시작화면(Title)이 먼저 나온다. 화면에는 게임 타이틀과 버튼 세 개가 있다.
+
+- Game Start: 저장이 있으면 이어서, 없으면 새 게임으로 Camp에 들어간다.
+- Options: 전체 음량, 전체 화면, 해상도를 바꾼다. 설정은 게임 저장과 따로 보관한다.
+- Quit: 확인 창을 띄운 뒤 게임을 끝낸다.
+
 ## 2.1 Camp (거점)
 
 플레이어가 용병을 관리하고 다음 탐험을 준비하는 공간이다.
