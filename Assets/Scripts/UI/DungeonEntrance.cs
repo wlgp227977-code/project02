@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 캠프에서 던전으로 들어가는 연출. 던전 그림의 입구를 화면 가운데로 끌어오며 마을을 통째로 확대해
+    /// 캠프에서 던전으로 들어가는 연출. 카메라를 던전 그림의 입구로 옮기며 확대해
     /// 입구 안으로 걸어 들어가는 것처럼 보이게 하고, 끝에서 화면을 검게 덮는다.
     /// </summary>
     public class DungeonEntrance : MonoBehaviour
@@ -19,13 +19,12 @@ namespace NotMyCompanion.UI
         private const float BlackoutStart = 0.6f;
 
         [Tooltip("던전 건물 그림")]
-        [SerializeField] private RectTransform dungeonArt;
+        [SerializeField] private SpriteRenderer dungeonArt;
         [Tooltip("던전 그림에서 입구 안쪽의 위치 (왼쪽 아래 0,0 ~ 오른쪽 위 1,1)")]
         [SerializeField] private Vector2 entrancePoint = new Vector2(0.505f, 0.27f);
-        [Tooltip("함께 확대할 배경과 건물 묶음. 모두 같은 부모의 자식이어야 한다")]
-        [SerializeField] private RectTransform[] zoomTargets = new RectTransform[0];
-        [Tooltip("던전 그림을 가리지 않게 사라지는 다른 건물")]
-        [SerializeField] private CanvasGroup[] fadingBuildings = new CanvasGroup[0];
+        [SerializeField] private CampStage stage;
+        [Tooltip("던전 그림을 가리지 않게 사라지는 다른 건물과 그림자")]
+        [SerializeField] private SpriteRenderer[] fadingArt = new SpriteRenderer[0];
         [Tooltip("조작 UI")]
         [SerializeField] private CanvasGroup ui;
         [Tooltip("화면을 검게 덮는 그림. 연출 중에는 클릭도 막는다")]
@@ -49,13 +48,8 @@ namespace NotMyCompanion.UI
             SetBlackout(0f);
             blackout.gameObject.SetActive(true);
 
-            var space = zoomTargets[0].parent;
-            var rect = dungeonArt.rect;
-            var entrance = space.InverseTransformPoint(dungeonArt.TransformPoint(rect.min + Vector2.Scale(rect.size, entrancePoint)));
-            entrance.z = 0f;
-            var center = (Vector3)((RectTransform)space).rect.center;
-
-            var positions = Array.ConvertAll(zoomTargets, target => target.localPosition);
+            var bounds = dungeonArt.bounds;
+            var entrance = (Vector2)bounds.min + Vector2.Scale(bounds.size, entrancePoint);
             for (var t = 0f; t < ZoomDuration; t += Time.deltaTime)
             {
                 Apply(t / ZoomDuration);
@@ -70,16 +64,13 @@ namespace NotMyCompanion.UI
             {
                 // 배율을 지수로 키워야 일정한 속도로 다가가는 것처럼 보인다. 처음에는 천천히 출발한다.
                 var scale = Mathf.Pow(EndScale, p * p);
-                var focus = Vector3.Lerp(entrance, center, Mathf.SmoothStep(0f, 1f, p * 1.5f));
-                for (var i = 0; i < zoomTargets.Length; i++)
-                {
-                    zoomTargets[i].localScale = new Vector3(scale, scale, 1f);
-                    zoomTargets[i].localPosition = focus + (positions[i] - entrance) * scale;
-                }
+                // 입구가 보일 자리. 원래 자리에서 화면 가운데(원점)로 옮겨 간다.
+                var focus = Vector2.Lerp(entrance, Vector2.zero, Mathf.SmoothStep(0f, 1f, p * 1.5f));
+                stage.Look(entrance - focus / scale, scale);
 
                 ui.alpha = 1f - Mathf.Clamp01(p / FadeOutUi);
-                foreach (var building in fadingBuildings)
-                    building.alpha = 1f - Mathf.Clamp01(p / FadeOutTown);
+                foreach (var art in fadingArt)
+                    art.color = new Color(1f, 1f, 1f, 1f - Mathf.Clamp01(p / FadeOutTown));
                 SetBlackout(Mathf.InverseLerp(BlackoutStart, 1f, p));
             }
         }

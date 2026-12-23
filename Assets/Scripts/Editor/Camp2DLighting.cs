@@ -2,7 +2,6 @@ using System;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.UI;
 
 namespace NotMyCompanion.EditorTools
 {
@@ -13,7 +12,7 @@ namespace NotMyCompanion.EditorTools
     internal static class Camp2DLighting
     {
         private const string RendererPath = "Assets/Settings/Camp_Renderer2D.asset";
-        private const string LitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Lit-Default.mat";
+        private const string MaterialFolder = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/";
         private static readonly string[] PipelinePaths = { "Assets/Settings/PC_RPAsset.asset", "Assets/Settings/Mobile_RPAsset.asset" };
 
         internal static void UseRenderer2D(Camera camera)
@@ -51,12 +50,13 @@ namespace NotMyCompanion.EditorTools
             return list.arraySize - 1;
         }
 
-        /// <summary>root 아래 그림들이 2D 라이트의 빛을 받게 한다.</summary>
-        internal static void MakeLit(Transform root)
+        /// <summary>그림이 2D 라이트의 빛을 받을지(lit), 빛과 관계없이 제 색으로 보일지 정한다.</summary>
+        internal static void SetLit(SpriteRenderer renderer, bool lit)
         {
-            var material = AssetDatabase.LoadAssetAtPath<Material>(LitMaterialPath)
-                ?? throw new InvalidOperationException($"재질이 없습니다: {LitMaterialPath}");
-            foreach (var image in root.GetComponentsInChildren<Image>(true)) image.material = material;
+            var path = MaterialFolder + (lit ? "Sprite-Lit-Default.mat" : "Sprite-Unlit-Default.mat");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null) throw new InvalidOperationException($"재질이 없습니다: {path}");
+            renderer.sharedMaterial = material;
         }
 
         /// <summary>화면 전체를 고르게 비추는 빛.</summary>
