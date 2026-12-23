@@ -20,6 +20,7 @@ namespace NotMyCompanion.UI
 
         private const float EnemyThinkTime = 0.45f;
         private const float SkillNameTime = 0.35f;
+        private const float EnemySkillNameTime = 0.8f; // 누구를 노리는지 알아볼 시간을 준다.
         private const float HitTime = 0.35f;
         private const float FloatTime = 0.9f;
         private const float SlideTime = 0.25f;
@@ -167,6 +168,7 @@ namespace NotMyCompanion.UI
                 if (_battle.Outcome != BattleOutcome.Ongoing) results = _onEnded(_battle);
 
                 foreach (var battleEvent in _pending) yield return Play(battleEvent);
+                foreach (var view in _allies) view.SetAttacked(false);
                 messageText.text = "";
             }
 
@@ -284,7 +286,8 @@ namespace NotMyCompanion.UI
             {
                 case BattleEventType.SkillUsed:
                     messageText.text = $"{battleEvent.Unit.Name}: {battleEvent.Skill.Info.Name}";
-                    yield return new WaitForSeconds(SkillNameTime);
+                    if (!view.IsAlly && battleEvent.Skill.TargetsEnemies) MarkAttacked();
+                    yield return new WaitForSeconds(view.IsAlly ? SkillNameTime : EnemySkillNameTime);
                     if (battleEvent.Skill.TargetsEnemies) yield return Lunge(view);
                     break;
 
@@ -348,6 +351,16 @@ namespace NotMyCompanion.UI
                 case BattleEventType.Ended:
                     yield return new WaitForSeconds(0.6f);
                     break;
+            }
+        }
+
+        /// <summary>이번 행동에서 공격받는 용병을 표시한다. 빗나가는 공격도 노린 대상을 보여 준다.</summary>
+        private void MarkAttacked()
+        {
+            foreach (var battleEvent in _pending)
+            {
+                if (battleEvent.Type == BattleEventType.Damaged || battleEvent.Type == BattleEventType.Missed)
+                    ViewOf(battleEvent.Unit).SetAttacked(true);
             }
         }
 

@@ -50,6 +50,9 @@ namespace NotMyCompanion.UI
 
             /// <summary>머리(투구·모자·두건) 끝의 높이. 창이나 깃털처럼 더 높은 장식은 치지 않는다.</summary>
             public float headTop = 1f;
+
+            /// <summary>그림 윤곽을 따라 뒤에 까는 외곽선. 그림보다 사방으로 BuildingHoverGlow.OutlineMargin만큼 더 크다.</summary>
+            public Sprite outline;
         }
 
         [Serializable]
