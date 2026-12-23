@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Data
@@ -29,7 +30,7 @@ namespace NotMyCompanion.Data
         public int health;
 
         /// <summary>플레이어에게 보이는 직업 기준의 최대 체력.</summary>
-        public int MaxHealth => JobCatalog.GetHealthCells(Role) * GameRules.HealthPerCell;
+        public int MaxHealth => JobCombatCatalog.GetHealthCells(displayIdentity?.job) * GameRules.HealthPerCell;
 
         /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
         public int partyRank;

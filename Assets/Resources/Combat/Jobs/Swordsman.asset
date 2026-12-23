@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8941abc32552a174899f11581984b5ed, type: 3}
+  m_Name: Swordsman
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.JobCombatData
+  healthCells: 8
+  stats:
+    speed: 5
+    minAttack: 12
+    maxAttack: 18
+    dodge: 10
+    critical: 10
+    protection: 0
+  skills:
+  - id: SkullSplitter
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 80
+    damagePercent: 130
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
+  - id: Stomp
+    target: 0
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
+  - id: Thrust
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 90
+    damagePercent: 90
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: Bleeding
+  - id: Block
+    target: 0
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 

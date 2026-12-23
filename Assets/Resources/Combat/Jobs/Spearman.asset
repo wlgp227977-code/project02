@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8941abc32552a174899f11581984b5ed, type: 3}
+  m_Name: Spearman
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.JobCombatData
+  healthCells: 10
+  stats:
+    speed: 3
+    minAttack: 9
+    maxAttack: 13
+    dodge: 5
+    critical: 5
+    protection: 10
+  skills:
+  - id: DeepThrust
+    target: 4
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 85
+    damagePercent: 70
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
+  - id: GuardAlly
+    target: 1
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
+  - id: ShieldBash
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 85
+    damagePercent: 60
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: Stun
+  - id: WarCry
+    target: 0
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
