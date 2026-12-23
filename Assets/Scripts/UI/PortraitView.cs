@@ -87,18 +87,32 @@ namespace NotMyCompanion.UI
                 Rounded("Nose", 0, 425, 18, 42, SkinShade);
             }
 
+            // 휜 코는 얼굴의 코를 덮는 그림이라 수염과 머리카락보다 먼저 그린다.
+            var markArt = ArtSet != null ? artSet.Mark(appearance.mark) : null;
+            var isNose = appearance.mark == DistinctMark.CrookedNose;
+            if (markArt != null && isNose)
+                Layer("Mark", markArt, Color.white);
+
             // 눈 (화면 기준 왼쪽 = 인물의 오른쪽)
             var eyeColor = EyeTint(appearance.eyeColor);
-            foreach (var x in new[] { -48f, 48f })
+            if (ArtSet != null && artSet.eyeWhites != null && artSet.eye != null)
             {
-                Circle("Sclera", x, 458, 48, 30, Color.white);
-                if (ArtSet != null && artSet.eye != null)
-                    Sprite("Iris", artSet.eye, x, 458, 26, 26, eyeColor);
-                else
+                Layer("Sclera", artSet.eyeWhites, Color.white);
+                Layer("Iris", artSet.eye, eyeColor);
+            }
+            else
+            {
+                foreach (var x in new[] { -48f, 48f })
+                {
+                    Circle("Sclera", x, 458, 48, 30, Color.white);
                     Circle("Iris", x, 458, 24, 24, eyeColor);
+                }
             }
 
-            Rounded("Mouth", 0, 378, 62, 10, Dark);
+            if (ArtSet != null && artSet.mouth != null)
+                Layer("Mouth", artSet.mouth, Color.white);
+            else
+                Rounded("Mouth", 0, 378, 62, 10, Dark);
 
             // 머리카락
             var hairArt = ArtSet != null ? artSet.Hair(appearance.hairStyle) : null;
@@ -108,11 +122,10 @@ namespace NotMyCompanion.UI
                 DrawHairFront(appearance.hairStyle, hairColor);
 
             // 특징
-            var markArt = ArtSet != null ? artSet.Mark(appearance.mark) : null;
-            if (markArt != null)
-                Layer("Mark", markArt, Color.white);
-            else
+            if (markArt == null)
                 DrawMark(appearance.mark);
+            else if (!isNose)
+                Layer("Mark", markArt, Color.white);
         }
 
         private void DrawHairFront(HairStyle style, Color color)

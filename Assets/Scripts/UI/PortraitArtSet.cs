@@ -63,7 +63,14 @@ namespace NotMyCompanion.UI
         }
 
         public Sprite head;
+
+        /// <summary>흰자, 눈꺼풀, 눈썹.</summary>
+        public Sprite eyeWhites;
+
+        /// <summary>두 눈동자. 흰자 밖으로 나가는 부분이 잘린 전체 프레임 그림이다.</summary>
         public Sprite eye;
+
+        public Sprite mouth;
 
         /// <summary>정체를 드러낸 도플갱어의 괴물 얼굴 전체 그림 (520x640 프레임).</summary>
         public Sprite monster;

@@ -12,12 +12,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb43b277caf403f45a221c532f30360f, type: 3}
   m_Name: PortraitArtSet
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.UI.PortraitArtSet
-  head: {fileID: 0}
-  eye: {fileID: 0}
-  monster: {fileID: 0}
-  bodies: []
-  hairs: []
-  marks: []
+  head: {fileID: 21300000, guid: 726e8392a0bd6114cb1b56bc4a551e47, type: 3}
+  eyeWhites: {fileID: 21300000, guid: c164910c22e24b0469a62ac2fccfaf2b, type: 3}
+  eye: {fileID: 21300000, guid: 03b15f365f974094195d98cd4f361dac, type: 3}
+  mouth: {fileID: 21300000, guid: 84f042e44f36b39498c91248ec29b489, type: 3}
+  monster: {fileID: 21300000, guid: c565f5e82da0de04ab785f7d82663c4c, type: 3}
+  bodies:
+  - build: 0
+    sprite: {fileID: 21300000, guid: 356c2550cae5c66479be9cae901b81e0, type: 3}
+  - build: 1
+    sprite: {fileID: 21300000, guid: 816e0377f243a09449dba8fc8d4eefbc, type: 3}
+  - build: 2
+    sprite: {fileID: 21300000, guid: 23a884351077bd142a5a71398a85ce30, type: 3}
+  - build: 3
+    sprite: {fileID: 21300000, guid: d927ca9a759599444a72ff7642f59e76, type: 3}
+  hairs:
+  - style: 0
+    sprite: {fileID: 21300000, guid: 329379ced3315b04eaf62d3e889c3301, type: 3}
+  - style: 1
+    sprite: {fileID: 21300000, guid: 76a2337a3657d7f438b384b9be510e60, type: 3}
+  - style: 2
+    sprite: {fileID: 21300000, guid: 30e44f341b55a744e92094336e691bf1, type: 3}
+  - style: 3
+    sprite: {fileID: 21300000, guid: e6d984a10b62674438d685d88f2a0ca8, type: 3}
+  - style: 4
+    sprite: {fileID: 21300000, guid: a53bf91c94f23c647b791957ea00873b, type: 3}
+  - style: 5
+    sprite: {fileID: 21300000, guid: 60ebd3dbd2786b24d883208d1181a431, type: 3}
+  - style: 6
+    sprite: {fileID: 21300000, guid: 0ba13d8ce575fe84bacb32a7d7e667ab, type: 3}
+  marks:
+  - mark: 1
+    sprite: {fileID: 21300000, guid: da5af4a8a43485b4f99c5270b73befbb, type: 3}
+  - mark: 2
+    sprite: {fileID: 21300000, guid: 4a3a8c53a5ea0db4aa01776781617402, type: 3}
+  - mark: 3
+    sprite: {fileID: 21300000, guid: 1a4930015a8d0a44ab336aa7e312d828, type: 3}
+  - mark: 4
+    sprite: {fileID: 21300000, guid: 7f83730743cfde046a2b3d692e91506f, type: 3}
+  - mark: 5
+    sprite: {fileID: 21300000, guid: fd881658e128247458efd94a40dafd0a, type: 3}
+  - mark: 6
+    sprite: {fileID: 21300000, guid: 1db0e3d82be293042b913ab46994b65f, type: 3}
+  - mark: 7
+    sprite: {fileID: 21300000, guid: f4f57007fef8d2942a2025a9d08477a0, type: 3}
   armors:
   - job: Shieldbearer
     sprite: {fileID: 21300000, guid: 00f0532346eaf8c49a59905c82ecd5c4, type: 3}

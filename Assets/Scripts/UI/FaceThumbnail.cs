@@ -11,10 +11,11 @@ namespace NotMyCompanion.UI
 
         // 초상화(520x640)에서 얼굴 중심 높이
         private const float FaceCenterY = 450f;
+        private const float BareFaceCenterY = 415f;
 
         /// <summary>맨얼굴 섬네일.</summary>
         public static RectTransform Create(Transform parent, float size, AppearanceInfo appearance)
-            => Create(parent, size, view => view.Show(appearance));
+            => Create(parent, size, view => view.Show(appearance), BareFaceCenterY);
 
         /// <summary>직업별 무장 섬네일 (캠프의 보유 용병).</summary>
         public static RectTransform CreateArmored(Transform parent, float size, string job)
@@ -24,7 +25,8 @@ namespace NotMyCompanion.UI
         public static RectTransform CreateMonster(Transform parent, float size)
             => Create(parent, size, view => view.ShowMonster());
 
-        private static RectTransform Create(Transform parent, float size, System.Action<PortraitView> draw)
+        private static RectTransform Create(Transform parent, float size, System.Action<PortraitView> draw,
+            float faceCenterY = FaceCenterY)
         {
             var face = new GameObject("Face", typeof(RectTransform)).GetComponent<RectTransform>();
             face.SetParent(parent, false);
@@ -41,7 +43,7 @@ namespace NotMyCompanion.UI
             portraitRect.pivot = new Vector2(0.5f, 0f);
             portraitRect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
             portraitRect.localScale = Vector3.one * scale;
-            portraitRect.anchoredPosition = new Vector2(0f, size * 0.5f - FaceCenterY * scale);
+            portraitRect.anchoredPosition = new Vector2(0f, size * 0.5f - faceCenterY * scale);
             draw(portraitRect.gameObject.AddComponent<PortraitView>());
             foreach (var graphic in portraitRect.GetComponentsInChildren<Graphic>())
                 graphic.raycastTarget = false;
