@@ -51,7 +51,7 @@ namespace NotMyCompanion.Combat
             table["Shieldbearer"] = new[]
             {
                 CombatSkill.NotYet(s[0], 1, 2, SkillTarget.Self),
-                CombatSkill.Attack(s[1], 1, 2, 1, 2, 85, 70),
+                CombatSkill.Attack(s[1], 1, 2, 1, 2, 85, 70, planned: "Stun"),
                 CombatSkill.NotYet(s[2], 1, 4, SkillTarget.AllAllies),
                 CombatSkill.Attack(s[3], 1, 2, 1, 2, 90, 100),
             };
@@ -61,7 +61,7 @@ namespace NotMyCompanion.Combat
             {
                 CombatSkill.Attack(s[0], 1, 2, 1, 2, 85, 70, SkillTarget.AllEnemies),
                 CombatSkill.NotYet(s[1], 1, 2, SkillTarget.OneAlly),
-                CombatSkill.Attack(s[2], 1, 2, 1, 2, 85, 60),
+                CombatSkill.Attack(s[2], 1, 2, 1, 2, 85, 60, planned: "Stun"),
                 CombatSkill.NotYet(s[3], 1, 4, SkillTarget.Self),
             };
 
@@ -70,7 +70,7 @@ namespace NotMyCompanion.Combat
             {
                 CombatSkill.Attack(s[0], 1, 2, 1, 2, 80, 130),
                 CombatSkill.NotYet(s[1], 1, 4, SkillTarget.Self),
-                CombatSkill.Attack(s[2], 1, 2, 1, 2, 90, 90),
+                CombatSkill.Attack(s[2], 1, 2, 1, 2, 90, 90, planned: "Bleeding"),
                 CombatSkill.NotYet(s[3], 1, 4, SkillTarget.Self),
             };
 
@@ -87,7 +87,7 @@ namespace NotMyCompanion.Combat
             table["Archer"] = new[]
             {
                 CombatSkill.Attack(s[0], 1, 3, 1, 2, 85, 80),
-                CombatSkill.Attack(s[1], 2, 4, 3, 4, 90, 100),
+                CombatSkill.Attack(s[1], 2, 4, 3, 4, 90, 100, planned: "Bleeding"),
                 CombatSkill.NotYet(s[2], 2, 4, SkillTarget.Self),
                 CombatSkill.Attack(s[3], 1, 3, 3, 4, 90, 60, retreats: true),
             };
@@ -98,7 +98,7 @@ namespace NotMyCompanion.Combat
                 CombatSkill.Attack(s[0], 2, 4, 3, 4, 80, 45, hits: 3),
                 CombatSkill.Attack(s[1], 3, 4, 3, 4, 90, 130),
                 CombatSkill.Attack(s[2], 1, 3, 1, 2, 90, 50, pushes: true),
-                CombatSkill.Attack(s[3], 2, 4, 3, 4, 90, 80),
+                CombatSkill.Attack(s[3], 2, 4, 3, 4, 90, 80, planned: "Poison"),
             };
 
             s = SkillCatalog.GetSkills("Scout");
@@ -115,7 +115,7 @@ namespace NotMyCompanion.Combat
             {
                 CombatSkill.Heal(s[0], 2, 4, SkillTarget.OneAlly, 10, 14),
                 CombatSkill.Heal(s[1], 3, 4, SkillTarget.AllAllies, 3, 5),
-                CombatSkill.Attack(s[2], 1, 3, 1, 2, 85, 80),
+                CombatSkill.Attack(s[2], 1, 3, 1, 2, 85, 80, planned: "Stun"),
                 CombatSkill.NotYet(s[3], 3, 4, SkillTarget.AllAllies),
             };
 

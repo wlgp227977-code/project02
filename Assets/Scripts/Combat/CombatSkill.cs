@@ -48,6 +48,9 @@ namespace NotMyCompanion.Combat
         /// <summary>맞은 대상을 한 열 뒤로 민다.</summary>
         public bool PushesTarget { get; private set; }
 
+        /// <summary>설명에는 있지만 3차 빌드에 들어가 아직 일어나지 않는 추가 효과 (화면 표시용). 없으면 null.</summary>
+        public string PlannedEffect { get; private set; }
+
         public bool HasEffect => DamagePercent > 0 || MaxHeal > 0;
 
         public bool TargetsEnemies =>
@@ -66,7 +69,7 @@ namespace NotMyCompanion.Combat
 
         public static CombatSkill Attack(SkillInfo info, int firstUseRank, int lastUseRank, int firstTargetRank, int lastTargetRank,
             int accuracy, int damagePercent, SkillTarget target = SkillTarget.OneEnemy, int hits = 1,
-            bool retreats = false, bool pushes = false)
+            bool retreats = false, bool pushes = false, string planned = null)
         {
             return new CombatSkill(info, target, firstUseRank, lastUseRank)
             {
@@ -77,6 +80,7 @@ namespace NotMyCompanion.Combat
                 Hits = hits,
                 RetreatsAfterUse = retreats,
                 PushesTarget = pushes,
+                PlannedEffect = planned,
             };
         }
 

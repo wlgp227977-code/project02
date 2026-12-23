@@ -230,7 +230,8 @@ namespace NotMyCompanion.UI
                 return;
             }
 
-            hintText.text = $"{_selected.Info.Description}\n{Guide(unit, _selected)}";
+            var planned = _selected.PlannedEffect != null ? $" <color=#EE7361>({_selected.PlannedEffect}: not available yet)</color>" : "";
+            hintText.text = $"{_selected.Info.Description}{planned}\n{Guide(unit, _selected)}";
             foreach (var target in _battle.GetTargets(unit, _selected))
                 ViewOf(target).MarkTarget(_selected.TargetsEnemies ? Battle.HitChance(_selected, target) : (int?)null);
         }
