@@ -14,7 +14,7 @@ namespace NotMyCompanion.UI
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 치료소·던전·상점 등),
     /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·파티 4칸·탐험·모집).
     /// 파티는 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다.
-    /// 치료소를 누르면 9칸짜리 창이 열리고, 같은 방법으로 용병을 넣고 뺀다.
+    /// 치료소를 누르면 9칸짜리 창이 열리고, 같은 방법으로 용병을 넣고 뺀다. 칸을 누르면 칸 가운데에 빼기 버튼이 나온다.
     /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다.
     /// [탐험 다녀오기]는 1차 빌드의 탐험 1회를 대신하며, 결과 화면에서 습격 범인을 공개하고 처리한다.
     /// </summary>
@@ -63,6 +63,9 @@ namespace NotMyCompanion.UI
         private readonly List<GameObject> _rows = new List<GameObject>();
         private string _selectedId;
 
+        /// <summary>치료소 칸 가운데에 빼기 버튼이 나와 있는 용병의 id.</summary>
+        private string _removeId;
+
         private void Awake()
         {
             foreach (var button in recruitButtons)
@@ -98,11 +101,22 @@ namespace NotMyCompanion.UI
             foreach (var slot in infirmary.Slots)
             {
                 var s = slot;
-                s.Button.onClick.AddListener(() =>
-                {
-                    if (s.AdventurerId != null) ToggleDetail(s.AdventurerId);
-                });
+                s.Button.onClick.AddListener(() => ToggleRemoveButton(s.AdventurerId));
+                s.RemoveClicked += () => SendToCamp(s.AdventurerId);
             }
+        }
+
+        /// <summary>치료소 칸을 눌렀다. 빼기 버튼을 보여 주거나, 이미 나와 있으면 숨긴다. 빈칸이면 숨기기만 한다.</summary>
+        private void ToggleRemoveButton(string adventurerId)
+        {
+            _removeId = _removeId == adventurerId ? null : adventurerId;
+            CloseDetail();
+            ShowInfirmary();
+        }
+
+        private void ShowInfirmary()
+        {
+            if (infirmary.IsOpen) infirmary.Show(GameSession.State, _selectedId, _removeId);
         }
 
         private void OnDungeonClicked()
@@ -117,8 +131,9 @@ namespace NotMyCompanion.UI
         {
             if (expeditionResult.IsOpen) return;
             CloseDetail(); // 상세 창이 치료소 칸을 가리지 않게 한다.
+            _removeId = null;
             infirmary.SetOpen(!infirmary.IsOpen);
-            if (infirmary.IsOpen) infirmary.Show(GameSession.State, _selectedId);
+            ShowInfirmary();
         }
 
         private void OnEnable()
@@ -180,7 +195,7 @@ namespace NotMyCompanion.UI
                 var member = state.GetAtRank(slot.Rank);
                 slot.Show(member, member != null && member.id == _selectedId);
             }
-            if (infirmary.IsOpen) infirmary.Show(state, _selectedId);
+            ShowInfirmary();
             partyHeader.text = $"Party {state.Party.Count()}/{GameRules.PartySize}";
 
             var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
@@ -223,6 +238,7 @@ namespace NotMyCompanion.UI
         {
             _selectedId = _selectedId == id ? null : id;
             _dismissArmedId = null;
+            _removeId = null;
             Refresh();
         }
 
@@ -309,7 +325,7 @@ namespace NotMyCompanion.UI
                 _bareFaceId = null;
                 foreach (var slot in partySlots)
                     slot.Show(GameSession.State.GetAtRank(slot.Rank), false);
-                if (infirmary.IsOpen) infirmary.Show(GameSession.State, null);
+                ShowInfirmary();
                 foreach (var row in _rows)
                     row.GetComponent<Image>().color = RosterRow.RowColor;
             }
@@ -330,7 +346,9 @@ namespace NotMyCompanion.UI
             if (adventurer == null) return;
 
             CancelDrag();
+            _removeId = null;
             if (infirmary.IsOpen) CloseDetail(); // 상세 창이 치료소 칸을 가리지 않게 한다.
+            ShowInfirmary();
             _draggingId = adventurerId;
             // 끌다가 제자리에 놓아도 클릭으로 처리되어 상세 창이 열리지 않게 한다.
             eventData.eligibleForClick = false;
@@ -423,6 +441,7 @@ namespace NotMyCompanion.UI
         {
             var adventurer = Find(adventurerId);
             if (adventurer == null || !(adventurer.IsInParty || adventurer.IsInInfirmary)) return;
+            _removeId = null;
             GameSession.State.RemoveFromParty(adventurer);
             GameSession.State.RemoveFromInfirmary(adventurer);
             GameSession.Commit();

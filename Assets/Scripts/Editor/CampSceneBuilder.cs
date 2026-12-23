@@ -420,7 +420,7 @@ namespace NotMyCompanion.EditorTools
             return panel;
         }
 
-        /// <summary>치료소 한 칸. 파티 칸처럼 끌어 놓기 대상이자 끌기 시작점이고, 누르면 그 용병의 상세가 열린다.</summary>
+        /// <summary>치료소 한 칸. 파티 칸처럼 끌어 놓기 대상이자 끌기 시작점이고, 누르면 칸 가운데에 빼기 버튼이 나온다.</summary>
         private static InfirmarySlotView InfirmarySlot(RectTransform parent, int slot, Vector2 position, Vector2 size)
         {
             var background = B.Box($"InfirmarySlot{slot}", parent, position, size, Color.white);
