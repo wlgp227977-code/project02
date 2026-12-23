@@ -7,10 +7,11 @@ using UnityEngine;
 
 namespace NotMyCompanion.EditorTools
 {
-    /// <summary>던전에 서는 직업별 전신 그림을 스프라이트로 맞추고 PortraitArtSet에 넣는다. 그림 파일은 고치지 않는다.</summary>
+    /// <summary>던전에 서는 직업별 전신 그림을 스프라이트로 맞추고 PortraitArtSet에 넣는다. 그림 파일은 고치지 않고, 공격받을 때 보여 줄 외곽선 그림을 따로 만든다.</summary>
     public static class CharacterArtImporter
     {
         private const string ArtFolder = "Assets/Imported/Characters/";
+        private const string OutlineFolder = ArtFolder + "Outlines/";
         private const string ArtSetPath = "Assets/Resources/" + PortraitArtSet.ResourcePath + ".asset";
         private const byte SolidAlpha = 40;
 
@@ -44,17 +45,21 @@ namespace NotMyCompanion.EditorTools
                     throw new InvalidOperationException($"캐릭터 그림이 없습니다: {ArtFolder + character.file}. Assets/Imported 저장소를 먼저 받으세요.");
             }
 
+            Directory.CreateDirectory(OutlineFolder);
             artSet.fullBodies.Clear();
             foreach (var (job, file, headTop) in Characters)
             {
                 var (feet, height) = MeasureFeet(ArtFolder + file);
-                artSet.fullBodies.Add(new PortraitArtSet.FullBodyEntry
+                var body = new PortraitArtSet.FullBodyEntry
                 {
                     job = job,
                     sprite = BuildingOutlineBaker.ImportSprite(ArtFolder + file, false),
                     feet = feet / (float)height,
                     headTop = (height - headTop) / (float)height,
-                });
+                };
+                body.outline = BuildingOutlineBaker.Bake(ArtFolder + file, $"{OutlineFolder}{job}Outline.png", BattleUnitView.BodySize(body)).outline;
+                body.sprite = BuildingOutlineBaker.ImportSprite(ArtFolder + file, false); // 외곽선을 만들며 켜진 Read/Write를 다시 끈다.
+                artSet.fullBodies.Add(body);
             }
 
             EditorUtility.SetDirty(artSet);

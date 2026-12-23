@@ -26,12 +26,18 @@ namespace NotMyCompanion.UI
         private static readonly Color CurrentColor = new Color(0.95f, 0.88f, 0.70f);
         private static readonly Color EnemyTargetColor = new Color(0.86f, 0.24f, 0.18f);
         private static readonly Color AllyTargetColor = new Color(0.42f, 0.76f, 0.40f);
+
+        // 외곽선 그림의 금빛에 곱하는 색. 흰색이면 캠프 건물의 외곽선과 같은 금색이다.
+        private static readonly Color CurrentTint = Color.white;
+        private static readonly Color AllyTargetTint = new Color(0.40f, 1f, 0.60f);
+        private static readonly Color AttackedTint = new Color(1f, 0.26f, 0.22f);
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f);
 
         private Image _frame;
+        private Image _outline;
         private RectTransform _healthFill;
         private TMP_Text _healthText;
         private TMP_Text _rankText;
@@ -66,7 +72,7 @@ namespace NotMyCompanion.UI
             if (body != null)
             {
                 back.color = Color.clear; // 전신 그림은 바닥에 바로 세운다. 누르는 영역은 그대로 남는다.
-                AddBody(root, body);
+                view._outline = AddBody(root, body);
             }
             else
             {
@@ -97,16 +103,36 @@ namespace NotMyCompanion.UI
             return view;
         }
 
-        /// <summary>발바닥을 바닥 선에 맞추고, 키가 BodyHeight가 되도록 그림 전체의 크기를 정한다.</summary>
-        private static void AddBody(RectTransform root, PortraitArtSet.FullBodyEntry body)
+        /// <summary>화면에 그릴 전신 그림 전체의 크기. 키가 BodyHeight가 되게 한다. 외곽선 그림도 이 크기로 만든다.</summary>
+        public static Vector2 BodySize(PortraitArtSet.FullBodyEntry body)
         {
             var art = body.sprite.rect;
             var height = BodyHeight / (body.headTop - body.feet);
+            return new Vector2(height * art.width / art.height, height);
+        }
+
+        /// <summary>발바닥을 바닥 선에 맞춰 전신 그림을 세우고, 그 뒤에 꺼 둔 외곽선을 돌려준다. 외곽선 그림이 없으면 null.</summary>
+        private static Image AddBody(RectTransform root, PortraitArtSet.FullBodyEntry body)
+        {
+            var size = BodySize(body);
+            var center = new Vector2(0f, GroundY + (0.5f - body.feet) * size.y);
+
+            Image outline = null;
+            if (body.outline != null)
+            {
+                var outlineRect = NewUi("Outline", root);
+                outlineRect.sizeDelta = size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f);
+                outlineRect.anchoredPosition = center;
+                outline = AddImage(outlineRect, CurrentTint);
+                outline.sprite = body.outline;
+                outline.enabled = false;
+            }
+
             var rect = NewUi("Body", root);
-            rect.pivot = new Vector2(0.5f, body.feet);
-            rect.sizeDelta = new Vector2(height * art.width / art.height, height);
-            rect.anchoredPosition = new Vector2(0f, GroundY);
+            rect.sizeDelta = size;
+            rect.anchoredPosition = center;
             AddImage(rect, Color.white).sprite = body.sprite;
+            return outline;
         }
 
         /// <summary>전신 그림이 없는 적과 직업은 상반신 그림을 그린다.</summary>
@@ -142,14 +168,41 @@ namespace NotMyCompanion.UI
         /// <summary>고른 스킬이 닿는 대상으로 표시한다. 명중률이 없는 스킬(회복)이면 hitChance는 null.</summary>
         public void MarkTarget(int? hitChance)
         {
-            _frame.color = IsAlly ? AllyTargetColor : EnemyTargetColor;
+            Highlight(AllyTargetTint, IsAlly ? AllyTargetColor : EnemyTargetColor);
             _hitText.text = hitChance.HasValue ? $"Hit {hitChance}%" : "";
         }
 
         public void ClearTarget()
         {
-            _frame.color = _isCurrent ? CurrentColor : Color.clear;
+            if (_isCurrent) Highlight(CurrentTint, CurrentColor);
+            else ClearHighlight();
             _hitText.text = "";
+        }
+
+        /// <summary>적의 공격을 받는 동안 그림 윤곽을 붉은 외곽선으로 감싼다.</summary>
+        public void SetAttacked(bool attacked)
+        {
+            if (attacked) Highlight(AttackedTint, EnemyTargetColor);
+            else ClearTarget();
+        }
+
+        /// <summary>전신 그림은 윤곽을 따라 외곽선으로, 외곽선 그림이 없으면(적) 칸의 테두리로 표시한다.</summary>
+        private void Highlight(Color outlineTint, Color frameColor)
+        {
+            if (_outline == null)
+            {
+                _frame.color = frameColor;
+                return;
+            }
+
+            _outline.color = outlineTint;
+            _outline.enabled = true;
+        }
+
+        private void ClearHighlight()
+        {
+            _frame.color = Color.clear;
+            if (_outline != null) _outline.enabled = false;
         }
 
         /// <summary>
