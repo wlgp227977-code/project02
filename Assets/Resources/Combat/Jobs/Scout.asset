@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8941abc32552a174899f11581984b5ed, type: 3}
+  m_Name: Scout
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.JobCombatData
+  healthCells: 6
+  stats:
+    speed: 8
+    minAttack: 7
+    maxAttack: 12
+    dodge: 15
+    critical: 5
+    protection: 0
+  skills:
+  - id: DogAttack
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 90
+    damagePercent: 90
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
+  - id: SnackTime
+    target: 0
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 8
+    maxHeal: 12
+    plannedEffect: 
+  - id: ThrowDagger
+    target: 3
+    firstUseRank: 2
+    lastUseRank: 4
+    firstTargetRank: 3
+    lastTargetRank: 4
+    accuracy: 90
+    damagePercent: 100
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
+  - id: MarkTarget
+    target: 3
+    firstUseRank: 2
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 

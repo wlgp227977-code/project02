@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a036eccc63074d43903302a7b66c4f3, type: 3}
+  m_Name: Defender
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
+  health: 70
+  stats:
+    speed: 2
+    minAttack: 8
+    maxAttack: 12
+    dodge: 0
+    critical: 5
+    protection: 20
+  skills:
+  - id: Smash
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 85
+    damagePercent: 100
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 
+  - id: Shove
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 75
+    damagePercent: 70
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    plannedEffect: 

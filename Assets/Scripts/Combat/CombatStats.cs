@@ -1,23 +1,30 @@
+using System;
+using UnityEngine;
+
 namespace NotMyCompanion.Combat
 {
-    /// <summary>체력을 뺀 전투 능력치. 회피·치명타·방어율의 단위는 %다.</summary>
+    /// <summary>체력을 뺀 전투 능력치. 회피·치명타·방어율의 단위는 %다. 값은 JobCombatData와 EnemyCombatData 에셋에서 정한다.</summary>
+    [Serializable]
     public sealed class CombatStats
     {
-        public readonly int Speed;
-        public readonly int MinAttack;
-        public readonly int MaxAttack;
-        public readonly int Dodge;
-        public readonly int Critical;
-        public readonly int Protection;
+        [Tooltip("속도. 높을수록 먼저 행동한다.")]
+        [SerializeField, Min(0)] private int speed;
+        [Tooltip("최소 공격력")]
+        [SerializeField, Min(0)] private int minAttack;
+        [Tooltip("최대 공격력. 최소 공격력보다 작으면 최소 공격력과 같게 친다.")]
+        [SerializeField, Min(0)] private int maxAttack;
+        [Tooltip("회피 (%)")]
+        [SerializeField, Range(0, 100)] private int dodge;
+        [Tooltip("치명타 확률 (%)")]
+        [SerializeField, Range(0, 100)] private int critical;
+        [Tooltip("방어율 (%). 받는 피해가 이만큼 줄어든다.")]
+        [SerializeField, Range(0, 100)] private int protection;
 
-        public CombatStats(int speed, int minAttack, int maxAttack, int dodge, int critical, int protection)
-        {
-            Speed = speed;
-            MinAttack = minAttack;
-            MaxAttack = maxAttack;
-            Dodge = dodge;
-            Critical = critical;
-            Protection = protection;
-        }
+        public int Speed => speed;
+        public int MinAttack => minAttack;
+        public int MaxAttack => Math.Max(minAttack, maxAttack);
+        public int Dodge => dodge;
+        public int Critical => critical;
+        public int Protection => protection;
     }
 }

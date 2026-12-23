@@ -1,12 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NotMyCompanion.Core;
-using NotMyCompanion.Data;
 using Unity.Scripting.LifecycleManagement;
+using UnityEngine;
 
 namespace NotMyCompanion.Combat
 {
-    /// <summary>적의 종류. 전투를 시험하기 위한 역할이며 이름과 콘셉트는 미정이다.</summary>
+    /// <summary>적의 종류. 전투를 시험하기 위한 역할이며 이름과 콘셉트는 미정이다. EnemyCombatData 에셋의 파일 이름으로도 쓴다.</summary>
     public enum EnemyKind
     {
         Melee,
@@ -14,52 +15,10 @@ namespace NotMyCompanion.Combat
         Ranged,
     }
 
-    /// <summary>시험용 적의 능력치와 스킬, 무리 구성 (docs/combat-rules.md 7·8장, 임시값).</summary>
+    /// <summary>시험용 적의 무리 구성과 생성 (docs/combat-rules.md 7·8장, 임시값). 체력·능력치·스킬은 EnemyCombatData 에셋에 있다.</summary>
     [NoAutoStaticsCleanup] // 바뀌지 않는 표라서 초기화할 필요가 없다.
     public static class EnemyCatalog
     {
-        private sealed class Definition
-        {
-            public int Health;
-            public CombatStats Stats;
-            public CombatSkill[] Skills;
-        }
-
-        private static readonly Dictionary<EnemyKind, Definition> Definitions = new Dictionary<EnemyKind, Definition>
-        {
-            // 능력치: 속도, 최소~최대 공격력, 회피, 치명타, 방어율 / 스킬: 사용 위치, 대상 열, 명중, 피해%
-            { EnemyKind.Melee, new Definition
-            {
-                Health = 50,
-                Stats = new CombatStats(4, 10, 16, 5, 5, 0),
-                Skills = new[]
-                {
-                    CombatSkill.Attack(new SkillInfo("Slash"), 1, 2, 1, 2, 85, 100),
-                    CombatSkill.Attack(new SkillInfo("Lunge"), 1, 4, 1, 3, 75, 60),
-                },
-            } },
-            { EnemyKind.Defender, new Definition
-            {
-                Health = 70,
-                Stats = new CombatStats(2, 8, 12, 0, 5, 20),
-                Skills = new[]
-                {
-                    CombatSkill.Attack(new SkillInfo("Smash"), 1, 2, 1, 2, 85, 100),
-                    CombatSkill.Attack(new SkillInfo("Shove"), 1, 4, 1, 2, 75, 70),
-                },
-            } },
-            { EnemyKind.Ranged, new Definition
-            {
-                Health = 35,
-                Stats = new CombatStats(6, 9, 14, 10, 5, 0),
-                Skills = new[]
-                {
-                    CombatSkill.Attack(new SkillInfo("Shoot"), 2, 4, 2, 4, 85, 100),
-                    CombatSkill.Attack(new SkillInfo("Jab"), 1, 2, 1, 2, 80, 60),
-                },
-            } },
-        };
-
         /// <summary>작은 무리. 1열부터 순서대로.</summary>
         public static readonly IReadOnlyList<EnemyKind> SmallGroup = new[] { EnemyKind.Melee, EnemyKind.Melee, EnemyKind.Ranged };
 
@@ -85,8 +44,9 @@ namespace NotMyCompanion.Combat
 
         private static CombatUnit Create(EnemyKind kind, string name)
         {
-            var definition = Definitions[kind];
-            return new CombatUnit(name, definition.Stats, definition.Skills, definition.Health, definition.Health, enemy: kind);
+            var data = Resources.Load<EnemyCombatData>(EnemyCombatData.ResourceFolder + kind);
+            if (data == null) throw new InvalidOperationException($"적 데이터 에셋이 없습니다: Resources/{EnemyCombatData.ResourceFolder}{kind}");
+            return new CombatUnit(name, data.Stats, data.Skills.ToArray(), data.Health, data.Health, enemy: kind);
         }
     }
 }
