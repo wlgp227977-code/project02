@@ -16,7 +16,7 @@ using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 namespace NotMyCompanion.EditorTools
 {
     /// <summary>
-    /// 캠프 씬(게임 시작 화면)을 에디터 API로 생성한다.
+    /// 캠프 씬(거점 화면)을 에디터 API로 생성한다.
     /// 배경과 건물은 UI 뒤의 월드(CampStage)에 SpriteRenderer로 놓고, 조작 UI만 캔버스에 둔다.
     /// </summary>
     public static class CampSceneBuilder

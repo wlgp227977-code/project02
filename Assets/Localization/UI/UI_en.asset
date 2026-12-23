@@ -306,6 +306,14 @@ MonoBehaviour:
   - rid: 4297332867044999533
   - rid: 4297332867044999536
   - rid: 4297332867044999539
+  - rid: 4297332867044999555
+  - rid: 4297332867044999556
+  - rid: 4297332867044999557
+  - rid: 4297332867044999558
+  - rid: 4297332867044999559
+  - rid: 4297332867044999560
+  - rid: 4297332867044999561
+  - rid: 4297332867044999562
   references:
     version: 2
     RefIds:
@@ -2378,3 +2386,59 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Details
+    - rid: 4297332867044999555
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601796087808
+        m_Metadata:
+          m_Items: []
+        m_Value: Game Start
+    - rid: 4297332867044999556
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601804476416
+        m_Metadata:
+          m_Items: []
+        m_Value: Options
+    - rid: 4297332867044999557
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601804476417
+        m_Metadata:
+          m_Items: []
+        m_Value: Quit
+    - rid: 4297332867044999558
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601804476418
+        m_Metadata:
+          m_Items: []
+        m_Value: Quit the game?
+    - rid: 4297332867044999559
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601804476419
+        m_Metadata:
+          m_Items: []
+        m_Value: Volume
+    - rid: 4297332867044999560
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601808670720
+        m_Metadata:
+          m_Items: []
+        m_Value: Fullscreen
+    - rid: 4297332867044999561
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601808670721
+        m_Metadata:
+          m_Items: []
+        m_Value: Resolution
+    - rid: 4297332867044999562
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 53601808670722
+        m_Metadata:
+          m_Items: []
+        m_Value: Close

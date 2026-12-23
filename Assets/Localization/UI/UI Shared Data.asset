@@ -1462,6 +1462,46 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 53601796087808
+    m_Key: title.start
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53601804476416
+    m_Key: title.options
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53601804476417
+    m_Key: title.quit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53601804476418
+    m_Key: title.quit.confirm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53601804476419
+    m_Key: title.options.volume
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53601808670720
+    m_Key: title.options.fullscreen
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53601808670721
+    m_Key: title.options.resolution
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 53601808670722
+    m_Key: title.options.close
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

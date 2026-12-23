@@ -498,12 +498,12 @@ namespace NotMyCompanion.EditorTools
         private static void AddSceneToBuildSettings() => SetBuildScenes();
 
         /// <summary>
-        /// 빌드 씬 목록을 캠프(시작 씬) → 모집 → 던전 순서로 맞춘다. 아직 만들지 않은 씬은 건너뛰고,
+        /// 빌드 씬 목록을 시작화면 → 캠프 → 모집 → 던전 순서로 맞춘다. 아직 만들지 않은 씬은 건너뛰고,
         /// 그 밖에 등록된 씬은 뒤에 그대로 둔다.
         /// </summary>
         internal static void SetBuildScenes()
         {
-            var ordered = new[] { CampSceneBuilder.ScenePath, ScenePath, DungeonSceneBuilder.ScenePath }.Where(File.Exists).ToList();
+            var ordered = new[] { TitleSceneBuilder.ScenePath, CampSceneBuilder.ScenePath, ScenePath, DungeonSceneBuilder.ScenePath }.Where(File.Exists).ToList();
             var scenes = ordered.Select(p => new EditorBuildSettingsScene(p, true)).ToList();
             scenes.AddRange(EditorBuildSettings.scenes.Where(s => !ordered.Contains(s.path)));
             EditorBuildSettings.scenes = scenes.ToArray();
