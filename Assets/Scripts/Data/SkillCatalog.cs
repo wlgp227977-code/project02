@@ -81,7 +81,13 @@ namespace NotMyCompanion.Data
                 new SkillInfo("Strike", "Strike one enemy in ranks 1-2 and stun them."),
                 new SkillInfo("Protection", "Reduce the damage the whole party takes."),
             } },
-            // 약초사의 스킬은 아직 정해지지 않았다.
+            { "Herbalist", new[]
+            {
+                new SkillInfo("Mend", "Restore the health of one ally."),
+                new SkillInfo("Antidote", "Cure the status ailments of one ally."),
+                new SkillInfo("Poison Grenade", "Throw a grenade that hits the enemies in ranks 3 and 4 and poisons them."),
+                new SkillInfo("Dagger Slash", "Slash one enemy in ranks 1-2 with a dagger."),
+            } },
         };
 
         /// <summary>직업의 스킬. 정해지지 않은 직업이면 빈 목록.</summary>
