@@ -39,6 +39,20 @@ namespace NotMyCompanion.UI
         }
 
         [Serializable]
+        public class FullBodyEntry
+        {
+            /// <summary>직업 이름 (JobCatalog). 예: Shieldbearer</summary>
+            public string job;
+            public Sprite sprite;
+
+            /// <summary>발바닥의 높이. 그림 아래쪽이 0, 위쪽이 1이다.</summary>
+            public float feet;
+
+            /// <summary>머리(투구·모자·두건) 끝의 높이. 창이나 깃털처럼 더 높은 장식은 치지 않는다.</summary>
+            public float headTop = 1f;
+        }
+
+        [Serializable]
         public class BuildEntry
         {
             public BodyBuild build;
@@ -57,9 +71,13 @@ namespace NotMyCompanion.UI
         /// <summary>직업별 무장 모습 전체 그림 (폭 520에 맞춰 위쪽 정렬, 비율 유지). 같은 직업이면 같은 그림이다.</summary>
         public List<ArmorEntry> armors = new List<ArmorEntry>();
 
+        /// <summary>던전에 서는 직업별 전신 그림. 오른쪽을 본다. 발바닥에서 머리 끝까지가 같은 키로 보이게 그린다.</summary>
+        public List<FullBodyEntry> fullBodies = new List<FullBodyEntry>();
+
         public Sprite Body(BodyBuild build) => bodies.Find(e => e.build == build)?.sprite;
         public Sprite Hair(HairStyle style) => hairs.Find(e => e.style == style)?.sprite;
         public Sprite Mark(DistinctMark mark) => marks.Find(e => e.mark == mark)?.sprite;
         public Sprite Armor(string job) => armors.Find(e => e.job == job)?.sprite;
+        public FullBodyEntry FullBody(string job) => fullBodies.Find(e => e.job == job && e.sprite != null);
     }
 }

@@ -18,6 +18,10 @@ namespace NotMyCompanion.UI
 
         private const float PortraitScale = 0.34f;
 
+        /// <summary>전신 그림의 키(발바닥~머리 끝). 직업과 관계없이 같다. 가장 긴 창 끝이 칸 위쪽을 넘지 않는 크기다.</summary>
+        private const float BodyHeight = 225f;
+        private const float GroundY = -80f;
+
         private static readonly Color BackColor = new Color(0.09f, 0.07f, 0.11f, 0.75f);
         private static readonly Color CurrentColor = new Color(0.95f, 0.88f, 0.70f);
         private static readonly Color EnemyTargetColor = new Color(0.86f, 0.24f, 0.18f);
@@ -56,15 +60,18 @@ namespace NotMyCompanion.UI
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => onClick(view));
 
-            var portraitRect = NewUi("Portrait", root);
-            portraitRect.pivot = new Vector2(0.5f, 0f);
-            portraitRect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
-            portraitRect.localScale = Vector3.one * PortraitScale;
-            portraitRect.anchoredPosition = new Vector2(0f, -78f);
-            var portrait = portraitRect.gameObject.AddComponent<PortraitView>();
-            if (unit.Enemy.HasValue) portrait.ShowEnemy(unit.Enemy.Value);
-            else portrait.ShowArmored(unit.Adventurer?.displayIdentity?.job);
-            foreach (var graphic in portraitRect.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
+            var job = unit.Adventurer?.displayIdentity?.job;
+            var artSet = unit.Enemy.HasValue ? null : Resources.Load<PortraitArtSet>(PortraitArtSet.ResourcePath);
+            var body = artSet != null ? artSet.FullBody(job) : null;
+            if (body != null)
+            {
+                back.color = Color.clear; // 전신 그림은 바닥에 바로 세운다. 누르는 영역은 그대로 남는다.
+                AddBody(root, body);
+            }
+            else
+            {
+                AddPortrait(root, unit, job);
+            }
 
             view._hitText = Label("HitChance", root, 172f, 34f, 26f, LightText);
             Label("Name", root, -102f, 36f, 26f, LightText).text = unit.Name;
@@ -88,6 +95,32 @@ namespace NotMyCompanion.UI
             view.SetHealth(unit.Health);
             view.ClearTarget();
             return view;
+        }
+
+        /// <summary>발바닥을 바닥 선에 맞추고, 키가 BodyHeight가 되도록 그림 전체의 크기를 정한다.</summary>
+        private static void AddBody(RectTransform root, PortraitArtSet.FullBodyEntry body)
+        {
+            var art = body.sprite.rect;
+            var height = BodyHeight / (body.headTop - body.feet);
+            var rect = NewUi("Body", root);
+            rect.pivot = new Vector2(0.5f, body.feet);
+            rect.sizeDelta = new Vector2(height * art.width / art.height, height);
+            rect.anchoredPosition = new Vector2(0f, GroundY);
+            AddImage(rect, Color.white).sprite = body.sprite;
+        }
+
+        /// <summary>전신 그림이 없는 적과 직업은 상반신 그림을 그린다.</summary>
+        private static void AddPortrait(RectTransform root, CombatUnit unit, string job)
+        {
+            var rect = NewUi("Portrait", root);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
+            rect.localScale = Vector3.one * PortraitScale;
+            rect.anchoredPosition = new Vector2(0f, -78f);
+            var portrait = rect.gameObject.AddComponent<PortraitView>();
+            if (unit.Enemy.HasValue) portrait.ShowEnemy(unit.Enemy.Value);
+            else portrait.ShowArmored(job);
+            foreach (var graphic in rect.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
         }
 
         public void SetHealth(int health)
