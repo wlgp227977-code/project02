@@ -20,7 +20,7 @@ namespace NotMyCompanion.EditorTools
 {
     /// <summary>
     /// M1 모집 씬(천막 안 나무 테이블)과 지원자 세트를 에디터 API로 생성한다.
-    /// 씬·에셋 파일을 텍스트로 직접 수정하지 않기 위한 도구다. 천막과 테이블, 그 위의 서류와 도장은 그림이고, 펼친 서류 창과 나머지 버튼은 임시 도형이다.
+    /// 씬·에셋 파일을 텍스트로 직접 수정하지 않기 위한 도구다. 천막과 테이블, 그 위의 서류와 도장, 펼친 서류 창은 그림이고, 나머지 버튼은 임시 도형이다.
     /// </summary>
     public static class M1SceneBuilder
     {
@@ -37,7 +37,6 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color PortraitBackColor = new Color(0.11f, 0.08f, 0.07f);
         internal static readonly Color InkColor = new Color(0.16f, 0.11f, 0.08f);
         internal static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
-        private static readonly Color TitleBarColor = new Color(0.36f, 0.25f, 0.17f);
         internal static readonly Color RejectColor = new Color(0.55f, 0.18f, 0.16f);
         internal static readonly Color ButtonColor = new Color(0.40f, 0.30f, 0.21f);
         private static readonly Color RosterBackColor = new Color(0.10f, 0.08f, 0.07f, 0.92f);
@@ -152,11 +151,11 @@ namespace NotMyCompanion.EditorTools
             docLayer.anchorMin = Vector2.zero;
             docLayer.anchorMax = Vector2.one;
             docLayer.sizeDelta = Vector2.zero;
-            // 명부는 지원자 얼굴의 왼쪽, 신분증은 오른쪽에 펼쳐 초상화와 얼굴을 나란히 대조하게 한다.
+            // 명부는 지원자 얼굴의 왼쪽, 신분증은 오른쪽에 펼쳐 초상화와 얼굴을 나란히 대조하게 한다. 명부는 왼쪽 위의 캠프 버튼도 가리지 않게 둔다.
             var windows = new[]
             {
-                DocumentWindowUi(docLayer, InspectionTarget.Roster, new Vector2(-540, 130)),
-                DocumentWindowUi(docLayer, InspectionTarget.IdCard, new Vector2(544, 90)),
+                DocumentWindowUi(docLayer, InspectionTarget.Roster, new Vector2(-553, 58)),
+                DocumentWindowUi(docLayer, InspectionTarget.IdCard, new Vector2(584, 100)),
                 DocumentWindowUi(docLayer, InspectionTarget.Documents, new Vector2(250, 50)),
             };
 
@@ -337,68 +336,117 @@ namespace NotMyCompanion.EditorTools
             return popup;
         }
 
+        /// <summary>
+        /// 펼친 서류 창. 창의 크기는 그림에서 불투명한 부분에 맞추고, 안쪽 요소는 그림(1536x1024)에서 왼쪽 위부터 잰 픽셀로 배치한다.
+        /// 신분증 그림에는 초상화 칸이 있고, 명부와 지원서는 제목줄이 있는 같은 창 그림을 쓴다.
+        /// </summary>
         private static DocumentWindow DocumentWindowUi(RectTransform parent, InspectionTarget target, Vector2 position)
         {
-            // 명부와 신분증에는 실제 얼굴과 대조할 초상화가 왼쪽에 붙는다. 지원자의 얼굴을 가리지 않도록 글자 너비를 조금 줄인다.
-            const float portraitScale = 0.4f;
-            var portraitSize = new Vector2(PortraitView.Width, PortraitView.Height) * portraitScale;
-            var hasPortrait = target == InspectionTarget.Roster || target == InspectionTarget.IdCard;
-            var portraitSpace = hasPortrait ? portraitSize.x + 24f : 0f;
-            var size = new Vector2(target == InspectionTarget.Roster ? 580f + portraitSpace : target == InspectionTarget.IdCard ? 480f + portraitSpace : 620f, 440f);
-            var paper = Box($"Window_{target}", parent, position, size, target == InspectionTarget.Roster ? new Color(0.88f, 0.82f, 0.68f) : PaperColor);
-            paper.raycastTarget = true;
-            var shadow = paper.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.5f);
-            shadow.effectDistance = new Vector2(8f, -8f);
+            var isIdCard = target == InspectionTarget.IdCard;
+            var isRoster = target == InspectionTarget.Roster;
+            // 지원자의 얼굴을 가리지 않으면서 글이 다 들어가는 배율
+            var scale = isIdCard ? 0.56f : isRoster ? 0.6f : 0.52f;
+            var bounds = isIdCard ? Rect.MinMaxRect(99, 13, 1429, 992) : Rect.MinMaxRect(90, 35, 1447, 983);
 
-            var titleBar = NewRect("TitleBar", paper.rectTransform);
-            titleBar.anchorMin = new Vector2(0f, 1f);
-            titleBar.anchorMax = new Vector2(1f, 1f);
-            titleBar.pivot = new Vector2(0.5f, 1f);
-            titleBar.sizeDelta = new Vector2(0f, 60f);
-            var barImage = AddImage(titleBar.gameObject, TitleBarColor);
-            barImage.raycastTarget = true;
-            var title = Text("Title", titleBar, 28, LightText, TextAlignmentOptions.MidlineLeft, 20f);
+            var root = NewRect($"Window_{target}", parent);
+            root.anchoredPosition = position;
+            root.sizeDelta = bounds.size * scale;
+
+            void Place(RectTransform rt, float left, float top, float right, float bottom)
+            {
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = new Vector2(left - bounds.xMin, bounds.yMin - top) * scale;
+                rt.sizeDelta = new Vector2(right - left, bottom - top) * scale;
+            }
+
+            var art = AddImage(NewRect("Art", root).gameObject, Color.white);
+            art.sprite = BuildingOutlineBaker.ImportSprite(TentArtFolder + (isIdCard ? "id카드확대.png" : "보라색 테두리의 게임 UI 창.png"), false);
+            Place(art.rectTransform, 0, 0, 1536, 1024);
+            art.raycastTarget = true;
+            // 왼쪽, 아래, 오른쪽, 위. 그림 둘레에 번진 빛은 뒤의 물건을 가리지 않게 누르는 영역에서 뺀다.
+            art.raycastPadding = new Vector4(bounds.xMin, 1024f - bounds.yMax, 1536f - bounds.xMax, bounds.yMin) * scale;
+
+            var titleBar = NewRect("TitleBar", root);
+            var title = Text("Title", root, 28, isIdCard ? InkColor : LightText, TextAlignmentOptions.MidlineLeft);
             title.fontStyle = FontStyles.Bold;
-
-            var close = Button("CloseButton", titleBar, Vector2.zero, new Vector2(48, 44), RejectColor, "X", LightText, 26);
-            var closeRect = (RectTransform)close.button.transform;
-            closeRect.anchorMin = closeRect.anchorMax = new Vector2(1f, 0.5f);
-            closeRect.anchoredPosition = new Vector2(-34f, 0f);
-
-            var body = Text("Body", paper.rectTransform, 28, InkColor, TextAlignmentOptions.TopLeft, 28f);
-            var bodyRect = body.rectTransform;
-            bodyRect.offsetMin = new Vector2(28f + portraitSpace, 28f);
-            bodyRect.offsetMax = new Vector2(-28f, -84f);
+            var body = Text("Body", root, 28, InkColor, TextAlignmentOptions.TopLeft);
             body.lineSpacing = 12f;
 
-            PortraitView portrait = null;
-            if (hasPortrait)
+            Vector2 closeCenter;
+            if (isIdCard)
             {
-                var frame = Box("PortraitFrame", paper.rectTransform, Vector2.zero, portraitSize, PortraitBackColor);
-                frame.rectTransform.anchorMin = frame.rectTransform.anchorMax = new Vector2(0f, 1f);
-                frame.rectTransform.pivot = new Vector2(0f, 1f);
-                frame.rectTransform.anchoredPosition = new Vector2(28f, -88f);
-                var portraitRect = NewRect("Portrait", frame.rectTransform);
+                Place(titleBar, 99, 190, 1429, 340);
+                Place(title.rectTransform, 218, 250, 600, 335);
+                Place(body.rectTransform, 634, 330, 1388, 940);
+                closeCenter = new Vector2(1315, 285);
+            }
+            else
+            {
+                Place(titleBar, 90, 35, 1447, 205);
+                Place(title.rectTransform, 165, 85, 1250, 192);
+                // 종이 부분(위 212, 아래 937)의 세로 가운데인 575에 맞춘다. 지원서는 글 길이가 달라도 가운데에 온다.
+                Place(body.rectTransform, isRoster ? 590 : 175, 245, 1370, 905);
+                body.alignment = TextAlignmentOptions.Left;
+                closeCenter = new Vector2(1365, 138);
+            }
+
+            var close = CloseArtButton(root, new Vector2(closeCenter.x - bounds.xMin, bounds.yMin - closeCenter.y) * scale, 44f);
+
+            PortraitView portrait = null;
+            if (isIdCard || isRoster)
+            {
+                RectTransform frame;
+                if (isIdCard)
+                {
+                    frame = NewRect("PortraitFrame", root); // 칸은 그림에 그려져 있다.
+                    Place(frame, 228, 352, 593, 802);
+                }
+                else
+                {
+                    frame = AddImage(NewRect("PortraitFrame", root).gameObject, PortraitBackColor).rectTransform;
+                    // 위아래 끝을 옆 글의 첫 줄 윗선과 마지막 줄 밑선에 맞춘다.
+                    Place(frame, 178, 338, 565, 814);
+                }
+
+                var portraitRect = NewRect("Portrait", frame);
                 portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0.5f, 0f);
                 portraitRect.pivot = new Vector2(0.5f, 0f);
                 portraitRect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
-                portraitRect.localScale = Vector3.one * portraitScale;
+                portraitRect.localScale = Vector3.one * (frame.sizeDelta.x / PortraitView.Width);
                 portrait = portraitRect.gameObject.AddComponent<PortraitView>();
             }
 
-            var window = paper.gameObject.AddComponent<DocumentWindow>();
+            var window = root.gameObject.AddComponent<DocumentWindow>();
             var so = new SerializedObject(window);
             so.FindProperty("target").enumValueIndex = (int)target;
             so.FindProperty("titleText").objectReferenceValue = title;
             so.FindProperty("bodyText").objectReferenceValue = body;
             so.FindProperty("portrait").objectReferenceValue = portrait;
-            so.FindProperty("closeButton").objectReferenceValue = close.button;
+            so.FindProperty("closeButton").objectReferenceValue = close;
             so.FindProperty("dragHandle").objectReferenceValue = titleBar;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            paper.gameObject.SetActive(false);
+            root.gameObject.SetActive(false);
             return window;
+        }
+
+        /// <summary>X 그림으로 된 닫기 버튼. center는 부모의 왼쪽 위에서 잰 위치, size는 그림(1536x1024)에서 버튼 몸통의 폭이다.</summary>
+        private static Button CloseArtButton(RectTransform parent, Vector2 center, float size)
+        {
+            var scale = size / 576f;
+            var image = Box("CloseButton", parent, center, new Vector2(1536f, 1024f) * scale, Color.white);
+            image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0f, 1f);
+            image.sprite = BuildingOutlineBaker.ImportSprite(TentArtFolder + "X버튼.png", false);
+            image.raycastTarget = true;
+            image.raycastPadding = new Vector4(479f, 224f, 480f, 246f) * scale; // 왼쪽, 아래, 오른쪽, 위
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = colors.selectedColor = new Color(0.86f, 0.86f, 0.86f);
+            colors.highlightedColor = Color.white;
+            colors.pressedColor = new Color(0.7f, 0.7f, 0.7f);
+            button.colors = colors;
+            return button;
         }
 
         // ------------------------------------------------------------------
