@@ -467,11 +467,6 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 2711982694428
-    m_Key: dungeon.patients_recovered
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 2711982694429
     m_Key: dungeon.stage_cleared
     m_Flags: 0
@@ -629,11 +624,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3213709533189
     m_Key: camp.drop_to_camp
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3213709533190
-    m_Key: camp.go_expedition
     m_Flags: 0
     m_Metadata:
       m_Items: []
@@ -1460,6 +1450,11 @@ MonoBehaviour:
   - m_Id: 4441017409660
     m_Key: letter.6
     m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13536143335424
+    m_Key: expedition.no_return
+    m_Flags: 0
     m_Metadata:
       m_Items: []
   m_Metadata:

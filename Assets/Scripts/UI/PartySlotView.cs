@@ -14,7 +14,6 @@ namespace NotMyCompanion.UI
     {
         [SerializeField] private int rank;
         [SerializeField] private Image background;
-        [SerializeField] private Button button;
         [SerializeField] private RectTransform faceArea;
         [SerializeField] private TMP_Text rankText;
         [SerializeField] private TMP_Text nameText;
@@ -24,17 +23,13 @@ namespace NotMyCompanion.UI
 
         private static readonly Color EmptyColor = new Color(0.14f, 0.11f, 0.10f);
         private static readonly Color FilledColor = new Color(0.22f, 0.16f, 0.13f);
-        private static readonly Color SelectedColor = new Color(0.36f, 0.25f, 0.17f);
         private static readonly Color HoverColor = new Color(0.45f, 0.33f, 0.18f);
 
         private RectTransform _face;
         private string _shownId;
-        private bool _selected;
         private bool _hovered;
 
         public int Rank => rank;
-        public Button Button => button;
-        public string AdventurerId => _shownId;
 
         private void Awake()
         {
@@ -43,9 +38,8 @@ namespace NotMyCompanion.UI
             background.type = Image.Type.Sliced;
         }
 
-        public void Show(AdventurerData adventurer, bool selected)
+        public void Show(AdventurerData adventurer)
         {
-            _selected = selected;
             rankText.text = GameText.Get("common.rank", ("rank", rank));
 
             var id = adventurer?.id;
@@ -90,7 +84,6 @@ namespace NotMyCompanion.UI
         private void ApplyColor()
         {
             background.color = _hovered ? HoverColor
-                : _selected ? SelectedColor
                 : _shownId != null ? FilledColor
                 : EmptyColor;
         }

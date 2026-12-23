@@ -23,7 +23,7 @@ namespace NotMyCompanion.EditorTools
     {
         public const string ScenePath = "Assets/Scenes/Camp.unity";
 
-        private const float BarHeight = 200f;
+        internal const float BarHeight = 200f;
         private static readonly Vector2 BuildingsOrigin = new Vector2(0f, BarHeight - 110f); // 화면 아래 가운데에서. 아래쪽 바 위로 올린다
         private const string BuildingArtFolder = "Assets/Imported/Buildings/";
         private const string UiImageFolder = "Assets/Imported/UI Image/";
@@ -32,9 +32,6 @@ namespace NotMyCompanion.EditorTools
 
         private const string OutlineName = "Outline";
         private const string NameplateName = "Nameplate";
-
-        private const float SlotWidth = 150f;
-        private const float SlotHeight = 176f;
 
         // 월드에 그리는 순서. 건물은 놓은 차례대로 2씩 커진다 (외곽선, 그림).
         private const int BackgroundOrder = 0;
@@ -45,10 +42,9 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color AmbientColor = new Color(0.163f, 0.1054f, 0.217f);
         private static readonly Color FireLight = new Color(1f, 0.55f, 0.22f);
         private static readonly Color BarColor = new Color(0.09f, 0.07f, 0.06f);
-        private static readonly Color BarEdge = new Color(0.35f, 0.24f, 0.15f);
+        internal static readonly Color BarEdge = new Color(0.35f, 0.24f, 0.15f);
         private static readonly Color PlateColor = new Color(0.08f, 0.06f, 0.05f, 0.85f);
-        private static readonly Color RosterBackColor = new Color(0.10f, 0.08f, 0.07f, 0.45f); // 뒤의 마을이 비쳐 보이는 반투명
-        private static readonly Color ExpeditionColor = new Color(0.45f, 0.13f, 0.11f);
+        internal static readonly Color RosterBackColor = new Color(0.10f, 0.08f, 0.07f, 0.45f); // 뒤의 마을이 비쳐 보이는 반투명
 
         [MenuItem("Tools/Not my Companion/3. Build Camp Scene")]
         public static string Build()
@@ -114,12 +110,8 @@ namespace NotMyCompanion.EditorTools
             var (roster, rosterHeader, content, empty) = B.RosterPanel(root, BarHeight, RosterBackColor,
                 "camp.roster_empty");
 
-            // 파티나 치료소의 용병을 목록으로 끌어 놓으면 거기서 빠진다.
-            var rosterDrop = roster.gameObject.AddComponent<CampDropTarget>();
-            rosterDrop.Set(CampDropZone.Roster);
-            var dropHighlight = B.Stretch("DropHighlight", roster, new Color(0.85f, 0.66f, 0.25f, 0.16f));
-            var dropLabel = B.Text("Label", dropHighlight.rectTransform, 28, B.LightText, TextAlignmentOptions.Bottom, 0f, 24f);
-            SceneText.Set(dropLabel, "camp.drop_to_camp");
+            // 치료소의 용병을 목록으로 끌어 놓으면 거기서 빠진다.
+            var dropHighlight = RosterDropArea(roster);
 
             // --- 치료소 창 (상세 창보다 뒤에 그린다) ---
             var infirmary = InfirmaryUi(root, BuildingsOrigin);
@@ -161,37 +153,13 @@ namespace NotMyCompanion.EditorTools
             var skills = SkillsUi(detail.rectTransform);
             detail.gameObject.SetActive(false); // 용병을 누를 때 CampView가 연다
 
-            // --- 아래쪽 바: 골드 · 파티 4칸 · 탐험 · 모집 ---
-            var bar = B.NewRect("BottomBar", root);
-            bar.anchorMin = new Vector2(0f, 0f);
-            bar.anchorMax = new Vector2(1f, 0f);
-            bar.pivot = new Vector2(0.5f, 0f);
-            bar.sizeDelta = new Vector2(0f, BarHeight);
-            var barImage = B.AddImage(bar.gameObject, BarColor);
-            barImage.raycastTarget = true;
-            var edge = B.NewRect("Edge", bar);
-            edge.anchorMin = new Vector2(0f, 1f);
-            edge.anchorMax = new Vector2(1f, 1f);
-            edge.pivot = new Vector2(0.5f, 1f);
-            edge.sizeDelta = new Vector2(0f, 6f);
-            B.AddImage(edge.gameObject, BarEdge);
-
+            // --- 아래쪽 바: 골드 · 모집 ---
+            var bar = BottomBar(root);
             var barLeft = B.AnchorPoint("LeftAnchor", bar, new Vector2(0f, 0.5f));
-            var barCenter = B.AnchorPoint("CenterAnchor", bar, new Vector2(0.5f, 0.5f));
             var barRight = B.AnchorPoint("RightAnchor", bar, new Vector2(1f, 0.5f));
-            B.Circle("Coin", barLeft, new Vector2(60, 30), new Vector2(46, 46), new Color(0.85f, 0.66f, 0.25f));
-            var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(210, 30), new Vector2(260, 70), Color.clear).rectTransform,
+            B.Circle("Coin", barLeft, new Vector2(60, 0), new Vector2(46, 46), new Color(0.85f, 0.66f, 0.25f));
+            var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(210, 0), new Vector2(260, 70), Color.clear).rectTransform,
                 36, B.LightText, TextAlignmentOptions.Left);
-            var partyHeader = B.Text("PartyHeader", B.Box("PartyHeaderArea", barLeft, new Vector2(180, -40), new Vector2(320, 50), Color.clear).rectTransform,
-                30, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Left);
-
-            // 파티 4칸: 오른쪽이 1열(최전방)
-            var slots = new PartySlotView[4];
-            for (var rank = 1; rank <= 4; rank++)
-                slots[rank - 1] = PartySlot(barLeft, rank, new Vector2(420 + (4 - rank) * (SlotWidth + 10), 0));
-
-            var expedition = B.Button("ExpeditionButton", barCenter, new Vector2(250, 0), new Vector2(380, 80), ExpeditionColor, "camp.go_expedition", B.LightText, 36);
-            expedition.label.fontStyle = FontStyles.Bold;
             var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "camp.recruitment_tent", B.LightText, 32);
 
             // --- 탐험 결과 (맨 위에 그린다) ---
@@ -204,7 +172,6 @@ namespace NotMyCompanion.EditorTools
             var view = canvasGo.AddComponent<CampView>();
             var so = new SerializedObject(view);
             so.FindProperty("goldText").objectReferenceValue = gold;
-            so.FindProperty("expeditionButton").objectReferenceValue = expedition.button;
             var recruitButtons = so.FindProperty("recruitButtons");
             recruitButtons.arraySize = 2;
             recruitButtons.GetArrayElementAtIndex(0).objectReferenceValue = tent;
@@ -228,12 +195,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("infirmaryButton").objectReferenceValue = infirmaryButton;
             so.FindProperty("infirmary").objectReferenceValue = infirmary;
             so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
-            var slotsProperty = so.FindProperty("partySlots");
-            slotsProperty.arraySize = slots.Length;
-            for (var i = 0; i < slots.Length; i++)
-                slotsProperty.GetArrayElementAtIndex(i).objectReferenceValue = slots[i];
-            so.FindProperty("partyHeader").objectReferenceValue = partyHeader;
-            so.FindProperty("rosterDropHighlight").objectReferenceValue = dropHighlight.gameObject;
+            so.FindProperty("rosterDropHighlight").objectReferenceValue = dropHighlight;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -242,6 +204,35 @@ namespace NotMyCompanion.EditorTools
             B.SetBuildScenes();
             AssetDatabase.SaveAssets();
             return $"Built {ScenePath}. Build scenes: {string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, s => s.path))}";
+        }
+
+        /// <summary>목록을 끌어 놓을 수 있는 곳으로 만들고, 놓을 수 있을 때 켜는 표시를 돌려준다.</summary>
+        internal static GameObject RosterDropArea(RectTransform roster)
+        {
+            roster.gameObject.AddComponent<CampDropTarget>().Set(CampDropZone.Roster);
+            var highlight = B.Stretch("DropHighlight", roster, new Color(0.85f, 0.66f, 0.25f, 0.16f));
+            var label = B.Text("Label", highlight.rectTransform, 28, B.LightText, TextAlignmentOptions.Bottom, 0f, 24f);
+            SceneText.Set(label, "camp.drop_to_camp");
+            return highlight.gameObject;
+        }
+
+        /// <summary>화면 아래쪽을 가로지르는 바.</summary>
+        internal static RectTransform BottomBar(RectTransform root)
+        {
+            var bar = B.NewRect("BottomBar", root);
+            bar.anchorMin = new Vector2(0f, 0f);
+            bar.anchorMax = new Vector2(1f, 0f);
+            bar.pivot = new Vector2(0.5f, 0f);
+            bar.sizeDelta = new Vector2(0f, BarHeight);
+            var barImage = B.AddImage(bar.gameObject, BarColor);
+            barImage.raycastTarget = true;
+            var edge = B.NewRect("Edge", bar);
+            edge.anchorMin = new Vector2(0f, 1f);
+            edge.anchorMax = new Vector2(1f, 1f);
+            edge.pivot = new Vector2(0.5f, 1f);
+            edge.sizeDelta = new Vector2(0f, 6f);
+            B.AddImage(edge.gameObject, BarEdge);
+            return bar;
         }
 
         /// <summary>월드의 빈 오브젝트. 위치는 UI와 같은 단위로 받는다.</summary>
@@ -283,7 +274,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>탐험 결과 화면. 처음에는 닫혀 있다.</summary>
-        private static ExpeditionResultView ExpeditionResultUi(RectTransform root)
+        internal static ExpeditionResultView ExpeditionResultUi(RectTransform root)
         {
             var panel = B.Stretch("ExpeditionResult", root, B.DimColor);
             panel.raycastTarget = true;
@@ -426,7 +417,7 @@ namespace NotMyCompanion.EditorTools
             return panel;
         }
 
-        /// <summary>치료소 한 칸. 파티 칸처럼 끌어 놓기 대상이자 끌기 시작점이고, 누르면 칸 가운데에 빼기 버튼이 나온다.</summary>
+        /// <summary>치료소 한 칸. 끌어 놓기 대상이자 끌기 시작점이고, 누르면 칸 가운데에 빼기 버튼이 나온다.</summary>
         private static InfirmarySlotView InfirmarySlot(RectTransform parent, int slot, Vector2 position, Vector2 size)
         {
             var background = B.Box($"InfirmarySlot{slot}", parent, position, size, Color.white);
@@ -462,56 +453,8 @@ namespace NotMyCompanion.EditorTools
             return view;
         }
 
-        /// <summary>파티 한 칸. 끌어 놓기 대상이자 끌기 시작점이고, 누르면 그 용병의 상세가 열린다.</summary>
-        private static PartySlotView PartySlot(RectTransform parent, int rank, Vector2 position)
-        {
-            var background = B.Box($"PartySlot{rank}", parent, position, new Vector2(SlotWidth, SlotHeight), Color.white);
-            background.raycastTarget = true;
-            var rt = background.rectTransform;
-            var button = background.gameObject.AddComponent<Button>();
-            button.targetGraphic = background;
-            var outline = background.gameObject.AddComponent<Outline>();
-            outline.effectColor = BarEdge;
-            outline.effectDistance = new Vector2(2f, -2f);
-
-            background.gameObject.AddComponent<CampDropTarget>().Set(CampDropZone.Party, rank);
-            background.gameObject.AddComponent<CampDragItem>();
-
-            var rankText = TopText("Rank", rt, 4, 28, 24, B.LightText, TextAlignmentOptions.TopLeft);
-            rankText.fontStyle = FontStyles.Bold;
-            var warning = TopText("Warning", rt, 6, 26, 20, new Color(0.93f, 0.45f, 0.38f), TextAlignmentOptions.TopRight);
-            SceneText.Set(warning, "camp.party.out_of_range");
-
-            var face = B.NewRect("FaceArea", rt);
-            face.anchorMin = face.anchorMax = new Vector2(0.5f, 1f);
-            face.pivot = new Vector2(0.5f, 1f);
-            face.anchoredPosition = new Vector2(0f, -34f);
-            face.sizeDelta = new Vector2(84f, 84f);
-
-            var name = TopText("Name", rt, 120, 28, 24, B.LightText, TextAlignmentOptions.Top);
-            name.fontStyle = FontStyles.Bold;
-            var role = TopText("Role", rt, 148, 24, 20, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top);
-            var empty = B.Text("Empty", rt, 22, new Color(0.55f, 0.50f, 0.44f), TextAlignmentOptions.Center);
-            SceneText.Set(empty, "camp.party.empty");
-
-            var view = background.gameObject.AddComponent<PartySlotView>();
-            var so = new SerializedObject(view);
-            so.FindProperty("rank").intValue = rank;
-            so.FindProperty("background").objectReferenceValue = background;
-            so.FindProperty("button").objectReferenceValue = button;
-            so.FindProperty("faceArea").objectReferenceValue = face;
-            so.FindProperty("rankText").objectReferenceValue = rankText;
-            so.FindProperty("nameText").objectReferenceValue = name;
-            so.FindProperty("roleText").objectReferenceValue = role;
-            so.FindProperty("warningText").objectReferenceValue = warning;
-            so.FindProperty("emptyText").objectReferenceValue = empty;
-            so.ApplyModifiedPropertiesWithoutUndo();
-            rankText.text = $"Rank {rank}";
-            return view;
-        }
-
         /// <summary>칸 위쪽에서 top만큼 내려온 한 줄 글자.</summary>
-        private static TextMeshProUGUI TopText(string name, RectTransform parent, float top, float height, float size, Color color, TextAlignmentOptions alignment)
+        internal static TextMeshProUGUI TopText(string name, RectTransform parent, float top, float height, float size, Color color, TextAlignmentOptions alignment)
         {
             var text = B.Text(name, parent, size, color, alignment);
             var rt = text.rectTransform;

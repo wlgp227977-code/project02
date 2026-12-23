@@ -12,12 +12,14 @@ using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 
 namespace NotMyCompanion.EditorTools
 {
-    /// <summary>던전 씬(암흑 배경과 스테이지 원)을 에디터 API로 생성한다. 스테이지 수와 배치는 임시다.</summary>
+    /// <summary>던전 씬(암흑 배경과 스테이지 원, 파티 구성)을 에디터 API로 생성한다. 스테이지 수와 배치는 임시다.</summary>
     public static class DungeonSceneBuilder
     {
         public const string ScenePath = "Assets/Scenes/Dungeon.unity";
 
         private const float StageSize = 150f;
+        private const float SlotWidth = 230f;
+        private const float SlotHeight = 176f;
 
         private static readonly Color DarkColor = new Color(0.012f, 0.010f, 0.016f);
         private static readonly Color LitColor = new Color(1f, 0.72f, 0.34f);
@@ -27,10 +29,10 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color UnlitColor = new Color(0.055f, 0.050f, 0.065f);
         private static readonly Color UnlitText = new Color(0.13f, 0.12f, 0.15f);
 
-        /// <summary>1번부터 순서대로, 화면 가운데 기준 좌표.</summary>
+        /// <summary>1번부터 순서대로, 화면 가운데 기준 좌표. 오른쪽 용병 목록(폭 430)과 아래쪽 바를 피해 놓는다.</summary>
         private static readonly Vector2[] StagePositions =
         {
-            new Vector2(-640, -200), new Vector2(-320, 60), new Vector2(0, -120), new Vector2(320, 120), new Vector2(640, -40),
+            new Vector2(-780, -110), new Vector2(-500, 150), new Vector2(-220, -30), new Vector2(60, 210), new Vector2(340, 50),
         };
 
         [MenuItem("Tools/Not my Companion/4. Build Dungeon Scene")]
@@ -83,9 +85,11 @@ namespace NotMyCompanion.EditorTools
 
             var bottom = B.AnchorPoint("BottomAnchor", select, new Vector2(0.5f, 0f));
             var noticeRect = B.NewRect("Notice", bottom);
-            noticeRect.anchoredPosition = new Vector2(0f, 90f);
+            noticeRect.anchoredPosition = new Vector2(-215f, CampSceneBuilder.BarHeight + 50f); // 용병 목록을 뺀 자리의 가운데
             noticeRect.sizeDelta = new Vector2(1200f, 60f);
             var notice = B.Text("Label", noticeRect, 34, B.LightText, TextAlignmentOptions.Center);
+
+            PartySetupUi(select);
 
             // 1번 스테이지만 들어갈 수 있다. 마우스를 올렸을 때의 빛은 StageHoverGlow가 맡는다.
             var firstStage = circles[0].gameObject.AddComponent<Button>();
@@ -93,13 +97,15 @@ namespace NotMyCompanion.EditorTools
 
             var (battle, map) = BattleUiBuilder.Build(root, BattleUiBuilder.BuildStage(camera, root));
 
+            var expeditionResult = CampSceneBuilder.ExpeditionResultUi(root);
+
             var blackout = B.Stretch("Blackout", root, Color.black);
             blackout.raycastTarget = true;
             var blackoutGroup = blackout.gameObject.AddComponent<CanvasGroup>();
 
             var view = canvas.gameObject.AddComponent<DungeonView>();
             B.SetRefs(view, ("stageSelect", select.gameObject), ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
-                ("mapView", map), ("battleView", battle), ("blackout", blackoutGroup));
+                ("mapView", map), ("battleView", battle), ("expeditionResult", expeditionResult), ("blackout", blackoutGroup));
             B.SetRefArray(view, "stageCircles", circles);
             B.SetRefArray(view, "stageLights", wide, near);
 
@@ -109,6 +115,74 @@ namespace NotMyCompanion.EditorTools
             B.SetBuildScenes();
             AssetDatabase.SaveAssets();
             return $"Built {ScenePath}.";
+        }
+
+        /// <summary>오른쪽 보유 용병 목록과 아래쪽 바의 파티 4칸.</summary>
+        private static void PartySetupUi(RectTransform select)
+        {
+            var (roster, rosterHeader, content, empty) = B.RosterPanel(select, CampSceneBuilder.BarHeight, CampSceneBuilder.RosterBackColor, "camp.roster_empty");
+            var dropHighlight = CampSceneBuilder.RosterDropArea(roster);
+            dropHighlight.SetActive(false); // 파티 용병을 끌 때 PartySetupView가 켠다
+
+            var bar = CampSceneBuilder.BottomBar(select);
+            var center = B.AnchorPoint("CenterAnchor", bar, new Vector2(0.5f, 0.5f));
+            var partyHeader = B.Text("PartyHeader", B.Box("PartyHeaderArea", center, new Vector2(-600, 0), new Vector2(200, 50), Color.clear).rectTransform,
+                30, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Right);
+
+            // 오른쪽이 1열(최전방)
+            var slots = new PartySlotView[4];
+            for (var rank = 1; rank <= 4; rank++)
+                slots[rank - 1] = PartySlot(center, rank, new Vector2((2.5f - rank) * (SlotWidth + 10f), 0f));
+
+            var view = select.gameObject.AddComponent<PartySetupView>();
+            B.SetRefs(view, ("rosterHeader", rosterHeader), ("rosterContent", content), ("rosterEmptyText", empty),
+                ("rosterDropHighlight", dropHighlight), ("partyHeader", partyHeader));
+            B.SetRefArray(view, "partySlots", slots);
+        }
+
+        /// <summary>파티 한 칸. 끌어 놓기 대상이자 끌기 시작점이다.</summary>
+        private static PartySlotView PartySlot(RectTransform parent, int rank, Vector2 position)
+        {
+            var background = B.Box($"PartySlot{rank}", parent, position, new Vector2(SlotWidth, SlotHeight), Color.white);
+            background.raycastTarget = true;
+            var rt = background.rectTransform;
+            var outline = background.gameObject.AddComponent<Outline>();
+            outline.effectColor = CampSceneBuilder.BarEdge;
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            background.gameObject.AddComponent<CampDropTarget>().Set(CampDropZone.Party, rank);
+            background.gameObject.AddComponent<CampDragItem>();
+
+            var rankText = CampSceneBuilder.TopText("Rank", rt, 4, 28, 24, B.LightText, TextAlignmentOptions.TopLeft);
+            rankText.fontStyle = FontStyles.Bold;
+            var warning = CampSceneBuilder.TopText("Warning", rt, 6, 26, 20, new Color(0.93f, 0.45f, 0.38f), TextAlignmentOptions.TopRight);
+            SceneText.Set(warning, "camp.party.out_of_range");
+
+            var face = B.NewRect("FaceArea", rt);
+            face.anchorMin = face.anchorMax = new Vector2(0.5f, 1f);
+            face.pivot = new Vector2(0.5f, 1f);
+            face.anchoredPosition = new Vector2(0f, -34f);
+            face.sizeDelta = new Vector2(84f, 84f);
+
+            var name = CampSceneBuilder.TopText("Name", rt, 120, 28, 24, B.LightText, TextAlignmentOptions.Top);
+            name.fontStyle = FontStyles.Bold;
+            var role = CampSceneBuilder.TopText("Role", rt, 148, 24, 20, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top);
+            var empty = B.Text("Empty", rt, 22, new Color(0.55f, 0.50f, 0.44f), TextAlignmentOptions.Center);
+            SceneText.Set(empty, "camp.party.empty");
+
+            var view = background.gameObject.AddComponent<PartySlotView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("rank").intValue = rank;
+            so.FindProperty("background").objectReferenceValue = background;
+            so.FindProperty("faceArea").objectReferenceValue = face;
+            so.FindProperty("rankText").objectReferenceValue = rankText;
+            so.FindProperty("nameText").objectReferenceValue = name;
+            so.FindProperty("roleText").objectReferenceValue = role;
+            so.FindProperty("warningText").objectReferenceValue = warning;
+            so.FindProperty("emptyText").objectReferenceValue = empty;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            rankText.text = $"Rank {rank}";
+            return view;
         }
     }
 }
