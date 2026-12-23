@@ -25,9 +25,15 @@ namespace NotMyCompanion.UI
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f, 0.85f);
+        // 치료소에 있는 용병: 불이 꺼진 것처럼 색을 빼고 어둡게 한다.
+        private static readonly Color OffNameText = new Color(0.42f, 0.41f, 0.41f);
+        private static readonly Color OffJobText = new Color(0.33f, 0.32f, 0.32f);
+        private static readonly Color OffHealthColor = new Color(0.27f, 0.25f, 0.25f);
+        private static readonly Color OffFaceTint = new Color(0.32f, 0.32f, 0.34f);
+
         private static readonly Color PartyFrameColor = new Color(0.86f, 0.62f, 0.22f);
 
-        /// <summary>content(세로 레이아웃) 아래에 줄을 만들고 배경 이미지를 돌려준다.</summary>
+        /// <summary>content(세로 레이아웃) 아래에 줄을 만들고 배경 이미지를 돌려준다. 치료소에 있는 용병은 어둡게 그린다.</summary>
         public static Image Create(RectTransform content, AdventurerData adventurer)
         {
             var row = NewUi("Row_" + adventurer.displayIdentity.name, content);
@@ -40,16 +46,22 @@ namespace NotMyCompanion.UI
             background.type = Image.Type.Sliced;
             background.color = RowColor;
 
+            var off = adventurer.IsInInfirmary;
+
             // 실제 정체는 표시하지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
             var face = FaceThumbnail.CreateArmored(row, 96f, adventurer.displayIdentity.job);
             face.anchorMin = face.anchorMax = new Vector2(0f, 0.5f);
             face.pivot = new Vector2(0f, 0.5f);
             face.anchoredPosition = new Vector2(10f, 0f);
+            if (off)
+            {
+                foreach (var graphic in face.GetComponentsInChildren<Graphic>()) graphic.color *= OffFaceTint;
+            }
 
-            Label("Name", row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold, 6f, -16f, 42f);
+            Label("Name", row, adventurer.displayIdentity.name, 30, off ? OffNameText : LightText, FontStyles.Bold, 6f, -16f, 42f);
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
-            Label("Job", row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)}", 24, DimText, FontStyles.Normal, 47f, -16f, 34f);
-            DrawHealthBar(row, adventurer);
+            Label("Job", row, $"{adventurer.displayIdentity.job} · {JobCatalog.Label(role)}", 24, off ? OffJobText : DimText, FontStyles.Normal, 47f, -16f, 34f);
+            DrawHealthBar(row, adventurer, off ? OffHealthColor : HealthColor);
 
             // 파티에 속한 용병은 줄 둘레에 짙은 테두리를 두른다.
             if (adventurer.IsInParty)
@@ -75,8 +87,8 @@ namespace NotMyCompanion.UI
             return $"<color={color}>{adventurer.health}/{adventurer.MaxHealth}</color>";
         }
 
-        /// <summary>칸으로 나뉜 빨간 체력 막대. 잃은 체력은 어두운 칸으로 남고, 한 칸이 덜 찼으면 그만큼만 칠한다.</summary>
-        private static void DrawHealthBar(RectTransform row, AdventurerData adventurer)
+        /// <summary>칸으로 나뉜 체력 막대. 잃은 체력은 어두운 칸으로 남고, 한 칸이 덜 찼으면 그만큼만 칠한다.</summary>
+        private static void DrawHealthBar(RectTransform row, AdventurerData adventurer, Color healthColor)
         {
             var bar = NewUi("HealthBar", row);
             bar.anchorMin = bar.anchorMax = bar.pivot = Vector2.zero;
@@ -98,7 +110,7 @@ namespace NotMyCompanion.UI
                 fill.anchorMin = Vector2.zero;
                 fill.anchorMax = new Vector2(filled, 1f);
                 fill.offsetMin = fill.offsetMax = Vector2.zero;
-                AddFlatImage(fill, HealthColor);
+                AddFlatImage(fill, healthColor);
             }
         }
 
