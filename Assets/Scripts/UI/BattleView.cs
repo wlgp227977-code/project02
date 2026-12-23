@@ -1,0 +1,423 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using NotMyCompanion.Combat;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace NotMyCompanion.UI
+{
+    /// <summary>
+    /// 전투 화면. 규칙은 Battle이 계산하고, 여기서는 플레이어의 조작을 받아 넘기고 결과를 순서대로 보여 준다.
+    /// 스킬을 누르면 설명과 닿는 대상이 표시되고, 표시된 대상을 누르면 실행한다.
+    /// </summary>
+    public class BattleView : MonoBehaviour
+    {
+        // 1열은 화면 가운데 쪽, 4열은 바깥쪽에 선다. 용병이 왼쪽이다.
+        private const float FirstRankX = 140f;
+        private const float RankSpacing = 200f;
+
+        private const float EnemyThinkTime = 0.45f;
+        private const float SkillNameTime = 0.35f;
+        private const float HitTime = 0.35f;
+        private const float FloatTime = 0.9f;
+        private const float SlideTime = 0.25f;
+        private const float LungeDistance = 45f;
+
+        [SerializeField] private RectTransform unitArea;
+        [SerializeField] private RectTransform turnOrderArea;
+        [SerializeField] private TMP_Text roundText;
+        [SerializeField] private TMP_Text messageText;
+
+        [Header("조작")]
+        [SerializeField] private CanvasGroup commands;
+        [SerializeField] private TMP_Text actorText;
+        [SerializeField] private TMP_Text hintText;
+        [Tooltip("왼쪽부터 순서대로")]
+        [SerializeField] private Button[] skillButtons = new Button[0];
+        [SerializeField] private TMP_Text[] skillLabels = new TMP_Text[0];
+        [SerializeField] private Button forwardButton;
+        [SerializeField] private Button backButton;
+        [SerializeField] private Button fleeButton;
+        [SerializeField] private TMP_Text fleeLabel;
+        [SerializeField] private Button passButton;
+
+        [Header("결과")]
+        [SerializeField] private BattleResultPanel resultPanel;
+
+        private static readonly Color SkillColor = new Color(0.40f, 0.30f, 0.21f);
+        private static readonly Color SelectedSkillColor = new Color(0.66f, 0.43f, 0.18f);
+        private static readonly Color UnusableSkillColor = new Color(0.16f, 0.13f, 0.12f);
+        private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
+        private static readonly Color UnusableText = new Color(0.50f, 0.46f, 0.42f);
+        private static readonly Color AllyChipColor = new Color(0.22f, 0.32f, 0.26f);
+        private static readonly Color EnemyChipColor = new Color(0.36f, 0.15f, 0.15f);
+        private static readonly Color DamageText = new Color(0.95f, 0.36f, 0.26f);
+        private static readonly Color CriticalText = new Color(1f, 0.74f, 0.26f);
+        private static readonly Color HealText = new Color(0.56f, 0.86f, 0.50f);
+
+        // 화면에 서 있는 순서. 연출을 하나씩 보여 주는 동안에는 Battle의 대열보다 늦게 바뀐다.
+        private readonly List<BattleUnitView> _allies = new List<BattleUnitView>();
+        private readonly List<BattleUnitView> _enemies = new List<BattleUnitView>();
+
+        private System.Random _rng;
+        private Battle _battle;
+        private CombatSkill _selected;
+        private bool _awaitingInput;
+        private IReadOnlyList<BattleEvent> _pending;
+        private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
+        private Action _onClosed;
+
+        private void Awake()
+        {
+            for (var i = 0; i < skillButtons.Length; i++)
+            {
+                var index = i;
+                skillButtons[i].onClick.AddListener(() => OnSkillClicked(index));
+            }
+
+            forwardButton.onClick.AddListener(() => Act(() => _battle.Move(-1)));
+            backButton.onClick.AddListener(() => Act(() => _battle.Move(1)));
+            fleeButton.onClick.AddListener(() => Act(() => _battle.TryFlee()));
+            passButton.onClick.AddListener(() => Act(() => _battle.Pass()));
+        }
+
+        /// <summary>
+        /// 전투를 시작한다. 승패가 정해지는 순간 onEnded로 끝난 전투를 넘겨 결과를 받고,
+        /// 플레이어가 결과 창을 닫으면 onClosed를 부른다.
+        /// </summary>
+        public void Begin(IEnumerable<CombatUnit> allies, IEnumerable<CombatUnit> enemies,
+            Func<Battle, IReadOnlyList<BattleMemberResult>> onEnded, Action onClosed)
+        {
+            gameObject.SetActive(true);
+            StopAllCoroutines();
+            ClearUnits();
+
+            _onEnded = onEnded;
+            _onClosed = onClosed;
+            _rng = new System.Random();
+            _battle = new Battle(allies, enemies, _rng);
+            foreach (var unit in _battle.Allies) _allies.Add(BattleUnitView.Create(unitArea, unit, true, OnUnitClicked));
+            foreach (var unit in _battle.Enemies) _enemies.Add(BattleUnitView.Create(unitArea, unit, false, OnUnitClicked));
+            PlaceUnits();
+
+            resultPanel.Hide();
+            roundText.text = $"Round {_battle.Round}";
+            messageText.text = "";
+            CloseCommands();
+            StartCoroutine(Run());
+        }
+
+        public void Close()
+        {
+            StopAllCoroutines();
+            ClearUnits();
+            _battle = null;
+            gameObject.SetActive(false);
+        }
+
+        private IEnumerator Run()
+        {
+            IReadOnlyList<BattleMemberResult> results = null;
+            while (_battle.Outcome == BattleOutcome.Ongoing)
+            {
+                var unit = _battle.Current;
+                ShowTurnOrder();
+                foreach (var view in AllViews()) view.SetCurrent(view.Unit == unit);
+
+                _pending = null;
+                if (_battle.IsAlly(unit))
+                {
+                    OpenCommands(unit);
+                    while (_pending == null) yield return null;
+                    CloseCommands();
+                }
+                else
+                {
+                    actorText.text = unit.Name;
+                    yield return new WaitForSeconds(EnemyThinkTime);
+                    _pending = EnemyBrain.TakeTurn(_battle, _rng);
+                }
+
+                // 마지막 연출을 보는 동안 게임을 꺼도 결과가 남도록 먼저 넘긴다.
+                if (_battle.Outcome != BattleOutcome.Ongoing) results = _onEnded(_battle);
+
+                foreach (var battleEvent in _pending) yield return Play(battleEvent);
+                messageText.text = "";
+            }
+
+            foreach (var view in AllViews()) view.SetCurrent(false);
+            Clear(turnOrderArea);
+            resultPanel.Show(_battle.Outcome, results, _onClosed);
+        }
+
+        // ------------------------------------------------------------------
+        // 조작
+        // ------------------------------------------------------------------
+
+        private void OpenCommands(CombatUnit unit)
+        {
+            _awaitingInput = true;
+            _selected = null;
+            commands.alpha = 1f;
+            commands.blocksRaycasts = true;
+            actorText.text = unit.Name;
+            forwardButton.interactable = _battle.CanMove(unit, -1);
+            backButton.interactable = _battle.CanMove(unit, 1);
+            fleeLabel.text = $"Flee ({_battle.FleeChance}%)";
+            RedrawSkills();
+        }
+
+        private void CloseCommands()
+        {
+            _awaitingInput = false;
+            _selected = null;
+            commands.alpha = 0.35f;
+            commands.blocksRaycasts = false;
+            hintText.text = "";
+            foreach (var view in AllViews()) view.ClearTarget();
+        }
+
+        private void OnSkillClicked(int index)
+        {
+            if (!_awaitingInput) return;
+            var skills = _battle.Current.Skills;
+            if (index >= skills.Count) return;
+            _selected = _selected == skills[index] ? null : skills[index]; // 다시 누르면 취소
+            RedrawSkills();
+        }
+
+        private void OnUnitClicked(BattleUnitView view)
+        {
+            if (!_awaitingInput || _selected == null) return;
+            foreach (var target in _battle.GetTargets(_battle.Current, _selected))
+            {
+                if (target != view.Unit) continue;
+                var skill = _selected;
+                Act(() => _battle.UseSkill(skill, skill.NeedsTargetChoice ? target : null));
+                return;
+            }
+        }
+
+        private void Act(Func<IReadOnlyList<BattleEvent>> action)
+        {
+            if (!_awaitingInput) return;
+            _awaitingInput = false;
+            _pending = action();
+        }
+
+        private void RedrawSkills()
+        {
+            var unit = _battle.Current;
+            for (var i = 0; i < skillButtons.Length; i++)
+            {
+                var skill = i < unit.Skills.Count ? unit.Skills[i] : null;
+                var usable = skill != null && _battle.CanUse(unit, skill);
+                // 쓸 수 없는 스킬도 눌러서 설명과 이유를 볼 수 있다.
+                skillButtons[i].interactable = skill != null;
+                skillButtons[i].image.color = skill != null && skill == _selected ? SelectedSkillColor
+                    : usable ? SkillColor : UnusableSkillColor;
+                skillLabels[i].text = skill?.Info.Name ?? "-";
+                skillLabels[i].color = usable ? LightText : UnusableText;
+            }
+
+            foreach (var view in AllViews()) view.ClearTarget();
+            if (_selected == null)
+            {
+                hintText.text = unit.Skills.Count > 0 ? "Choose a skill or another action."
+                    : "This job has no skills yet. Move, flee or pass.";
+                return;
+            }
+
+            hintText.text = $"{_selected.Info.Description}\n{Guide(unit, _selected)}";
+            foreach (var target in _battle.GetTargets(unit, _selected))
+                ViewOf(target).MarkTarget(_selected.TargetsEnemies ? Battle.HitChance(_selected, target) : (int?)null);
+        }
+
+        /// <summary>쓰는 방법 또는 지금 쓸 수 없는 이유.</summary>
+        private string Guide(CombatUnit unit, CombatSkill skill)
+        {
+            if (!skill.HasEffect) return "<color=#EE7361>Not available yet.</color>";
+            if (!skill.CanUseFrom(_battle.RankOf(unit)))
+                return $"<color=#EE7361>Can only be used from {Ranks(skill.FirstUseRank, skill.LastUseRank)}.</color>";
+            if (!_battle.CanUse(unit, skill))
+                return $"<color=#EE7361>No enemy in {Ranks(skill.FirstTargetRank, skill.LastTargetRank)}.</color>";
+            return skill.NeedsTargetChoice ? "Click a highlighted target." : "Click any highlighted target to use it.";
+        }
+
+        private static string Ranks(int first, int last) => first == last ? $"rank {first}" : $"ranks {first}-{last}";
+
+        // ------------------------------------------------------------------
+        // 연출
+        // ------------------------------------------------------------------
+
+        private IEnumerator Play(BattleEvent battleEvent)
+        {
+            var view = battleEvent.Unit != null ? ViewOf(battleEvent.Unit) : null;
+            switch (battleEvent.Type)
+            {
+                case BattleEventType.SkillUsed:
+                    messageText.text = $"{battleEvent.Unit.Name}: {battleEvent.Skill.Info.Name}";
+                    yield return new WaitForSeconds(SkillNameTime);
+                    if (battleEvent.Skill.TargetsEnemies) yield return Lunge(view);
+                    break;
+
+                case BattleEventType.Missed:
+                    view.ShowFloat("Miss", LightText, 34f, FloatTime);
+                    yield return new WaitForSeconds(HitTime);
+                    break;
+
+                case BattleEventType.Damaged:
+                    view.SetHealth(battleEvent.HealthAfter);
+                    if (battleEvent.IsCritical)
+                        view.ShowFloat($"Crit! {battleEvent.Amount}", CriticalText, 44f, FloatTime);
+                    else
+                        view.ShowFloat(battleEvent.Amount.ToString(), DamageText, 40f, FloatTime);
+                    yield return UiTween.Shake(view.Rect, battleEvent.IsCritical ? 16f : 8f, HitTime);
+                    break;
+
+                case BattleEventType.Healed:
+                    view.SetHealth(battleEvent.HealthAfter);
+                    view.ShowFloat($"+{battleEvent.Amount}", HealText, 40f, FloatTime);
+                    yield return new WaitForSeconds(HitTime);
+                    break;
+
+                case BattleEventType.Died:
+                    messageText.text = $"{battleEvent.Unit.Name} has died.";
+                    yield return UiTween.Fade(view.Group, 0f, 0.5f);
+                    SideOf(view).Remove(view);
+                    Destroy(view.gameObject);
+                    yield return SlideUnits();
+                    break;
+
+                case BattleEventType.Swapped:
+                    var side = SideOf(view);
+                    var other = ViewOf(battleEvent.Other);
+                    var from = side.IndexOf(view);
+                    var to = side.IndexOf(other);
+                    side[to] = view;
+                    side[from] = other;
+                    yield return SlideUnits();
+                    break;
+
+                case BattleEventType.Passed:
+                    messageText.text = $"{battleEvent.Unit.Name} waits.";
+                    yield return new WaitForSeconds(0.5f);
+                    break;
+
+                case BattleEventType.FleeFailed:
+                    messageText.text = "Couldn't escape!";
+                    yield return new WaitForSeconds(0.9f);
+                    break;
+
+                case BattleEventType.Fled:
+                    messageText.text = "The party escapes!";
+                    yield return new WaitForSeconds(0.9f);
+                    break;
+
+                case BattleEventType.RoundStarted:
+                    roundText.text = $"Round {_battle.Round}";
+                    break;
+
+                case BattleEventType.Ended:
+                    yield return new WaitForSeconds(0.6f);
+                    break;
+            }
+        }
+
+        private IEnumerator Lunge(BattleUnitView view)
+        {
+            var home = view.Rect.anchoredPosition;
+            var forward = new Vector2(view.IsAlly ? LungeDistance : -LungeDistance, 0f);
+            yield return UiTween.Move(view.Rect, home + forward, 0.1f);
+            yield return UiTween.Move(view.Rect, home, 0.12f);
+        }
+
+        private IEnumerator SlideUnits()
+        {
+            foreach (var view in AllViews())
+                StartCoroutine(UiTween.Move(view.Rect, HomeOf(view), SlideTime));
+            // 이동이 모두 끝나기 전에 다음 연출이 위치를 바꾸지 않도록 조금 더 기다린다.
+            yield return new WaitForSeconds(SlideTime + 0.1f);
+            PlaceUnits();
+        }
+
+        private void PlaceUnits()
+        {
+            foreach (var view in AllViews())
+            {
+                view.Rect.anchoredPosition = HomeOf(view);
+                view.SetRank(SideOf(view).IndexOf(view) + 1);
+            }
+        }
+
+        private Vector2 HomeOf(BattleUnitView view)
+        {
+            var x = FirstRankX + RankSpacing * SideOf(view).IndexOf(view);
+            return new Vector2(view.IsAlly ? -x : x, 0f);
+        }
+
+        private void ShowTurnOrder()
+        {
+            Clear(turnOrderArea);
+            foreach (var unit in _battle.TurnOrder)
+            {
+                var chip = new GameObject("Turn_" + unit.Name, typeof(RectTransform)).GetComponent<RectTransform>();
+                chip.SetParent(turnOrderArea, false);
+                chip.sizeDelta = new Vector2(146f, 44f);
+                var image = chip.gameObject.AddComponent<Image>();
+                image.sprite = PlaceholderSprites.Rounded;
+                image.type = Image.Type.Sliced;
+                image.color = _battle.IsAlly(unit) ? AllyChipColor : EnemyChipColor;
+                image.raycastTarget = false;
+
+                var labelRect = new GameObject("Label", typeof(RectTransform)).GetComponent<RectTransform>();
+                labelRect.SetParent(chip, false);
+                labelRect.anchorMin = Vector2.zero;
+                labelRect.anchorMax = Vector2.one;
+                labelRect.offsetMin = new Vector2(8f, 2f);
+                labelRect.offsetMax = new Vector2(-8f, -2f);
+                var label = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+                label.text = unit.Name;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 14f;
+                label.fontSizeMax = 24f;
+                label.fontStyle = unit == _battle.Current ? FontStyles.Bold | FontStyles.Underline : FontStyles.Normal;
+                label.color = LightText;
+                label.alignment = TextAlignmentOptions.Center;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.raycastTarget = false;
+            }
+        }
+
+        // ------------------------------------------------------------------
+
+        private IEnumerable<BattleUnitView> AllViews()
+        {
+            foreach (var view in _allies) yield return view;
+            foreach (var view in _enemies) yield return view;
+        }
+
+        private List<BattleUnitView> SideOf(BattleUnitView view) => view.IsAlly ? _allies : _enemies;
+
+        private BattleUnitView ViewOf(CombatUnit unit)
+        {
+            foreach (var view in AllViews())
+                if (view.Unit == unit) return view;
+            return null;
+        }
+
+        private void ClearUnits()
+        {
+            foreach (var view in AllViews()) Destroy(view.gameObject);
+            _allies.Clear();
+            _enemies.Clear();
+        }
+
+        private static void Clear(RectTransform area)
+        {
+            foreach (Transform child in area) Destroy(child.gameObject);
+        }
+    }
+}
