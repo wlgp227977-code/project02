@@ -219,11 +219,12 @@ namespace NotMyCompanion.Core
             return count;
         }
 
-        /// <summary>도플갱어 지원자 1명을 대기 지원자 맨 뒤에 더한다 (치트용). 대기 지원자가 가득 차 있으면 false.</summary>
+        /// <summary>도플갱어 지원자 1명을 대기 목록 두 번째에 넣는다 (치트용). 대기 지원자가 없으면 첫 번째가 된다. 대기 지원자가 가득 차 있으면 false.</summary>
         public bool AddDoppelgangerApplicant(Random rng)
         {
             if (waitingApplicants.Count >= GameRules.MaxWaitingApplicants) return false;
-            waitingApplicants.Add(ApplicantFactory.CreateRandom(rng, true, UsedNames(), UsedLooks()));
+            waitingApplicants.Insert(Math.Min(1, waitingApplicants.Count),
+                ApplicantFactory.CreateRandom(rng, true, UsedNames(), UsedLooks()));
             return true;
         }
 
