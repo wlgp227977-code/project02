@@ -88,7 +88,7 @@ namespace NotMyCompanion.EditorTools
             var firstStage = circles[0].gameObject.AddComponent<Button>();
             firstStage.transition = Selectable.Transition.None;
 
-            var battle = BattleUiBuilder.Build(root);
+            var (battle, map) = BattleUiBuilder.Build(root);
 
             var blackout = B.Stretch("Blackout", root, Color.black);
             blackout.raycastTarget = true;
@@ -96,7 +96,7 @@ namespace NotMyCompanion.EditorTools
 
             var view = canvas.gameObject.AddComponent<DungeonView>();
             B.SetRefs(view, ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
-                ("battleView", battle), ("blackout", blackoutGroup));
+                ("mapView", map), ("battleView", battle), ("blackout", blackoutGroup));
             B.SetRefArray(view, "stageCircles", circles);
             B.SetRefArray(view, "stageLights", wide, near);
 
