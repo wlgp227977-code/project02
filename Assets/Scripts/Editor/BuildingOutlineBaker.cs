@@ -37,7 +37,7 @@ namespace NotMyCompanion.EditorTools
                 if (baked != null) UnityEngine.Object.DestroyImmediate(baked);
             }
 
-            // 그림은 투명한 곳이 눌리지 않게 픽셀을 읽어야 하므로 Read/Write를 켠다.
+            // 그림자를 만들 때 그림의 픽셀을 읽으므로 Read/Write를 켠다.
             return (ImportSprite(artPath, true), ImportSprite(outlinePath, false));
         }
 
