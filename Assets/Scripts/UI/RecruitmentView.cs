@@ -46,6 +46,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text resultText;
         [SerializeField] private Button resultConfirmButton;
         [SerializeField] private TMP_Text resultConfirmLabel;
+        [SerializeField] private Button resultCampButton;
 
         [Header("Finished")]
         [SerializeField] private GameObject finishedPanel;
@@ -99,6 +100,8 @@ namespace NotMyCompanion.UI
             {
                 if (!replacePopup.IsOpen) SceneFlow.GoToCamp();
             });
+            // 결과 창이 떴을 때는 결정이 이미 반영되어 있으므로 바로 캠프로 가도 된다.
+            resultCampButton.onClick.AddListener(SceneFlow.GoToCamp);
             finishedCampButton.onClick.AddListener(SceneFlow.GoToCamp);
         }
 
@@ -229,7 +232,7 @@ namespace NotMyCompanion.UI
                     portrait.ShowMonster();
                     StartCoroutine(Flash(new Color(0.6f, 0f, 0f, 0.45f), 0.5f));
                     yield return UiTween.Shake(_portraitRect, 18f, 0.9f);
-                    ShowResult($"Rejected, '{name}' twists their face.\nThe doppelganger reveals itself and goes berserk!", "Deal With It");
+                    ShowResult($"Rejected, '{name}' twists their face.\nThe doppelganger reveals itself and goes berserk!", "Deal With It", false);
                     // 처리할 때까지 계속 날뛴다.
                     while (resultPanel.activeSelf && !_executionShown)
                         yield return UiTween.Shake(_portraitRect, 6f, 0.2f);
@@ -264,10 +267,16 @@ namespace NotMyCompanion.UI
             ShowResult("Your mercenaries rushed in and put the doppelganger down.", "Next Applicant");
         }
 
-        private void ShowResult(string message, string confirmLabel)
+        /// <summary>canLeave가 false면 캠프로 돌아가는 버튼을 숨기고 확인 버튼을 가운데에 둔다 (날뛰는 도플갱어는 먼저 처리해야 한다).</summary>
+        private void ShowResult(string message, string confirmLabel, bool canLeave = true)
         {
             resultText.text = message;
             resultConfirmLabel.text = confirmLabel;
+            resultCampButton.gameObject.SetActive(canLeave);
+            // 두 버튼은 가운데를 기준으로 좌우 대칭이다.
+            var confirmRect = (RectTransform)resultConfirmButton.transform;
+            var campRect = (RectTransform)resultCampButton.transform;
+            confirmRect.anchoredPosition = new Vector2(canLeave ? -campRect.anchoredPosition.x : 0f, confirmRect.anchoredPosition.y);
             resultPanel.SetActive(true);
         }
 
