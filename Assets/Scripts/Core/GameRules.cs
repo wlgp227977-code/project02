@@ -14,6 +14,9 @@ namespace NotMyCompanion.Core
         /// <summary>업그레이드하기 전에 열려 있는 치료소 칸 수. 업그레이드할 때마다 한 칸씩 더 열린다.</summary>
         public const int StartingInfirmarySlots = 3;
 
+        /// <summary>치료소에 있는 용병이 탐험 1회 동안 회복하는 체력.</summary>
+        public const int InfirmaryHealPerExpedition = 50;
+
         /// <summary>치료소 첫 업그레이드 비용 (임시값).</summary>
         public const int InfirmaryUpgradeBaseCost = 200;
 

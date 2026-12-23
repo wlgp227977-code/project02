@@ -99,7 +99,7 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>
-        /// 일어난 순서대로 적는다: 탐험하는 동안 습격 → 파티 귀환 보상 → 새 지원자.
+        /// 탐험하는 동안의 습격 → 파티 귀환 보상 → 치료소 회복 → 새 지원자 순서로 적는다.
         /// 골드가 바뀌는 줄 바로 아래에는 보유 골드가 얼마에서 얼마가 됐는지 적는다.
         /// </summary>
         private static string Describe(ExpeditionReport report)
@@ -128,6 +128,11 @@ namespace NotMyCompanion.UI
             sb.AppendLine($"The party returned from the expedition. Gold <color=#E8C060>+{report.goldEarned:N0}</color>");
             sb.AppendLine(GoldTotal(beforeReward, gold));
             sb.AppendLine();
+
+            if (report.healed.Count == 1)
+                sb.AppendLine($"{report.healed[0].Adventurer.displayIdentity.name} recovered <color=#9ED18C>{report.healed[0].Amount}</color> health in the infirmary.");
+            else if (report.healed.Count > 1)
+                sb.AppendLine($"{report.healed.Count} mercenaries recovered up to <color=#9ED18C>{GameRules.InfirmaryHealPerExpedition}</color> health in the infirmary.");
 
             sb.Append(report.applicantsAdded > 0
                 ? (report.applicantsAdded == 1 ? "A new applicant arrived at the recruitment tent." : $"{report.applicantsAdded} new applicants arrived at the recruitment tent.")

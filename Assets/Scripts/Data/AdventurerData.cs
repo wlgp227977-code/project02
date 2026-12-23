@@ -45,6 +45,9 @@ namespace NotMyCompanion.Data
 
         public bool IsInInfirmary => infirmarySlot != NoInfirmarySlot;
 
+        /// <summary>치료소에서 탐험 1회 동안 회복할 체력. 최대 체력을 넘지 않는다.</summary>
+        public int InfirmaryHealAmount => Math.Min(GameRules.InfirmaryHealPerExpedition, MaxHealth - health);
+
         public bool IsDoppelganger => trueIdentity == TrueIdentity.Doppelganger;
 
         /// <summary>플레이어에게 보이는 직업 기준의 분류.</summary>

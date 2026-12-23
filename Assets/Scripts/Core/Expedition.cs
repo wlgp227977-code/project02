@@ -5,6 +5,19 @@ using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Core
 {
+    /// <summary>치료소에서 회복한 용병 한 명과 회복량.</summary>
+    public readonly struct InfirmaryHealing
+    {
+        public readonly AdventurerData Adventurer;
+        public readonly int Amount;
+
+        public InfirmaryHealing(AdventurerData adventurer, int amount)
+        {
+            Adventurer = adventurer;
+            Amount = amount;
+        }
+    }
+
     /// <summary>탐험 1회의 결과. 결과 화면에 보여 준다.</summary>
     public sealed class ExpeditionReport
     {
@@ -24,6 +37,9 @@ namespace NotMyCompanion.Core
 
         /// <summary>피해 용병이 사망했는지.</summary>
         public bool victimDied;
+
+        /// <summary>탐험하는 동안 치료소에서 회복한 용병.</summary>
+        public List<InfirmaryHealing> healed = new List<InfirmaryHealing>();
 
         public int applicantsAdded;
 
@@ -50,12 +66,15 @@ namespace NotMyCompanion.Core
             if (raiders.Count > 0)
                 Raid(state, raiders, rng, report);
 
-            // 2. 파티는 편성을 유지한 채 돌아와 보상을 받는다.
+            // 2. 치료소의 용병이 회복한다. 습격으로 다친 용병도 살아 있으면 회복한다.
+            report.healed = state.HealInfirmaryPatients();
+
+            // 3. 파티는 편성을 유지한 채 돌아와 보상을 받는다.
             state.expeditionCount++;
             state.AddGold(GameRules.ExpeditionReward);
             report.goldEarned = GameRules.ExpeditionReward;
 
-            // 3. 새 지원자가 온다.
+            // 4. 새 지원자가 온다.
             report.applicantsAdded = state.AddNewApplicants(rng);
 
             report.goldAfter = state.gold;
