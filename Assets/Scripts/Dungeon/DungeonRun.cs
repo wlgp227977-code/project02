@@ -31,6 +31,9 @@ namespace NotMyCompanion.Dungeon
         public DungeonRoom Current { get; private set; }
         public DungeonRunState State { get; private set; } = DungeonRunState.Exploring;
 
+        /// <summary>전투를 한 번이라도 끝까지 치렀는지 (승패와 도망을 가리지 않는다). 그래야 탐험 1회로 친다.</summary>
+        public bool HasFought { get; private set; }
+
         public DungeonRun(DungeonMap map)
         {
             Map = map ?? throw new ArgumentNullException(nameof(map));
@@ -82,6 +85,7 @@ namespace NotMyCompanion.Dungeon
                 default:
                     throw new ArgumentException("아직 끝나지 않은 전투입니다.", nameof(outcome));
             }
+            HasFought = true;
         }
     }
 }

@@ -130,6 +130,20 @@ namespace NotMyCompanion.Core
             adventurer.infirmarySlot = slot;
         }
 
+        /// <summary>탐험 1회가 끝났을 때 치료소의 용병을 회복시킨다. 실제로 회복한 용병과 회복량을 돌려준다.</summary>
+        public List<InfirmaryHealing> HealInfirmaryPatients()
+        {
+            var healed = new List<InfirmaryHealing>();
+            foreach (var patient in adventurers.Where(a => a.IsInInfirmary).OrderBy(a => a.infirmarySlot))
+            {
+                var amount = patient.InfirmaryHealAmount;
+                if (amount <= 0) continue;
+                patient.health += amount;
+                healed.Add(new InfirmaryHealing(patient, amount));
+            }
+            return healed;
+        }
+
         public bool IsInfirmaryFullyUpgraded => OpenInfirmarySlots >= GameRules.InfirmarySlots;
 
         /// <summary>다음 치료소 업그레이드 비용. 반올림한 값이 아니라 첫 비용에서 바로 계산해 오차가 쌓이지 않는다.</summary>

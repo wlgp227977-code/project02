@@ -120,9 +120,15 @@ namespace NotMyCompanion.UI
             StartCoroutine(FadeThrough(() => ExitDungeon("")));
         }
 
+        /// <summary>탐험을 끝낸다. 전투를 치렀으면 탐험 1회로 쳐서 치료소의 용병이 회복한다.</summary>
         private void ExitDungeon(string notice)
         {
             battleView.Close();
+            if (_run.HasFought && GameSession.State.HealInfirmaryPatients().Count > 0)
+            {
+                GameSession.Commit();
+                notice = $"{notice} Infirmary patients recovered health.".TrimStart();
+            }
             _run = null;
             noticeText.text = notice;
         }

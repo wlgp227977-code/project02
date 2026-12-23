@@ -27,6 +27,17 @@ namespace NotMyCompanion.UI
 
         private readonly List<GameObject> _parts = new List<GameObject>();
 
+        // 섬네일·전투 화면처럼 코드로 만든 뷰에는 인스펙터 참조가 없으므로 공용 그림 묶음을 불러온다.
+        // 꺼진 창 안에서 만들면 Awake가 늦게 불리므로 처음 쓸 때 불러온다.
+        private PortraitArtSet ArtSet
+        {
+            get
+            {
+                if (artSet == null) artSet = Resources.Load<PortraitArtSet>(PortraitArtSet.ResourcePath);
+                return artSet;
+            }
+        }
+
         public void Show(AppearanceInfo appearance)
         {
             Clear();
@@ -45,7 +56,7 @@ namespace NotMyCompanion.UI
             }
 
             // 몸
-            var bodyArt = artSet != null ? artSet.Body(appearance.build) : null;
+            var bodyArt = ArtSet != null ? artSet.Body(appearance.build) : null;
             if (bodyArt != null)
             {
                 Layer("Body", bodyArt, Color.white);
@@ -59,7 +70,7 @@ namespace NotMyCompanion.UI
             }
 
             // 머리(얼굴)
-            if (artSet != null && artSet.head != null)
+            if (ArtSet != null && artSet.head != null)
             {
                 Layer("Head", artSet.head, Color.white);
             }
@@ -76,7 +87,7 @@ namespace NotMyCompanion.UI
             foreach (var x in new[] { -48f, 48f })
             {
                 Circle("Sclera", x, 458, 48, 30, Color.white);
-                if (artSet != null && artSet.eye != null)
+                if (ArtSet != null && artSet.eye != null)
                     Sprite("Iris", artSet.eye, x, 458, 26, 26, eyeColor);
                 else
                     Circle("Iris", x, 458, 24, 24, eyeColor);
@@ -85,14 +96,14 @@ namespace NotMyCompanion.UI
             Rounded("Mouth", 0, 378, 62, 10, Dark);
 
             // 머리카락
-            var hairArt = artSet != null ? artSet.Hair(appearance.hairStyle) : null;
+            var hairArt = ArtSet != null ? artSet.Hair(appearance.hairStyle) : null;
             if (hairArt != null)
                 Layer("Hair", hairArt, hairColor);
             else
                 DrawHairFront(appearance.hairStyle, hairColor);
 
             // 특징
-            var markArt = artSet != null ? artSet.Mark(appearance.mark) : null;
+            var markArt = ArtSet != null ? artSet.Mark(appearance.mark) : null;
             if (markArt != null)
                 Layer("Mark", markArt, Color.white);
             else
@@ -164,7 +175,7 @@ namespace NotMyCompanion.UI
             _parts.Clear();
         }
 
-        private bool HasArt(HairStyle style) => artSet != null && artSet.Hair(style) != null;
+        private bool HasArt(HairStyle style) => ArtSet != null && artSet.Hair(style) != null;
 
         private RectTransform Circle(string name, float x, float y, float w, float h, Color color)
             => Sprite(name, PlaceholderSprites.Circle, x, y, w, h, color);
@@ -180,6 +191,13 @@ namespace NotMyCompanion.UI
 
         private RectTransform Layer(string name, Sprite sprite, Color color)
             => Sprite(name, sprite, 0, Height * 0.5f, Width, Height, color);
+
+        /// <summary>그림 비율을 지키며 폭을 프레임에 맞추고 위쪽에 붙인다. 정사각형 그림은 아래쪽이 빈다.</summary>
+        private RectTransform TopLayer(string name, Sprite sprite)
+        {
+            var height = Width * sprite.rect.height / sprite.rect.width;
+            return Sprite(name, sprite, 0, Height - height * 0.5f, Width, height, Color.white);
+        }
 
         private RectTransform Sprite(string name, Sprite sprite, float x, float y, float w, float h, Color color)
         {

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb43b277caf403f45a221c532f30360f, type: 3}
+  m_Name: PortraitArtSet
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.UI.PortraitArtSet
+  head: {fileID: 0}
+  eye: {fileID: 0}
+  monster: {fileID: 0}
+  bodies: []
+  hairs: []
+  marks: []
+  armors:
+  - job: Shieldbearer
+    sprite: {fileID: 21300000, guid: 00f0532346eaf8c49a59905c82ecd5c4, type: 3}
+  - job: Spearman
+    sprite: {fileID: 21300000, guid: 17dac44be033d35409e2537a593be117, type: 3}
+  - job: Swordsman
+    sprite: {fileID: 21300000, guid: d93c241b874f06e408840b6c949c608c, type: 3}
+  - job: Axeman
+    sprite: {fileID: 21300000, guid: 6996c66e4db6a4844a0b8d5afc75ca60, type: 3}
+  - job: Archer
+    sprite: {fileID: 21300000, guid: d206ed3e8f1100041964705cc9c8dafc, type: 3}
+  - job: Crossbowman
+    sprite: {fileID: 21300000, guid: 26eadce6533143342a7c0c962715613d, type: 3}
+  - job: Scout
+    sprite: {fileID: 21300000, guid: 7d12454982c62df4fa23e198e562cef2, type: 3}
+  - job: Herbalist
+    sprite: {fileID: 21300000, guid: 52d5d72108aae9b4d8735ae52eaa856c, type: 3}
+  - job: Monk
+    sprite: {fileID: 21300000, guid: 1b766b4f23b502644a004f849a791343, type: 3}
