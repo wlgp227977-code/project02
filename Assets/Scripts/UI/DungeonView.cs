@@ -5,6 +5,7 @@ using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
@@ -50,7 +51,7 @@ namespace NotMyCompanion.UI
 
         private void OnFirstStageClicked()
         {
-            if (_isFading) return;
+            if (_isFading || battleView.gameObject.activeSelf) return;
             var party = GameSession.State.Party.Select(CombatUnit.FromAdventurer).ToList();
             if (party.Count == 0)
             {
@@ -73,16 +74,27 @@ namespace NotMyCompanion.UI
 
         private void OnBattleClosed() => StartCoroutine(FadeThrough(battleView.Close));
 
+        /// <summary>스테이지 화면의 버튼을 켜거나 끈다. 전환하는 동안과 전투 중에는 꺼 둔다.</summary>
+        private void SetStageInput(bool enabled)
+        {
+            firstStageButton.interactable = enabled;
+            campButton.interactable = enabled;
+        }
+
         /// <summary>검은 화면으로 덮은 사이에 화면을 바꾼다.</summary>
         private IEnumerator FadeThrough(System.Action change)
         {
             _isFading = true;
+            // 화면을 덮는 것만으로는 키보드·게임패드 입력이 막히지 않으므로 뒤의 버튼을 끄고 선택도 푼다.
+            SetStageInput(false);
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             blackout.gameObject.SetActive(true);
             yield return UiTween.Fade(blackout, 1f, BattleFadeDuration);
             change();
             yield return UiTween.Fade(blackout, 0f, BattleFadeDuration);
             blackout.gameObject.SetActive(false);
             _isFading = false;
+            SetStageInput(!battleView.gameObject.activeSelf);
         }
     }
 }
