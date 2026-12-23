@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>코루틴으로 쓰는 간단한 UI 이동·페이드·흔들기.</summary>
+    /// <summary>코루틴으로 쓰는 간단한 UI 이동·크기·페이드·흔들기.</summary>
     public static class UiTween
     {
         public static IEnumerator Move(RectTransform target, Vector2 to, float duration)
@@ -18,19 +18,21 @@ namespace NotMyCompanion.UI
             target.anchoredPosition = to;
         }
 
-        /// <summary>걷는 느낌을 주기 위해 위아래로 살짝 흔들며 이동한다.</summary>
-        public static IEnumerator Walk(RectTransform target, Vector2 to, float duration)
+        /// <summary>크기와 투명도를 함께 바꾼다. 멀리서 다가오거나 멀어지는 느낌을 준다.</summary>
+        public static IEnumerator ScaleFade(RectTransform target, CanvasGroup group, float toScale, float toAlpha, float duration)
         {
-            var from = target.anchoredPosition;
+            var fromScale = target.localScale.x;
+            var fromAlpha = group.alpha;
             for (var t = 0f; t < duration; t += Time.deltaTime)
             {
-                var p = t / duration;
-                var bob = Mathf.Abs(Mathf.Sin(p * Mathf.PI * 6f)) * 12f;
-                target.anchoredPosition = Vector2.Lerp(from, to, p) + new Vector2(0f, bob);
+                var p = Mathf.SmoothStep(0f, 1f, t / duration);
+                target.localScale = Vector3.one * Mathf.Lerp(fromScale, toScale, p);
+                group.alpha = Mathf.Lerp(fromAlpha, toAlpha, p);
                 yield return null;
             }
 
-            target.anchoredPosition = to;
+            target.localScale = Vector3.one * toScale;
+            group.alpha = toAlpha;
         }
 
         public static IEnumerator Fade(CanvasGroup group, float to, float duration)

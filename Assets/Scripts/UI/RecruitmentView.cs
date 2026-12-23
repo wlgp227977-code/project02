@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 천막 안 모집 화면. 지원자가 중앙으로 들어와 테이블에 서류를 내고,
+    /// 천막 안 모집 화면. 지원자가 가운데 입구에서 다가와 테이블에 서류를 내고,
     /// 플레이어는 생김새를 보고 서류를 펼쳐 대조한 뒤 고용·거절한다.
     /// </summary>
     public class RecruitmentView : MonoBehaviour
@@ -63,9 +63,10 @@ namespace NotMyCompanion.UI
         [SerializeField] private RectTransform rosterContent;
         [SerializeField] private TMP_Text rosterEmptyText;
 
-        private const float OffscreenX = 1300f;
-        private const float WalkInSeconds = 1.1f;
-        private const float WalkOutSeconds = 0.9f;
+        /// <summary>천막 입구 안쪽(멀리 있을 때)의 지원자 크기.</summary>
+        private const float FarScale = 0.4f;
+        private const float AppearSeconds = 1.1f;
+        private const float DisappearSeconds = 0.9f;
 
         private RectTransform _portraitRect;
         private Vector2 _portraitHome;
@@ -139,9 +140,10 @@ namespace NotMyCompanion.UI
             flashOverlay.color = Color.clear;
 
             portrait.Show(session.Applicant.visibleAppearance);
-            portraitGroup.alpha = 1f;
-            _portraitRect.anchoredPosition = _portraitHome + new Vector2(-OffscreenX, 0f);
-            yield return UiTween.Walk(_portraitRect, _portraitHome, WalkInSeconds);
+            portraitGroup.alpha = 0f;
+            _portraitRect.anchoredPosition = _portraitHome;
+            _portraitRect.localScale = Vector3.one * FarScale;
+            yield return UiTween.ScaleFade(_portraitRect, portraitGroup, 1f, 1f, AppearSeconds);
 
             // 테이블 위에 서류를 내려놓는다.
             yield return new WaitForSeconds(0.2f);
@@ -214,12 +216,12 @@ namespace NotMyCompanion.UI
             switch (result.outcome)
             {
                 case RecruitmentOutcome.Hired:
-                    yield return UiTween.Walk(_portraitRect, _portraitHome + new Vector2(OffscreenX, 0f), WalkOutSeconds);
+                    yield return UiTween.ScaleFade(_portraitRect, portraitGroup, FarScale, 0f, DisappearSeconds);
                     ShowResult($"You hired {name}.\nThey have joined your roster.", "Next Applicant");
                     break;
 
                 case RecruitmentOutcome.RejectedLeft:
-                    yield return UiTween.Walk(_portraitRect, _portraitHome + new Vector2(-OffscreenX, 0f), WalkOutSeconds);
+                    yield return UiTween.ScaleFade(_portraitRect, portraitGroup, FarScale, 0f, DisappearSeconds);
                     ShowResult($"{name} lowered their head and left.", "Next Applicant");
                     break;
 
