@@ -1,0 +1,271 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace NotMyCompanion.Combat
+{
+    /// <summary>
+    /// 전투 한 번의 진행과 규칙 (docs/combat-rules.md 2~4장). 화면과 저장을 모른다.
+    /// Current의 행동(UseSkill, Move, TryFlee, Pass)을 하나 실행하면 결과를 순서대로 돌려주고 다음 차례로 넘어간다.
+    /// </summary>
+    public sealed class Battle
+    {
+        private readonly List<CombatUnit> _allies;
+        private readonly List<CombatUnit> _enemies;
+        private readonly List<CombatUnit> _party;
+        private readonly Random _rng;
+
+        /// <summary>이번 라운드에 아직 행동하지 않은 인원. 맨 앞이 지금 차례다.</summary>
+        private readonly List<CombatUnit> _turnOrder = new List<CombatUnit>();
+
+        private List<BattleEvent> _events = new List<BattleEvent>();
+        private int _failedFlees;
+
+        /// <summary>살아 있는 용병과 적. 1열부터 순서대로이며 빈칸이 없다.</summary>
+        public IReadOnlyList<CombatUnit> Allies => _allies;
+        public IReadOnlyList<CombatUnit> Enemies => _enemies;
+
+        /// <summary>전투에 나간 용병 모두, 시작할 때의 1열부터. 죽은 용병도 남아 있다.</summary>
+        public IReadOnlyList<CombatUnit> Party => _party;
+
+        /// <summary>지금 차례부터 이번 라운드의 남은 순서.</summary>
+        public IReadOnlyList<CombatUnit> TurnOrder => _turnOrder;
+
+        public int Round { get; private set; }
+        public BattleOutcome Outcome { get; private set; } = BattleOutcome.Ongoing;
+
+        /// <summary>지금 행동할 차례. 전투가 끝났으면 null.</summary>
+        public CombatUnit Current => Outcome == BattleOutcome.Ongoing ? _turnOrder[0] : null;
+
+        public int FleeChance => Math.Min(100, CombatRules.FleeChance + CombatRules.FleeChancePerFailure * _failedFlees);
+
+        /// <param name="allies">1열부터 순서대로. 편성의 빈 열은 앞으로 당겨진다.</param>
+        /// <param name="enemies">1열부터 순서대로.</param>
+        public Battle(IEnumerable<CombatUnit> allies, IEnumerable<CombatUnit> enemies, Random rng)
+        {
+            _allies = allies.ToList();
+            _enemies = enemies.ToList();
+            _party = new List<CombatUnit>(_allies);
+            _rng = rng ?? throw new ArgumentNullException(nameof(rng));
+            if (_allies.Count == 0 || _enemies.Count == 0)
+                throw new ArgumentException("양쪽에 1명 이상 있어야 전투할 수 있습니다.");
+            StartRound();
+        }
+
+        // ------------------------------------------------------------------
+        // 조회
+        // ------------------------------------------------------------------
+
+        public bool IsAlly(CombatUnit unit) => _party.Contains(unit);
+
+        /// <summary>서 있는 열 (1부터). 죽었으면 0.</summary>
+        public int RankOf(CombatUnit unit) => SideOf(unit).IndexOf(unit) + 1;
+
+        /// <summary>
+        /// 지금 이 스킬로 노릴 수 있는 대상. 쓸 수 없는 스킬이면 비어 있다.
+        /// 대상을 고르지 않는 스킬이면 맞을 수 있는 대상 모두다.
+        /// </summary>
+        public IReadOnlyList<CombatUnit> GetTargets(CombatUnit user, CombatSkill skill)
+        {
+            if (!user.IsAlive || !skill.HasEffect || !skill.CanUseFrom(RankOf(user))) return Array.Empty<CombatUnit>();
+            if (skill.Target == SkillTarget.Self) return new[] { user };
+            if (!skill.TargetsEnemies) return SideOf(user).ToArray();
+            return OpponentsOf(user).Where((_, index) => skill.Reaches(index + 1)).ToArray();
+        }
+
+        public bool CanUse(CombatUnit user, CombatSkill skill) => GetTargets(user, skill).Count > 0;
+
+        /// <summary>앞(-1)이나 뒤(+1)로 한 칸 옮길 수 있는지. 자리를 바꿀 아군이 있어야 한다.</summary>
+        public bool CanMove(CombatUnit unit, int direction)
+        {
+            if (!unit.IsAlive || Math.Abs(direction) != 1) return false;
+            var rank = RankOf(unit) + direction;
+            return rank >= 1 && rank <= SideOf(unit).Count;
+        }
+
+        public static int HitChance(CombatSkill skill, CombatUnit target)
+        {
+            return Math.Max(CombatRules.MinHitChance, Math.Min(CombatRules.MaxHitChance, skill.Accuracy - target.Stats.Dodge));
+        }
+
+        // ------------------------------------------------------------------
+        // 행동
+        // ------------------------------------------------------------------
+
+        /// <param name="target">대상을 고르는 스킬(NeedsTargetChoice)에만 필요하다.</param>
+        public IReadOnlyList<BattleEvent> UseSkill(CombatSkill skill, CombatUnit target = null)
+        {
+            var user = RequireTurn();
+            if (!user.Skills.Contains(skill)) throw new ArgumentException("이 용병의 스킬이 아닙니다.", nameof(skill));
+            var targets = GetTargets(user, skill);
+            if (targets.Count == 0) throw new InvalidOperationException("지금 쓸 수 없는 스킬입니다.");
+
+            if (skill.NeedsTargetChoice)
+            {
+                if (!targets.Contains(target)) throw new ArgumentException("노릴 수 없는 대상입니다.", nameof(target));
+                targets = new[] { target };
+            }
+            else if (skill.Target == SkillTarget.RandomEnemy)
+            {
+                targets = new[] { targets[_rng.Next(targets.Count)] };
+            }
+
+            Emit(new BattleEvent(BattleEventType.SkillUsed, user) { Skill = skill });
+            foreach (var each in targets)
+            {
+                if (skill.TargetsEnemies) Attack(user, skill, each);
+                else Heal(skill, each);
+            }
+
+            if (skill.RetreatsAfterUse) Swap(user, 1);
+            return EndTurn();
+        }
+
+        /// <summary>앞(-1)이나 뒤(+1)로 한 칸 옮기며 그 자리의 아군과 교대한다.</summary>
+        public IReadOnlyList<BattleEvent> Move(int direction)
+        {
+            var unit = RequireTurn();
+            if (!CanMove(unit, direction)) throw new InvalidOperationException("옮길 수 없는 자리입니다.");
+            Swap(unit, direction);
+            return EndTurn();
+        }
+
+        /// <summary>도망을 시도한다. 성공하면 파티 전체가 빠져나가고 전투가 끝난다.</summary>
+        public IReadOnlyList<BattleEvent> TryFlee()
+        {
+            var unit = RequireTurn();
+            if (!IsAlly(unit)) throw new InvalidOperationException("적은 도망치지 않습니다.");
+
+            if (Roll(FleeChance))
+            {
+                Emit(new BattleEvent(BattleEventType.Fled, unit));
+                Outcome = BattleOutcome.Escaped;
+            }
+            else
+            {
+                _failedFlees++;
+                Emit(new BattleEvent(BattleEventType.FleeFailed, unit));
+            }
+
+            return EndTurn();
+        }
+
+        public IReadOnlyList<BattleEvent> Pass()
+        {
+            Emit(new BattleEvent(BattleEventType.Passed, RequireTurn()));
+            return EndTurn();
+        }
+
+        // ------------------------------------------------------------------
+        // 계산
+        // ------------------------------------------------------------------
+
+        private void Attack(CombatUnit user, CombatSkill skill, CombatUnit target)
+        {
+            var wasHit = false;
+            for (var i = 0; i < skill.Hits && target.IsAlive; i++)
+            {
+                if (!Roll(HitChance(skill, target)))
+                {
+                    Emit(new BattleEvent(BattleEventType.Missed, target) { Skill = skill });
+                    continue;
+                }
+
+                wasHit = true;
+                var critical = Roll(user.Stats.Critical);
+                var damage = RollDamage(user, skill, target, critical);
+                target.TakeDamage(damage);
+                Emit(new BattleEvent(BattleEventType.Damaged, target) { Skill = skill, Amount = damage, IsCritical = critical });
+            }
+
+            if (!target.IsAlive) Kill(target);
+            else if (wasHit && skill.PushesTarget) Swap(target, 1);
+        }
+
+        private int RollDamage(CombatUnit user, CombatSkill skill, CombatUnit target, bool critical)
+        {
+            // 0.5 근처의 반올림이 어긋나지 않도록 십진수로 계산한다.
+            var attack = critical
+                ? user.Stats.MaxAttack * CombatRules.CriticalMultiplier
+                : _rng.Next(user.Stats.MinAttack, user.Stats.MaxAttack + 1);
+            var damage = attack * skill.DamagePercent * (100 - target.Stats.Protection) / 10000m;
+            return Math.Max(CombatRules.MinDamage, (int)Math.Round(damage, MidpointRounding.AwayFromZero));
+        }
+
+        private void Heal(CombatSkill skill, CombatUnit target)
+        {
+            var healed = target.Restore(_rng.Next(skill.MinHeal, skill.MaxHeal + 1));
+            Emit(new BattleEvent(BattleEventType.Healed, target) { Skill = skill, Amount = healed });
+        }
+
+        private void Kill(CombatUnit unit)
+        {
+            Emit(new BattleEvent(BattleEventType.Died, unit));
+            SideOf(unit).Remove(unit);
+            // 자기 차례에 죽는 경우는 없으므로 맨 앞(지금 차례)은 빠지지 않는다.
+            _turnOrder.Remove(unit);
+        }
+
+        /// <summary>옆 열의 아군과 자리를 바꾼다. 아무도 없으면 움직이지 않는다.</summary>
+        private void Swap(CombatUnit unit, int direction)
+        {
+            if (!CanMove(unit, direction)) return;
+            var side = SideOf(unit);
+            var from = side.IndexOf(unit);
+            var other = side[from + direction];
+            side[from + direction] = unit;
+            side[from] = other;
+            Emit(new BattleEvent(BattleEventType.Swapped, unit) { Other = other });
+        }
+
+        private bool Roll(int percent) => _rng.Next(100) < percent;
+
+        // ------------------------------------------------------------------
+        // 차례
+        // ------------------------------------------------------------------
+
+        private void StartRound()
+        {
+            Round++;
+            _turnOrder.Clear();
+            _turnOrder.AddRange(_allies.Concat(_enemies)
+                .Select(unit => (unit, roll: unit.Stats.Speed + _rng.Next(1, CombatRules.InitiativeDie + 1), tie: _rng.Next()))
+                .OrderByDescending(entry => entry.roll)
+                .ThenBy(entry => entry.tie)
+                .Select(entry => entry.unit));
+        }
+
+        private IReadOnlyList<BattleEvent> EndTurn()
+        {
+            if (Outcome == BattleOutcome.Ongoing)
+            {
+                if (_enemies.Count == 0) Outcome = BattleOutcome.Victory;
+                else if (_allies.Count == 0) Outcome = BattleOutcome.Defeat;
+            }
+
+            _turnOrder.RemoveAt(0);
+            if (Outcome != BattleOutcome.Ongoing)
+            {
+                _turnOrder.Clear();
+                Emit(new BattleEvent(BattleEventType.Ended));
+            }
+            else if (_turnOrder.Count == 0)
+            {
+                StartRound();
+                Emit(new BattleEvent(BattleEventType.RoundStarted));
+            }
+
+            var events = _events;
+            _events = new List<BattleEvent>();
+            return events;
+        }
+
+        private CombatUnit RequireTurn() => Current ?? throw new InvalidOperationException("이미 끝난 전투입니다.");
+
+        private void Emit(BattleEvent battleEvent) => _events.Add(battleEvent);
+
+        private List<CombatUnit> SideOf(CombatUnit unit) => IsAlly(unit) ? _allies : _enemies;
+
+        private List<CombatUnit> OpponentsOf(CombatUnit unit) => IsAlly(unit) ? _enemies : _allies;
+    }
+}
