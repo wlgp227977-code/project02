@@ -41,7 +41,7 @@ namespace NotMyCompanion.Data
                 case MercenaryRole.SubDealer:
                     return (2, 4);
                 case MercenaryRole.Healer:
-                    return (4, 4);
+                    return (3, 4);
                 default:
                     return (1, 4);
             }

@@ -78,12 +78,25 @@ namespace NotMyCompanion.EditorTools
             var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
             var camp = B.Button("CampButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "Back to Camp", B.LightText, 30);
 
+            var bottom = B.AnchorPoint("BottomAnchor", root, new Vector2(0.5f, 0f));
+            var noticeRect = B.NewRect("Notice", bottom);
+            noticeRect.anchoredPosition = new Vector2(0f, 90f);
+            noticeRect.sizeDelta = new Vector2(1200f, 60f);
+            var notice = B.Text("Label", noticeRect, 34, B.LightText, TextAlignmentOptions.Center);
+
+            // 1번 스테이지만 들어갈 수 있다. 마우스를 올렸을 때의 빛은 StageHoverGlow가 맡는다.
+            var firstStage = circles[0].gameObject.AddComponent<Button>();
+            firstStage.transition = Selectable.Transition.None;
+
+            var battle = BattleUiBuilder.Build(root);
+
             var blackout = B.Stretch("Blackout", root, Color.black);
             blackout.raycastTarget = true;
             var blackoutGroup = blackout.gameObject.AddComponent<CanvasGroup>();
 
             var view = canvas.gameObject.AddComponent<DungeonView>();
-            B.SetRefs(view, ("campButton", camp.button), ("blackout", blackoutGroup));
+            B.SetRefs(view, ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
+                ("battleView", battle), ("blackout", blackoutGroup));
             B.SetRefArray(view, "stageCircles", circles);
             B.SetRefArray(view, "stageLights", wide, near);
 

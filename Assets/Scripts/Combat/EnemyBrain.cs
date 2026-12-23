@@ -1,0 +1,41 @@
+using System;
+using System.Collections.Generic;
+
+namespace NotMyCompanion.Combat
+{
+    /// <summary>
+    /// 적의 행동 (docs/combat-rules.md 7장): 지금 쓸 수 있는 스킬과 대상 조합 중 하나를 무작위로 고른다.
+    /// 쓸 스킬이 없으면 앞으로 한 칸 옮기고, 맨 앞이면 넘긴다.
+    /// </summary>
+    public static class EnemyBrain
+    {
+        /// <summary>지금 차례인 적의 행동을 하나 실행한다.</summary>
+        public static IReadOnlyList<BattleEvent> TakeTurn(Battle battle, Random rng)
+        {
+            var enemy = battle.Current;
+            if (enemy == null || battle.IsAlly(enemy)) throw new InvalidOperationException("적의 차례가 아닙니다.");
+
+            var options = new List<(CombatSkill skill, CombatUnit target)>();
+            foreach (var skill in enemy.Skills)
+            {
+                var targets = battle.GetTargets(enemy, skill);
+                if (skill.NeedsTargetChoice)
+                {
+                    foreach (var target in targets) options.Add((skill, target));
+                }
+                else if (targets.Count > 0)
+                {
+                    options.Add((skill, null));
+                }
+            }
+
+            if (options.Count > 0)
+            {
+                var (skill, target) = options[rng.Next(options.Count)];
+                return battle.UseSkill(skill, target);
+            }
+
+            return battle.CanMove(enemy, -1) ? battle.Move(-1) : battle.Pass();
+        }
+    }
+}
