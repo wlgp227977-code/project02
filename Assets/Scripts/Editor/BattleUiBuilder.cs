@@ -6,7 +6,7 @@ using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 
 namespace NotMyCompanion.EditorTools
 {
-    /// <summary>던전 씬의 전투 화면을 만든다. 용병과 적은 실행할 때 BattleView가 세운다.</summary>
+    /// <summary>던전 씬의 탐험·전투 화면을 만든다. 위는 지금 있는 방, 왼쪽 아래는 조작, 오른쪽 아래는 지도다. 용병과 적은 실행할 때 BattleView가 세운다.</summary>
     internal static class BattleUiBuilder
     {
         private const float PanelHeight = 320f;
@@ -18,8 +18,8 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color FleeColor = new Color(0.45f, 0.13f, 0.11f);
         private static readonly Color MessageColor = new Color(0.98f, 0.84f, 0.56f);
 
-        /// <summary>화면 전체를 덮는 전투 패널. 꺼진 채로 돌려준다.</summary>
-        public static BattleView Build(RectTransform root)
+        /// <summary>화면 전체를 덮는 탐험 화면. 꺼진 채로 돌려준다.</summary>
+        public static (BattleView battle, DungeonMapView map) Build(RectTransform root)
         {
             var screen = B.Stretch("Battle", root, BackColor);
             screen.raycastTarget = true; // 뒤의 스테이지가 눌리지 않게 막는다.
@@ -55,31 +55,34 @@ namespace NotMyCompanion.EditorTools
             edge.anchorMin = new Vector2(0f, 1f);
             edge.sizeDelta = new Vector2(0f, 6f);
 
-            var center = B.AnchorPoint("Center", panel, new Vector2(0.5f, 0.5f));
-            var actor = Label("Actor", center, new Vector2(-620, 88), new Vector2(400, 60), 40, B.LightText);
+            // 왼쪽 아래: 조작. 오른쪽 끝에는 지도가 들어간다.
+            var left = B.AnchorPoint("LeftAnchor", panel, new Vector2(0f, 0.5f));
+            left.anchoredPosition = new Vector2(-36f, 0f); // 4:3 화면에서도 지도와 겹치지 않게 왼쪽 여백을 줄인다.
+            var actor = Label("Actor", left, new Vector2(620, 118), new Vector2(1120, 48), 38, B.LightText);
             actor.alignment = TextAlignmentOptions.Left;
             actor.fontStyle = FontStyles.Bold;
-
-            var commandsRect = B.NewRect("Commands", center);
-            var commands = commandsRect.gameObject.AddComponent<CanvasGroup>();
-            var hint = Label("Hint", commandsRect, new Vector2(210, 88), new Vector2(1220, 96), 28, B.LightText);
+            var hint = Label("Hint", left, new Vector2(620, 52), new Vector2(1120, 76), 27, B.LightText);
             hint.alignment = TextAlignmentOptions.Left;
             hint.textWrappingMode = TextWrappingModes.Normal;
 
+            var commandsRect = B.NewRect("Commands", left);
+            var commands = commandsRect.gameObject.AddComponent<CanvasGroup>();
             var skillButtons = new Object[4];
             var skillLabels = new Object[4];
             for (var i = 0; i < 4; i++)
             {
-                var skill = B.Button($"Skill{i + 1}", commandsRect, new Vector2(-700 + 250 * i, -55), new Vector2(236, 130),
-                    B.ButtonColor, "-", B.LightText, 28);
+                var skill = B.Button($"Skill{i + 1}", commandsRect, new Vector2(155 + 198 * i, -72), new Vector2(190, 128),
+                    B.ButtonColor, "-", B.LightText, 26);
                 skillButtons[i] = skill.button;
                 skillLabels[i] = skill.label;
             }
 
-            var forward = B.Button("MoveForward", commandsRect, new Vector2(370, -21), new Vector2(240, 60), B.ButtonColor, "Move Forward", B.LightText, 28);
-            var back = B.Button("MoveBack", commandsRect, new Vector2(370, -89), new Vector2(240, 60), B.ButtonColor, "Move Back", B.LightText, 28);
-            var pass = B.Button("Pass", commandsRect, new Vector2(625, -21), new Vector2(240, 60), B.ButtonColor, "Pass", B.LightText, 28);
-            var flee = B.Button("Flee", commandsRect, new Vector2(625, -89), new Vector2(240, 60), FleeColor, "Flee", B.LightText, 28);
+            var forward = B.Button("MoveForward", commandsRect, new Vector2(940, -38), new Vector2(170, 60), B.ButtonColor, "Move Forward", B.LightText, 23);
+            var back = B.Button("MoveBack", commandsRect, new Vector2(940, -106), new Vector2(170, 60), B.ButtonColor, "Move Back", B.LightText, 23);
+            var pass = B.Button("Pass", commandsRect, new Vector2(1118, -38), new Vector2(170, 60), B.ButtonColor, "Pass", B.LightText, 23);
+            var flee = B.Button("Flee", commandsRect, new Vector2(1118, -106), new Vector2(170, 60), FleeColor, "Flee", B.LightText, 23);
+
+            var map = DungeonMapUiBuilder.Build(panel, area);
 
             // 결과
             var result = B.Stretch("Result", area, B.DimColor);
@@ -105,11 +108,11 @@ namespace NotMyCompanion.EditorTools
             B.SetRefArray(view, "skillButtons", skillButtons);
             B.SetRefArray(view, "skillLabels", skillLabels);
             screen.gameObject.SetActive(false);
-            return view;
+            return (view, map);
         }
 
         /// <summary>한 줄 글자. 칸보다 길면 조금 작아진다.</summary>
-        private static TextMeshProUGUI Label(string name, RectTransform parent, Vector2 position, Vector2 size, float fontSize, Color color)
+        internal static TextMeshProUGUI Label(string name, RectTransform parent, Vector2 position, Vector2 size, float fontSize, Color color)
         {
             var rect = B.NewRect(name, parent);
             rect.anchoredPosition = position;

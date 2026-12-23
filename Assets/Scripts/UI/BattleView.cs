@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 전투 화면. 규칙은 Battle이 계산하고, 여기서는 플레이어의 조작을 받아 넘기고 결과를 순서대로 보여 준다.
+    /// 탐험 화면. 위쪽에 지금 있는 방을 보여 주고, 적이 있으면 그 자리에서 전투한다. 규칙은 Battle이 계산하고, 여기서는 플레이어의 조작을 받아 넘기고 결과를 순서대로 보여 준다.
     /// 스킬을 누르면 설명과 닿는 대상이 표시되고, 표시된 대상을 누르면 실행한다.
     /// </summary>
     public class BattleView : MonoBehaviour
@@ -109,6 +109,29 @@ namespace NotMyCompanion.UI
             StartCoroutine(Run());
         }
 
+        public bool IsOpen => gameObject.activeSelf;
+
+        /// <summary>전투가 없는 방에 파티만 세운다. 조작 버튼은 감추고 다음 방은 지도에서 고르게 한다.</summary>
+        public void ShowRoom(IEnumerable<CombatUnit> party, string title, string message)
+        {
+            gameObject.SetActive(true);
+            StopAllCoroutines();
+            ClearUnits();
+            Clear(turnOrderArea);
+            _battle = null;
+            foreach (var unit in party) _allies.Add(BattleUnitView.Create(unitArea, unit, true, OnUnitClicked));
+            PlaceUnits();
+
+            resultPanel.Hide();
+            CloseCommands();
+            commands.alpha = 0f;
+            commands.interactable = false; // 보이지 않는 버튼에 키보드로 닿지 않게 한다.
+            roundText.text = title;
+            messageText.text = message;
+            actorText.text = "Choose the next room";
+            hintText.text = "Click a connected room on the map.";
+        }
+
         public void Close()
         {
             StopAllCoroutines();
@@ -161,6 +184,7 @@ namespace NotMyCompanion.UI
             _awaitingInput = true;
             _selected = null;
             commands.alpha = 1f;
+            commands.interactable = true;
             commands.blocksRaycasts = true;
             actorText.text = unit.Name;
             forwardButton.interactable = _battle.CanMove(unit, -1);
