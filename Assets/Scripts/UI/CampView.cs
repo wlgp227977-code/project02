@@ -119,7 +119,7 @@ namespace NotMyCompanion.UI
         private void Start()
         {
             // 던전에서 돌아온 결과 화면에서 범인을 처리하기 전에 게임을 껐으면, 다시 켰을 때 처리부터 하게 한다.
-            if (Expedition.PendingCulprits(GameSession.State).Count > 0)
+            if (!expeditionResult.IsOpen && Expedition.PendingCulprits(GameSession.State).Count > 0)
                 expeditionResult.Show(null);
         }
 

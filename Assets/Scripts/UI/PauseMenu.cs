@@ -30,6 +30,9 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button quitConfirmButton;
         [SerializeField] private Button quitCancelButton;
 
+        [SerializeField] private Button cheatButton;
+        [SerializeField] private CheatPanel cheatPanel;
+
         private bool _isOpen;
         private GameObject _openPanel;
         private Button _openedFrom;
@@ -60,6 +63,7 @@ namespace NotMyCompanion.UI
             optionsCloseButton.onClick.AddListener(ClosePanel);
             quitCancelButton.onClick.AddListener(ClosePanel);
             quitConfirmButton.onClick.AddListener(SceneFlow.QuitGame);
+            cheatButton.onClick.AddListener(() => cheatPanel.gameObject.SetActive(!cheatPanel.gameObject.activeSelf));
         }
 
         private void OnDestroy()
@@ -94,14 +98,27 @@ namespace NotMyCompanion.UI
             Select(resumeButton.gameObject);
         }
 
-        private void Resume()
+        /// <summary>창을 닫고 게임을 이어 간다. 열려 있지 않으면 아무 일도 하지 않는다.</summary>
+        public void Resume()
         {
+            if (!_isOpen) return;
+            if (_openPanel != null) ClosePanel();
             _isOpen = false;
             dim.SetActive(false);
             Time.timeScale = _previousTimeScale;
             var input = InputModule;
             if (input != null) input.deselectOnBackgroundClick = _previousDeselect;
             Select(_previousSelection);
+        }
+
+        /// <summary>
+        /// 치트 창의 버튼을 누른 뒤 부른다. 창이 열려 있으면 키보드로 계속 고를 수 있게 버튼을 다시 선택하고,
+        /// 게임 중이면 선택을 비워 Enter로 치트가 또 눌리지 않게 한다.
+        /// </summary>
+        public void RestoreSelection()
+        {
+            if (_isOpen && _openPanel != null) return;
+            Select(_isOpen ? cheatButton.gameObject : null);
         }
 
         private void OpenPanel(GameObject panel, Button from, Selectable first)

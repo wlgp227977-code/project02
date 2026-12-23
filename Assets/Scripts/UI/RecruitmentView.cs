@@ -110,6 +110,7 @@ namespace NotMyCompanion.UI
             recruitmentManager.ApplicantPresented += OnApplicantPresented;
             recruitmentManager.Decided += OnDecided;
             recruitmentManager.Finished += OnFinished;
+            recruitmentManager.WaitingCountChanged += ShowWaitingCount;
             adventurerManager.Changed += RefreshAdventurerList;
             RefreshAdventurerList();
         }
@@ -119,6 +120,7 @@ namespace NotMyCompanion.UI
             recruitmentManager.ApplicantPresented -= OnApplicantPresented;
             recruitmentManager.Decided -= OnDecided;
             recruitmentManager.Finished -= OnFinished;
+            recruitmentManager.WaitingCountChanged -= ShowWaitingCount;
             adventurerManager.Changed -= RefreshAdventurerList;
         }
 
@@ -131,9 +133,12 @@ namespace NotMyCompanion.UI
             _session = session;
             resultPanel.SetActive(false);
             finishedPanel.SetActive(false);
-            headerText.text = GameText.Get("recruit.waiting", ("count", recruitmentManager.WaitingCount));
+            ShowWaitingCount();
             Play(EnterRoutine(session));
         }
+
+        private void ShowWaitingCount()
+            => headerText.text = GameText.Get("recruit.waiting", ("count", recruitmentManager.WaitingCount));
 
         private IEnumerator EnterRoutine(InspectionSession session)
         {
