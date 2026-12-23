@@ -9,7 +9,7 @@ namespace NotMyCompanion.Recruitment
 {
     /// <summary>
     /// 지원자를 만든다 (기획서 2.2).
-    /// 첫 모집은 고정 5명(사람 4명 + 도플갱어 엘리스)이다.
+    /// 첫 모집은 고정 5명(사람 4명: 방패병·양손검·궁수·수도사 + 도플갱어 엘리스)이다.
     /// 이후에는 기본 용병 30종 중 하나를 골라 직업·생김새를 그대로 쓰고, 이름·소속·출신지만 무작위로 정한다.
     /// 보유 용병·대기 지원자와 같은 얼굴의 기본 용병은 고르지 않는다 (같은 사람처럼 보여서).
     /// 도플갱어에게는 판별 규칙(기획서 3.3)에 맞는 불일치를 하나만 무작위로 넣는다.
@@ -112,16 +112,16 @@ namespace NotMyCompanion.Recruitment
 
         public static List<ApplicantDefinition> CreateFirstBatch()
         {
-            var bran = Record("Bran", "Spearman", "AshenWolves", "NorthernFort",
-                new AppearanceInfo(HairStyle.Short, HairColor.Brown, EyeColor.Gray, BodyBuild.Sturdy, DistinctMark.LeftCheekScar));
+            var bran = Record("Bran", "Monk", "AshenWolves", "NorthernFort",
+                new AppearanceInfo(HairStyle.Bearded, HairColor.Silver, EyeColor.Gray, BodyBuild.Average, DistinctMark.Freckles));
             var elis = Record("Elise", "Archer", "SilverArrowCompany", "RiversideVillage",
                 new AppearanceInfo(HairStyle.Long, HairColor.Blonde, EyeColor.Green, BodyBuild.Slim, DistinctMark.FaceTattoo));
             var doren = Record("Doren", "Shieldbearer", "IronwallBand", "MiningTown",
                 new AppearanceInfo(HairStyle.Shaved, HairColor.Black, EyeColor.Brown, BodyBuild.Large, DistinctMark.CrookedNose));
             var kael = Record("Kael", "Swordsman", "AshenWolves", "BorderVillage",
                 new AppearanceInfo(HairStyle.Long, HairColor.Black, EyeColor.Brown, BodyBuild.Average, DistinctMark.Earring));
-            var rine = Record("Rine", "Crossbowman", "SilverArrowCompany", "PortCity",
-                new AppearanceInfo(HairStyle.Braided, HairColor.Brown, EyeColor.Green, BodyBuild.Average, DistinctMark.EyePatch));
+            var rine = Record("Rine", "Archer", "SilverArrowCompany", "PortCity",
+                new AppearanceInfo(HairStyle.Braided, HairColor.Black, EyeColor.Brown, BodyBuild.Slim, DistinctMark.Freckles));
 
             // id의 번호는 M1 지원자 순번이다 (이전 저장 변환에 쓴다).
             var batch = new List<ApplicantDefinition>
