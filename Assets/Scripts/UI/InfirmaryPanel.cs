@@ -8,7 +8,7 @@ namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 치료소 창 (3칸씩 3줄). 열려 있어도 용병 목록과 파티 칸은 가리지 않아 서로 끌어 옮길 수 있다.
-    /// 끌어 놓기와 상세 열기는 CampView가 처리한다.
+    /// 끌어 놓기와 빼기는 CampView가 처리한다.
     /// </summary>
     public class InfirmaryPanel : MonoBehaviour
     {
@@ -26,12 +26,16 @@ namespace NotMyCompanion.UI
 
         public void SetOpen(bool open) => gameObject.SetActive(open);
 
-        public void Show(GameState state, string selectedId)
+        /// <param name="selectedId">상세 창이 열려 있는 용병.</param>
+        /// <param name="removeId">칸 가운데에 빼기 버튼을 보여 줄 용병.</param>
+        public void Show(GameState state, string selectedId, string removeId)
         {
             foreach (var slot in slots)
             {
                 var patient = state.GetAtInfirmarySlot(slot.Slot);
-                slot.Show(patient, patient != null && patient.id == selectedId, slot.Slot <= state.OpenInfirmarySlots);
+                var showRemove = patient != null && patient.id == removeId;
+                slot.Show(patient, showRemove || (patient != null && patient.id == selectedId),
+                    slot.Slot <= state.OpenInfirmarySlots, showRemove);
             }
 
             openSlotsText.text = $"Open Beds  <b>{state.OpenInfirmarySlots}/{GameRules.InfirmarySlots}</b>";
