@@ -156,6 +156,15 @@ namespace NotMyCompanion.Combat
             return EndTurn();
         }
 
+        /// <summary>치트: 누구 차례든 남은 적을 모두 쓰러뜨리고 승리로 끝낸다.</summary>
+        public void WinNow()
+        {
+            RequireTurn();
+            foreach (var enemy in _enemies) enemy.TakeDamage(enemy.Health);
+            _enemies.Clear();
+            EndTurn();
+        }
+
         // ------------------------------------------------------------------
         // 계산
         // ------------------------------------------------------------------

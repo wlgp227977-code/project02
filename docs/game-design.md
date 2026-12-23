@@ -70,6 +70,11 @@ Camp → Recruitment → Party Management → Dungeon → Return to Camp
 - Resume: 창을 닫고 이어서 한다. Esc를 다시 눌러도 같다.
 - Options: 시작화면과 같은 옵션 창을 연다.
 - Quit: 확인 창을 띄운 뒤 게임을 끝낸다.
+- 오른쪽 아래 톱니바퀴: 개발용 치트 창을 켜고 끈다. 창은 Esc 창을 닫아도 남고, 마우스로 끌어 옮길 수 있다.
+  - +10,000 Gold: 골드 10,000을 받는다.
+  - Run Expedition: 전투 없이 탐험 1회를 마친 것으로 친다 (습격, 회복, 보상, 새 지원자). 던전을 탐험하는 중에는 쓸 수 없다.
+  - Add Applicants: 지원자가 탐험 1회만큼 더 온다. 대기 지원자가 가득 차면 쓸 수 없다.
+  - Win Battle: 전투를 바로 승리로 끝낸다. 전투 중에만 쓸 수 있다.
 
 ## 2.1 Camp (거점)
 

@@ -1507,6 +1507,31 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 277242928422912
+    m_Key: cheat.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 277242936811520
+    m_Key: cheat.gold
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 277242936811521
+    m_Key: cheat.expedition
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 277242936811522
+    m_Key: cheat.applicants
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 277242936811523
+    m_Key: cheat.win
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

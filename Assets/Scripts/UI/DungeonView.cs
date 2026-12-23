@@ -42,6 +42,9 @@ namespace NotMyCompanion.UI
         /// <summary>진행 중인 탐험. 저장하지 않으므로 게임을 끄거나 나가면 사라진다.</summary>
         private DungeonRun _run;
 
+        /// <summary>탐험하지 않고 스테이지를 고르는 화면에 있는지.</summary>
+        public bool IsSelectingStage => !_isFading && !battleView.IsOpen;
+
         private void Awake()
         {
             // 임시 도형은 씬에 저장되지 않아 실행할 때 넣는다.

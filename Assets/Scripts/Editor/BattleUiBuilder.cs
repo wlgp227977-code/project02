@@ -10,7 +10,7 @@ namespace NotMyCompanion.EditorTools
     /// <summary>던전 씬의 탐험·전투 화면을 만든다. 위는 지금 있는 방, 왼쪽 아래는 조작, 오른쪽 아래는 지도다. 용병과 적은 실행할 때 BattleView가 세운다.</summary>
     internal static class BattleUiBuilder
     {
-        private const float PanelHeight = 320f;
+        internal const float PanelHeight = 320f;
 
         private static readonly Color BackColor = new Color(0.05f, 0.035f, 0.075f);
         private static readonly Color GroundColor = new Color(0.085f, 0.06f, 0.11f);

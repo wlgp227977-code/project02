@@ -315,6 +315,11 @@ MonoBehaviour:
   - rid: 4297332867044999561
   - rid: 4297332867044999562
   - rid: 4297332867044999563
+  - rid: 4297332888519049284
+  - rid: 4297332888519049285
+  - rid: 4297332888519049286
+  - rid: 4297332888519049287
+  - rid: 4297332888519049288
   references:
     version: 2
     RefIds:
@@ -2450,3 +2455,38 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Resume
+    - rid: 4297332888519049284
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 277242928422912
+        m_Metadata:
+          m_Items: []
+        m_Value: Cheats
+    - rid: 4297332888519049285
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 277242936811520
+        m_Metadata:
+          m_Items: []
+        m_Value: +10,000 Gold
+    - rid: 4297332888519049286
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 277242936811521
+        m_Metadata:
+          m_Items: []
+        m_Value: Run Expedition
+    - rid: 4297332888519049287
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 277242936811522
+        m_Metadata:
+          m_Items: []
+        m_Value: Add Applicants
+    - rid: 4297332888519049288
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 277242936811523
+        m_Metadata:
+          m_Items: []
+        m_Value: Win Battle

@@ -27,6 +27,7 @@ namespace NotMyCompanion.UI
         private const float HealTime = 0.6f; // 초록 외곽선이 눈에 들어올 시간을 준다.
         private const float FloatTime = 0.9f;
         private const float SlideTime = 0.25f;
+        private const float EnemyRemoveTime = 0.5f;
         private const float LungeDistance = 0.45f;
         private const float HitShake = 0.08f;
         private const float CriticalShake = 0.16f;
@@ -72,6 +73,7 @@ namespace NotMyCompanion.UI
         private Battle _battle;
         private CombatSkill _selected;
         private bool _awaitingInput;
+        private bool _winRequested;
         private IReadOnlyList<BattleEvent> _pending;
         private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
         private Action _onClosed;
@@ -104,6 +106,7 @@ namespace NotMyCompanion.UI
             _onClosed = onClosed;
             _rng = new System.Random();
             _battle = new Battle(allies, enemies, _rng);
+            _winRequested = false;
             foreach (var unit in _battle.Allies) AddUnit(unit, true);
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
@@ -116,6 +119,11 @@ namespace NotMyCompanion.UI
         }
 
         public bool IsOpen => gameObject.activeSelf;
+
+        public bool CanWinNow => _battle != null && _battle.Outcome == BattleOutcome.Ongoing && !_winRequested;
+
+        /// <summary>치트: 진행 중인 행동의 연출이 끝나는 대로 승리한다.</summary>
+        public void WinNow() => _winRequested = CanWinNow;
 
         private void Open()
         {
@@ -165,6 +173,14 @@ namespace NotMyCompanion.UI
             IReadOnlyList<BattleMemberResult> results = null;
             while (_battle.Outcome == BattleOutcome.Ongoing)
             {
+                if (_winRequested)
+                {
+                    _battle.WinNow();
+                    results = _onEnded(_battle);
+                    yield return RemoveEnemies();
+                    break;
+                }
+
                 var unit = _battle.Current;
                 ShowTurnOrder();
                 foreach (var view in AllViews()) view.SetCurrent(view.Unit == unit);
@@ -173,8 +189,9 @@ namespace NotMyCompanion.UI
                 if (_battle.IsAlly(unit))
                 {
                     OpenCommands(unit);
-                    while (_pending == null) yield return null;
+                    while (_pending == null && !_winRequested) yield return null;
                     CloseCommands();
+                    if (_pending == null) continue;
                 }
                 else
                 {
@@ -376,6 +393,15 @@ namespace NotMyCompanion.UI
                     yield return new WaitForSeconds(0.6f);
                     break;
             }
+        }
+
+        /// <summary>적을 한꺼번에 사라지게 한다.</summary>
+        private IEnumerator RemoveEnemies()
+        {
+            foreach (var view in _enemies) StartCoroutine(view.FadeOut(EnemyRemoveTime));
+            yield return new WaitForSeconds(EnemyRemoveTime + 0.1f);
+            foreach (var view in _enemies) Destroy(view.gameObject);
+            _enemies.Clear();
         }
 
         /// <summary>이번 행동에서 공격받는 용병을 표시한다. 빗나가는 공격도 노린 대상을 보여 준다.</summary>

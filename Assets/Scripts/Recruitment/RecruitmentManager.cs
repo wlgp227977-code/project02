@@ -28,6 +28,9 @@ namespace NotMyCompanion.Recruitment
         public event Action<RecruitmentResult> Decided;
         public event Action Finished;
 
+        /// <summary>심사하는 도중에 대기 지원자가 늘었다.</summary>
+        public event Action WaitingCountChanged;
+
         public void Begin()
         {
             if (adventurerManager == null)
@@ -80,6 +83,13 @@ namespace NotMyCompanion.Recruitment
             if (!_awaitingNext) return;
             _awaitingNext = false;
             PresentNext();
+        }
+
+        /// <summary>모집 화면에 있는 동안 대기 지원자가 늘었을 때 부른다. 모집이 끝나 있었으면 새 지원자부터 다시 시작한다.</summary>
+        public void OnApplicantsAdded()
+        {
+            if (CurrentSession == null) PresentNext();
+            else WaitingCountChanged?.Invoke();
         }
 
         private bool CanDecide() => CurrentSession != null && !_awaitingNext;
