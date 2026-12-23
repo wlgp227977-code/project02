@@ -37,3 +37,40 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 52d5d72108aae9b4d8735ae52eaa856c, type: 3}
   - job: Monk
     sprite: {fileID: 21300000, guid: 1b766b4f23b502644a004f849a791343, type: 3}
+  fullBodies:
+  - job: Shieldbearer
+    sprite: {fileID: 21300000, guid: 2d94fe70973d9304a83bbc3b9ea25ba2, type: 3}
+    feet: 0.022137405
+    headTop: 0.95114505
+  - job: Spearman
+    sprite: {fileID: 21300000, guid: 82f88f312279ed943bf28013c10dbc42, type: 3}
+    feet: 0.0061068702
+    headTop: 0.8167939
+  - job: Swordsman
+    sprite: {fileID: 21300000, guid: af9781a20c698644f8fd1d3f62704f5e, type: 3}
+    feet: 0.014503817
+    headTop: 0.9236641
+  - job: Axeman
+    sprite: {fileID: 21300000, guid: 1cc91fb6362287b4a8c5cc0bbd68c38c, type: 3}
+    feet: 0.02519084
+    headTop: 0.9755725
+  - job: Archer
+    sprite: {fileID: 21300000, guid: 80fe2b7c88c8e36458507b6b409e0076, type: 3}
+    feet: 0.061832063
+    headTop: 0.92061067
+  - job: Crossbowman
+    sprite: {fileID: 21300000, guid: c157ddfa7690ba24eb362a98f0852e46, type: 3}
+    feet: 0.051908396
+    headTop: 0.9480916
+  - job: Scout
+    sprite: {fileID: 21300000, guid: 1487528f81afb3842a0ee1bb272922e6, type: 3}
+    feet: 0.07633588
+    headTop: 0.8717557
+  - job: Herbalist
+    sprite: {fileID: 21300000, guid: 3ef5d3e67018fca48ab6391258bd7215, type: 3}
+    feet: 0.0870229
+    headTop: 0.89312977
+  - job: Monk
+    sprite: {fileID: 21300000, guid: cee371b04afbd1049b5b00172a9cf289, type: 3}
+    feet: 0.0648855
+    headTop: 0.89312977
