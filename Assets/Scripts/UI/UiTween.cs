@@ -59,7 +59,7 @@ namespace NotMyCompanion.UI
             target.anchoredPosition = origin;
         }
 
-        private static float EaseOut(float t)
+        internal static float EaseOut(float t)
         {
             t = Mathf.Clamp01(t);
             return 1f - (1f - t) * (1f - t);

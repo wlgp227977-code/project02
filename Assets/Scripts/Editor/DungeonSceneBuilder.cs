@@ -55,14 +55,17 @@ namespace NotMyCompanion.EditorTools
             var canvas = CampSceneBuilder.NewCanvas("Canvas");
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var root = (RectTransform)canvas.transform;
-            B.Stretch("Darkness", root, DarkColor);
+
+            // 스테이지 선택 화면. 전투는 UI 뒤의 월드에 그려지므로 탐험하는 동안 통째로 끈다.
+            var select = B.StretchRect("StageSelect", root);
+            B.Stretch("Darkness", select, DarkColor);
 
             // 불빛은 다른 스테이지의 원보다 뒤에 깔리도록 먼저 만든다.
-            var lights = B.AnchorPoint("Lights", root, new Vector2(0.5f, 0.5f));
+            var lights = B.AnchorPoint("Lights", select, new Vector2(0.5f, 0.5f));
             var wide = B.Box("WideLight", lights, StagePositions[0], Vector2.one * 900f, WideLight);
             var near = B.Box("NearLight", lights, StagePositions[0], Vector2.one * 380f, NearLight);
 
-            var stages = B.AnchorPoint("Stages", root, new Vector2(0.5f, 0.5f));
+            var stages = B.AnchorPoint("Stages", select, new Vector2(0.5f, 0.5f));
             var circles = new Image[StagePositions.Length];
             for (var i = 0; i < circles.Length; i++)
             {
@@ -75,10 +78,10 @@ namespace NotMyCompanion.EditorTools
                 number.fontStyle = FontStyles.Bold;
             }
 
-            var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
+            var topLeft = B.AnchorPoint("TopLeftAnchor", select, new Vector2(0f, 1f));
             var camp = B.Button("CampButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "Back to Camp", B.LightText, 30);
 
-            var bottom = B.AnchorPoint("BottomAnchor", root, new Vector2(0.5f, 0f));
+            var bottom = B.AnchorPoint("BottomAnchor", select, new Vector2(0.5f, 0f));
             var noticeRect = B.NewRect("Notice", bottom);
             noticeRect.anchoredPosition = new Vector2(0f, 90f);
             noticeRect.sizeDelta = new Vector2(1200f, 60f);
@@ -88,14 +91,14 @@ namespace NotMyCompanion.EditorTools
             var firstStage = circles[0].gameObject.AddComponent<Button>();
             firstStage.transition = Selectable.Transition.None;
 
-            var (battle, map) = BattleUiBuilder.Build(root);
+            var (battle, map) = BattleUiBuilder.Build(root, BattleUiBuilder.BuildStage(camera, root));
 
             var blackout = B.Stretch("Blackout", root, Color.black);
             blackout.raycastTarget = true;
             var blackoutGroup = blackout.gameObject.AddComponent<CanvasGroup>();
 
             var view = canvas.gameObject.AddComponent<DungeonView>();
-            B.SetRefs(view, ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
+            B.SetRefs(view, ("stageSelect", select.gameObject), ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
                 ("mapView", map), ("battleView", battle), ("blackout", blackoutGroup));
             B.SetRefArray(view, "stageCircles", circles);
             B.SetRefArray(view, "stageLights", wide, near);

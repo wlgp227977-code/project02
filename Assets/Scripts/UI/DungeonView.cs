@@ -21,6 +21,8 @@ namespace NotMyCompanion.UI
         private const float FadeInDuration = 0.8f;
         private const float ScreenFadeDuration = 0.35f;
 
+        [Tooltip("스테이지 선택 화면 전체. 전투와 방은 UI 뒤의 월드에 그려지므로 탐험하는 동안 끈다")]
+        [SerializeField] private GameObject stageSelect;
         [Tooltip("스테이지를 나타내는 원. 1번 스테이지부터 순서대로")]
         [SerializeField] private Image[] stageCircles = new Image[0];
         [Tooltip("불이 켜진 스테이지 둘레로 번지는 빛")]
@@ -74,6 +76,7 @@ namespace NotMyCompanion.UI
         private void EnterDungeon()
         {
             noticeText.text = "";
+            stageSelect.SetActive(false);
             _run = new DungeonRun(DungeonMap.Create(new System.Random()));
             ShowCurrentRoom();
             mapView.Show(_run, OnRoomChosen, OnLeaveClicked);
@@ -124,6 +127,7 @@ namespace NotMyCompanion.UI
         private void ExitDungeon(string notice)
         {
             battleView.Close();
+            stageSelect.SetActive(true);
             if (_run.HasFought && GameSession.State.HealInfirmaryPatients().Count > 0)
             {
                 GameSession.Commit();

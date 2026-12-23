@@ -3,18 +3,33 @@ using System.Collections;
 using NotMyCompanion.Combat;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
 
 namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 전투에 선 한 명: 그림, 이름, 체력 막대, 열 번호, 차례·대상 테두리.
     /// 체력은 연출 순서에 맞춰 SetHealth로만 바꾼다 (CombatUnit의 체력은 행동이 끝난 값이다).
+    /// UI가 아니라 월드(BattleStage)에 선다. 크기와 위치의 숫자는 UI와 같은 단위이고 WorldSprite가 월드 단위로 바꾼다.
     /// </summary>
-    public class BattleUnitView : MonoBehaviour
+    public class BattleUnitView : MonoBehaviour, IPointerClickHandler
     {
         public const float Width = 184f;
         public const float Height = 400f;
+
+        private const float BarWidth = Width - 24f;
+        private const float BarY = -136f;
+        private const float FloatRise = 80f;
+
+        // 유닛 안에서 그리는 순서. 유닛끼리의 순서는 SortingGroup이 정한다.
+        private const int BackOrder = 0;
+        private const int OutlineOrder = 1;
+        private const int BodyOrder = 2; // 임시 도형은 부품마다 1씩 커진다.
+        private const int BarOrder = 100;
+        private const int TextOrder = 102;
+        private const int FrameOrder = 103;
+        private const int FloatOrder = 104;
 
         private const float PortraitScale = 0.34f;
 
@@ -38,9 +53,10 @@ namespace NotMyCompanion.UI
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f);
 
-        private Image _frame;
-        private Image _outline;
-        private RectTransform _healthFill;
+        private SpriteRenderer _frame;
+        private SpriteRenderer _outline;
+        private Transform _healthFill;
+        private Action<BattleUnitView> _onClick;
         private TMP_Text _healthText;
         private TMP_Text _rankText;
         private TMP_Text _hitText;
@@ -48,57 +64,44 @@ namespace NotMyCompanion.UI
 
         public CombatUnit Unit { get; private set; }
         public bool IsAlly { get; private set; }
-        public RectTransform Rect => (RectTransform)transform;
-        public CanvasGroup Group { get; private set; }
 
-        public static BattleUnitView Create(Transform parent, CombatUnit unit, bool isAlly, Action<BattleUnitView> onClick)
+        /// <param name="sortingOrder">유닛끼리 겹칠 때 클수록 앞에 보인다.</param>
+        public static BattleUnitView Create(Transform parent, CombatUnit unit, bool isAlly, int sortingOrder, Action<BattleUnitView> onClick)
         {
-            var root = NewUi("Unit_" + unit.Name, parent);
-            root.sizeDelta = new Vector2(Width, Height);
+            var root = new GameObject("Unit_" + unit.Name).transform;
+            root.SetParent(parent, false);
+            root.gameObject.AddComponent<SortingGroup>().sortingOrder = sortingOrder;
+            root.gameObject.AddComponent<BoxCollider2D>().size = new Vector2(Width, Height) / BattleStage.PixelsPerUnit;
             var view = root.gameObject.AddComponent<BattleUnitView>();
             view.Unit = unit;
             view.IsAlly = isAlly;
-            view.Group = root.gameObject.AddComponent<CanvasGroup>();
-
-            var back = root.gameObject.AddComponent<Image>();
-            back.sprite = PlaceholderSprites.Rounded;
-            back.type = Image.Type.Sliced;
-            back.color = BackColor;
-            var button = root.gameObject.AddComponent<Button>();
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(() => onClick(view));
+            view._onClick = onClick;
 
             var job = unit.Adventurer?.displayIdentity?.job;
             var artSet = unit.Enemy.HasValue ? null : Resources.Load<PortraitArtSet>(PortraitArtSet.ResourcePath);
             var body = artSet != null ? artSet.FullBody(job) : null;
             if (body != null)
             {
-                back.color = Color.clear; // 전신 그림은 바닥에 바로 세운다. 누르는 영역은 그대로 남는다.
-                view._outline = AddBody(root, body);
+                view._outline = AddBody(root, body); // 전신 그림은 판 없이 바닥에 바로 세운다.
             }
             else
             {
+                AddPanel("Back", root, PlaceholderSprites.Rounded, BackColor, BackOrder);
                 AddPortrait(root, unit, job);
             }
 
             view._hitText = Label("HitChance", root, 172f, 34f, 26f, LightText);
             Label("Name", root, -102f, 36f, 26f, LightText).text = unit.Name;
 
-            var bar = NewUi("HealthBar", root);
-            bar.anchoredPosition = new Vector2(0f, -136f);
-            bar.sizeDelta = new Vector2(Width - 24f, 26f);
-            AddImage(bar, EmptyHealthColor);
-            view._healthFill = NewUi("Fill", bar);
-            AddImage(view._healthFill, HealthColor);
-            view._healthText = Label("HealthText", bar, 0f, 26f, 20f, LightText);
+            // 채운 막대는 빈 막대의 자식이라 빈 막대에 대한 비율(0~1)로 크기를 정한다.
+            var bar = WorldSprite.Create("HealthBar", root, PlaceholderSprites.Square, new Vector2(0f, BarY),
+                new Vector2(BarWidth, 26f), EmptyHealthColor, BarOrder);
+            var fill = WorldSprite.Create("Fill", bar.transform, PlaceholderSprites.Square, Vector2.zero, Vector2.one, HealthColor, BarOrder + 1);
+            view._healthFill = fill.transform;
+            view._healthText = Label("HealthText", root, BarY, 26f, 20f, LightText);
 
             view._rankText = Label("Rank", root, -174f, 32f, 22f, DimText);
-
-            var frame = NewUi("Frame", root);
-            Stretch(frame);
-            view._frame = AddImage(frame, Color.clear);
-            view._frame.sprite = PlaceholderSprites.RoundedFrame;
-            view._frame.type = Image.Type.Sliced;
+            view._frame = AddPanel("Frame", root, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
 
             view.SetHealth(unit.Health);
             view.ClearTarget();
@@ -114,48 +117,45 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>발바닥을 바닥 선에 맞춰 전신 그림을 세우고, 그 뒤에 꺼 둔 외곽선을 돌려준다. 외곽선 그림이 없으면 null.</summary>
-        private static Image AddBody(RectTransform root, PortraitArtSet.FullBodyEntry body)
+        private static SpriteRenderer AddBody(Transform root, PortraitArtSet.FullBodyEntry body)
         {
             var size = BodySize(body);
             var center = new Vector2(0f, GroundY + (0.5f - body.feet) * size.y);
 
-            Image outline = null;
+            SpriteRenderer outline = null;
             if (body.outline != null)
             {
-                var outlineRect = NewUi("Outline", root);
-                outlineRect.sizeDelta = size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f);
-                outlineRect.anchoredPosition = center;
-                outline = AddImage(outlineRect, CurrentTint);
-                outline.sprite = body.outline;
+                outline = WorldSprite.Create("Outline", root, body.outline, center,
+                    size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f), CurrentTint, OutlineOrder);
                 outline.enabled = false;
             }
 
-            var rect = NewUi("Body", root);
-            rect.sizeDelta = size;
-            rect.anchoredPosition = center;
-            AddImage(rect, Color.white).sprite = body.sprite;
+            WorldSprite.Create("Body", root, body.sprite, center, size, Color.white, BodyOrder);
             return outline;
         }
 
         /// <summary>전신 그림이 없는 적과 직업은 상반신 그림을 그린다.</summary>
-        private static void AddPortrait(RectTransform root, CombatUnit unit, string job)
+        private static void AddPortrait(Transform root, CombatUnit unit, string job)
         {
-            var rect = NewUi("Portrait", root);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
-            rect.localScale = Vector3.one * PortraitScale;
-            rect.anchoredPosition = new Vector2(0f, -78f);
-            var portrait = rect.gameObject.AddComponent<PortraitView>();
+            var portrait = new GameObject("Portrait").AddComponent<PortraitView>();
+            portrait.transform.SetParent(root, false);
+            portrait.transform.localScale = Vector3.one * PortraitScale;
+            portrait.transform.localPosition = new Vector3(0f, -78f, 0f) / BattleStage.PixelsPerUnit;
+            portrait.FirstSortingOrder = BodyOrder;
             if (unit.Enemy.HasValue) portrait.ShowEnemy(unit.Enemy.Value);
             else portrait.ShowArmored(job);
-            foreach (var graphic in rect.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left) _onClick(this);
         }
 
         public void SetHealth(int health)
         {
-            _healthFill.anchorMin = Vector2.zero;
-            _healthFill.anchorMax = new Vector2(health / (float)Unit.MaxHealth, 1f);
-            _healthFill.offsetMin = _healthFill.offsetMax = Vector2.zero;
+            var ratio = health / (float)Unit.MaxHealth;
+            _healthFill.localScale = new Vector3(ratio, 1f, 1f);
+            _healthFill.localPosition = new Vector3((ratio - 1f) * 0.5f, 0f, 0f); // 왼쪽 끝에 붙인다.
             _healthText.text = $"{health}/{Unit.MaxHealth}";
         }
 
@@ -219,56 +219,75 @@ namespace NotMyCompanion.UI
             label.text = text;
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = false;
-            var group = label.gameObject.AddComponent<CanvasGroup>();
-            group.blocksRaycasts = false;
-            var from = label.rectTransform.anchoredPosition;
+            label.fontSize = size * FontScale;
+            label.sortingOrder = FloatOrder;
+            var from = label.transform.localPosition;
             for (var t = 0f; t < duration; t += Time.deltaTime)
             {
                 var p = t / duration;
-                label.rectTransform.anchoredPosition = from + new Vector2(0f, 80f * p);
-                group.alpha = Mathf.Clamp01((1f - p) * 2f);
+                label.transform.localPosition = from + new Vector3(0f, FloatRise * p / BattleStage.PixelsPerUnit, 0f);
+                label.alpha = Mathf.Clamp01((1f - p) * 2f);
                 yield return null;
             }
 
             Destroy(label.gameObject);
         }
 
-        private static RectTransform NewUi(string name, Transform parent)
+        /// <summary>그림과 글자를 모두 서서히 지운다.</summary>
+        public IEnumerator FadeOut(float duration)
         {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            return (RectTransform)go.transform;
+            var sprites = GetComponentsInChildren<SpriteRenderer>();
+            var texts = GetComponentsInChildren<TMP_Text>();
+            var spriteAlphas = Array.ConvertAll(sprites, sprite => sprite.color.a);
+            var textAlphas = Array.ConvertAll(texts, text => text.alpha);
+            for (var t = 0f; t < duration; t += Time.deltaTime)
+            {
+                Apply(1f - t / duration);
+                yield return null;
+            }
+
+            Apply(0f);
+
+            void Apply(float alpha)
+            {
+                for (var i = 0; i < sprites.Length; i++)
+                {
+                    var color = sprites[i].color;
+                    color.a = spriteAlphas[i] * alpha;
+                    sprites[i].color = color;
+                }
+
+                for (var i = 0; i < texts.Length; i++)
+                    if (texts[i] != null) texts[i].alpha = textAlphas[i] * alpha; // 떠오르던 글자는 먼저 사라질 수 있다.
+            }
         }
 
-        private static void Stretch(RectTransform rect)
+        /// <summary>유닛의 칸을 꽉 채우는 둥근 판이나 테두리.</summary>
+        private static SpriteRenderer AddPanel(string name, Transform root, Sprite sprite, Color color, int order)
         {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var size = new Vector2(Width, Height);
+            var panel = WorldSprite.Create(name, root, sprite, Vector2.zero, size, color, order);
+            WorldSprite.Slice(panel, size);
+            return panel;
         }
 
-        private static Image AddImage(RectTransform rect, Color color)
-        {
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
-            return image;
-        }
+        /// <summary>월드의 TextMeshPro는 글자 크기 10이 1 단위다.</summary>
+        private const float FontScale = 10f / BattleStage.PixelsPerUnit;
 
-        private static TMP_Text Label(string name, Transform parent, float y, float height, float size, Color color)
+        private static TextMeshPro Label(string name, Transform parent, float y, float height, float size, Color color)
         {
-            var rect = NewUi(name, parent);
-            rect.anchoredPosition = new Vector2(0f, y);
-            rect.sizeDelta = new Vector2(Width - 12f, height);
-            var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            label.fontSize = size;
+            var label = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshPro>();
+            label.transform.SetParent(parent, false);
+            label.rectTransform.sizeDelta = new Vector2(Width - 12f, height) / BattleStage.PixelsPerUnit;
+            label.transform.localPosition = new Vector3(0f, y / BattleStage.PixelsPerUnit, 0f);
+            label.fontSize = size * FontScale;
             label.enableAutoSizing = true;
-            label.fontSizeMax = size;
-            label.fontSizeMin = size * 0.6f;
+            label.fontSizeMax = size * FontScale;
+            label.fontSizeMin = size * 0.6f * FontScale;
             label.color = color;
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.raycastTarget = false;
+            label.sortingOrder = TextOrder;
             return label;
         }
     }

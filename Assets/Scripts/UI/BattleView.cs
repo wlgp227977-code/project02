@@ -15,8 +15,9 @@ namespace NotMyCompanion.UI
     public class BattleView : MonoBehaviour
     {
         // 1열은 화면 가운데 쪽, 4열은 바깥쪽에 선다. 용병이 왼쪽이다.
-        private const float FirstRankX = 140f;
-        private const float RankSpacing = 200f;
+        // 유닛은 월드에 서므로 거리는 월드 단위다 (1 단위 = 캔버스의 100).
+        private const float FirstRankX = 1.4f;
+        private const float RankSpacing = 2f;
 
         private const float EnemyThinkTime = 0.45f;
         private const float SkillNameTime = 0.35f;
@@ -25,9 +26,12 @@ namespace NotMyCompanion.UI
         private const float HealTime = 0.6f; // 초록 외곽선이 눈에 들어올 시간을 준다.
         private const float FloatTime = 0.9f;
         private const float SlideTime = 0.25f;
-        private const float LungeDistance = 45f;
+        private const float LungeDistance = 0.45f;
+        private const float HitShake = 0.08f;
+        private const float CriticalShake = 0.16f;
 
-        [SerializeField] private RectTransform unitArea;
+        [Tooltip("유닛과 배경이 놓이는 월드. 이 화면과 함께 켜고 끈다")]
+        [SerializeField] private BattleStage stage;
         [SerializeField] private RectTransform turnOrderArea;
         [SerializeField] private TMP_Text roundText;
         [SerializeField] private TMP_Text messageText;
@@ -92,16 +96,15 @@ namespace NotMyCompanion.UI
         public void Begin(IEnumerable<CombatUnit> allies, IEnumerable<CombatUnit> enemies,
             Func<Battle, IReadOnlyList<BattleMemberResult>> onEnded, Action onClosed)
         {
-            gameObject.SetActive(true);
-            StopAllCoroutines();
+            Open();
             ClearUnits();
 
             _onEnded = onEnded;
             _onClosed = onClosed;
             _rng = new System.Random();
             _battle = new Battle(allies, enemies, _rng);
-            foreach (var unit in _battle.Allies) _allies.Add(BattleUnitView.Create(unitArea, unit, true, OnUnitClicked));
-            foreach (var unit in _battle.Enemies) _enemies.Add(BattleUnitView.Create(unitArea, unit, false, OnUnitClicked));
+            foreach (var unit in _battle.Allies) AddUnit(unit, true);
+            foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
 
             resultPanel.Hide();
@@ -113,15 +116,28 @@ namespace NotMyCompanion.UI
 
         public bool IsOpen => gameObject.activeSelf;
 
+        private void Open()
+        {
+            gameObject.SetActive(true);
+            stage.gameObject.SetActive(true);
+            StopAllCoroutines();
+        }
+
+        /// <summary>유닛을 세운다. 나중에 세운 유닛이 겹치는 곳에서 앞에 보인다.</summary>
+        private void AddUnit(CombatUnit unit, bool isAlly)
+        {
+            var side = isAlly ? _allies : _enemies;
+            side.Add(BattleUnitView.Create(stage.Units, unit, isAlly, _allies.Count + _enemies.Count, OnUnitClicked));
+        }
+
         /// <summary>전투가 없는 방에 파티만 세운다. 조작 버튼은 감추고 다음 방은 지도에서 고르게 한다.</summary>
         public void ShowRoom(IEnumerable<CombatUnit> party, string title, string message)
         {
-            gameObject.SetActive(true);
-            StopAllCoroutines();
+            Open();
             ClearUnits();
             Clear(turnOrderArea);
             _battle = null;
-            foreach (var unit in party) _allies.Add(BattleUnitView.Create(unitArea, unit, true, OnUnitClicked));
+            foreach (var unit in party) AddUnit(unit, true);
             PlaceUnits();
 
             resultPanel.Hide();
@@ -139,6 +155,7 @@ namespace NotMyCompanion.UI
             StopAllCoroutines();
             ClearUnits();
             _battle = null;
+            stage.gameObject.SetActive(false);
             gameObject.SetActive(false);
         }
 
@@ -303,7 +320,7 @@ namespace NotMyCompanion.UI
                         view.ShowFloat($"Crit! {battleEvent.Amount}", CriticalText, 44f, FloatTime);
                     else
                         view.ShowFloat(battleEvent.Amount.ToString(), DamageText, 40f, FloatTime);
-                    yield return UiTween.Shake(view.Rect, battleEvent.IsCritical ? 16f : 8f, HitTime);
+                    yield return WorldTween.Shake(view.transform, battleEvent.IsCritical ? CriticalShake : HitShake, HitTime);
                     break;
 
                 case BattleEventType.Healed:
@@ -315,7 +332,7 @@ namespace NotMyCompanion.UI
 
                 case BattleEventType.Died:
                     messageText.text = $"{battleEvent.Unit.Name} has died.";
-                    yield return UiTween.Fade(view.Group, 0f, 0.5f);
+                    yield return view.FadeOut(0.5f);
                     SideOf(view).Remove(view);
                     Destroy(view.gameObject);
                     yield return SlideUnits();
@@ -368,16 +385,16 @@ namespace NotMyCompanion.UI
 
         private IEnumerator Lunge(BattleUnitView view)
         {
-            var home = view.Rect.anchoredPosition;
-            var forward = new Vector2(view.IsAlly ? LungeDistance : -LungeDistance, 0f);
-            yield return UiTween.Move(view.Rect, home + forward, 0.1f);
-            yield return UiTween.Move(view.Rect, home, 0.12f);
+            var home = view.transform.localPosition;
+            var forward = new Vector3(view.IsAlly ? LungeDistance : -LungeDistance, 0f, 0f);
+            yield return WorldTween.Move(view.transform, home + forward, 0.1f);
+            yield return WorldTween.Move(view.transform, home, 0.12f);
         }
 
         private IEnumerator SlideUnits()
         {
             foreach (var view in AllViews())
-                StartCoroutine(UiTween.Move(view.Rect, HomeOf(view), SlideTime));
+                StartCoroutine(WorldTween.Move(view.transform, HomeOf(view), SlideTime));
             // 이동이 모두 끝나기 전에 다음 연출이 위치를 바꾸지 않도록 조금 더 기다린다.
             yield return new WaitForSeconds(SlideTime + 0.1f);
             PlaceUnits();
@@ -387,15 +404,15 @@ namespace NotMyCompanion.UI
         {
             foreach (var view in AllViews())
             {
-                view.Rect.anchoredPosition = HomeOf(view);
+                view.transform.localPosition = HomeOf(view);
                 view.SetRank(SideOf(view).IndexOf(view) + 1);
             }
         }
 
-        private Vector2 HomeOf(BattleUnitView view)
+        private Vector3 HomeOf(BattleUnitView view)
         {
             var x = FirstRankX + RankSpacing * SideOf(view).IndexOf(view);
-            return new Vector2(view.IsAlly ? -x : x, 0f);
+            return new Vector3(view.IsAlly ? -x : x, 0f, 0f);
         }
 
         private void ShowTurnOrder()

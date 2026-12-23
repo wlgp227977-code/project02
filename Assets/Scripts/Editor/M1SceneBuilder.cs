@@ -492,12 +492,16 @@ namespace NotMyCompanion.EditorTools
         }
 
         internal static Image Stretch(string name, Transform parent, Color color)
+            => AddImage(StretchRect(name, parent).gameObject, color);
+
+        /// <summary>부모를 가득 채우는 빈 영역.</summary>
+        internal static RectTransform StretchRect(string name, Transform parent)
         {
             var rt = NewRect(name, parent);
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
             rt.sizeDelta = Vector2.zero;
-            return AddImage(rt.gameObject, color);
+            return rt;
         }
 
         internal static Image Box(string name, Transform parent, Vector2 position, Vector2 size, Color color)
