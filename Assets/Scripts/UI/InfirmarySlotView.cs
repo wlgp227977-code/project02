@@ -27,9 +27,6 @@ namespace NotMyCompanion.UI
         private static readonly Color SelectedColor = new Color(0.36f, 0.25f, 0.17f);
         private static readonly Color HoverColor = new Color(0.45f, 0.33f, 0.18f);
 
-        private static readonly Color RemoveColor = new Color(0.62f, 0.18f, 0.16f);
-        private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
-
         private RectTransform _face;
         private GameObject _removeButton;
         private string _shownId;
@@ -91,39 +88,12 @@ namespace NotMyCompanion.UI
 
         private void ShowRemoveButton(bool visible)
         {
-            if (visible && _removeButton == null) _removeButton = CreateRemoveButton();
+            if (visible && _removeButton == null)
+                _removeButton = SlotButton.Create("RemoveButton", transform, GameText.Get("camp.infirmary.remove"), SlotButton.RemoveColor,
+                    Vector2.zero, new Vector2(180f, 72f), 36f, () => RemoveClicked?.Invoke());
             if (_removeButton == null) return;
             _removeButton.SetActive(visible);
             _removeButton.transform.SetAsLastSibling();
-        }
-
-        private GameObject CreateRemoveButton()
-        {
-            var go = new GameObject("RemoveButton", typeof(RectTransform), typeof(Image), typeof(Button));
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(transform, false); // 칸 한가운데
-            rect.sizeDelta = new Vector2(180f, 72f);
-            var image = go.GetComponent<Image>();
-            image.sprite = PlaceholderSprites.Rounded;
-            image.type = Image.Type.Sliced;
-            image.color = RemoveColor;
-            var removeButton = go.GetComponent<Button>();
-            removeButton.targetGraphic = image;
-            removeButton.onClick.AddListener(() => RemoveClicked?.Invoke());
-
-            var label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(rect, false);
-            label.rectTransform.anchorMin = Vector2.zero;
-            label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-            label.text = GameText.Get("camp.infirmary.remove");
-            label.fontSize = 36f;
-            label.fontStyle = FontStyles.Bold;
-            label.color = LightText;
-            label.alignment = TextAlignmentOptions.Center;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.raycastTarget = false;
-            return go;
         }
 
         public void SetHovered(bool hovered)

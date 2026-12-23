@@ -18,8 +18,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private CampDropZone zone;
         [SerializeField] private int number;
 
-        private CampView _owner;
-        private CampView Owner => _owner != null ? _owner : _owner = GetComponentInParent<CampView>();
+        private IMercenaryDragOwner _owner;
+        private IMercenaryDragOwner Owner => _owner ??= GetComponentInParent<IMercenaryDragOwner>();
 
         public void Set(CampDropZone dropZone, int dropNumber = 0)
         {

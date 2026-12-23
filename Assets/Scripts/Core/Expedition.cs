@@ -43,23 +43,24 @@ namespace NotMyCompanion.Core
 
         public int applicantsAdded;
 
+        /// <summary>파티에서 한 명이라도 살아 돌아왔는지.</summary>
+        public bool partyReturned;
+
         public bool HadRaid => raiders.Count > 0;
     }
 
     /// <summary>
-    /// 1차 빌드의 '탐험 다녀오기' (기획서 4.2 A, 4.3).
-    /// 탐험하는 동안 캠프에 남은 도플갱어가 습격하고, 파티는 골드를 얻어 돌아오며, 새 지원자가 온다.
+    /// 던전 탐험 1회를 마치고 돌아온 결과 (기획서 4.2 A, 4.3).
+    /// 탐험하는 동안 캠프에 남은 도플갱어가 습격하고, 치료소의 용병이 회복하고, 골드를 얻고, 새 지원자가 온다.
     /// </summary>
     public static class Expedition
     {
         public static bool CanStart(GameState state) => state.Party.Any();
 
-        public static ExpeditionReport Run(GameState state, Random rng)
+        /// <summary>던전에서 나왔을 때 한 번 부른다. 파티가 모두 죽었어도 탐험 1회로 친다.</summary>
+        public static ExpeditionReport Complete(GameState state, Random rng)
         {
-            if (!CanStart(state))
-                throw new InvalidOperationException("파티에 1명 이상 있어야 탐험할 수 있습니다.");
-
-            var report = new ExpeditionReport { goldBefore = state.gold };
+            var report = new ExpeditionReport { goldBefore = state.gold, partyReturned = state.Party.Any() };
 
             // 1. 탐험하는 동안 캠프 습격. 이미 공개되고 아직 처리되지 않은 범인도 다시 습격한다.
             var raiders = state.CampMembers.Where(a => a.IsDoppelganger).ToList();
@@ -69,7 +70,7 @@ namespace NotMyCompanion.Core
             // 2. 치료소의 용병이 회복한다. 습격으로 다친 용병도 살아 있으면 회복한다.
             report.healed = state.HealInfirmaryPatients();
 
-            // 3. 파티는 편성을 유지한 채 돌아와 보상을 받는다.
+            // 3. 보상을 받는다. 살아남은 파티의 편성은 그대로다.
             state.expeditionCount++;
             state.AddGold(GameRules.ExpeditionReward);
             report.goldEarned = GameRules.ExpeditionReward;

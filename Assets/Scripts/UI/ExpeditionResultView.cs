@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,7 +11,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// '탐험 다녀오기' 결과 화면 (기획서 4.2 A).
+    /// 탐험을 마치고 돌아온 결과 화면 (기획서 4.2 A).
     /// 습격이 있었으면 범인 도플갱어를 바로 공개하고, [처리한다]를 눌러야만 닫을 수 있다 (처리를 미루는 선택지 없음).
     /// </summary>
     public class ExpeditionResultView : MonoBehaviour
@@ -30,7 +29,6 @@ namespace NotMyCompanion.UI
         private static readonly Color CulpritNameColor = new Color(0.93f, 0.45f, 0.38f);
 
         private readonly List<GameObject> _faces = new List<GameObject>();
-        private Func<List<AdventurerData>> _onDispose;
 
         public bool IsOpen => gameObject.activeSelf;
 
@@ -41,11 +39,9 @@ namespace NotMyCompanion.UI
         }
 
         /// <param name="report">방금 다녀온 탐험의 결과. 이어하기로 처리하지 않은 범인만 남았을 때는 null.</param>
-        /// <param name="culprits">아직 처리하지 않은 범인.</param>
-        /// <param name="onDispose">범인을 처리하고, 처리한 범인을 돌려준다.</param>
-        public void Show(ExpeditionReport report, List<AdventurerData> culprits, Func<List<AdventurerData>> onDispose)
+        public void Show(ExpeditionReport report)
         {
-            _onDispose = onDispose;
+            var culprits = Expedition.PendingCulprits(GameSession.State);
             titleText.text = GameText.Get(report == null ? "expedition.title_culprits_left" : report.HadRaid ? "expedition.title_raided" : "expedition.title");
             bodyText.text = report == null ? GameText.Get("expedition.culprits_left") : Describe(report);
 
@@ -60,7 +56,8 @@ namespace NotMyCompanion.UI
 
         private void Dispose()
         {
-            var disposed = _onDispose?.Invoke() ?? new List<AdventurerData>();
+            var disposed = Expedition.DisposeCulprits(GameSession.State);
+            GameSession.Commit();
             culpritText.text = disposed.Count > 0
                 ? GameText.Get("expedition.disposed", ("names", Names(disposed)))
                 : GameText.Get("expedition.no_culprits");
@@ -69,11 +66,7 @@ namespace NotMyCompanion.UI
             confirmButton.gameObject.SetActive(true);
         }
 
-        private void Close()
-        {
-            _onDispose = null;
-            gameObject.SetActive(false);
-        }
+        private void Close() => gameObject.SetActive(false);
 
         private void ShowCulprits(List<AdventurerData> culprits)
         {
@@ -125,7 +118,7 @@ namespace NotMyCompanion.UI
 
             var beforeReward = gold;
             gold += report.goldEarned;
-            sb.AppendLine(GameText.Get("expedition.returned", ("amount", report.goldEarned)));
+            sb.AppendLine(GameText.Get(report.partyReturned ? "expedition.returned" : "expedition.no_return", ("amount", report.goldEarned)));
             sb.AppendLine(GoldTotal(beforeReward, gold));
             sb.AppendLine();
 

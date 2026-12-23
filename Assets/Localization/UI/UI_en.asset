@@ -107,7 +107,6 @@ MonoBehaviour:
   - rid: 4297332867044999332
   - rid: 4297332867044999333
   - rid: 4297332867044999334
-  - rid: 4297332867044999335
   - rid: 4297332867044999336
   - rid: 4297332867044999337
   - rid: 4297332867044999338
@@ -140,7 +139,6 @@ MonoBehaviour:
   - rid: 4297332867044999365
   - rid: 4297332867044999366
   - rid: 4297332867044999367
-  - rid: 4297332867044999368
   - rid: 4297332867044999369
   - rid: 4297332867044999370
   - rid: 4297332867044999371
@@ -306,6 +304,8 @@ MonoBehaviour:
   - rid: 4297332867044999531
   - rid: 4297332867044999532
   - rid: 4297332867044999533
+  - rid: 4297332867044999536
+  - rid: 4297332867044999539
   references:
     version: 2
     RefIds:
@@ -911,7 +911,7 @@ MonoBehaviour:
         m_KeyId: 2711982694422
         m_Metadata:
           m_Items: []
-        m_Value: You need a party to enter. Form one at the camp first.
+        m_Value: You need a party to enter. Drag mercenaries into the party slots below.
     - rid: 4297332867044999330
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -947,13 +947,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: There is nothing here.
-    - rid: 4297332867044999335
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 2711982694428
-        m_Metadata:
-          m_Items: []
-        m_Value: Infirmary patients recovered health.
     - rid: 4297332867044999336
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1180,13 +1173,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Drop here to return to camp
-    - rid: 4297332867044999368
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 3213709533190
-        m_Metadata:
-          m_Items: []
-        m_Value: Go on Expedition
     - rid: 4297332867044999369
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -2378,3 +2364,17 @@ MonoBehaviour:
 
 
           In good faith, {name}'
+    - rid: 4297332867044999536
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 13536143335424
+        m_Metadata:
+          m_Items: []
+        m_Value: No one returned from the expedition. Gold <color=#E8C060>+{amount:N0}</color>
+    - rid: 4297332867044999539
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 15205153366016
+        m_Metadata:
+          m_Items: []
+        m_Value: Details

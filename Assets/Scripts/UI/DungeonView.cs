@@ -14,7 +14,9 @@ namespace NotMyCompanion.UI
     /// <summary>
     /// 던전 화면: 암흑 속에 스테이지가 원으로 놓여 있고, 1번 스테이지에만 불이 들어와 있다.
     /// 캠프의 입구 연출(DungeonEntrance)이 검은 화면으로 끝나므로 검은 화면에서 서서히 밝아진다.
+    /// 스테이지를 고르는 화면에서 파티도 편성한다 (PartySetupView).
     /// 1번 스테이지를 누르면 새 지도의 입구 방으로 바로 들어간다. 방과 전투는 BattleView, 지도는 DungeonMapView가 보여 준다.
+    /// 전투를 치르고 나오면 탐험 1회로 쳐서 결과 화면에서 습격 범인을 공개하고 처리한다.
     /// </summary>
     public class DungeonView : MonoBehaviour
     {
@@ -32,6 +34,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text noticeText;
         [SerializeField] private DungeonMapView mapView;
         [SerializeField] private BattleView battleView;
+        [SerializeField] private ExpeditionResultView expeditionResult;
         [SerializeField] private CanvasGroup blackout;
 
         private bool _isFading;
@@ -44,7 +47,10 @@ namespace NotMyCompanion.UI
             // 임시 도형은 씬에 저장되지 않아 실행할 때 넣는다.
             foreach (var circle in stageCircles) circle.sprite = PlaceholderSprites.Circle;
             foreach (var glow in stageLights) glow.sprite = PlaceholderSprites.Glow;
-            campButton.onClick.AddListener(SceneFlow.GoToCamp);
+            campButton.onClick.AddListener(() =>
+            {
+                if (!expeditionResult.IsOpen) SceneFlow.GoToCamp();
+            });
             firstStageButton.onClick.AddListener(OnFirstStageClicked);
             noticeText.text = "";
             blackout.alpha = 1f;
@@ -62,8 +68,8 @@ namespace NotMyCompanion.UI
 
         private void OnFirstStageClicked()
         {
-            if (_isFading || battleView.IsOpen) return;
-            if (!GameSession.State.Party.Any())
+            if (_isFading || battleView.IsOpen || expeditionResult.IsOpen) return;
+            if (!Expedition.CanStart(GameSession.State))
             {
                 noticeText.text = GameText.Get("dungeon.need_party");
                 return;
@@ -123,15 +129,16 @@ namespace NotMyCompanion.UI
             StartCoroutine(FadeThrough(() => ExitDungeon("")));
         }
 
-        /// <summary>탐험을 끝낸다. 전투를 치렀으면 탐험 1회로 쳐서 치료소의 용병이 회복한다.</summary>
+        /// <summary>탐험을 끝낸다. 전투를 치렀으면 탐험 1회로 쳐서 습격·회복·보상·새 지원자를 처리하고 결과를 보여 준다.</summary>
         private void ExitDungeon(string notice)
         {
             battleView.Close();
             stageSelect.SetActive(true);
-            if (_run.HasFought && GameSession.State.HealInfirmaryPatients().Count > 0)
+            if (_run.HasFought)
             {
+                var report = Expedition.Complete(GameSession.State, new System.Random());
                 GameSession.Commit();
-                notice = $"{notice} {GameText.Get("dungeon.patients_recovered")}".TrimStart();
+                expeditionResult.Show(report);
             }
             _run = null;
             noticeText.text = notice;
