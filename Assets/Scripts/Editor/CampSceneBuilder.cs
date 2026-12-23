@@ -23,8 +23,11 @@ namespace NotMyCompanion.EditorTools
     {
         public const string ScenePath = "Assets/Scenes/Camp.unity";
 
-        internal const float BarHeight = 200f;
-        private static readonly Vector2 BuildingsOrigin = new Vector2(0f, BarHeight - 110f); // 화면 아래 가운데에서. 아래쪽 바 위로 올린다
+        internal const float BarHeight = 200f; // 던전 화면의 파티 구성 바
+        private const float CampBarHeight = 140f;
+        private const float BarArtMarginTop = 330f; // 바 그림(2172x724)에서 대리석 위아래의 투명한 여백
+        private const float BarArtMarginBottom = 279f;
+        private static readonly Vector2 BuildingsOrigin = new Vector2(0f, 90f); // 화면 아래 가운데에서. 배경 그림의 땅에 맞춘다
         private const string BuildingArtFolder = "Assets/Imported/Buildings/";
         private const string UiImageFolder = "Assets/Imported/UI Image/";
         private const string BackgroundArtPath = "Assets/Imported/Backgrounds/camp_background.png";
@@ -107,7 +110,7 @@ namespace NotMyCompanion.EditorTools
             title.fontStyle = FontStyles.Bold;
 
             // --- 오른쪽 보유 용병 목록 ---
-            var (roster, rosterHeader, content, empty) = B.RosterPanel(root, BarHeight, RosterBackColor,
+            var (roster, rosterHeader, content, empty) = B.RosterPanel(root, CampBarHeight, RosterBackColor,
                 "camp.roster_empty");
 
             // 치료소의 용병을 목록으로 끌어 놓으면 거기서 빠진다.
@@ -119,14 +122,14 @@ namespace NotMyCompanion.EditorTools
             // --- 용병 상세 ---
             var detail = DetailUi(root, true);
 
-            // --- 아래쪽 바: 골드 · 모집 ---
-            var bar = BottomBar(root);
+            // --- 아래쪽 바: 골드 ---
+            var bar = BottomBar(root, CampBarHeight, BottomBarArt());
             var barLeft = B.AnchorPoint("LeftAnchor", bar, new Vector2(0f, 0.5f));
-            var barRight = B.AnchorPoint("RightAnchor", bar, new Vector2(1f, 0.5f));
-            B.Circle("Coin", barLeft, new Vector2(60, 0), new Vector2(46, 46), new Color(0.85f, 0.66f, 0.25f));
-            var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(210, 0), new Vector2(260, 70), Color.clear).rectTransform,
-                36, B.LightText, TextAlignmentOptions.Left);
-            var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "camp.recruitment_tent", B.LightText, 32);
+            // 그림(1536x1024)에서 코인 더미는 폭 1132라 화면에서는 56이 된다. 왼쪽 여백 70, 글자와의 간격 16.
+            var coin = B.Box("Coin", barLeft, new Vector2(98, 1), new Vector2(1536, 1024) * (56f / 1132f), Color.white);
+            coin.sprite = BuildingOutlineBaker.ImportSprite(UiImageFolder + "반짝이는 황금 코인 더미 아이콘.png", false);
+            var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(272, 0), new Vector2(260, 70), Color.clear).rectTransform,
+                24, B.LightText, TextAlignmentOptions.Left);
 
             // --- 탐험 결과 (맨 위에 그린다) ---
             var expeditionResult = ExpeditionResultUi(root);
@@ -138,10 +141,7 @@ namespace NotMyCompanion.EditorTools
             var view = canvasGo.AddComponent<CampView>();
             var so = new SerializedObject(view);
             so.FindProperty("goldText").objectReferenceValue = gold;
-            var recruitButtons = so.FindProperty("recruitButtons");
-            recruitButtons.arraySize = 2;
-            recruitButtons.GetArrayElementAtIndex(0).objectReferenceValue = tent;
-            recruitButtons.GetArrayElementAtIndex(1).objectReferenceValue = barRecruit.button;
+            so.FindProperty("recruitButton").objectReferenceValue = tent;
             so.FindProperty("rosterHeader").objectReferenceValue = rosterHeader;
             so.FindProperty("rosterContent").objectReferenceValue = content;
             so.FindProperty("rosterEmptyText").objectReferenceValue = empty;
@@ -222,16 +222,27 @@ namespace NotMyCompanion.EditorTools
             return highlight.gameObject;
         }
 
-        /// <summary>화면 아래쪽을 가로지르는 바.</summary>
-        internal static RectTransform BottomBar(RectTransform root)
+        /// <summary>화면 아래쪽을 가로지르는 바. 그림(BottomBarArt)을 주지 않으면 단색으로 그린다.</summary>
+        internal static RectTransform BottomBar(RectTransform root, float height, Sprite art = null)
         {
             var bar = B.NewRect("BottomBar", root);
             bar.anchorMin = new Vector2(0f, 0f);
             bar.anchorMax = new Vector2(1f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
-            bar.sizeDelta = new Vector2(0f, BarHeight);
-            var barImage = B.AddImage(bar.gameObject, BarColor);
+            bar.sizeDelta = new Vector2(0f, height);
+            var barImage = B.AddImage(bar.gameObject, art ? Color.clear : BarColor);
             barImage.raycastTarget = true;
+            if (art)
+            {
+                // 그림 위아래의 투명한 여백을 바 밖으로 내보내 대리석 부분이 바를 꼭 채우게 한다.
+                var artImage = B.Stretch("Art", bar, Color.white);
+                artImage.sprite = art;
+                artImage.type = Image.Type.Sliced;
+                artImage.rectTransform.offsetMin = new Vector2(0f, -BarArtMarginBottom);
+                artImage.rectTransform.offsetMax = new Vector2(0f, BarArtMarginTop);
+                return bar;
+            }
+
             var edge = B.NewRect("Edge", bar);
             edge.anchorMin = new Vector2(0f, 1f);
             edge.anchorMax = new Vector2(1f, 1f);
@@ -239,6 +250,18 @@ namespace NotMyCompanion.EditorTools
             edge.sizeDelta = new Vector2(0f, 6f);
             B.AddImage(edge.gameObject, BarEdge);
             return bar;
+        }
+
+        /// <summary>검은 대리석 바 그림. 높이를 늘려도 테두리와 깎인 모서리가 늘어나지 않게 9-슬라이스로 자른다.</summary>
+        private static Sprite BottomBarArt()
+        {
+            const string path = UiImageFolder + "검은색 대리석 HUD 하단 바.png";
+            BuildingOutlineBaker.ImportSprite(path, false);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.maxTextureSize = 4096; // 그림의 폭이 2172
+            importer.spriteBorder = new Vector4(30f, BarArtMarginBottom + 26f, 30f, BarArtMarginTop + 26f); // 왼쪽, 아래, 오른쪽, 위
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         /// <summary>월드의 빈 오브젝트. 위치는 UI와 같은 단위로 받는다.</summary>
@@ -553,7 +576,7 @@ namespace NotMyCompanion.EditorTools
         {
             var group = Group("Campfire", parent, position);
             var sprite = BuildingOutlineBaker.ImportSprite(BuildingArtFolder + "campfire.png", true); // 그림자를 만들 때 픽셀을 읽는다
-            Picture("Art", group, sprite, Vector2.zero, new Vector2(279f, 186f), NextBuildingOrder(group), false);
+            Picture("Art", group, sprite, new Vector2(25f, 0f), new Vector2(279f, 186f), NextBuildingOrder(group), false);
             Camp2DLighting.Point("FireLight2D", group, FireLight, 7f, 5.94f);
         }
 

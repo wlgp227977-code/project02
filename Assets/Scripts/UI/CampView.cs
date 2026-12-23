@@ -19,7 +19,7 @@ namespace NotMyCompanion.UI
     {
         [Header("Bottom Bar")]
         [SerializeField] private TMP_Text goldText;
-        [SerializeField] private Button[] recruitButtons = new Button[0];
+        [SerializeField] private Button recruitButton;
         [SerializeField] private ExpeditionResultView expeditionResult;
 
         [Header("Roster")]
@@ -51,11 +51,10 @@ namespace NotMyCompanion.UI
         private void Awake()
         {
             _drag = new MercenaryDrag((RectTransform)transform);
-            foreach (var button in recruitButtons)
-                button.onClick.AddListener(() =>
-                {
-                    if (!expeditionResult.IsOpen) SceneFlow.GoToRecruitment();
-                });
+            recruitButton.onClick.AddListener(() =>
+            {
+                if (!expeditionResult.IsOpen) SceneFlow.GoToRecruitment();
+            });
 
             detail.CloseButton.onClick.AddListener(CloseDetail);
             detail.InfirmaryButton.onClick.AddListener(() => SetInfirmaryOpen(true));
