@@ -49,7 +49,18 @@ namespace NotMyCompanion.UI
             }
 
             gameObject.SetActive(true);
+            KeepInsideHorizontally();
             BringToFront();
+        }
+
+        /// <summary>좁은 화면(4:3 등)에서도 닫기 버튼이 보이도록, 펼칠 때 창을 화면 가로 안쪽으로 들인다.</summary>
+        private void KeepInsideHorizontally()
+        {
+            var rect = (RectTransform)transform;
+            var limit = Mathf.Max(0f, (((RectTransform)rect.parent).rect.width - rect.rect.width) * 0.5f);
+            var pos = rect.anchoredPosition;
+            pos.x = Mathf.Clamp(pos.x, -limit, limit);
+            rect.anchoredPosition = pos;
         }
 
         public void Close()
