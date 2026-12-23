@@ -10,12 +10,15 @@ namespace NotMyCompanion.UI
     {
         public string AdventurerId { get; set; }
 
+        /// <summary>false면 끌 수 없다. 누르기와 오른쪽 클릭은 그대로 된다.</summary>
+        public bool CanDrag { get; set; } = true;
+
         private CampView _owner;
         private CampView Owner => _owner != null ? _owner : _owner = GetComponentInParent<CampView>();
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || string.IsNullOrEmpty(AdventurerId)) return;
+            if (eventData.button != PointerEventData.InputButton.Left || string.IsNullOrEmpty(AdventurerId) || !CanDrag) return;
             Owner.BeginDrag(AdventurerId, eventData);
         }
 

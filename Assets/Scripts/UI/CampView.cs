@@ -56,6 +56,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button bareFaceButton;
         [SerializeField] private TMP_Text bareFaceLabel;
         [SerializeField] private SkillPanel detailSkills;
+        [Tooltip("치료소에 있는 용병일 때만 보인다")]
+        [SerializeField] private Button detailInfirmaryButton;
 
         private static readonly Color RowSelectedColor = new Color(0.36f, 0.25f, 0.17f);
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
@@ -78,6 +80,7 @@ namespace NotMyCompanion.UI
             detailCloseButton.onClick.AddListener(CloseDetail);
             dismissButton.onClick.AddListener(OnDismissClicked);
             bareFaceButton.onClick.AddListener(OnBareFaceClicked);
+            detailInfirmaryButton.onClick.AddListener(() => SetInfirmaryOpen(true));
             detailPanel.SetActive(false);
             rosterDropHighlight.SetActive(false);
 
@@ -127,12 +130,14 @@ namespace NotMyCompanion.UI
             dungeonEntrance.Enter(SceneFlow.GoToDungeon);
         }
 
-        private void OnInfirmaryClicked()
+        private void OnInfirmaryClicked() => SetInfirmaryOpen(!infirmary.IsOpen);
+
+        private void SetInfirmaryOpen(bool open)
         {
             if (expeditionResult.IsOpen) return;
             CloseDetail(); // 상세 창이 치료소 칸을 가리지 않게 한다.
             _removeId = null;
-            infirmary.SetOpen(!infirmary.IsOpen);
+            infirmary.SetOpen(open);
             ShowInfirmary();
         }
 
@@ -226,7 +231,9 @@ namespace NotMyCompanion.UI
             button.targetGraphic = background;
             var id = adventurer.id;
             button.onClick.AddListener(() => ToggleDetail(id));
-            background.gameObject.AddComponent<CampDragItem>().AdventurerId = id;
+            var dragItem = background.gameObject.AddComponent<CampDragItem>();
+            dragItem.AdventurerId = id;
+            dragItem.CanDrag = !adventurer.IsInInfirmary; // 치료소에 있는 용병은 치료소 창에서만 옮긴다.
             return background.gameObject;
         }
 
@@ -296,6 +303,7 @@ namespace NotMyCompanion.UI
             else
                 detailPortrait.ShowArmored(adventurer.displayIdentity.job);
             bareFaceLabel.text = bare ? "Armor" : "Bare Face";
+            detailInfirmaryButton.gameObject.SetActive(adventurer.IsInInfirmary);
 
             var identity = adventurer.displayIdentity;
             var role = JobCatalog.GetRole(identity.job);

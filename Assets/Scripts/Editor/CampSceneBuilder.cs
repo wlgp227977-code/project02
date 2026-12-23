@@ -156,6 +156,8 @@ namespace NotMyCompanion.EditorTools
             detailInfo.lineSpacing = 18f;
             var close = B.Button("CloseButton", detail.rectTransform, new Vector2(528, 340), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
             var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(451, -326), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
+            var openInfirmary = B.Button("InfirmaryButton", detail.rectTransform, new Vector2(226, -326), new Vector2(240, 60), B.ButtonColor, "Open Infirmary", B.LightText, 28);
+            openInfirmary.button.gameObject.SetActive(false); // 치료소에 있는 용병일 때 CampView가 켠다
             var skills = SkillsUi(detail.rectTransform);
             detail.gameObject.SetActive(false); // 용병을 누를 때 CampView가 연다
 
@@ -219,6 +221,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
             so.FindProperty("bareFaceButton").objectReferenceValue = bareFace.button;
             so.FindProperty("bareFaceLabel").objectReferenceValue = bareFace.label;
+            so.FindProperty("detailInfirmaryButton").objectReferenceValue = openInfirmary.button;
             so.FindProperty("detailSkills").objectReferenceValue = skills;
             so.FindProperty("dungeonButton").objectReferenceValue = dungeonButton;
             so.FindProperty("dungeonEntrance").objectReferenceValue = dungeonEntrance;
