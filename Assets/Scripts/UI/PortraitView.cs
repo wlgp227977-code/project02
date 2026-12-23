@@ -7,11 +7,11 @@ namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 생김새 데이터를 인물 그림으로 조립한다.
-    /// 좌표계: 이 RectTransform의 아래 가운데가 원점, 크기 520x640 기준.
+    /// 좌표계: 이 오브젝트의 아래 가운데가 원점, 크기 520x640 기준.
+    /// RectTransform에 붙이면 UI(Image)로, 보통 Transform에 붙이면 월드(SpriteRenderer)로 그린다.
     /// PortraitArtSet에 스프라이트가 있으면 그 부품은 전체 프레임(520x640) 레이어로 그리고,
     /// 없으면 임시 도형으로 그린다.
     /// </summary>
-    [RequireComponent(typeof(RectTransform))]
     public partial class PortraitView : MonoBehaviour
     {
         public const float Width = 520f;
@@ -25,7 +25,12 @@ namespace NotMyCompanion.UI
         private static readonly Color ClothesTrim = new Color(0.58f, 0.47f, 0.34f);
         private static readonly Color Dark = new Color(0.12f, 0.08f, 0.07f);
 
+        private const float RoundedCornerScale = 0.6f; // 작을수록 모서리가 크게 둥글다.
+
         private readonly List<GameObject> _parts = new List<GameObject>();
+
+        /// <summary>월드에 그릴 때 첫 부품의 sortingOrder. 다음 부품은 1씩 커진다.</summary>
+        public int FirstSortingOrder { get; set; }
 
         // 섬네일·전투 화면처럼 코드로 만든 뷰에는 인스펙터 참조가 없으므로 공용 그림 묶음을 불러온다.
         // 꺼진 창 안에서 만들면 Awake가 늦게 불리므로 처음 쓸 때 불러온다.
@@ -177,30 +182,45 @@ namespace NotMyCompanion.UI
 
         private bool HasArt(HairStyle style) => ArtSet != null && artSet.Hair(style) != null;
 
-        private RectTransform Circle(string name, float x, float y, float w, float h, Color color)
+        private Transform Circle(string name, float x, float y, float w, float h, Color color)
             => Sprite(name, PlaceholderSprites.Circle, x, y, w, h, color);
 
-        private RectTransform Rounded(string name, float x, float y, float w, float h, Color color)
+        private Transform Rounded(string name, float x, float y, float w, float h, Color color)
         {
-            var rt = Sprite(name, PlaceholderSprites.Rounded, x, y, w, h, color);
-            var image = rt.GetComponent<Image>();
-            image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = 0.6f;
-            return rt;
+            var part = Sprite(name, PlaceholderSprites.Rounded, x, y, w, h, color);
+            if (part.TryGetComponent<Image>(out var image))
+            {
+                image.type = Image.Type.Sliced;
+                image.pixelsPerUnitMultiplier = RoundedCornerScale;
+            }
+            else
+            {
+                WorldSprite.Slice(part.GetComponent<SpriteRenderer>(), new Vector2(w, h), RoundedCornerScale);
+            }
+
+            return part;
         }
 
-        private RectTransform Layer(string name, Sprite sprite, Color color)
+        private Transform Layer(string name, Sprite sprite, Color color)
             => Sprite(name, sprite, 0, Height * 0.5f, Width, Height, color);
 
         /// <summary>그림 비율을 지키며 폭을 프레임에 맞추고 위쪽에 붙인다. 정사각형 그림은 아래쪽이 빈다.</summary>
-        private RectTransform TopLayer(string name, Sprite sprite)
+        private Transform TopLayer(string name, Sprite sprite)
         {
             var height = Width * sprite.rect.height / sprite.rect.width;
             return Sprite(name, sprite, 0, Height - height * 0.5f, Width, height, Color.white);
         }
 
-        private RectTransform Sprite(string name, Sprite sprite, float x, float y, float w, float h, Color color)
+        private Transform Sprite(string name, Sprite sprite, float x, float y, float w, float h, Color color)
         {
+            if (!(transform is RectTransform))
+            {
+                var part = WorldSprite.Create(name, transform, sprite, new Vector2(x, y), new Vector2(w, h), color,
+                    FirstSortingOrder + _parts.Count);
+                _parts.Add(part.gameObject);
+                return part.transform;
+            }
+
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(transform, false);
             var rt = (RectTransform)go.transform;
@@ -216,10 +236,10 @@ namespace NotMyCompanion.UI
             return rt;
         }
 
-        private static RectTransform Rotated(RectTransform rt, float degrees)
+        private static Transform Rotated(Transform part, float degrees)
         {
-            rt.localRotation = Quaternion.Euler(0f, 0f, degrees);
-            return rt;
+            part.localRotation = Quaternion.Euler(0f, 0f, degrees);
+            return part;
         }
 
         private static float BodyWidth(BodyBuild build)

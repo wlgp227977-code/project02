@@ -1,6 +1,7 @@
 using NotMyCompanion.UI;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using B = NotMyCompanion.EditorTools.M1SceneBuilder;
 
@@ -18,15 +19,37 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color FleeColor = new Color(0.45f, 0.13f, 0.11f);
         private static readonly Color MessageColor = new Color(0.98f, 0.84f, 0.56f);
 
-        /// <summary>화면 전체를 덮는 탐험 화면. 꺼진 채로 돌려준다.</summary>
-        public static (BattleView battle, DungeonMapView map) Build(RectTransform root)
+        /// <summary>UI 뒤의 월드: 배경, 바닥, 유닛이 서는 곳. 크기는 실행할 때 BattleStage가 화면에 맞춘다. 꺼진 채로 돌려준다.</summary>
+        public static BattleStage BuildStage(Camera camera, RectTransform canvas)
         {
-            var screen = B.Stretch("Battle", root, BackColor);
-            screen.raycastTarget = true; // 뒤의 스테이지가 눌리지 않게 막는다.
-            var area = screen.rectTransform;
+            camera.gameObject.AddComponent<Physics2DRaycaster>(); // 유닛의 Collider2D를 누를 수 있게 한다.
 
-            var ground = B.Stretch("Ground", area, GroundColor).rectTransform;
-            ground.anchorMax = new Vector2(1f, 0.42f);
+            var root = new GameObject("BattleStage");
+            var backdrop = NewSprite("Backdrop", root.transform, BackColor);
+            var ground = NewSprite("Ground", root.transform, GroundColor);
+            var units = new GameObject("Units").transform;
+            units.SetParent(root.transform, false);
+            units.localPosition = new Vector3(0f, 0.6f, 0f);
+
+            var stage = root.AddComponent<BattleStage>();
+            B.SetRefs(stage, ("view", camera), ("canvas", canvas), ("backdrop", backdrop), ("ground", ground), ("units", units));
+            root.SetActive(false);
+            return stage;
+        }
+
+        private static SpriteRenderer NewSprite(string name, Transform parent, Color color)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.color = color;
+            return renderer;
+        }
+
+        /// <summary>탐험 화면의 UI. 뒤의 월드(stage)가 보이고 눌리도록 바탕은 비워 둔다. 꺼진 채로 돌려준다.</summary>
+        public static (BattleView battle, DungeonMapView map) Build(RectTransform root, BattleStage stage)
+        {
+            var area = B.StretchRect("Battle", root);
 
             // 위: 라운드, 행동 순서, 알림
             var top = B.AnchorPoint("TopAnchor", area, new Vector2(0.5f, 1f));
@@ -42,9 +65,6 @@ namespace NotMyCompanion.EditorTools
             layout.childForceExpandWidth = layout.childForceExpandHeight = false;
             var message = Label("Message", top, new Vector2(0, -156), new Vector2(1200, 56), 40, MessageColor);
             message.fontStyle = FontStyles.Bold;
-
-            var units = B.AnchorPoint("Units", area, new Vector2(0.5f, 0.5f));
-            units.anchoredPosition = new Vector2(0f, 60f);
 
             // 아래: 조작
             var panel = B.Stretch("CommandPanel", area, PanelColor).rectTransform;
@@ -98,16 +118,16 @@ namespace NotMyCompanion.EditorTools
             B.SetRefs(resultPanel, ("titleText", resultText), ("summaryText", summary), ("memberArea", members), ("continueButton", resultButton.button));
             result.gameObject.SetActive(false);
 
-            var view = screen.gameObject.AddComponent<BattleView>();
+            var view = area.gameObject.AddComponent<BattleView>();
             B.SetRefs(view,
-                ("unitArea", units), ("turnOrderArea", order), ("roundText", round), ("messageText", message),
+                ("stage", stage), ("turnOrderArea", order), ("roundText", round), ("messageText", message),
                 ("commands", commands), ("actorText", actor), ("hintText", hint),
                 ("forwardButton", forward.button), ("backButton", back.button), ("passButton", pass.button),
                 ("fleeButton", flee.button), ("fleeLabel", flee.label),
                 ("resultPanel", resultPanel));
             B.SetRefArray(view, "skillButtons", skillButtons);
             B.SetRefArray(view, "skillLabels", skillLabels);
-            screen.gameObject.SetActive(false);
+            area.gameObject.SetActive(false);
             return (view, map);
         }
 

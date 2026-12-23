@@ -17,6 +17,7 @@ namespace NotMyCompanion.UI
         [AutoStaticsCleanup] private static Sprite _roundedFrame;
         [AutoStaticsCleanup] private static Sprite _glow;
         [AutoStaticsCleanup] private static Sprite _circleOutline;
+        [AutoStaticsCleanup] private static Sprite _square;
 
         private const int FrameThickness = 6;
 
@@ -24,6 +25,9 @@ namespace NotMyCompanion.UI
         public const int GlowRadius = 28;
 
         public static Sprite Circle => _circle != null ? _circle : _circle = CreateCircle();
+
+        /// <summary>한 변이 월드의 1 단위인 흰 사각형. SpriteRenderer로 색만 칠할 때 쓴다 (UI는 그림 없는 Image면 된다).</summary>
+        public static Sprite Square => _square != null ? _square : _square = CreateSquare();
 
         /// <summary>9-슬라이스 테두리가 있는 둥근 사각형. Image.type = Sliced로 쓴다.</summary>
         public static Sprite Rounded => _rounded != null ? _rounded : _rounded = CreateRounded(false);
@@ -80,6 +84,21 @@ namespace NotMyCompanion.UI
             var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
                 SpriteMeshType.FullRect, Vector4.one * GlowRadius);
             sprite.name = "Placeholder Glow";
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
+        private static Sprite CreateSquare()
+        {
+            const int size = 4;
+            var tex = NewTexture(size);
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+                tex.SetPixel(x, y, Color.white);
+
+            tex.Apply();
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
+            sprite.name = "Placeholder Square";
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;
         }
