@@ -131,7 +131,7 @@ namespace NotMyCompanion.UI
             _session = session;
             resultPanel.SetActive(false);
             finishedPanel.SetActive(false);
-            headerText.text = $"Waiting applicants: {recruitmentManager.WaitingCount}";
+            headerText.text = GameText.Get("recruit.waiting", ("count", recruitmentManager.WaitingCount));
             Play(EnterRoutine(session));
         }
 
@@ -220,19 +220,19 @@ namespace NotMyCompanion.UI
             {
                 case RecruitmentOutcome.Hired:
                     yield return UiTween.ScaleFade(_portraitRect, portraitGroup, FarScale, 0f, DisappearSeconds);
-                    ShowResult($"You hired {name}.\nThey have joined your roster.", "Next Applicant");
+                    ShowResult(GameText.Get("recruit.result.hired", ("name", name)), GameText.Get("recruit.result.next"));
                     break;
 
                 case RecruitmentOutcome.RejectedLeft:
                     yield return UiTween.ScaleFade(_portraitRect, portraitGroup, FarScale, 0f, DisappearSeconds);
-                    ShowResult($"{name} lowered their head and left.", "Next Applicant");
+                    ShowResult(GameText.Get("recruit.result.rejected", ("name", name)), GameText.Get("recruit.result.next"));
                     break;
 
                 case RecruitmentOutcome.DoppelgangerExecuted:
                     portrait.ShowMonster();
                     StartCoroutine(Flash(new Color(0.6f, 0f, 0f, 0.45f), 0.5f));
                     yield return UiTween.Shake(_portraitRect, 18f, 0.9f);
-                    ShowResult($"Rejected, '{name}' twists their face.\nThe doppelganger reveals itself and goes berserk!", "Deal With It", false);
+                    ShowResult(GameText.Get("recruit.result.berserk", ("name", name)), GameText.Get("recruit.result.execute"), false);
                     // 처리할 때까지 계속 날뛴다.
                     while (resultPanel.activeSelf && !_executionShown)
                         yield return UiTween.Shake(_portraitRect, 6f, 0.2f);
@@ -264,7 +264,7 @@ namespace NotMyCompanion.UI
             StartCoroutine(Flash(new Color(1f, 1f, 1f, 0.8f), 0.35f));
             StartCoroutine(UiTween.Fade(portraitGroup, 0f, 0.6f));
             yield return UiTween.Move(_portraitRect, _portraitHome + new Vector2(0f, -260f), 0.6f);
-            ShowResult("Your mercenaries rushed in and put the doppelganger down.", "Next Applicant");
+            ShowResult(GameText.Get("recruit.result.executed"), GameText.Get("recruit.result.next"));
         }
 
         /// <summary>canLeave가 false면 캠프로 돌아가는 버튼을 숨기고 확인 버튼을 가운데에 둔다 (날뛰는 도플갱어는 먼저 처리해야 한다).</summary>
@@ -301,9 +301,8 @@ namespace NotMyCompanion.UI
             resultPanel.SetActive(false);
             finishedPanel.SetActive(true);
             SetBusy(true);
-            headerText.text = "No waiting applicants";
-            finishedText.text =
-                $"You have inspected every waiting applicant.\nNew applicants will come after an expedition.\nMercenaries: {adventurerManager.Adventurers.Count}";
+            headerText.text = GameText.Get("recruit.waiting_none");
+            finishedText.text = GameText.Get("recruit.finished", ("count", adventurerManager.Adventurers.Count));
         }
 
         // ------------------------------------------------------------------
@@ -359,7 +358,7 @@ namespace NotMyCompanion.UI
         private void RefreshAdventurerList()
         {
             var adventurers = adventurerManager.Adventurers;
-            rosterHeader.text = $"Mercenaries {adventurers.Count}/{GameRules.MaxRoster}";
+            rosterHeader.text = GameText.Get("common.roster_count", ("count", adventurers.Count), ("max", GameRules.MaxRoster));
             rosterEmptyText.gameObject.SetActive(adventurers.Count == 0);
 
             foreach (Transform row in rosterContent) Destroy(row.gameObject);

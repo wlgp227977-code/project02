@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using NotMyCompanion.Combat;
+using NotMyCompanion.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -159,7 +160,7 @@ namespace NotMyCompanion.UI
             _healthText.text = $"{health}/{Unit.MaxHealth}";
         }
 
-        public void SetRank(int rank) => _rankText.text = $"Rank {rank}";
+        public void SetRank(int rank) => _rankText.text = GameText.Get("common.rank", ("rank", rank));
 
         public void SetCurrent(bool isCurrent)
         {
@@ -171,7 +172,7 @@ namespace NotMyCompanion.UI
         public void MarkTarget(int? hitChance)
         {
             Highlight(AllyTargetTint, IsAlly ? AllyTargetColor : EnemyTargetColor);
-            _hitText.text = hitChance.HasValue ? $"Hit {hitChance}%" : "";
+            _hitText.text = hitChance.HasValue ? GameText.Get("battle.unit.hit_chance", ("chance", hitChance.Value)) : "";
         }
 
         public void ClearTarget()

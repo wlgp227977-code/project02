@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using NotMyCompanion.Core;
 using NotMyCompanion.Dungeon;
 using TMPro;
 using UnityEngine;
@@ -92,10 +93,10 @@ namespace NotMyCompanion.UI
             if (!room.IsKnown) return "?";
             switch (room.Type)
             {
-                case RoomType.Entrance: return "Entrance";
-                case RoomType.Battle: return room.IsCleared ? "Cleared" : "Enemies";
-                case RoomType.FinalBattle: return "Final";
-                default: return "Empty";
+                case RoomType.Entrance: return GameText.Get("dungeon.map.entrance");
+                case RoomType.Battle: return GameText.Get(room.IsCleared ? "dungeon.map.cleared" : "dungeon.map.enemies");
+                case RoomType.FinalBattle: return GameText.Get("dungeon.map.final");
+                default: return GameText.Get("dungeon.map.empty");
             }
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
@@ -62,8 +63,7 @@ namespace NotMyCompanion.UI
             var skill = _selected != None && _selected < _skills.Count ? _skills[_selected] : null;
             nameText.text = skill?.Name ?? "";
             descriptionText.text = skill != null ? skill.Description
-                : _skills.Count > 0 ? "Select a skill to see what it does."
-                : "This job has no skills yet.";
+                : GameText.Get(_skills.Count > 0 ? "camp.skills.select" : "camp.skills.none");
         }
     }
 }

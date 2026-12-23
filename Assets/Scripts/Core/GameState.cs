@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
 
         public int version = CurrentVersion;
         public int gold;
@@ -273,6 +273,21 @@ namespace NotMyCompanion.Core
             }
 
             // 버전 8: 부상 상태(condition)를 없앴다. 이전 저장의 부상은 읽지 않고 버리며, 체력은 그대로 둔다.
+
+            if (savedVersion < 9)
+            {
+                // 버전 8까지는 소속과 출신지를 화면에 보이는 영어 이름으로 저장했다.
+                foreach (var adventurer in adventurers ?? new List<AdventurerData>())
+                    IdentityCatalog.ConvertNamesToIds(adventurer?.displayIdentity);
+                foreach (var applicant in waitingApplicants ?? new List<ApplicantDefinition>())
+                {
+                    if (applicant == null) continue;
+                    IdentityCatalog.ConvertNamesToIds(applicant.actualIdentity);
+                    IdentityCatalog.ConvertNamesToIds(applicant.submittedDocuments);
+                    IdentityCatalog.ConvertNamesToIds(applicant.idCard?.identity);
+                    IdentityCatalog.ConvertNamesToIds(applicant.rosterRecord?.identity);
+                }
+            }
 
             version = CurrentVersion;
         }

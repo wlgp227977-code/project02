@@ -1,8 +1,9 @@
 using System;
+using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Data
 {
-    /// <summary>이름·직업·소속·출신지로 이루어진 신원 정보.</summary>
+    /// <summary>이름·직업·소속·출신지로 이루어진 신원 정보. 직업·소속·출신지는 ID이고, 화면에는 GetText의 글자를 보여 준다.</summary>
     [Serializable]
     public class IdentityInfo
     {
@@ -23,6 +24,24 @@ namespace NotMyCompanion.Data
             this.origin = origin;
         }
 
+        public string JobText => IdentityCatalog.JobName(job);
+        public string AffiliationText => IdentityCatalog.AffiliationName(affiliation);
+        public string OriginText => IdentityCatalog.OriginName(origin);
+
+        /// <summary>화면에 보여 줄 글자.</summary>
+        public string GetText(DocumentField field)
+        {
+            switch (field)
+            {
+                case DocumentField.Name: return name;
+                case DocumentField.Job: return JobText;
+                case DocumentField.Affiliation: return AffiliationText;
+                case DocumentField.Origin: return OriginText;
+                default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
+            }
+        }
+
+        /// <summary>대조용 값. 직업·소속·출신지는 ID다.</summary>
         public string Get(DocumentField field)
         {
             switch (field)
@@ -44,10 +63,10 @@ namespace NotMyCompanion.Data
         {
             switch (field)
             {
-                case DocumentField.Name: return "Name";
-                case DocumentField.Job: return "Job";
-                case DocumentField.Affiliation: return "Company";
-                case DocumentField.Origin: return "Origin";
+                case DocumentField.Name: return GameText.Get("identity.name");
+                case DocumentField.Job: return GameText.Get("identity.job");
+                case DocumentField.Affiliation: return GameText.Get("identity.affiliation");
+                case DocumentField.Origin: return GameText.Get("identity.origin");
                 default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
             }
         }

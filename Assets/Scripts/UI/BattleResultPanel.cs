@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NotMyCompanion.Combat;
+using NotMyCompanion.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,16 +36,16 @@ namespace NotMyCompanion.UI
             switch (outcome)
             {
                 case BattleOutcome.Victory:
-                    titleText.text = "Victory";
-                    summaryText.text = "All enemies have been defeated.";
+                    titleText.text = GameText.Get("battle.result.victory.title");
+                    summaryText.text = GameText.Get("battle.result.victory.summary");
                     break;
                 case BattleOutcome.Escaped:
-                    titleText.text = "Escaped";
-                    summaryText.text = "The party got away. The enemies are still there.";
+                    titleText.text = GameText.Get("battle.result.escaped.title");
+                    summaryText.text = GameText.Get("battle.result.escaped.summary");
                     break;
                 default:
-                    titleText.text = "Defeat";
-                    summaryText.text = "The whole party has fallen.";
+                    titleText.text = GameText.Get("battle.result.defeat.title");
+                    summaryText.text = GameText.Get("battle.result.defeat.summary");
                     break;
             }
 
@@ -68,7 +69,7 @@ namespace NotMyCompanion.UI
             if (member.Died) face.gameObject.AddComponent<CanvasGroup>().alpha = 0.3f;
 
             Label(root, identity.name, -45f, 28f, FontStyles.Bold);
-            Label(root, member.Died ? "<color=#EE7361>Died</color>" : RosterRow.HealthText(member.Adventurer), -82f, 26f, FontStyles.Normal);
+            Label(root, member.Died ? $"<color=#EE7361>{GameText.Get("battle.result.died")}</color>" : RosterRow.HealthText(member.Adventurer), -82f, 26f, FontStyles.Normal);
             var change = member.HealthAfter - member.HealthBefore;
             if (!member.Died && change != 0) Label(root, $"({change:+0;-0})", -114f, 22f, FontStyles.Normal);
         }

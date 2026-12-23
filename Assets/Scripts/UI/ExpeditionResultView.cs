@@ -46,8 +46,8 @@ namespace NotMyCompanion.UI
         public void Show(ExpeditionReport report, List<AdventurerData> culprits, Func<List<AdventurerData>> onDispose)
         {
             _onDispose = onDispose;
-            titleText.text = report == null ? "Culprits Not Dealt With" : report.HadRaid ? "Expedition Report — Camp Raided!" : "Expedition Report";
-            bodyText.text = report == null ? "The culprits who raided the camp are still here." : Describe(report);
+            titleText.text = GameText.Get(report == null ? "expedition.title_culprits_left" : report.HadRaid ? "expedition.title_raided" : "expedition.title");
+            bodyText.text = report == null ? GameText.Get("expedition.culprits_left") : Describe(report);
 
             ShowCulprits(culprits);
             var hasCulprits = culprits.Count > 0;
@@ -62,8 +62,8 @@ namespace NotMyCompanion.UI
         {
             var disposed = _onDispose?.Invoke() ?? new List<AdventurerData>();
             culpritText.text = disposed.Count > 0
-                ? $"You dealt with {Names(disposed)}."
-                : "There are no culprits to deal with.";
+                ? GameText.Get("expedition.disposed", ("names", Names(disposed)))
+                : GameText.Get("expedition.no_culprits");
             foreach (var face in _faces) face.SetActive(false);
             disposeButton.gameObject.SetActive(false);
             confirmButton.gameObject.SetActive(true);
@@ -84,7 +84,7 @@ namespace NotMyCompanion.UI
             culpritText.gameObject.SetActive(culprits.Count > 0);
             if (culprits.Count == 0) return;
 
-            culpritText.text = $"The {(culprits.Count == 1 ? "culprit was" : "culprits were")} <color=#EE7361>{Names(culprits)}</color>. {(culprits.Count == 1 ? "A doppelganger" : "Doppelgangers")}!";
+            culpritText.text = GameText.Get("expedition.culprits", ("count", culprits.Count), ("names", Names(culprits)));
             for (var i = 0; i < culprits.Count; i++)
             {
                 var face = FaceThumbnail.CreateMonster(culpritArea, FaceSize);
@@ -109,39 +109,41 @@ namespace NotMyCompanion.UI
 
             if (report.HadRaid)
             {
-                sb.AppendLine(report.raiders.Count == 1 ? "While the party was away, a doppelganger left in camp raided it." : $"While the party was away, {report.raiders.Count} doppelgangers left in camp raided it.");
+                sb.AppendLine(GameText.Get("expedition.raid", ("count", report.raiders.Count)));
                 if (report.victim == null)
-                    sb.AppendLine("· No one else was in camp, so no one was hurt.");
+                    sb.AppendLine($"· {GameText.Get("expedition.raid_no_victim")}");
                 else if (report.victimDied)
-                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name} was killed.</color>");
+                    sb.AppendLine($"· <color=#EE7361>{GameText.Get("expedition.raid_killed", ("name", report.victim.displayIdentity.name))}</color>");
                 else
-                    sb.AppendLine($"· <color=#EE7361>{report.victim.displayIdentity.name} lost {report.healthLost} health.</color>");
+                    sb.AppendLine($"· <color=#EE7361>{GameText.Get("expedition.raid_hurt", ("name", report.victim.displayIdentity.name), ("amount", report.healthLost))}</color>");
                 var beforeRaid = gold;
                 gold -= report.goldLost;
-                sb.AppendLine($"· Gold <color=#EE7361>-{report.goldLost:N0}</color>");
+                sb.AppendLine($"· {GameText.Get("expedition.raid_gold", ("amount", report.goldLost))}");
                 sb.AppendLine(GoldTotal(beforeRaid, gold));
                 sb.AppendLine();
             }
 
             var beforeReward = gold;
             gold += report.goldEarned;
-            sb.AppendLine($"The party returned from the expedition. Gold <color=#E8C060>+{report.goldEarned:N0}</color>");
+            sb.AppendLine(GameText.Get("expedition.returned", ("amount", report.goldEarned)));
             sb.AppendLine(GoldTotal(beforeReward, gold));
             sb.AppendLine();
 
             if (report.healed.Count == 1)
-                sb.AppendLine($"{report.healed[0].Adventurer.displayIdentity.name} recovered <color=#9ED18C>{report.healed[0].Amount}</color> health in the infirmary.");
+                sb.AppendLine(GameText.Get("expedition.healed_one",
+                    ("name", report.healed[0].Adventurer.displayIdentity.name), ("amount", report.healed[0].Amount)));
             else if (report.healed.Count > 1)
-                sb.AppendLine($"{report.healed.Count} mercenaries recovered up to <color=#9ED18C>{GameRules.InfirmaryHealPerExpedition}</color> health in the infirmary.");
+                sb.AppendLine(GameText.Get("expedition.healed_many",
+                    ("count", report.healed.Count), ("amount", GameRules.InfirmaryHealPerExpedition)));
 
             sb.Append(report.applicantsAdded > 0
-                ? (report.applicantsAdded == 1 ? "A new applicant arrived at the recruitment tent." : $"{report.applicantsAdded} new applicants arrived at the recruitment tent.")
-                : "The waiting line is full, so no new applicants came.");
+                ? GameText.Get("expedition.applicants", ("count", report.applicantsAdded))
+                : GameText.Get("expedition.applicants_none"));
             return sb.ToString();
         }
 
         private static string GoldTotal(int before, int after)
-            => $"<size=85%><color=#B8AC98>   Gold {before:N0} →</color> <b>{after:N0}</b></size>";
+            => $"<size=85%>{GameText.Get("expedition.gold_total", ("before", before), ("after", after))}</size>";
 
         private static string Names(IEnumerable<AdventurerData> adventurers)
             => string.Join(", ", adventurers.Select(a => a.displayIdentity.name));

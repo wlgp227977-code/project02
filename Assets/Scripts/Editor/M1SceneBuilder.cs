@@ -135,17 +135,17 @@ namespace NotMyCompanion.EditorTools
             var rosterItem = TableArtButton("Item_Roster", tableArea, new Vector2(-700, 185), 320f, "용병단명부.png", 0f);
             var idItem = TableArtButton("Item_IdCard", tableArea, new Vector2(-330, 185), 270f, "ID 카드.png", 0f);
             var docItem = TableArtButton("Item_Documents", tableArea, new Vector2(-10, 180), 220f, "지원서.png", -4f);
-            var hire = StampButton("HireStamp", tableArea, new Vector2(505, 205), "고용도장.png", "HIRE");
-            var reject = StampButton("RejectStamp", tableArea, new Vector2(775, 205), "거절도장.png", "REJECT");
+            var hire = StampButton("HireStamp", tableArea, new Vector2(505, 205), "고용도장.png", "recruit.hire");
+            var reject = StampButton("RejectStamp", tableArea, new Vector2(775, 205), "거절도장.png", "recruit.reject");
 
             // --- 벽에 붙은 메모: 진행 상황 ---
             var header = Text("Header", Box("HeaderNote", topLeft, new Vector2(210, -60), new Vector2(330, 80), PaperColor).rectTransform,
                 34, InkColor, TextAlignmentOptions.Center);
             header.fontStyle = FontStyles.Bold;
-            var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "Back to Camp", LightText, 28);
+            var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "common.back_to_camp", LightText, 28);
 
             // --- 오른쪽 보유 용병 목록 (캠프와 같은 모양, 테이블 위까지) ---
-            var (_, rosterHeader, rosterContent, rosterEmpty) = RosterPanel(root, TableHeight, RosterBackColor, "No mercenaries hired yet.");
+            var (_, rosterHeader, rosterContent, rosterEmpty) = RosterPanel(root, TableHeight, RosterBackColor, "recruit.roster_empty");
 
             // --- 펼친 서류 창 ---
             var docLayer = NewRect("DocumentLayer", root);
@@ -171,14 +171,14 @@ namespace NotMyCompanion.EditorTools
             var resultBox = Box("Box", resultBottom, new Vector2(0, 190), new Vector2(1040, 300), PanelColor);
             var resultText = Text("ResultText", resultBox.rectTransform, 34, LightText, TextAlignmentOptions.Center, 30f, 110f);
             var resultConfirm = Button("ConfirmButton", resultBox.rectTransform, new Vector2(200, -95), new Vector2(360, 80), ButtonColor, "Next Applicant", LightText, 34);
-            var resultCamp = Button("CampButton", resultBox.rectTransform, new Vector2(-200, -95), new Vector2(360, 80), ButtonColor, "Back to Camp", LightText, 34);
+            var resultCamp = Button("CampButton", resultBox.rectTransform, new Vector2(-200, -95), new Vector2(360, 80), ButtonColor, "common.back_to_camp", LightText, 34);
             resultPanel.gameObject.SetActive(false);
 
             var finishedPanel = Stretch("FinishedPanel", root, DimColor);
             finishedPanel.raycastTarget = true;
             var finishedBox = Box("Box", finishedPanel.rectTransform, new Vector2(0, 40), new Vector2(980, 380), PanelColor);
             var finishedText = Text("FinishedText", finishedBox.rectTransform, 36, LightText, TextAlignmentOptions.Center, 40f, 120f);
-            var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(0, -120), new Vector2(380, 90), ButtonColor, "Back to Camp", LightText, 34);
+            var finishedCamp = Button("CampButton", finishedBox.rectTransform, new Vector2(0, -120), new Vector2(380, 90), ButtonColor, "common.back_to_camp", LightText, 34);
             finishedPanel.gameObject.SetActive(false);
 
             var replacePopup = RosterReplacePopupUi(root);
@@ -284,7 +284,7 @@ namespace NotMyCompanion.EditorTools
             scroll.scrollSensitivity = 30f;
 
             var empty = Text("EmptyText", viewport, 26, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top, 20f);
-            empty.text = emptyMessage;
+            SceneText.Set(empty, emptyMessage);
             return (panel, header, content, empty);
         }
 
@@ -328,8 +328,8 @@ namespace NotMyCompanion.EditorTools
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 30f;
 
-            var confirm = Button("ConfirmButton", box.rectTransform, new Vector2(-210, -380), new Vector2(380, 90), RejectColor, "Let Go and Hire", LightText, 34);
-            var cancel = Button("CancelButton", box.rectTransform, new Vector2(210, -380), new Vector2(380, 90), ButtonColor, "Cancel", LightText, 34);
+            var confirm = Button("ConfirmButton", box.rectTransform, new Vector2(-210, -380), new Vector2(380, 90), RejectColor, "recruit.replace.confirm", LightText, 34);
+            var cancel = Button("CancelButton", box.rectTransform, new Vector2(210, -380), new Vector2(380, 90), ButtonColor, "common.cancel", LightText, 34);
 
             var popup = panel.gameObject.AddComponent<RosterReplacePopup>();
             SetRefs(popup, ("titleText", title), ("listContent", content), ("confirmButton", confirm.button), ("cancelButton", cancel.button));
@@ -552,7 +552,7 @@ namespace NotMyCompanion.EditorTools
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             var text = Text("Label", image.rectTransform, fontSize, labelColor, TextAlignmentOptions.Center);
-            text.text = label;
+            SceneText.Set(text, label);
             return (button, text);
         }
 
@@ -596,7 +596,7 @@ namespace NotMyCompanion.EditorTools
             text.rectTransform.offsetMin = new Vector2(0f, -10f);
             text.rectTransform.offsetMax = new Vector2(0f, 40f);
             text.fontStyle = FontStyles.Bold;
-            text.text = label;
+            SceneText.Set(text, label);
             return button;
         }
 

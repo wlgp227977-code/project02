@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
@@ -72,7 +73,7 @@ namespace NotMyCompanion.UI
             GetComponent<CampDragItem>().AdventurerId = id;
 
             emptyText.gameObject.SetActive(adventurer == null);
-            emptyText.text = unlocked ? "Empty" : "Locked";
+            emptyText.text = GameText.Get(unlocked ? "camp.infirmary.empty" : "camp.infirmary.locked");
             nameText.gameObject.SetActive(adventurer != null && !showRemove); // 버튼에 반쯤 가려지므로 숨긴다.
             healthText.gameObject.SetActive(adventurer != null);
             if (adventurer != null)
@@ -81,7 +82,7 @@ namespace NotMyCompanion.UI
                 healthText.text = RosterRow.HealthText(adventurer);
                 // 탐험을 한 번 다녀오면 회복할 양을 미리 보여 준다.
                 if (adventurer.InfirmaryHealAmount > 0)
-                    healthText.text += $"  <color=#9ED18C>+{adventurer.InfirmaryHealAmount} after trip</color>";
+                    healthText.text += $"  <color=#9ED18C>{GameText.Get("camp.infirmary.heal_after_trip", ("amount", adventurer.InfirmaryHealAmount))}</color>";
             }
 
             ShowRemoveButton(adventurer != null && showRemove);
@@ -115,7 +116,7 @@ namespace NotMyCompanion.UI
             label.rectTransform.anchorMin = Vector2.zero;
             label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-            label.text = "Remove";
+            label.text = GameText.Get("camp.infirmary.remove");
             label.fontSize = 36f;
             label.fontStyle = FontStyles.Bold;
             label.color = LightText;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using Unity.Scripting.LifecycleManagement;
 
@@ -19,7 +20,6 @@ namespace NotMyCompanion.Combat
     {
         private sealed class Definition
         {
-            public string Name;
             public int Health;
             public CombatStats Stats;
             public CombatSkill[] Skills;
@@ -30,35 +30,32 @@ namespace NotMyCompanion.Combat
             // 능력치: 속도, 최소~최대 공격력, 회피, 치명타, 방어율 / 스킬: 사용 위치, 대상 열, 명중, 피해%
             { EnemyKind.Melee, new Definition
             {
-                Name = "Fighter",
                 Health = 50,
                 Stats = new CombatStats(4, 10, 16, 5, 5, 0),
                 Skills = new[]
                 {
-                    CombatSkill.Attack(new SkillInfo("Slash", "Strike one enemy in ranks 1-2."), 1, 2, 1, 2, 85, 100),
-                    CombatSkill.Attack(new SkillInfo("Lunge", "Lightly strike one enemy in ranks 1-3."), 1, 4, 1, 3, 75, 60),
+                    CombatSkill.Attack(new SkillInfo("Slash"), 1, 2, 1, 2, 85, 100),
+                    CombatSkill.Attack(new SkillInfo("Lunge"), 1, 4, 1, 3, 75, 60),
                 },
             } },
             { EnemyKind.Defender, new Definition
             {
-                Name = "Defender",
                 Health = 70,
                 Stats = new CombatStats(2, 8, 12, 0, 5, 20),
                 Skills = new[]
                 {
-                    CombatSkill.Attack(new SkillInfo("Smash", "Strike one enemy in ranks 1-2."), 1, 2, 1, 2, 85, 100),
-                    CombatSkill.Attack(new SkillInfo("Shove", "Lightly strike one enemy in ranks 1-2."), 1, 4, 1, 2, 75, 70),
+                    CombatSkill.Attack(new SkillInfo("Smash"), 1, 2, 1, 2, 85, 100),
+                    CombatSkill.Attack(new SkillInfo("Shove"), 1, 4, 1, 2, 75, 70),
                 },
             } },
             { EnemyKind.Ranged, new Definition
             {
-                Name = "Shooter",
                 Health = 35,
                 Stats = new CombatStats(6, 9, 14, 10, 5, 0),
                 Skills = new[]
                 {
-                    CombatSkill.Attack(new SkillInfo("Shoot", "Shoot one enemy in ranks 2-4."), 2, 4, 2, 4, 85, 100),
-                    CombatSkill.Attack(new SkillInfo("Jab", "Lightly strike one enemy in ranks 1-2."), 1, 2, 1, 2, 80, 60),
+                    CombatSkill.Attack(new SkillInfo("Shoot"), 2, 4, 2, 4, 85, 100),
+                    CombatSkill.Attack(new SkillInfo("Jab"), 1, 2, 1, 2, 80, 60),
                 },
             } },
         };
@@ -71,18 +68,20 @@ namespace NotMyCompanion.Combat
             new[] { EnemyKind.Defender, EnemyKind.Melee, EnemyKind.Ranged, EnemyKind.Ranged };
 
         /// <summary>체력이 가득 찬 적을 새로 만든다.</summary>
-        public static CombatUnit Create(EnemyKind kind) => Create(kind, Definitions[kind].Name);
+        public static CombatUnit Create(EnemyKind kind) => Create(kind, NameOf(kind));
 
         /// <summary>무리를 새로 만든다. 같은 종류가 여럿이면 이름 뒤에 번호를 붙인다 (Fighter 1, Fighter 2).</summary>
         public static List<CombatUnit> CreateGroup(IReadOnlyList<EnemyKind> kinds)
         {
             return kinds.Select((kind, index) =>
             {
-                var name = Definitions[kind].Name;
+                var name = NameOf(kind);
                 var number = kinds.Take(index + 1).Count(k => k == kind);
-                return Create(kind, kinds.Count(k => k == kind) > 1 ? $"{name} {number}" : name);
+                return Create(kind, kinds.Count(k => k == kind) > 1 ? GameText.Get("enemy.numbered", ("name", name), ("number", number)) : name);
             }).ToList();
         }
+
+        private static string NameOf(EnemyKind kind) => GameText.Get($"enemy.{kind}");
 
         private static CombatUnit Create(EnemyKind kind, string name)
         {

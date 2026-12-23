@@ -107,19 +107,19 @@ namespace NotMyCompanion.EditorTools
             var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
             var plate = B.Box("CampPlate", topLeft, new Vector2(230, -56), new Vector2(400, 76), PlateColor);
             var title = B.Text("Title", plate.rectTransform, 38, B.LightText, TextAlignmentOptions.Center);
-            title.text = "Camp";
+            SceneText.Set(title, "camp.title");
             title.fontStyle = FontStyles.Bold;
 
             // --- 오른쪽 보유 용병 목록 ---
             var (roster, rosterHeader, content, empty) = B.RosterPanel(root, BarHeight, RosterBackColor,
-                "No mercenaries hired yet.\nInspect applicants at the recruitment tent.");
+                "camp.roster_empty");
 
             // 파티나 치료소의 용병을 목록으로 끌어 놓으면 거기서 빠진다.
             var rosterDrop = roster.gameObject.AddComponent<CampDropTarget>();
             rosterDrop.Set(CampDropZone.Roster);
             var dropHighlight = B.Stretch("DropHighlight", roster, new Color(0.85f, 0.66f, 0.25f, 0.16f));
             var dropLabel = B.Text("Label", dropHighlight.rectTransform, 28, B.LightText, TextAlignmentOptions.Bottom, 0f, 24f);
-            dropLabel.text = "Drop here to return to camp";
+            SceneText.Set(dropLabel, "camp.drop_to_camp");
 
             // --- 치료소 창 (상세 창보다 뒤에 그린다) ---
             var infirmary = InfirmaryUi(root, BuildingsOrigin);
@@ -156,7 +156,7 @@ namespace NotMyCompanion.EditorTools
             detailInfo.lineSpacing = 18f;
             var close = B.Button("CloseButton", detail.rectTransform, new Vector2(528, 340), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
             var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(451, -326), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
-            var openInfirmary = B.Button("InfirmaryButton", detail.rectTransform, new Vector2(226, -326), new Vector2(240, 60), B.ButtonColor, "Open Infirmary", B.LightText, 28);
+            var openInfirmary = B.Button("InfirmaryButton", detail.rectTransform, new Vector2(226, -326), new Vector2(240, 60), B.ButtonColor, "camp.detail.open_infirmary", B.LightText, 28);
             openInfirmary.button.gameObject.SetActive(false); // 치료소에 있는 용병일 때 CampView가 켠다
             var skills = SkillsUi(detail.rectTransform);
             detail.gameObject.SetActive(false); // 용병을 누를 때 CampView가 연다
@@ -190,9 +190,9 @@ namespace NotMyCompanion.EditorTools
             for (var rank = 1; rank <= 4; rank++)
                 slots[rank - 1] = PartySlot(barLeft, rank, new Vector2(420 + (4 - rank) * (SlotWidth + 10), 0));
 
-            var expedition = B.Button("ExpeditionButton", barCenter, new Vector2(250, 0), new Vector2(380, 80), ExpeditionColor, "Go on Expedition", B.LightText, 36);
+            var expedition = B.Button("ExpeditionButton", barCenter, new Vector2(250, 0), new Vector2(380, 80), ExpeditionColor, "camp.go_expedition", B.LightText, 36);
             expedition.label.fontStyle = FontStyles.Bold;
-            var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "Recruitment Tent", B.LightText, 32);
+            var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "camp.recruitment_tent", B.LightText, 32);
 
             // --- 탐험 결과 (맨 위에 그린다) ---
             var expeditionResult = ExpeditionResultUi(root);
@@ -318,9 +318,9 @@ namespace NotMyCompanion.EditorTools
             faces.offsetMin = new Vector2(0f, -180f);
             faces.offsetMax = new Vector2(0f, -60f);
 
-            var dispose = B.Button("DisposeButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.RejectColor, "Deal With Them", B.LightText, 36);
+            var dispose = B.Button("DisposeButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.RejectColor, "expedition.dispose", B.LightText, 36);
             dispose.label.fontStyle = FontStyles.Bold;
-            var confirm = B.Button("ConfirmButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.ButtonColor, "OK", B.LightText, 36);
+            var confirm = B.Button("ConfirmButton", box.rectTransform, new Vector2(0, -360), new Vector2(380, 90), B.ButtonColor, "common.ok", B.LightText, 36);
 
             var view = panel.gameObject.AddComponent<ExpeditionResultView>();
             B.SetRefs(view, ("titleText", title), ("bodyText", body), ("culpritArea", faces), ("culpritText", culpritText),
@@ -353,7 +353,7 @@ namespace NotMyCompanion.EditorTools
             outline.effectDistance = new Vector2(3f, -3f);
 
             var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
-            title.text = "Infirmary";
+            SceneText.Set(title, "camp.infirmary.title");
             title.fontStyle = FontStyles.Bold;
             var close = B.Button("CloseButton", box.rectTransform, new Vector2(size.x / 2f - 42f, size.y / 2f - 37f), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
 
@@ -390,7 +390,7 @@ namespace NotMyCompanion.EditorTools
 
             var area = B.Box("Skills", detail, new Vector2(216, 41), new Vector2(width, 634), Color.clear).rectTransform;
             var title = TopText("Title", area, 0, 56, 32, B.LightText, TextAlignmentOptions.Left);
-            title.text = "Skills";
+            SceneText.Set(title, "camp.skills.title");
             title.margin = new Vector4(-8f, 0f, 0f, 0f); // TopText의 안쪽 여백만큼 당겨 칸의 왼쪽 끝에 맞춘다.
             title.fontStyle = FontStyles.Bold;
 
@@ -480,7 +480,7 @@ namespace NotMyCompanion.EditorTools
             var rankText = TopText("Rank", rt, 4, 28, 24, B.LightText, TextAlignmentOptions.TopLeft);
             rankText.fontStyle = FontStyles.Bold;
             var warning = TopText("Warning", rt, 6, 26, 20, new Color(0.93f, 0.45f, 0.38f), TextAlignmentOptions.TopRight);
-            warning.text = "Out of range";
+            SceneText.Set(warning, "camp.party.out_of_range");
 
             var face = B.NewRect("FaceArea", rt);
             face.anchorMin = face.anchorMax = new Vector2(0.5f, 1f);
@@ -492,7 +492,7 @@ namespace NotMyCompanion.EditorTools
             name.fontStyle = FontStyles.Bold;
             var role = TopText("Role", rt, 148, 24, 20, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Top);
             var empty = B.Text("Empty", rt, 22, new Color(0.55f, 0.50f, 0.44f), TextAlignmentOptions.Center);
-            empty.text = "Empty";
+            SceneText.Set(empty, "camp.party.empty");
 
             var view = background.gameObject.AddComponent<PartySlotView>();
             var so = new SerializedObject(view);

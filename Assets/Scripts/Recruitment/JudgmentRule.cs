@@ -79,7 +79,7 @@ namespace NotMyCompanion.Recruitment
         {
             foreach (var field in AppearanceFields)
             {
-                if (!SameText(seen.Get(field), recorded.Get(field)))
+                if (!seen.Matches(recorded, field))
                 {
                     report.appearanceMismatches.Add(new Mismatch(true,
                         $"Appearance '{AppearanceInfo.Label(field)}' differs from {source}"));
