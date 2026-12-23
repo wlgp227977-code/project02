@@ -22,6 +22,7 @@ namespace NotMyCompanion.UI
         private const float SkillNameTime = 0.35f;
         private const float EnemySkillNameTime = 0.8f; // 누구를 노리는지 알아볼 시간을 준다.
         private const float HitTime = 0.35f;
+        private const float HealTime = 0.6f; // 초록 외곽선이 눈에 들어올 시간을 준다.
         private const float FloatTime = 0.9f;
         private const float SlideTime = 0.25f;
         private const float LungeDistance = 45f;
@@ -168,7 +169,7 @@ namespace NotMyCompanion.UI
                 if (_battle.Outcome != BattleOutcome.Ongoing) results = _onEnded(_battle);
 
                 foreach (var battleEvent in _pending) yield return Play(battleEvent);
-                foreach (var view in _allies) view.SetAttacked(false);
+                foreach (var view in AllViews()) view.ClearTarget(); // 공격과 회복의 표시를 지운다.
                 messageText.text = "";
             }
 
@@ -307,8 +308,9 @@ namespace NotMyCompanion.UI
 
                 case BattleEventType.Healed:
                     view.SetHealth(battleEvent.HealthAfter);
+                    view.ShowHealed();
                     view.ShowFloat($"+{battleEvent.Amount}", HealText, 40f, FloatTime);
-                    yield return new WaitForSeconds(HitTime);
+                    yield return new WaitForSeconds(HealTime);
                     break;
 
                 case BattleEventType.Died:
@@ -360,7 +362,7 @@ namespace NotMyCompanion.UI
             foreach (var battleEvent in _pending)
             {
                 if (battleEvent.Type == BattleEventType.Damaged || battleEvent.Type == BattleEventType.Missed)
-                    ViewOf(battleEvent.Unit).SetAttacked(true);
+                    ViewOf(battleEvent.Unit).ShowAttacked();
             }
         }
 

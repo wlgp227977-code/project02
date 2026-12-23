@@ -25,11 +25,13 @@ namespace NotMyCompanion.UI
         private static readonly Color BackColor = new Color(0.09f, 0.07f, 0.11f, 0.75f);
         private static readonly Color CurrentColor = new Color(0.95f, 0.88f, 0.70f);
         private static readonly Color EnemyTargetColor = new Color(0.86f, 0.24f, 0.18f);
-        private static readonly Color AllyTargetColor = new Color(0.42f, 0.76f, 0.40f);
+        private static readonly Color AllyTargetColor = new Color(0.95f, 0.82f, 0.12f);
+        private static readonly Color HealedColor = new Color(0.42f, 0.76f, 0.40f);
 
         // 외곽선 그림의 금빛에 곱하는 색. 흰색이면 캠프 건물의 외곽선과 같은 금색이다.
         private static readonly Color CurrentTint = Color.white;
-        private static readonly Color AllyTargetTint = new Color(0.40f, 1f, 0.60f);
+        private static readonly Color AllyTargetTint = new Color(1f, 1f, 0.10f);
+        private static readonly Color HealedTint = new Color(0.40f, 1f, 0.60f);
         private static readonly Color AttackedTint = new Color(1f, 0.26f, 0.22f);
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
@@ -179,12 +181,11 @@ namespace NotMyCompanion.UI
             _hitText.text = "";
         }
 
-        /// <summary>적의 공격을 받는 동안 그림 윤곽을 붉은 외곽선으로 감싼다.</summary>
-        public void SetAttacked(bool attacked)
-        {
-            if (attacked) Highlight(AttackedTint, EnemyTargetColor);
-            else ClearTarget();
-        }
+        /// <summary>적의 공격을 받는 동안 그림 윤곽을 붉은 외곽선으로 감싼다. ClearTarget으로 지운다.</summary>
+        public void ShowAttacked() => Highlight(AttackedTint, EnemyTargetColor);
+
+        /// <summary>회복되는 순간을 초록색으로 표시한다. ClearTarget으로 지운다.</summary>
+        public void ShowHealed() => Highlight(HealedTint, HealedColor);
 
         /// <summary>전신 그림은 윤곽을 따라 외곽선으로, 외곽선 그림이 없으면(적) 칸의 테두리로 표시한다.</summary>
         private void Highlight(Color outlineTint, Color frameColor)
