@@ -215,13 +215,25 @@ namespace NotMyCompanion.Core
             var count = Math.Min(GameRules.ApplicantsPerExpedition, GameRules.MaxWaitingApplicants - waitingApplicants.Count);
             if (count <= 0) return 0;
 
-            var usedNames = new HashSet<string>(
+            waitingApplicants.AddRange(ApplicantFactory.CreateBatch(rng, count, UsedNames(), UsedLooks()));
+            return count;
+        }
+
+        /// <summary>도플갱어 지원자 1명을 대기 목록 두 번째에 넣는다 (치트용). 대기 지원자가 없으면 첫 번째가 된다. 대기 지원자가 가득 차 있으면 false.</summary>
+        public bool AddDoppelgangerApplicant(Random rng)
+        {
+            if (waitingApplicants.Count >= GameRules.MaxWaitingApplicants) return false;
+            waitingApplicants.Insert(Math.Min(1, waitingApplicants.Count),
+                ApplicantFactory.CreateRandom(rng, true, UsedNames(), UsedLooks()));
+            return true;
+        }
+
+        /// <summary>보유 용병과 대기 지원자가 쓰고 있는 이름.</summary>
+        private HashSet<string> UsedNames()
+            => new HashSet<string>(
                 adventurers.Select(a => a.displayIdentity?.name)
                     .Concat(waitingApplicants.Select(a => a.submittedDocuments?.name))
                     .Where(n => !string.IsNullOrEmpty(n)));
-            waitingApplicants.AddRange(ApplicantFactory.CreateBatch(rng, count, usedNames, UsedLooks()));
-            return count;
-        }
 
         /// <summary>보유 용병과 대기 지원자가 쓰고 있는 얼굴 (AppearanceInfo.LookKey).</summary>
         private HashSet<string> UsedLooks()

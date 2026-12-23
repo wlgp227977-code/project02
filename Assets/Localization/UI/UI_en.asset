@@ -320,6 +320,7 @@ MonoBehaviour:
   - rid: 4297332888519049286
   - rid: 4297332888519049287
   - rid: 4297332888519049288
+  - rid: 4297332888519049289
   references:
     version: 2
     RefIds:
@@ -2490,3 +2491,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Win Battle
+    - rid: 4297332888519049289
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 281506023202816
+        m_Metadata:
+          m_Items: []
+        m_Value: Add Doppelganger
