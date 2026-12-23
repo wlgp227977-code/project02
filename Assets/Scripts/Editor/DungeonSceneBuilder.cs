@@ -124,7 +124,7 @@ namespace NotMyCompanion.EditorTools
             var dropHighlight = CampSceneBuilder.RosterDropArea(roster);
             dropHighlight.SetActive(false); // 파티 용병을 끌 때 PartySetupView가 켠다
 
-            var bar = CampSceneBuilder.BottomBar(select);
+            var bar = CampSceneBuilder.BottomBar(select, CampSceneBuilder.BarHeight);
             var center = B.AnchorPoint("CenterAnchor", bar, new Vector2(0.5f, 0.5f));
             var partyHeader = B.Text("PartyHeader", B.Box("PartyHeaderArea", center, new Vector2(-600, 0), new Vector2(200, 50), Color.clear).rectTransform,
                 30, new Color(0.75f, 0.69f, 0.60f), TextAlignmentOptions.Right);
