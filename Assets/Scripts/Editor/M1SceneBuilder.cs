@@ -20,21 +20,18 @@ namespace NotMyCompanion.EditorTools
 {
     /// <summary>
     /// M1 모집 씬(천막 안 나무 테이블)과 지원자 세트를 에디터 API로 생성한다.
-    /// 씬·에셋 파일을 텍스트로 직접 수정하지 않기 위한 도구다. 아트는 임시 도형이다.
+    /// 씬·에셋 파일을 텍스트로 직접 수정하지 않기 위한 도구다. 천막과 테이블은 그림이고, 서류와 버튼은 임시 도형이다.
     /// </summary>
     public static class M1SceneBuilder
     {
         public const string ScenePath = "Assets/Scenes/Recruitment.unity";
         private const string TmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
-        private const float TableHeight = 370f;
+        private const string TentArtPath = "Assets/Imported/Tent/텐트내부.png";
+        private const string TableArtPath = "Assets/Imported/Tent/테이블.png";
+        private const float TableHeight = 360f; // 테이블 뒤쪽 모서리의 높이. 천막 그림에 그려진 테이블(357)을 덮는다.
+        private const float OpeningX = 32f; // 천막 그림에서 입구의 가운데
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
 
-        private static readonly Color TentColor = new Color(0.30f, 0.17f, 0.14f);
-        private static readonly Color TentStripeColor = new Color(0.26f, 0.14f, 0.12f);
-        private static readonly Color OutsideColor = new Color(0.10f, 0.09f, 0.13f);
-        private static readonly Color FlapColor = new Color(0.36f, 0.21f, 0.17f);
-        private static readonly Color TableColor = new Color(0.45f, 0.29f, 0.17f);
-        private static readonly Color TableEdgeColor = new Color(0.33f, 0.20f, 0.11f);
         internal static readonly Color PaperColor = new Color(0.93f, 0.89f, 0.79f);
         private static readonly Color CardColor = new Color(0.82f, 0.75f, 0.60f);
         private static readonly Color PortraitBackColor = new Color(0.11f, 0.08f, 0.07f);
@@ -106,43 +103,34 @@ namespace NotMyCompanion.EditorTools
             canvasGo.AddComponent<GraphicRaycaster>();
             var root = (RectTransform)canvasGo.transform;
 
-            // --- 천막 배경 ---
-            var tent = Stretch("Tent", root, TentColor);
-            for (var i = 0; i < 8; i++)
-                Box($"Stripe{i}", tent.rectTransform, new Vector2(-840 + i * 240, 0), new Vector2(70, 1080), TentStripeColor);
-            Box("Opening", tent.rectTransform, new Vector2(0, 200), new Vector2(760, 900), OutsideColor);
-            Rotate(Box("FlapL", tent.rectTransform, new Vector2(-420, 260), new Vector2(160, 900), FlapColor), -8f);
-            Rotate(Box("FlapR", tent.rectTransform, new Vector2(420, 260), new Vector2(160, 900), FlapColor), 8f);
-            Box("Pole", tent.rectTransform, new Vector2(0, 520), new Vector2(1920, 40), TentStripeColor);
-            Circle("LampGlow", tent.rectTransform, new Vector2(0, 60), new Vector2(1100, 900), new Color(1f, 0.75f, 0.4f, 0.07f));
+            // --- 천막 배경: 화면 아래 가운데 기준이라 화면 비율이 달라져도 서류·지원자와 어긋나지 않는다 ---
+            var tent = Stretch("Tent", root, Color.black);
+            var tentBottom = AnchorPoint("BottomAnchor", tent.rectTransform, new Vector2(0.5f, 0f));
+            var tentArt = Box("Art", tentBottom, new Vector2(0, 540), new Vector2(1920, 1080), Color.white);
+            tentArt.sprite = BuildingOutlineBaker.ImportSprite(TentArtPath, false);
 
             // --- 지원자 (테이블 뒤에 서도록 테이블보다 먼저 그린다) ---
             // 화면 비율이 달라도 배치가 유지되도록 위쪽 구석·아래쪽 가운데 기준점에 붙인다.
             var topLeft = AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
 
+            // 크기는 아래 가운데를 기준으로 바뀐다. 아래쪽은 늘 테이블에 가려져 작을 때도 떠 보이지 않는다.
             var portraitRect = NewRect("Applicant", root);
             portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0.5f, 0f);
             portraitRect.pivot = new Vector2(0.5f, 0f);
             portraitRect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
-            portraitRect.anchoredPosition = new Vector2(0f, 290f);
+            portraitRect.anchoredPosition = new Vector2(OpeningX, 290f);
             var portrait = portraitRect.gameObject.AddComponent<PortraitView>();
             var portraitGroup = portraitRect.gameObject.AddComponent<CanvasGroup>();
             portraitGroup.blocksRaycasts = false;
 
             // --- 나무 테이블 ---
-            var table = NewRect("Table", root);
-            table.anchorMin = new Vector2(0f, 0f);
-            table.anchorMax = new Vector2(1f, 0f);
-            table.pivot = new Vector2(0.5f, 0f);
-            table.sizeDelta = new Vector2(0f, TableHeight);
-            table.anchoredPosition = Vector2.zero;
-            AddImage(table.gameObject, TableColor);
-            var edge = NewRect("Edge", table);
-            edge.anchorMin = new Vector2(0f, 1f);
-            edge.anchorMax = new Vector2(1f, 1f);
-            edge.pivot = new Vector2(0.5f, 1f);
-            edge.sizeDelta = new Vector2(0f, 26f);
-            AddImage(edge.gameObject, TableEdgeColor);
+            // 그림 위아래의 투명한 여백을 뺀 부분이 화면 아래 끝부터 TableHeight까지 차도록 맞춘다.
+            const float artHeight = 724f, artTop = 78f, artBottom = 672f; // 그림 위쪽에서 잰 픽셀
+            const float tableScale = TableHeight / (artBottom - artTop);
+            var tableBottom = AnchorPoint("Table", root, new Vector2(0.5f, 0f));
+            var tableArt = Box("Art", tableBottom, new Vector2(0, (artBottom - artHeight * 0.5f) * tableScale),
+                new Vector2(1940, artHeight * tableScale), Color.white);
+            tableArt.sprite = BuildingOutlineBaker.ImportSprite(TableArtPath, false);
 
             var tableArea = AnchorPoint("TableItems", root, new Vector2(0.5f, 0f));
 
@@ -158,7 +146,7 @@ namespace NotMyCompanion.EditorTools
             header.fontStyle = FontStyles.Bold;
             var campButton = Button("CampButton", topLeft, new Vector2(210, -155), new Vector2(330, 70), ButtonColor, "Back to Camp", LightText, 28);
 
-            // --- 오른쪽 보유 용병 목록 (캠프와 같은 모양, 테이블 위까지). 나가는 지원자는 목록 뒤로 지나간다. ---
+            // --- 오른쪽 보유 용병 목록 (캠프와 같은 모양, 테이블 위까지) ---
             var (_, rosterHeader, rosterContent, rosterEmpty) = RosterPanel(root, TableHeight, RosterBackColor, "No mercenaries hired yet.");
 
             // --- 펼친 서류 창 ---
@@ -166,10 +154,11 @@ namespace NotMyCompanion.EditorTools
             docLayer.anchorMin = Vector2.zero;
             docLayer.anchorMax = Vector2.one;
             docLayer.sizeDelta = Vector2.zero;
+            // 명부는 지원자 얼굴의 왼쪽, 신분증은 오른쪽에 펼쳐 초상화와 얼굴을 나란히 대조하게 한다.
             var windows = new[]
             {
                 DocumentWindowUi(docLayer, InspectionTarget.Roster, new Vector2(-540, 130)),
-                DocumentWindowUi(docLayer, InspectionTarget.IdCard, new Vector2(-80, 90)),
+                DocumentWindowUi(docLayer, InspectionTarget.IdCard, new Vector2(544, 90)),
                 DocumentWindowUi(docLayer, InspectionTarget.Documents, new Vector2(250, 50)),
             };
 
@@ -350,12 +339,12 @@ namespace NotMyCompanion.EditorTools
 
         private static DocumentWindow DocumentWindowUi(RectTransform parent, InspectionTarget target, Vector2 position)
         {
-            // 명부에는 실제 얼굴과 대조할 초상화가 왼쪽에 붙는다. 지원자의 얼굴을 가리지 않도록 글자 너비를 조금 줄인다.
+            // 명부와 신분증에는 실제 얼굴과 대조할 초상화가 왼쪽에 붙는다. 지원자의 얼굴을 가리지 않도록 글자 너비를 조금 줄인다.
             const float portraitScale = 0.4f;
             var portraitSize = new Vector2(PortraitView.Width, PortraitView.Height) * portraitScale;
-            var hasPortrait = target == InspectionTarget.Roster;
+            var hasPortrait = target == InspectionTarget.Roster || target == InspectionTarget.IdCard;
             var portraitSpace = hasPortrait ? portraitSize.x + 24f : 0f;
-            var size = new Vector2(hasPortrait ? 580f + portraitSpace : 620f, 440f);
+            var size = new Vector2(target == InspectionTarget.Roster ? 580f + portraitSpace : target == InspectionTarget.IdCard ? 480f + portraitSpace : 620f, 440f);
             var paper = Box($"Window_{target}", parent, position, size, target == InspectionTarget.Roster ? new Color(0.88f, 0.82f, 0.68f) : PaperColor);
             paper.raycastTarget = true;
             var shadow = paper.gameObject.AddComponent<Shadow>();
