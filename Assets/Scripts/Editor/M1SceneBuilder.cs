@@ -431,7 +431,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>X 그림으로 된 닫기 버튼. center는 부모의 왼쪽 위에서 잰 위치, size는 그림(1536x1024)에서 버튼 몸통의 폭이다.</summary>
-        private static Button CloseArtButton(RectTransform parent, Vector2 center, float size)
+        internal static Button CloseArtButton(RectTransform parent, Vector2 center, float size)
         {
             var scale = size / 576f;
             var image = Box("CloseButton", parent, center, new Vector2(1536f, 1024f) * scale, Color.white);
