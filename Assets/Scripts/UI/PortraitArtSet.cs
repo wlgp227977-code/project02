@@ -6,13 +6,16 @@ using UnityEngine;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 인물 그림 부품의 스프라이트 묶음. 비어 있는 부품은 임시 도형으로 그린다.
+    /// 인물 그림 부품의 스프라이트 묶음. 비어 있는 부품은 임시 도형으로 그린다 (무장 그림은 예외로, 없으면 그리지 않는다).
     /// 에셋이 준비되면 이 에셋에 스프라이트를 넣어 교체한다.
     /// 머리·눈 색은 스프라이트에 색을 곱해서 적용하므로 머리·눈 스프라이트는 흰색 계열로 그린다.
     /// </summary>
     [CreateAssetMenu(fileName = "PortraitArtSet", menuName = "Not my Companion/Portrait Art Set")]
     public class PortraitArtSet : ScriptableObject
     {
+        /// <summary>공용 그림 묶음의 위치: Assets/Resources/PortraitArtSet.asset</summary>
+        public const string ResourcePath = "PortraitArtSet";
+
         [Serializable]
         public class HairEntry
         {
@@ -51,7 +54,7 @@ namespace NotMyCompanion.UI
         public List<HairEntry> hairs = new List<HairEntry>();
         public List<MarkEntry> marks = new List<MarkEntry>();
 
-        /// <summary>직업별 무장 모습 전체 그림 (520x640 프레임). 같은 직업이면 같은 그림이다.</summary>
+        /// <summary>직업별 무장 모습 전체 그림 (폭 520에 맞춰 위쪽 정렬, 비율 유지). 같은 직업이면 같은 그림이다.</summary>
         public List<ArmorEntry> armors = new List<ArmorEntry>();
 
         public Sprite Body(BodyBuild build) => bodies.Find(e => e.build == build)?.sprite;

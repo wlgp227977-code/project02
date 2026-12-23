@@ -19,7 +19,7 @@ namespace NotMyCompanion.UI
         {
             Clear();
 
-            if (artSet != null && artSet.monster != null)
+            if (ArtSet != null && artSet.monster != null)
             {
                 Layer("Monster", artSet.monster, Color.white);
                 return;

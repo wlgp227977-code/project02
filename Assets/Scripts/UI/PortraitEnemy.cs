@@ -6,6 +6,11 @@ namespace NotMyCompanion.UI
     /// <summary>시험용 적의 임시 그림. 이름과 콘셉트가 정해지면 스프라이트로 바꾼다.</summary>
     public partial class PortraitView
     {
+        private static readonly Color Steel = new Color(0.62f, 0.64f, 0.68f);
+        private static readonly Color SteelLight = new Color(0.74f, 0.76f, 0.8f);
+        private static readonly Color SteelDark = new Color(0.4f, 0.42f, 0.46f);
+        private static readonly Color Leather = new Color(0.42f, 0.28f, 0.17f);
+        private static readonly Color Shadow = new Color(0.06f, 0.05f, 0.05f);
         private static readonly Color EnemyCloth = new Color(0.24f, 0.17f, 0.30f);
         private static readonly Color EnemyClothDark = new Color(0.15f, 0.11f, 0.20f);
         private static readonly Color EnemyEye = new Color(0.55f, 0.95f, 0.45f);
