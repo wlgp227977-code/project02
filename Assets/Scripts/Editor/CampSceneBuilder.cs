@@ -154,7 +154,7 @@ namespace NotMyCompanion.EditorTools
             var detailInfo = B.Text("Info", B.Box("InfoArea", detail.rectTransform, new Vector2(-346, -205), new Vector2(400, 310), Color.clear).rectTransform,
                 28, B.LightText, TextAlignmentOptions.TopLeft);
             detailInfo.lineSpacing = 18f;
-            var close = B.Button("CloseButton", detail.rectTransform, new Vector2(528, 340), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
+            var close = B.CloseArtButton(detail.rectTransform, new Vector2(1098, -40), 50f);
             var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(451, -326), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
             var openInfirmary = B.Button("InfirmaryButton", detail.rectTransform, new Vector2(226, -326), new Vector2(240, 60), B.ButtonColor, "camp.detail.open_infirmary", B.LightText, 28);
             openInfirmary.button.gameObject.SetActive(false); // 치료소에 있는 용병일 때 CampView가 켠다
@@ -216,7 +216,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("detailPortrait").objectReferenceValue = detailPortrait;
             so.FindProperty("detailNameText").objectReferenceValue = detailName;
             so.FindProperty("detailInfoText").objectReferenceValue = detailInfo;
-            so.FindProperty("detailCloseButton").objectReferenceValue = close.button;
+            so.FindProperty("detailCloseButton").objectReferenceValue = close;
             so.FindProperty("dismissButton").objectReferenceValue = dismiss.button;
             so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
             so.FindProperty("bareFaceButton").objectReferenceValue = bareFace.button;
@@ -355,7 +355,7 @@ namespace NotMyCompanion.EditorTools
             var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
             SceneText.Set(title, "camp.infirmary.title");
             title.fontStyle = FontStyles.Bold;
-            var close = B.Button("CloseButton", box.rectTransform, new Vector2(size.x / 2f - 42f, size.y / 2f - 37f), new Vector2(54, 50), B.RejectColor, "X", B.LightText, 28);
+            var close = B.CloseArtButton(box.rectTransform, new Vector2(size.x - 42f, -37f), 50f);
 
             var panel = box.gameObject.AddComponent<InfirmaryPanel>();
 
@@ -364,7 +364,7 @@ namespace NotMyCompanion.EditorTools
             var openSlots = B.Text("Text", B.Box("OpenSlots", box.rectTransform, new Vector2(leftCenter, -205f), new Vector2(270f, 44f), Color.clear).rectTransform,
                 28, B.LightText, TextAlignmentOptions.Center);
             var upgrade = B.Button("UpgradeButton", box.rectTransform, new Vector2(leftCenter, -283f), new Vector2(250f, 100f), B.ButtonColor, "Upgrade", B.LightText, 32);
-            B.SetRefs(panel, ("closeButton", close.button), ("openSlotsText", openSlots), ("upgradeButton", upgrade.button), ("upgradeLabel", upgrade.label));
+            B.SetRefs(panel, ("closeButton", close), ("openSlotsText", openSlots), ("upgradeButton", upgrade.button), ("upgradeLabel", upgrade.label));
             var so = new SerializedObject(panel);
             var slots = so.FindProperty("slots");
             slots.arraySize = GameRules.InfirmarySlots;
