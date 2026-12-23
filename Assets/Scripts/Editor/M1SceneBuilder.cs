@@ -20,26 +20,24 @@ namespace NotMyCompanion.EditorTools
 {
     /// <summary>
     /// M1 모집 씬(천막 안 나무 테이블)과 지원자 세트를 에디터 API로 생성한다.
-    /// 씬·에셋 파일을 텍스트로 직접 수정하지 않기 위한 도구다. 천막과 테이블은 그림이고, 서류와 버튼은 임시 도형이다.
+    /// 씬·에셋 파일을 텍스트로 직접 수정하지 않기 위한 도구다. 천막과 테이블, 그 위의 서류와 도장은 그림이고, 펼친 서류 창과 나머지 버튼은 임시 도형이다.
     /// </summary>
     public static class M1SceneBuilder
     {
         public const string ScenePath = "Assets/Scenes/Recruitment.unity";
         private const string TmpSettingsPath = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
-        private const string TentArtPath = "Assets/Imported/Tent/텐트내부.png";
-        private const string TableArtPath = "Assets/Imported/Tent/테이블.png";
+        private const string TentArtFolder = "Assets/Imported/Tent/";
+        private const string TentArtPath = TentArtFolder + "텐트내부.png";
+        private const string TableArtPath = TentArtFolder + "테이블.png";
         private const float TableHeight = 360f; // 테이블 뒤쪽 모서리의 높이. 천막 그림에 그려진 테이블(357)을 덮는다.
         private const float OpeningX = 32f; // 천막 그림에서 입구의 가운데
         private const string InputActionsPath = "Assets/InputSystem_Actions.inputactions";
 
         internal static readonly Color PaperColor = new Color(0.93f, 0.89f, 0.79f);
-        private static readonly Color CardColor = new Color(0.82f, 0.75f, 0.60f);
         private static readonly Color PortraitBackColor = new Color(0.11f, 0.08f, 0.07f);
-        private static readonly Color BookColor = new Color(0.42f, 0.12f, 0.12f);
         internal static readonly Color InkColor = new Color(0.16f, 0.11f, 0.08f);
         internal static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
         private static readonly Color TitleBarColor = new Color(0.36f, 0.25f, 0.17f);
-        private static readonly Color HireColor = new Color(0.27f, 0.42f, 0.27f);
         internal static readonly Color RejectColor = new Color(0.55f, 0.18f, 0.16f);
         internal static readonly Color ButtonColor = new Color(0.40f, 0.30f, 0.21f);
         private static readonly Color RosterBackColor = new Color(0.10f, 0.08f, 0.07f, 0.92f);
@@ -134,11 +132,11 @@ namespace NotMyCompanion.EditorTools
 
             var tableArea = AnchorPoint("TableItems", root, new Vector2(0.5f, 0f));
 
-            var rosterItem = TableButton("Item_Roster", tableArea, new Vector2(-700, 180), new Vector2(240, 180), BookColor, "Company Roster", LightText, 0f);
-            var idItem = TableButton("Item_IdCard", tableArea, new Vector2(-300, 190), new Vector2(230, 150), CardColor, "ID Card", InkColor, 3f);
-            var docItem = TableButton("Item_Documents", tableArea, new Vector2(-10, 175), new Vector2(210, 250), PaperColor, "Application", InkColor, -4f);
-            var hire = TableButton("HireStamp", tableArea, new Vector2(520, 180), new Vector2(210, 150), HireColor, "HIRE", LightText, 0f);
-            var reject = TableButton("RejectStamp", tableArea, new Vector2(770, 180), new Vector2(210, 150), RejectColor, "REJECT", LightText, 0f);
+            var rosterItem = TableArtButton("Item_Roster", tableArea, new Vector2(-700, 185), 320f, "용병단명부.png", 0f);
+            var idItem = TableArtButton("Item_IdCard", tableArea, new Vector2(-330, 185), 270f, "ID 카드.png", 0f);
+            var docItem = TableArtButton("Item_Documents", tableArea, new Vector2(-10, 180), 220f, "지원서.png", -4f);
+            var hire = StampButton("HireStamp", tableArea, new Vector2(505, 205), "고용도장.png", "HIRE");
+            var reject = StampButton("RejectStamp", tableArea, new Vector2(775, 205), "거절도장.png", "REJECT");
 
             // --- 벽에 붙은 메모: 진행 상황 ---
             var header = Text("Header", Box("HeaderNote", topLeft, new Vector2(210, -60), new Vector2(330, 80), PaperColor).rectTransform,
@@ -172,7 +170,8 @@ namespace NotMyCompanion.EditorTools
             var resultBottom = AnchorPoint("BottomAnchor", resultPanel.rectTransform, new Vector2(0.5f, 0f));
             var resultBox = Box("Box", resultBottom, new Vector2(0, 190), new Vector2(1040, 300), PanelColor);
             var resultText = Text("ResultText", resultBox.rectTransform, 34, LightText, TextAlignmentOptions.Center, 30f, 110f);
-            var resultConfirm = Button("ConfirmButton", resultBox.rectTransform, new Vector2(0, -95), new Vector2(360, 80), ButtonColor, "Next Applicant", LightText, 34);
+            var resultConfirm = Button("ConfirmButton", resultBox.rectTransform, new Vector2(200, -95), new Vector2(360, 80), ButtonColor, "Next Applicant", LightText, 34);
+            var resultCamp = Button("CampButton", resultBox.rectTransform, new Vector2(-200, -95), new Vector2(360, 80), ButtonColor, "Back to Camp", LightText, 34);
             resultPanel.gameObject.SetActive(false);
 
             var finishedPanel = Stretch("FinishedPanel", root, DimColor);
@@ -199,6 +198,7 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("resultText").objectReferenceValue = resultText;
             so.FindProperty("resultConfirmButton").objectReferenceValue = resultConfirm.button;
             so.FindProperty("resultConfirmLabel").objectReferenceValue = resultConfirm.label;
+            so.FindProperty("resultCampButton").objectReferenceValue = resultCamp.button;
             so.FindProperty("finishedPanel").objectReferenceValue = finishedPanel.gameObject;
             so.FindProperty("finishedText").objectReferenceValue = finishedText;
             so.FindProperty("finishedCampButton").objectReferenceValue = finishedCamp.button;
@@ -552,16 +552,48 @@ namespace NotMyCompanion.EditorTools
             return (button, text);
         }
 
-        private static Button TableButton(string name, RectTransform parent, Vector2 position, Vector2 size,
-            Color color, string label, Color labelColor, float rotation)
+        /// <summary>그림으로 된 테이블 위 물건. 높이는 그림 비율에 맞추고, 가리키면 밝아진다.</summary>
+        private static Button TableArtButton(string name, RectTransform parent, Vector2 position, float width, string artFile, float rotation)
         {
-            var b = Button(name, parent, position, size, color, label, labelColor, 30);
-            b.label.fontStyle = FontStyles.Bold;
-            var shadow = b.button.gameObject.AddComponent<Shadow>();
+            var sprite = BuildingOutlineBaker.ImportSprite(TentArtFolder + artFile, false);
+            var image = Box(name, parent, position, new Vector2(width, width * sprite.rect.height / sprite.rect.width), Color.white);
+            image.sprite = sprite;
+            image.raycastTarget = true;
+            Rotate(image, rotation);
+
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = new Color(0.86f, 0.86f, 0.86f);
+            colors.selectedColor = colors.normalColor;
+            colors.highlightedColor = Color.white;
+            colors.pressedColor = new Color(0.7f, 0.7f, 0.7f);
+            colors.disabledColor = colors.normalColor; // 연출 중에 반투명해져 테이블이 비쳐 보이지 않게 한다.
+            button.colors = colors;
+
+            var shadow = image.gameObject.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.45f);
             shadow.effectDistance = new Vector2(6f, -6f);
-            Rotate(b.button.targetGraphic as Image, rotation);
-            return b.button;
+            return button;
+        }
+
+        /// <summary>고용·거절 도장. 그림(1536x1024)의 도장 둘레에는 그림자가 넓게 번져 있어, 누르는 영역은 도장 몸통으로 좁힌다.</summary>
+        private static Button StampButton(string name, RectTransform parent, Vector2 position, string artFile, string label)
+        {
+            const float width = 380f, scale = width / 1536f;
+            var button = TableArtButton(name, parent, position, width, artFile, 0f);
+            UnityEngine.Object.DestroyImmediate(button.GetComponent<Shadow>()); // 그림자는 그림에 들어 있다.
+            // 왼쪽, 아래, 오른쪽, 위 여백. 좁히지 않으면 두 도장의 영역이 겹쳐 고용을 눌러도 거절될 수 있다.
+            button.image.raycastPadding = new Vector4(300f, 208f, 302f, 222f) * scale;
+
+            var text = Text("Label", (RectTransform)button.transform, 32, LightText, TextAlignmentOptions.Center);
+            text.rectTransform.anchorMin = new Vector2(0f, 0f);
+            text.rectTransform.anchorMax = new Vector2(1f, 0f);
+            text.rectTransform.offsetMin = new Vector2(0f, -10f);
+            text.rectTransform.offsetMax = new Vector2(0f, 40f);
+            text.fontStyle = FontStyles.Bold;
+            text.text = label;
+            return button;
         }
 
         internal static void SetRefArray(UnityEngine.Object target, string field, params UnityEngine.Object[] values)
