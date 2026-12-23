@@ -65,6 +65,12 @@ Camp → Recruitment → Party Management → Dungeon → Return to Camp
 - Options: 전체 음량, 전체 화면, 해상도를 바꾼다. 설정은 게임 저장과 따로 보관한다.
 - Quit: 확인 창을 띄운 뒤 게임을 끝낸다.
 
+게임 도중(캠프, 모집, 던전) Esc를 누르면 게임이 멈추고 버튼 세 개가 있는 창이 뜬다.
+
+- Resume: 창을 닫고 이어서 한다. Esc를 다시 눌러도 같다.
+- Options: 시작화면과 같은 옵션 창을 연다.
+- Quit: 확인 창을 띄운 뒤 게임을 끝낸다.
+
 ## 2.1 Camp (거점)
 
 플레이어가 용병을 관리하고 다음 탐험을 준비하는 공간이다.

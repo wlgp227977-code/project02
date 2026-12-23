@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace NotMyCompanion.Core
@@ -8,6 +9,7 @@ namespace NotMyCompanion.Core
     /// </summary>
     public static class SceneFlow
     {
+        public const string TitleScene = "Title";
         public const string CampScene = "Camp";
         public const string RecruitmentScene = "Recruitment";
         public const string DungeonScene = "Dungeon";
@@ -17,5 +19,15 @@ namespace NotMyCompanion.Core
         public static void GoToRecruitment() => SceneManager.LoadScene(RecruitmentScene);
 
         public static void GoToDungeon() => SceneManager.LoadScene(DungeonScene);
+
+        /// <summary>게임을 끝낸다. 에디터에서는 Play 모드를 끝낸다.</summary>
+        public static void QuitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
     }
 }

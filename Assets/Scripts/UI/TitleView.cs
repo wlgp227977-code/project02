@@ -34,7 +34,7 @@ namespace NotMyCompanion.UI
             quitButton.onClick.AddListener(() => Open(quitPanel, quitButton, quitCancelButton));
             optionsCloseButton.onClick.AddListener(Close);
             quitCancelButton.onClick.AddListener(Close);
-            quitConfirmButton.onClick.AddListener(Quit);
+            quitConfirmButton.onClick.AddListener(SceneFlow.QuitGame);
         }
 
         private void Start() => Select(startButton);
@@ -62,14 +62,5 @@ namespace NotMyCompanion.UI
         }
 
         private static void Select(Selectable target) => EventSystem.current.SetSelectedGameObject(target.gameObject);
-
-        private static void Quit()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
     }
 }
