@@ -136,16 +136,19 @@ namespace NotMyCompanion.EditorTools
 
             var view = select.gameObject.AddComponent<PartySetupView>();
             B.SetRefs(view, ("rosterHeader", rosterHeader), ("rosterContent", content), ("rosterEmptyText", empty),
-                ("rosterDropHighlight", dropHighlight), ("partyHeader", partyHeader));
+                ("rosterDropHighlight", dropHighlight), ("partyHeader", partyHeader),
+                ("detail", CampSceneBuilder.DetailUi(select, false)));
             B.SetRefArray(view, "partySlots", slots);
         }
 
-        /// <summary>파티 한 칸. 끌어 놓기 대상이자 끌기 시작점이다.</summary>
+        /// <summary>파티 한 칸. 끌어 놓기 대상이자 끌기 시작점이고, 누르면 칸 위에 세부창과 빼기 버튼이 나온다.</summary>
         private static PartySlotView PartySlot(RectTransform parent, int rank, Vector2 position)
         {
             var background = B.Box($"PartySlot{rank}", parent, position, new Vector2(SlotWidth, SlotHeight), Color.white);
             background.raycastTarget = true;
             var rt = background.rectTransform;
+            var button = background.gameObject.AddComponent<Button>();
+            button.targetGraphic = background;
             var outline = background.gameObject.AddComponent<Outline>();
             outline.effectColor = CampSceneBuilder.BarEdge;
             outline.effectDistance = new Vector2(2f, -2f);
@@ -174,6 +177,7 @@ namespace NotMyCompanion.EditorTools
             var so = new SerializedObject(view);
             so.FindProperty("rank").intValue = rank;
             so.FindProperty("background").objectReferenceValue = background;
+            so.FindProperty("button").objectReferenceValue = button;
             so.FindProperty("faceArea").objectReferenceValue = face;
             so.FindProperty("rankText").objectReferenceValue = rankText;
             so.FindProperty("nameText").objectReferenceValue = name;

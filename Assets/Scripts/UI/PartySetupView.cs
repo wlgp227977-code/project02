@@ -11,6 +11,7 @@ namespace NotMyCompanion.UI
     /// <summary>
     /// 던전 화면의 파티 구성: 오른쪽 보유 용병 목록과 아래쪽 파티 4칸.
     /// 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다.
+    /// 파티 칸을 누르면 칸 위에 세부창과 빼기 버튼이 나온다.
     /// 스테이지 선택 화면에 붙어 있어 탐험하는 동안에는 함께 꺼지고, 돌아오면 다시 그린다.
     /// </summary>
     public class PartySetupView : MonoBehaviour, IMercenaryDragOwner
@@ -23,13 +24,29 @@ namespace NotMyCompanion.UI
         [Tooltip("1열부터 4열 순서")]
         [SerializeField] private PartySlotView[] partySlots = new PartySlotView[0];
         [SerializeField] private TMP_Text partyHeader;
+        [SerializeField] private MercenaryDetailPanel detail;
 
         private readonly List<GameObject> _rows = new List<GameObject>();
         private MercenaryDrag _drag;
 
+        /// <summary>칸 위에 버튼이 나와 있는 용병의 id.</summary>
+        private string _menuId;
+
+        /// <summary>세부창에 보이는 용병의 id.</summary>
+        private string _detailId;
+
         private void Awake()
         {
             _drag = new MercenaryDrag((RectTransform)transform);
+            detail.CloseButton.onClick.AddListener(() => Select(null, null));
+            foreach (var slot in partySlots)
+            {
+                var s = slot;
+                // 버튼이 나와 있으면 숨긴다. 빈칸을 눌러도 숨긴다.
+                s.Button.onClick.AddListener(() => Select(_menuId == s.AdventurerId ? null : s.AdventurerId, null));
+                s.DetailsClicked += () => Select(null, s.AdventurerId);
+                s.RemoveClicked += () => SendToCamp(s.AdventurerId);
+            }
         }
 
         private void OnEnable()
@@ -41,6 +58,7 @@ namespace NotMyCompanion.UI
         private void OnDisable()
         {
             GameSession.Changed -= Refresh;
+            _menuId = _detailId = null; // 탐험에서 돌아왔을 때는 모두 닫혀 있다.
             CancelDrag();
         }
 
@@ -68,7 +86,28 @@ namespace NotMyCompanion.UI
                 _rows.Add(row);
             }
 
-            foreach (var slot in partySlots) slot.Show(state.GetAtRank(slot.Rank));
+            ShowSelection();
+        }
+
+        /// <summary>칸 위의 버튼을 보여 줄 용병과 세부창을 열 용병을 바꾼다. null이면 닫는다.</summary>
+        private void Select(string menuId, string detailId)
+        {
+            _menuId = menuId;
+            _detailId = detailId;
+            ShowSelection();
+        }
+
+        private void ShowSelection()
+        {
+            foreach (var slot in partySlots)
+            {
+                var member = GameSession.State.GetAtRank(slot.Rank);
+                slot.Show(member, member != null && member.id == _menuId);
+            }
+
+            var shown = Find(_detailId);
+            if (shown != null) detail.Show(shown);
+            else detail.Close();
         }
 
         // ------------------------------------------------------------------
@@ -79,6 +118,7 @@ namespace NotMyCompanion.UI
         {
             var adventurer = Find(adventurerId);
             if (adventurer == null) return;
+            Select(null, null);
             _drag.Begin(adventurer, eventData);
             rosterDropHighlight.SetActive(adventurer.IsInParty);
         }
@@ -117,6 +157,7 @@ namespace NotMyCompanion.UI
         {
             var adventurer = Find(adventurerId);
             if (adventurer == null || !adventurer.IsInParty) return;
+            _menuId = _detailId = null;
             GameSession.State.RemoveFromParty(adventurer);
             GameSession.Commit();
         }

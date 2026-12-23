@@ -117,6 +117,54 @@ namespace NotMyCompanion.EditorTools
             var infirmary = InfirmaryUi(root, BuildingsOrigin);
 
             // --- 용병 상세 ---
+            var detail = DetailUi(root, true);
+
+            // --- 아래쪽 바: 골드 · 모집 ---
+            var bar = BottomBar(root);
+            var barLeft = B.AnchorPoint("LeftAnchor", bar, new Vector2(0f, 0.5f));
+            var barRight = B.AnchorPoint("RightAnchor", bar, new Vector2(1f, 0.5f));
+            B.Circle("Coin", barLeft, new Vector2(60, 0), new Vector2(46, 46), new Color(0.85f, 0.66f, 0.25f));
+            var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(210, 0), new Vector2(260, 70), Color.clear).rectTransform,
+                36, B.LightText, TextAlignmentOptions.Left);
+            var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "camp.recruitment_tent", B.LightText, 32);
+
+            // --- 탐험 결과 (맨 위에 그린다) ---
+            var expeditionResult = ExpeditionResultUi(root);
+
+            // --- 던전 입구 연출 ---
+            var dungeonEntrance = DungeonEntranceUi(canvasGo, stage, dungeonBuilding, buildings);
+
+            // --- View 연결 ---
+            var view = canvasGo.AddComponent<CampView>();
+            var so = new SerializedObject(view);
+            so.FindProperty("goldText").objectReferenceValue = gold;
+            var recruitButtons = so.FindProperty("recruitButtons");
+            recruitButtons.arraySize = 2;
+            recruitButtons.GetArrayElementAtIndex(0).objectReferenceValue = tent;
+            recruitButtons.GetArrayElementAtIndex(1).objectReferenceValue = barRecruit.button;
+            so.FindProperty("rosterHeader").objectReferenceValue = rosterHeader;
+            so.FindProperty("rosterContent").objectReferenceValue = content;
+            so.FindProperty("rosterEmptyText").objectReferenceValue = empty;
+            so.FindProperty("detail").objectReferenceValue = detail;
+            so.FindProperty("dungeonButton").objectReferenceValue = dungeonButton;
+            so.FindProperty("dungeonEntrance").objectReferenceValue = dungeonEntrance;
+            so.FindProperty("infirmaryButton").objectReferenceValue = infirmaryButton;
+            so.FindProperty("infirmary").objectReferenceValue = infirmary;
+            so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
+            so.FindProperty("rosterDropHighlight").objectReferenceValue = dropHighlight;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+                throw new InvalidOperationException($"Failed to save scene {ScenePath}");
+
+            B.SetBuildScenes();
+            AssetDatabase.SaveAssets();
+            return $"Built {ScenePath}. Build scenes: {string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, s => s.path))}";
+        }
+
+        /// <summary>용병 세부창. campActions면 해고와 치료소 열기 버튼을 넣는다. 처음에는 닫혀 있다.</summary>
+        internal static MercenaryDetailPanel DetailUi(RectTransform root, bool campActions)
+        {
             var detailAnchor = B.AnchorPoint("DetailAnchor", root, new Vector2(0.5f, 0f));
             detailAnchor.anchoredPosition = BuildingsOrigin;
             // 왼쪽은 이름·초상화·세부 정보를 세로 한 줄로, 오른쪽은 스킬 4칸과 설명
@@ -147,63 +195,21 @@ namespace NotMyCompanion.EditorTools
                 28, B.LightText, TextAlignmentOptions.TopLeft);
             detailInfo.lineSpacing = 18f;
             var close = B.CloseArtButton(detail.rectTransform, new Vector2(1098, -40), 50f);
-            var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(451, -326), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
-            var openInfirmary = B.Button("InfirmaryButton", detail.rectTransform, new Vector2(226, -326), new Vector2(240, 60), B.ButtonColor, "camp.detail.open_infirmary", B.LightText, 28);
-            openInfirmary.button.gameObject.SetActive(false); // 치료소에 있는 용병일 때 CampView가 켠다
             var skills = SkillsUi(detail.rectTransform);
-            detail.gameObject.SetActive(false); // 용병을 누를 때 CampView가 연다
 
-            // --- 아래쪽 바: 골드 · 모집 ---
-            var bar = BottomBar(root);
-            var barLeft = B.AnchorPoint("LeftAnchor", bar, new Vector2(0f, 0.5f));
-            var barRight = B.AnchorPoint("RightAnchor", bar, new Vector2(1f, 0.5f));
-            B.Circle("Coin", barLeft, new Vector2(60, 0), new Vector2(46, 46), new Color(0.85f, 0.66f, 0.25f));
-            var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(210, 0), new Vector2(260, 70), Color.clear).rectTransform,
-                36, B.LightText, TextAlignmentOptions.Left);
-            var barRecruit = B.Button("RecruitButton", barRight, new Vector2(-200, 0), new Vector2(320, 76), B.ButtonColor, "camp.recruitment_tent", B.LightText, 32);
+            var panel = detail.gameObject.AddComponent<MercenaryDetailPanel>();
+            B.SetRefs(panel, ("portrait", detailPortrait), ("nameText", detailName), ("infoText", detailInfo), ("closeButton", close),
+                ("bareFaceButton", bareFace.button), ("bareFaceLabel", bareFace.label), ("skills", skills));
+            if (campActions)
+            {
+                var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(451, -326), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
+                var openInfirmary = B.Button("InfirmaryButton", detail.rectTransform, new Vector2(226, -326), new Vector2(240, 60), B.ButtonColor, "camp.detail.open_infirmary", B.LightText, 28);
+                openInfirmary.button.gameObject.SetActive(false); // 치료소에 있는 용병일 때 MercenaryDetailPanel이 켠다
+                B.SetRefs(panel, ("dismissButton", dismiss.button), ("dismissLabel", dismiss.label), ("infirmaryButton", openInfirmary.button));
+            }
 
-            // --- 탐험 결과 (맨 위에 그린다) ---
-            var expeditionResult = ExpeditionResultUi(root);
-
-            // --- 던전 입구 연출 ---
-            var dungeonEntrance = DungeonEntranceUi(canvasGo, stage, dungeonBuilding, buildings);
-
-            // --- View 연결 ---
-            var view = canvasGo.AddComponent<CampView>();
-            var so = new SerializedObject(view);
-            so.FindProperty("goldText").objectReferenceValue = gold;
-            var recruitButtons = so.FindProperty("recruitButtons");
-            recruitButtons.arraySize = 2;
-            recruitButtons.GetArrayElementAtIndex(0).objectReferenceValue = tent;
-            recruitButtons.GetArrayElementAtIndex(1).objectReferenceValue = barRecruit.button;
-            so.FindProperty("rosterHeader").objectReferenceValue = rosterHeader;
-            so.FindProperty("rosterContent").objectReferenceValue = content;
-            so.FindProperty("rosterEmptyText").objectReferenceValue = empty;
-            so.FindProperty("detailPanel").objectReferenceValue = detail.gameObject;
-            so.FindProperty("detailPortrait").objectReferenceValue = detailPortrait;
-            so.FindProperty("detailNameText").objectReferenceValue = detailName;
-            so.FindProperty("detailInfoText").objectReferenceValue = detailInfo;
-            so.FindProperty("detailCloseButton").objectReferenceValue = close;
-            so.FindProperty("dismissButton").objectReferenceValue = dismiss.button;
-            so.FindProperty("dismissLabel").objectReferenceValue = dismiss.label;
-            so.FindProperty("bareFaceButton").objectReferenceValue = bareFace.button;
-            so.FindProperty("bareFaceLabel").objectReferenceValue = bareFace.label;
-            so.FindProperty("detailInfirmaryButton").objectReferenceValue = openInfirmary.button;
-            so.FindProperty("detailSkills").objectReferenceValue = skills;
-            so.FindProperty("dungeonButton").objectReferenceValue = dungeonButton;
-            so.FindProperty("dungeonEntrance").objectReferenceValue = dungeonEntrance;
-            so.FindProperty("infirmaryButton").objectReferenceValue = infirmaryButton;
-            so.FindProperty("infirmary").objectReferenceValue = infirmary;
-            so.FindProperty("expeditionResult").objectReferenceValue = expeditionResult;
-            so.FindProperty("rosterDropHighlight").objectReferenceValue = dropHighlight;
-            so.ApplyModifiedPropertiesWithoutUndo();
-
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
-                throw new InvalidOperationException($"Failed to save scene {ScenePath}");
-
-            B.SetBuildScenes();
-            AssetDatabase.SaveAssets();
-            return $"Built {ScenePath}. Build scenes: {string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, s => s.path))}";
+            detail.gameObject.SetActive(false); // 용병을 누를 때 연다
+            return panel;
         }
 
         /// <summary>목록을 끌어 놓을 수 있는 곳으로 만들고, 놓을 수 있을 때 켜는 표시를 돌려준다.</summary>

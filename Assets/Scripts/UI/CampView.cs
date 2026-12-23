@@ -37,18 +37,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private DungeonEntrance dungeonEntrance;
 
         [Header("Detail")]
-        [SerializeField] private GameObject detailPanel;
-        [SerializeField] private PortraitView detailPortrait;
-        [SerializeField] private TMP_Text detailNameText;
-        [SerializeField] private TMP_Text detailInfoText;
-        [SerializeField] private Button detailCloseButton;
-        [SerializeField] private Button dismissButton;
-        [SerializeField] private TMP_Text dismissLabel;
-        [SerializeField] private Button bareFaceButton;
-        [SerializeField] private TMP_Text bareFaceLabel;
-        [SerializeField] private SkillPanel detailSkills;
-        [Tooltip("치료소에 있는 용병일 때만 보인다")]
-        [SerializeField] private Button detailInfirmaryButton;
+        [SerializeField] private MercenaryDetailPanel detail;
 
         private static readonly Color RowSelectedColor = new Color(0.36f, 0.25f, 0.17f);
 
@@ -68,11 +57,10 @@ namespace NotMyCompanion.UI
                     if (!expeditionResult.IsOpen) SceneFlow.GoToRecruitment();
                 });
 
-            detailCloseButton.onClick.AddListener(CloseDetail);
-            dismissButton.onClick.AddListener(OnDismissClicked);
-            bareFaceButton.onClick.AddListener(OnBareFaceClicked);
-            detailInfirmaryButton.onClick.AddListener(() => SetInfirmaryOpen(true));
-            detailPanel.SetActive(false);
+            detail.CloseButton.onClick.AddListener(CloseDetail);
+            detail.InfirmaryButton.onClick.AddListener(() => SetInfirmaryOpen(true));
+            detail.DismissConfirmed += OnDismissConfirmed;
+            detail.Close();
             rosterDropHighlight.SetActive(false);
 
             dungeonButton.onClick.AddListener(OnDungeonClicked);
@@ -152,7 +140,7 @@ namespace NotMyCompanion.UI
 
             var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
             if (selected == null) CloseDetail();
-            else ShowDetail(selected);
+            else detail.Show(selected);
         }
 
         // ------------------------------------------------------------------
@@ -191,99 +179,29 @@ namespace NotMyCompanion.UI
         private void ToggleDetail(string id)
         {
             _selectedId = _selectedId == id ? null : id;
-            _dismissArmedId = null;
             _removeId = null;
             Refresh();
         }
 
-        // 해고는 되돌릴 수 없으므로 두 번 눌러야 한다. 첫 번째 누름에서 이 용병 id를 기억한다.
-        private string _dismissArmedId;
-
-        /// <summary>세부사항 창에서 맨얼굴을 보고 있는 용병의 id. 기본은 무장한 모습이다.</summary>
-        private string _bareFaceId;
-
-        private void OnBareFaceClicked()
+        /// <summary>해고한 용병을 보유 목록에서 내보낸다. 도플갱어를 해고해도 아무 일도 일어나지 않고 그냥 빠진다.</summary>
+        private void OnDismissConfirmed(AdventurerData adventurer)
         {
-            var adventurer = Find(_selectedId);
-            if (adventurer == null) return;
-            _bareFaceId = _bareFaceId == adventurer.id ? null : adventurer.id;
-            ShowDetail(adventurer);
-        }
-
-        /// <summary>상세 창의 [해고]. 한 번 누르면 확인 문구로 바뀌고, 다시 누르면 보유 목록에서 내보낸다.</summary>
-        private void OnDismissClicked()
-        {
-            var adventurer = Find(_selectedId);
-            if (adventurer == null) return;
-
-            if (_dismissArmedId != adventurer.id)
-            {
-                _dismissArmedId = adventurer.id;
-                dismissLabel.text = GameText.Get("camp.detail.dismiss_confirm");
-                return;
-            }
-
-            // 도플갱어를 해고해도 아무 일도 일어나지 않고 그냥 빠진다.
-            _dismissArmedId = null;
             _selectedId = null;
             GameSession.State.RemoveAdventurer(adventurer);
             GameSession.Commit();
         }
-
-        private void ShowDetail(AdventurerData adventurer)
-        {
-            if (_dismissArmedId != adventurer.id)
-            {
-                _dismissArmedId = null;
-                dismissLabel.text = GameText.Get("camp.detail.dismiss");
-            }
-
-            // 다른 용병을 열면 무장한 모습부터 보여 준다.
-            if (_bareFaceId != adventurer.id) _bareFaceId = null;
-            var bare = _bareFaceId == adventurer.id;
-
-            detailPanel.SetActive(true);
-            CampPanelFit.Fit((RectTransform)detailPanel.transform);
-            detailSkills.Show(adventurer);
-            if (bare)
-                detailPortrait.Show(adventurer.appearance);
-            else
-                detailPortrait.ShowArmored(adventurer.displayIdentity.job);
-            bareFaceLabel.text = GameText.Get(bare ? "camp.detail.show_armor" : "camp.detail.show_bare_face");
-            detailInfirmaryButton.gameObject.SetActive(adventurer.IsInInfirmary);
-
-            var identity = adventurer.displayIdentity;
-            var role = JobCatalog.GetRole(identity.job);
-
-            // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
-            detailNameText.text = identity.name;
-            // <pos>는 첫 줄만 옮긴다. 긴 값이 줄바꿈돼도 오른쪽 칸에 맞도록 <indent>를 쓴다.
-            detailInfoText.text =
-                InfoLine("identity.job", identity.JobText) +
-                InfoLine("camp.detail.role", JobCatalog.Label(role)) +
-                // 오른쪽 칸이 1열, ●가 적합한 열
-                InfoLine("camp.detail.ranks", $"<mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace>") +
-                InfoLine("identity.affiliation", identity.AffiliationText) +
-                InfoLine("identity.origin", identity.OriginText) +
-                InfoLine("camp.detail.health", RosterRow.HealthText(adventurer)) +
-                InfoLine("camp.detail.location", RosterRow.PlaceText(adventurer)).TrimEnd();
-        }
-
-        private static string InfoLine(string labelKey, string value) => $"{GameText.Get(labelKey)}<indent=4.6em>{value}</indent>\n";
 
         private void CloseDetail()
         {
             if (_selectedId != null)
             {
                 _selectedId = null;
-                _dismissArmedId = null;
-                _bareFaceId = null;
                 ShowInfirmary();
                 foreach (var row in _rows)
                     row.GetComponent<Image>().color = RosterRow.RowColor;
             }
 
-            detailPanel.SetActive(false);
+            detail.Close();
         }
 
         // ------------------------------------------------------------------

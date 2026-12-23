@@ -1,3 +1,4 @@
+using System;
 using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using TMPro;
@@ -8,12 +9,14 @@ namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 파티 한 칸(1~4열). 용병의 얼굴·이름·분류를 보여 주고, 분류의 범위 밖 열이면 경고를 띄운다.
+    /// 칸을 누르면 세부창과 빼기 버튼이 칸 위에 나온다.
     /// 범위 밖에 서는 것은 허용되며 스킬 사용만 제한된다 (기획서 2.3).
     /// </summary>
     public class PartySlotView : MonoBehaviour
     {
         [SerializeField] private int rank;
         [SerializeField] private Image background;
+        [SerializeField] private Button button;
         [SerializeField] private RectTransform faceArea;
         [SerializeField] private TMP_Text rankText;
         [SerializeField] private TMP_Text nameText;
@@ -26,10 +29,20 @@ namespace NotMyCompanion.UI
         private static readonly Color HoverColor = new Color(0.45f, 0.33f, 0.18f);
 
         private RectTransform _face;
+        private GameObject _detailsButton;
+        private GameObject _removeButton;
         private string _shownId;
         private bool _hovered;
 
         public int Rank => rank;
+        public Button Button => button;
+        public string AdventurerId => _shownId;
+
+        /// <summary>칸 위의 세부창 버튼을 눌렀다.</summary>
+        public event Action DetailsClicked;
+
+        /// <summary>칸 위의 빼기 버튼을 눌렀다.</summary>
+        public event Action RemoveClicked;
 
         private void Awake()
         {
@@ -38,7 +51,8 @@ namespace NotMyCompanion.UI
             background.type = Image.Type.Sliced;
         }
 
-        public void Show(AdventurerData adventurer)
+        /// <param name="showButtons">칸 위에 세부창과 빼기 버튼을 보여 줄지.</param>
+        public void Show(AdventurerData adventurer, bool showButtons)
         {
             rankText.text = GameText.Get("common.rank", ("rank", rank));
 
@@ -59,8 +73,9 @@ namespace NotMyCompanion.UI
             if (drag != null) drag.AdventurerId = id;
 
             emptyText.gameObject.SetActive(adventurer == null);
-            nameText.gameObject.SetActive(adventurer != null);
-            roleText.gameObject.SetActive(adventurer != null);
+            // 이름과 분류는 버튼에 가려지므로 숨긴다.
+            nameText.gameObject.SetActive(adventurer != null && !showButtons);
+            roleText.gameObject.SetActive(adventurer != null && !showButtons);
             warningText.gameObject.SetActive(false);
 
             if (adventurer != null)
@@ -72,7 +87,24 @@ namespace NotMyCompanion.UI
                 warningText.gameObject.SetActive(rank < first || rank > last);
             }
 
+            ShowButtons(adventurer != null && showButtons);
             ApplyColor();
+        }
+
+        private void ShowButtons(bool visible)
+        {
+            if (visible && _detailsButton == null)
+            {
+                var size = new Vector2(190f, 56f);
+                _detailsButton = SlotButton.Create("DetailsButton", transform, GameText.Get("camp.party.details"), SlotButton.NormalColor,
+                    new Vector2(0f, 20f), size, 30f, () => DetailsClicked?.Invoke());
+                _removeButton = SlotButton.Create("RemoveButton", transform, GameText.Get("camp.infirmary.remove"), SlotButton.RemoveColor,
+                    new Vector2(0f, -46f), size, 30f, () => RemoveClicked?.Invoke());
+            }
+
+            if (_detailsButton == null) return;
+            _detailsButton.SetActive(visible);
+            _removeButton.SetActive(visible);
         }
 
         public void SetHovered(bool hovered)

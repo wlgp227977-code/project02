@@ -305,6 +305,7 @@ MonoBehaviour:
   - rid: 4297332867044999532
   - rid: 4297332867044999533
   - rid: 4297332867044999536
+  - rid: 4297332867044999539
   references:
     version: 2
     RefIds:
@@ -2370,3 +2371,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: No one returned from the expedition. Gold <color=#E8C060>+{amount:N0}</color>
+    - rid: 4297332867044999539
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 15205153366016
+        m_Metadata:
+          m_Items: []
+        m_Value: Details
