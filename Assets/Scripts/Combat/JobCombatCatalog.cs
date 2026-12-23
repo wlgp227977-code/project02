@@ -25,7 +25,7 @@ namespace NotMyCompanion.Combat
             { "Crossbowman", new CombatStats(3, 10, 16, 5, 10, 0) },
             { "Scout", new CombatStats(8, 7, 12, 15, 5, 0) },
             { "Monk", MonkStats },
-            { "Herbalist", MonkStats }, // 능력치와 스킬이 정해질 때까지 수도사와 같게 둔다.
+            { "Herbalist", MonkStats }, // 능력치가 정해질 때까지 수도사와 같게 둔다.
         };
 
         private static readonly Dictionary<string, CombatSkill[]> SkillsByJob = CreateSkills();
@@ -119,7 +119,15 @@ namespace NotMyCompanion.Combat
                 CombatSkill.NotYet(s[3], 3, 4, SkillTarget.AllAllies),
             };
 
-            // 약초사의 스킬은 아직 정해지지 않았다.
+            s = SkillCatalog.GetSkills("Herbalist");
+            table["Herbalist"] = new[]
+            {
+                CombatSkill.Heal(s[0], 2, 4, SkillTarget.OneAlly, 10, 14),
+                CombatSkill.NotYet(s[1], 2, 4, SkillTarget.OneAlly),
+                CombatSkill.Attack(s[2], 2, 4, 3, 4, 85, 50, SkillTarget.AllEnemies, planned: "Poison"),
+                CombatSkill.Attack(s[3], 1, 3, 1, 2, 90, 80),
+            };
+
             return table;
         }
     }
