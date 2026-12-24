@@ -1629,7 +1629,7 @@ MonoBehaviour:
         m_KeyId: 4441017409550
         m_Metadata:
           m_Items: []
-        m_Value: Move back one rank and deal light damage to one enemy in ranks 3-4.
+        m_Value: Move back one rank and deal light damage to one enemy in ranks 1-2.
     - rid: 4297332867044999424
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
