@@ -27,6 +27,7 @@ namespace NotMyCompanion.UI
         private const float HitTime = 0.35f;
         private const float StatusTime = 0.4f;
         private const float SkipTime = 0.9f;
+        private const float CoverTime = 0.7f;
         private const float HungerTime = 1f;
         private const float RevealTime = 1.4f;
         private const float VanishTime = 0.6f;
@@ -313,6 +314,7 @@ namespace NotMyCompanion.UI
             if (!skill.HasEffect) return Warning(GameText.Get("battle.guide.unavailable"));
             if (!skill.CanUseFrom(_battle.RankOf(unit)))
                 return Warning(RankText("battle.guide.use_rank", skill.FirstUseRank, skill.LastUseRank));
+            if (!skill.TargetsEnemies && !_battle.CanUse(unit, skill)) return Warning(GameText.Get("battle.guide.no_ally"));
             if (!_battle.CanUse(unit, skill))
                 return Warning(RankText("battle.guide.no_enemy_rank", skill.FirstTargetRank, skill.LastTargetRank));
             return GameText.Get(skill.NeedsTargetChoice ? "battle.guide.choose_target" : "battle.guide.any_target");
@@ -470,6 +472,13 @@ namespace NotMyCompanion.UI
                     view.ShowHealed();
                     view.ShowFloat(GameText.Get("battle.float.cured"), HealText, 32f, FloatTime);
                     yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.Covered:
+                    var guardian = ViewOf(battleEvent.Other);
+                    messageText.text = GameText.Get("battle.log.covered", ("name", battleEvent.Other.Name), ("ally", battleEvent.Unit.Name));
+                    guardian.ShowFloat(GameText.Get("battle.float.covers"), LightText, 32f, FloatTime);
+                    yield return new WaitForSeconds(CoverTime);
                     break;
 
                 case BattleEventType.TurnSkipped:

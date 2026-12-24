@@ -36,7 +36,13 @@ MonoBehaviour:
     minHeal: 0
     maxHeal: 0
     curesStatus: 0
-    effects: []
+    effects:
+    - kind: 5
+      power: 0
+      chance: 100
+    - kind: 4
+      power: -50
+      chance: 100
   - id: HeavyStrike
     target: 3
     firstUseRank: 1

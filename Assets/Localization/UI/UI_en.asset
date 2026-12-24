@@ -338,6 +338,12 @@ MonoBehaviour:
   - rid: 4297332888519049306
   - rid: 4297332888519049307
   - rid: 4297332888519049308
+  - rid: 4297332888519049309
+  - rid: 4297332888519049310
+  - rid: 4297332888519049311
+  - rid: 4297332888519049312
+  - rid: 4297332888519049313
+  - rid: 4297332888519049314
   references:
     version: 2
     RefIds:
@@ -1393,7 +1399,7 @@ MonoBehaviour:
         m_KeyId: 4441013215243
         m_Metadata:
           m_Items: []
-        m_Value: Choose one ally and take hits in their place. The damage is not reduced.
+        m_Value: Choose one ally and take the next attack in their place.
     - rid: 4297332867044999396
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1575,7 +1581,7 @@ MonoBehaviour:
         m_KeyId: 4441017409548
         m_Metadata:
           m_Items: []
-        m_Value: Enemies cannot target you. Ends when you take any other action.
+        m_Value: Enemies cannot target you. Ends when you use a skill or try to flee.
     - rid: 4297332867044999422
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -2634,3 +2640,45 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: '{name} is stunned and loses a turn.'
+    - rid: 4297332888519049309
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 346500756660224
+        m_Metadata:
+          m_Items: []
+        m_Value: Taunt
+    - rid: 4297332888519049310
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 346500769243136
+        m_Metadata:
+          m_Items: []
+        m_Value: Covered
+    - rid: 4297332888519049311
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 346500769243137
+        m_Metadata:
+          m_Items: []
+        m_Value: Stealth
+    - rid: 4297332888519049312
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 346500769243138
+        m_Metadata:
+          m_Items: []
+        m_Value: Covers
+    - rid: 4297332888519049313
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 346500769243139
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} takes the hit for {ally}.'
+    - rid: 4297332888519049314
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 346500769243140
+        m_Metadata:
+          m_Items: []
+        m_Value: This needs another ally in the party who is not hiding.

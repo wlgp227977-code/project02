@@ -22,7 +22,7 @@ namespace NotMyCompanion.Combat
 
     /// <summary>
     /// 스킬 하나의 전투 수치. 값은 JobCombatData와 EnemyCombatData 에셋에서 정한다.
-    /// 피해도 회복도 효과도 없는 스킬(도발, 대신 맞기, 은신)은 아직 만들지 않아 쓸 수 없다.
+    /// 피해도 회복도 효과도 없는 스킬은 아직 만들지 않은 것으로 보고 쓸 수 없게 한다.
     /// </summary>
     [Serializable]
     public sealed class CombatSkill
@@ -106,6 +106,7 @@ namespace NotMyCompanion.Combat
         /// <summary>대상의 기절, 출혈, 독, 디버프를 없앤다.</summary>
         public bool CuresStatus => curesStatus;
         public IReadOnlyList<SkillEffect> Effects => effects;
+        public bool Applies(StatusKind kind) => Array.Exists(effects, effect => effect.Kind == kind);
 
         public bool HasEffect => DamagePercent > 0 || MaxHeal > 0 || CuresStatus || Effects.Count > 0;
 

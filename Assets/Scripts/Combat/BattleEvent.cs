@@ -47,6 +47,9 @@ namespace NotMyCompanion.Combat
 
         /// <summary>기절한 Unit이 차례를 쉬었다.</summary>
         TurnSkipped,
+
+        /// <summary>Unit을 향한 공격을 Other가 대신 받는다. 이어지는 결과는 Other에게 일어난다.</summary>
+        Covered,
         Passed,
         FleeFailed,
         Fled,
