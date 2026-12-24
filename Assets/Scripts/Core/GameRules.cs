@@ -48,5 +48,8 @@ namespace NotMyCompanion.Core
         /// <summary>보유 용병 최대 인원. 가득 찬 상태에서 고용하면 기존 용병 한 명과 교체한다.</summary>
         public const int MaxRoster = 20;
         public const float NewApplicantDoppelgangerChance = 0.30f;
+
+        /// <summary>새 지원자가 눈·코·입이 뒤죽박죽인 도플갱어일 확률. 도플갱어 확률에 포함된다.</summary>
+        public const float NewApplicantJumbledFaceChance = 0.05f;
     }
 }

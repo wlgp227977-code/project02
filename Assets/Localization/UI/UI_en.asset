@@ -321,6 +321,7 @@ MonoBehaviour:
   - rid: 4297332888519049287
   - rid: 4297332888519049288
   - rid: 4297332888519049289
+  - rid: 4297332888519049291
   references:
     version: 2
     RefIds:
@@ -2498,3 +2499,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Add Doppelganger
+    - rid: 4297332888519049291
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 290176303882240
+        m_Metadata:
+          m_Items: []
+        m_Value: Add Jumbled Face

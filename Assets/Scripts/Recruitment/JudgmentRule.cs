@@ -25,7 +25,7 @@ namespace NotMyCompanion.Recruitment
 
         /// <summary>
         /// 기획서 3.3 판별 규칙.
-        /// ① 생김새가 다르면 서류와 관계없이 도플갱어.
+        /// ① 생김새가 다르거나 눈·코·입이 뒤섞여 있으면 서류와 관계없이 도플갱어.
         /// ② 생김새가 같아도 서류가 하나라도 다르면 도플갱어.
         /// 둘 다 일치할 때만 진짜 용병.
         /// </summary>
@@ -50,7 +50,9 @@ namespace NotMyCompanion.Recruitment
 
             var report = new JudgmentReport();
 
-            // ① 생김새: 본인 vs 신분증, 본인 vs 명부
+            // ① 생김새: 사람의 얼굴인지, 본인 vs 신분증, 본인 vs 명부
+            if (applicant.visibleAppearance.HasJumbledFace)
+                report.appearanceMismatches.Add(new Mismatch(true, "Eyes, nose and mouth are out of place"));
             CompareAppearance(applicant.visibleAppearance, applicant.idCard.appearance, "the ID card", report);
             if (applicant.hasRosterRecord)
                 CompareAppearance(applicant.visibleAppearance, applicant.rosterRecord.appearance, "the roster", report);

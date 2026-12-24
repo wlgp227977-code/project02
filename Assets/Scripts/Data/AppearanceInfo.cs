@@ -64,6 +64,11 @@ namespace NotMyCompanion.Data
         public BodyBuild build;
         public DistinctMark mark;
 
+        /// <summary>눈·코·입의 자리가 뒤섞인 모습을 정하는 값. 0이면 정상 얼굴이다. 도플갱어 본인의 얼굴에만 있고 서류에는 없다.</summary>
+        public int jumbleSeed;
+
+        public bool HasJumbledFace => jumbleSeed != 0;
+
         public AppearanceInfo()
         {
         }
@@ -113,7 +118,7 @@ namespace NotMyCompanion.Data
 
         public AppearanceInfo Clone()
         {
-            return new AppearanceInfo(hairStyle, hairColor, eyeColor, build, mark);
+            return new AppearanceInfo(hairStyle, hairColor, eyeColor, build, mark) { jumbleSeed = jumbleSeed };
         }
 
         public static string Label(AppearanceField field)

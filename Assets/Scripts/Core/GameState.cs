@@ -220,11 +220,12 @@ namespace NotMyCompanion.Core
         }
 
         /// <summary>도플갱어 지원자 1명을 대기 목록 두 번째에 넣는다 (치트용). 대기 지원자가 없으면 첫 번째가 된다. 대기 지원자가 가득 차 있으면 false.</summary>
-        public bool AddDoppelgangerApplicant(Random rng)
+        /// <remarks>jumbledFace면 눈·코·입이 뒤죽박죽인 도플갱어, 아니면 다른 불일치가 있는 도플갱어다.</remarks>
+        public bool AddDoppelgangerApplicant(Random rng, bool jumbledFace = false)
         {
             if (waitingApplicants.Count >= GameRules.MaxWaitingApplicants) return false;
             waitingApplicants.Insert(Math.Min(1, waitingApplicants.Count),
-                ApplicantFactory.CreateRandom(rng, true, UsedNames(), UsedLooks()));
+                ApplicantFactory.CreateRandom(rng, true, UsedNames(), UsedLooks(), jumbledFace));
             return true;
         }
 

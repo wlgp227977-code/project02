@@ -163,18 +163,31 @@ namespace NotMyCompanion.Recruitment
         {
             usedLooks ??= new HashSet<string>();
             var doppelgangers = new bool[count];
+            var jumbled = new bool[count];
             for (var i = 0; i < count; i++)
-                doppelgangers[i] = rng.NextDouble() < GameRules.NewApplicantDoppelgangerChance;
+            {
+                var roll = rng.NextDouble();
+                doppelgangers[i] = roll < GameRules.NewApplicantDoppelgangerChance;
+                jumbled[i] = roll < GameRules.NewApplicantJumbledFaceChance;
+            }
+
             if (count >= 2 && doppelgangers.All(d => d))
-                doppelgangers[rng.Next(count)] = false;
+            {
+                // 드문 뒤죽박죽 얼굴의 확률이 줄지 않도록, 되도록 다른 도플갱어를 사람으로 바꾼다.
+                var candidates = Enumerable.Range(0, count).Where(i => !jumbled[i]).ToArray();
+                var human = candidates.Length > 0 ? Pick(rng, candidates) : rng.Next(count);
+                doppelgangers[human] = jumbled[human] = false;
+            }
 
             var batch = new List<ApplicantDefinition>();
             for (var i = 0; i < count; i++)
-                batch.Add(CreateRandom(rng, doppelgangers[i], usedNames, usedLooks));
+                batch.Add(CreateRandom(rng, doppelgangers[i], usedNames, usedLooks, jumbled[i]));
             return batch;
         }
 
-        public static ApplicantDefinition CreateRandom(Random rng, bool doppelganger, ISet<string> usedNames, ISet<string> usedLooks = null)
+        /// <summary>jumbledFace면 다른 불일치 대신 눈·코·입이 뒤죽박죽인 도플갱어를 만든다. 사람에게는 쓰지 않는다.</summary>
+        public static ApplicantDefinition CreateRandom(Random rng, bool doppelganger, ISet<string> usedNames, ISet<string> usedLooks = null,
+            bool jumbledFace = false)
         {
             var freeNames = Names.Where(n => !usedNames.Contains(n)).ToArray();
             var name = Pick(rng, freeNames.Length > 0 ? freeNames : Names);
@@ -191,6 +204,12 @@ namespace NotMyCompanion.Recruitment
             {
                 usedLooks.Add(template.appearance.LookKey);
                 return Human(id, record);
+            }
+
+            if (jumbledFace)
+            {
+                usedLooks.Add(template.appearance.LookKey);
+                return Doppelganger(id, record, a => a.visibleAppearance.jumbleSeed = rng.Next(1, int.MaxValue));
             }
 
             // 바꾼 값이 원래와 같게 보이는 경우(예: 삭발의 머리색)를 피하려고 규칙으로 확인하며 다시 만든다.
