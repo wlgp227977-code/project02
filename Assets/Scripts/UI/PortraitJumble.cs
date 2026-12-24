@@ -5,8 +5,8 @@ using UnityEngine;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 눈·코·입의 자리가 뒤섞인 도플갱어의 얼굴 (기획서 2.2 용병 모습).
-    /// 맨얼굴 그림에서 두 눈, 코, 입을 잘라 서로의 자리에 비스듬히 놓는다. 같은 값이면 언제나 같은 얼굴이다.
+    /// 눈·코·입의 자리가 서로 바뀐 도플갱어의 얼굴 (기획서 2.2 용병 모습).
+    /// 맨얼굴 그림에서 두 눈, 코, 입을 잘라 서로의 자리에 놓는다. 같은 값이면 언제나 같은 얼굴이다.
     /// </summary>
     public partial class PortraitView
     {
@@ -22,58 +22,42 @@ namespace NotMyCompanion.UI
 
         [AutoStaticsCleanup] private static Dictionary<(Sprite, Rect), Sprite> _crops;
 
-        /// <summary>각 부위가 놓일 자리와 기울기.</summary>
+        /// <summary>각 부위가 놓일 자리 (초상화 좌표, 아래 가운데가 원점). 기울이지 않고 자리만 바꾼다.</summary>
         private sealed class FaceJumble
         {
-            // 초상화 좌표 (아래 가운데가 원점)
-            private static readonly Vector2 LeftEyeSlot = new Vector2(-60f, 428f);
-            private static readonly Vector2 RightEyeSlot = new Vector2(60f, 428f);
-            private static readonly Vector2 NoseSlot = new Vector2(0f, 382f);
-            private static readonly Vector2 MouthSlot = new Vector2(0f, 314f);
+            private const float EyeLine = 420f;
 
-            private const float MaxTilt = 35f;
+            public readonly Vector2 leftEye, rightEye, nose, mouth;
 
-            public readonly (Vector2 position, float angle) leftEye, rightEye, nose, mouth;
-
+            /// <summary>입은 언제나 눈 자리로 간다. 두 눈은 나란히 입 자리나 코 자리로 내려간다.</summary>
             public FaceJumble(int seed)
             {
-                var rng = new System.Random(seed);
-                float Tilt() => (float)(rng.NextDouble() * 2.0 - 1.0) * MaxTilt;
+                var eyesAtMouth = new System.Random(seed).Next(2) == 0;
+                mouth = new Vector2(0f, EyeLine);
+                nose = new Vector2(0f, eyesAtMouth ? 384f : 306f);
 
-                // 코가 한쪽 눈의 자리를 차지하고, 나머지도 모두 제자리를 벗어난다. 한눈에 이상해 보이는 배치만 남는다.
-                Vector2 left, right, noseAt, mouthAt;
-                switch (rng.Next(6))
-                {
-                    case 0: (noseAt, left, right, mouthAt) = (LeftEyeSlot, NoseSlot, MouthSlot, RightEyeSlot); break;
-                    case 1: (noseAt, left, right, mouthAt) = (LeftEyeSlot, MouthSlot, NoseSlot, RightEyeSlot); break;
-                    case 2: (noseAt, left, right, mouthAt) = (LeftEyeSlot, RightEyeSlot, MouthSlot, NoseSlot); break;
-                    case 3: (noseAt, left, right, mouthAt) = (RightEyeSlot, NoseSlot, MouthSlot, LeftEyeSlot); break;
-                    case 4: (noseAt, left, right, mouthAt) = (RightEyeSlot, MouthSlot, NoseSlot, LeftEyeSlot); break;
-                    default: (noseAt, left, right, mouthAt) = (RightEyeSlot, MouthSlot, LeftEyeSlot, NoseSlot); break;
-                }
-
-                leftEye = (left, Tilt());
-                rightEye = (right, Tilt());
-                nose = (noseAt, Tilt());
-                mouth = (mouthAt, Tilt());
+                // 아래로 갈수록 턱이 좁아지므로 두 눈을 모은다.
+                var (x, y) = eyesAtMouth ? (44f, 322f) : (56f, 372f);
+                leftEye = new Vector2(-x, y);
+                rightEye = new Vector2(x, y);
             }
         }
 
         /// <summary>원래 코를 살로 덮고 다른 자리에 그린다. 휜 코 특징이 있으면 휜 코를 옮긴다.</summary>
         private void DrawJumbledNose(FaceJumble jumble, Sprite crookedNose)
         {
-            var (position, angle) = jumble.nose;
+            var position = jumble.nose;
             if (ArtSet == null || artSet.head == null)
             {
-                Rotated(Rounded("Nose", position.x, position.y, 18, 42, SkinShade), angle);
+                Rounded("Nose", position.x, position.y, 18, 42, SkinShade);
                 return;
             }
 
             var covered = NoseArt.center;
             Sprite("NoseCover", Crop(artSet.head, ForeheadArt), covered.x * 0.5f - Width * 0.5f, Height - covered.y * 0.5f,
                 NoseArt.width * 0.5f, NoseArt.height * 0.5f, Color.white);
-            if (crookedNose != null) Part("Nose", crookedNose, CrookedNoseArt, position, angle, Color.white);
-            else Part("Nose", artSet.head, NoseArt, position, angle, Color.white);
+            if (crookedNose != null) Part("Nose", crookedNose, CrookedNoseArt, position, Color.white);
+            else Part("Nose", artSet.head, NoseArt, position, Color.white);
         }
 
         private void DrawJumbledEyesAndMouth(FaceJumble jumble, Color eyeColor)
@@ -81,28 +65,27 @@ namespace NotMyCompanion.UI
             DrawJumbledEye(LeftEyeArt, jumble.leftEye, eyeColor);
             DrawJumbledEye(RightEyeArt, jumble.rightEye, eyeColor);
 
-            var (position, angle) = jumble.mouth;
-            if (ArtSet != null && artSet.mouth != null) Part("Mouth", artSet.mouth, MouthArt, position, angle, Color.white);
-            else Rotated(Rounded("Mouth", position.x, position.y, 62, 10, Dark), angle);
+            var position = jumble.mouth;
+            if (ArtSet != null && artSet.mouth != null) Part("Mouth", artSet.mouth, MouthArt, position, Color.white);
+            else Rounded("Mouth", position.x, position.y, 62, 10, Dark);
         }
 
-        private void DrawJumbledEye(Rect art, (Vector2 position, float angle) place, Color eyeColor)
+        private void DrawJumbledEye(Rect art, Vector2 position, Color eyeColor)
         {
-            var (position, angle) = place;
             if (ArtSet != null && artSet.eyeWhites != null && artSet.eye != null)
             {
-                Part("Sclera", artSet.eyeWhites, art, position, angle, Color.white);
-                Part("Iris", artSet.eye, art, position, angle, eyeColor);
+                Part("Sclera", artSet.eyeWhites, art, position, Color.white);
+                Part("Iris", artSet.eye, art, position, eyeColor);
                 return;
             }
 
-            Rotated(Circle("Sclera", position.x, position.y, 48, 30, Color.white), angle);
+            Circle("Sclera", position.x, position.y, 48, 30, Color.white);
             Circle("Iris", position.x, position.y, 24, 24, eyeColor);
         }
 
         /// <summary>전체 프레임 그림에서 한 부위만 잘라 원래 크기로 position에 놓는다.</summary>
-        private void Part(string name, Sprite source, Rect art, Vector2 position, float angle, Color color)
-            => Rotated(Sprite(name, Crop(source, art), position.x, position.y, art.width * 0.5f, art.height * 0.5f, color), angle);
+        private void Part(string name, Sprite source, Rect art, Vector2 position, Color color)
+            => Sprite(name, Crop(source, art), position.x, position.y, art.width * 0.5f, art.height * 0.5f, color);
 
         private static Sprite Crop(Sprite source, Rect art)
         {

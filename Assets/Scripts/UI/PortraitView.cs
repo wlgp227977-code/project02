@@ -98,7 +98,7 @@ namespace NotMyCompanion.UI
 
             // 눈 (화면 기준 왼쪽 = 인물의 오른쪽)
             var eyeColor = EyeTint(appearance.eyeColor);
-            // 뒤섞인 눈과 입은 수염이나 머리카락에 가려지지 않게 나중에 그린다.
+            // 뒤섞인 눈과 입은 수염, 머리카락, 특징에 가려지지 않게 나중에 그린다.
             if (jumble == null) DrawEyesAndMouth(eyeColor);
 
             // 머리카락
@@ -108,13 +108,13 @@ namespace NotMyCompanion.UI
             else
                 DrawHairFront(appearance.hairStyle, hairColor);
 
-            if (jumble != null) DrawJumbledEyesAndMouth(jumble, eyeColor);
-
             // 특징
             if (markArt == null)
                 DrawMark(appearance.mark);
             else if (!isNose)
                 Layer("Mark", markArt, Color.white);
+
+            if (jumble != null) DrawJumbledEyesAndMouth(jumble, eyeColor);
         }
 
         private void DrawEyesAndMouth(Color eyeColor)
