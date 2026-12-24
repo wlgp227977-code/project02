@@ -48,6 +48,27 @@ namespace NotMyCompanion.Combat
         /// <summary>기절한 Unit이 차례를 쉬었다.</summary>
         TurnSkipped,
 
+        /// <summary>보스 Unit이 페이즈 2가 되어 스킬이 바뀌고 기절, 출혈, 독, 디버프가 사라졌다.</summary>
+        PhaseChanged,
+
+        /// <summary>보스 Other가 묘비에 Unit의 이름을 새겼다. 보스의 다음 차례에 묻힌다.</summary>
+        NameCarved,
+
+        /// <summary>용병 Unit이 산 채로 묻혀 파티에서 빠지고, 적 1열에 무덤 Other가 생겼다.</summary>
+        Buried,
+
+        /// <summary>묻힌 용병 Unit이 무덤 Other 안에서 피해를 받았다.</summary>
+        BurialDamaged,
+
+        /// <summary>무덤 Unit에 묻힌 용병이 죽어, 그 자리에 해골 병사 Other가 섰다.</summary>
+        Risen,
+
+        /// <summary>무덤 Other가 부서져 용병 Unit이 파티의 맨 뒤 열로 돌아왔다.</summary>
+        Unburied,
+
+        /// <summary>파티가 도망쳐 무덤에 남은 용병 Unit이 죽었다.</summary>
+        LeftBehind,
+
         /// <summary>Unit을 향한 공격을 Other가 대신 받는다. 이어지는 결과는 Other에게 일어난다.</summary>
         Covered,
         Passed,

@@ -14,11 +14,26 @@ namespace NotMyCompanion.Combat
 
         [Tooltip("최대 체력")]
         [SerializeField, Min(1)] private int health = 50;
+        [Tooltip("차지하는 열의 수. 큰 보스는 2")]
+        [SerializeField, Range(1, 2)] private int size = 1;
         [SerializeField] private CombatStats stats = new CombatStats();
         [SerializeField] private CombatSkill[] skills = new CombatSkill[0];
 
+        [Header("페이즈 2 (보스)")]
+        [Tooltip("체력이 이 비율(%) 이하가 되면 페이즈 2가 된다. 페이즈 2 스킬이 없으면 쓰지 않는다.")]
+        [SerializeField, Range(1, 99)] private int phaseTwoHealthPercent = 50;
+        [Tooltip("페이즈 2에서 쓰는 스킬 전체. 페이즈 1에서도 쓰던 스킬이라도 다시 넣는다. 비어 있으면 페이즈가 없는 적이다.")]
+        [SerializeField] private CombatSkill[] phaseTwoSkills = new CombatSkill[0];
+
+        [Tooltip("페이즈 2에서 용병을 산 채로 묻는다. 묻힌 용병이 라운드마다 받는 피해 (최대 체력 대비 %). 0이면 묻지 않는 적이다.")]
+        [SerializeField, Range(0, 100)] private int burialDamagePercent;
+
         public int Health => health;
+        public int Size => size;
         public CombatStats Stats => stats;
         public IReadOnlyList<CombatSkill> Skills => skills;
+        public int PhaseTwoHealthPercent => phaseTwoHealthPercent;
+        public IReadOnlyList<CombatSkill> PhaseTwoSkills => phaseTwoSkills;
+        public int BurialDamagePercent => burialDamagePercent;
     }
 }

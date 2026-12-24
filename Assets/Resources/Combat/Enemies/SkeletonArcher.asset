@@ -10,24 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6a036eccc63074d43903302a7b66c4f3, type: 3}
-  m_Name: Defender
+  m_Name: SkeletonArcher
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
-  health: 70
+  health: 35
   stats:
-    speed: 2
-    minAttack: 8
-    maxAttack: 12
-    dodge: 0
+    speed: 6
+    minAttack: 9
+    maxAttack: 14
+    dodge: 10
     critical: 5
-    protection: 20
-    stunResistance: 50
+    protection: 0
+    stunResistance: 20
   skills:
-  - id: Smash
+  - id: BoneArrow
     target: 3
-    firstUseRank: 1
-    lastUseRank: 2
-    firstTargetRank: 1
-    lastTargetRank: 2
+    firstUseRank: 2
+    lastUseRank: 4
+    firstTargetRank: 2
+    lastTargetRank: 4
     accuracy: 85
     damagePercent: 100
     hits: 1
@@ -37,14 +37,14 @@ MonoBehaviour:
     maxHeal: 0
     curesStatus: 0
     effects: []
-  - id: Shove
+  - id: BowStrike
     target: 3
     firstUseRank: 1
-    lastUseRank: 4
+    lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 75
-    damagePercent: 70
+    accuracy: 80
+    damagePercent: 60
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0

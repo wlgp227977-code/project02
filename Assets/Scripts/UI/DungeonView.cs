@@ -37,6 +37,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private ExpeditionResultView expeditionResult;
         [SerializeField] private CanvasGroup blackout;
 
+        private bool _isReady; // 들어올 때 밝아지는 연출이 끝났다.
         private bool _isFading;
 
         /// <summary>진행 중인 탐험. 저장하지 않으므로 게임을 끄거나 나가면 사라진다.</summary>
@@ -63,6 +64,7 @@ namespace NotMyCompanion.UI
         {
             yield return UiTween.Fade(blackout, 0f, FadeInDuration);
             blackout.gameObject.SetActive(false);
+            _isReady = true;
         }
 
         // ------------------------------------------------------------------
@@ -100,12 +102,31 @@ namespace NotMyCompanion.UI
         private void EnterRoom(DungeonRoom room)
         {
             _run.MoveTo(room);
-            if (_run.State == DungeonRunState.InBattle)
-                battleView.Begin(PartyUnits(), EnemyCatalog.CreateGroup(_run.CurrentEnemies), OnBattleEnded,
-                    () => StartCoroutine(FadeThrough(LeaveBattle)));
-            else
-                ShowCurrentRoom();
+            if (_run.State == DungeonRunState.InBattle) BeginBattle();
+            else ShowCurrentRoom();
             mapView.Refresh();
+        }
+
+        private void BeginBattle()
+            => battleView.Begin(PartyUnits(), EnemyCatalog.CreateGroup(_run.CurrentEnemies), OnBattleEnded,
+                () => StartCoroutine(FadeThrough(LeaveBattle)));
+
+        /// <summary>치트로 보스전을 시작할 수 있는지. 스테이지를 고르는 화면이나 전투가 없는 방에서, 파티가 있을 때만 된다.</summary>
+        public bool CanStartBoss
+            => _isReady && !_isFading && !expeditionResult.IsOpen && Expedition.CanStart(GameSession.State)
+               && (_run == null || _run.State == DungeonRunState.Exploring);
+
+        /// <summary>치트: 보스전으로 바로 들어간다. 탐험 중이 아니면 새 지도로 탐험을 시작한다.</summary>
+        public void StartBoss()
+        {
+            if (!CanStartBoss) return;
+            StartCoroutine(FadeThrough(() =>
+            {
+                if (_run == null) EnterDungeon();
+                _run.JumpToFinalRoom();
+                BeginBattle();
+                mapView.Refresh();
+            }));
         }
 
         private void ShowCurrentRoom()

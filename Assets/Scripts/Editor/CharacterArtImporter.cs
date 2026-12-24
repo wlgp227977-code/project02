@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using NotMyCompanion.Combat;
 using NotMyCompanion.Data;
 using NotMyCompanion.UI;
 using UnityEditor;
@@ -7,10 +8,11 @@ using UnityEngine;
 
 namespace NotMyCompanion.EditorTools
 {
-    /// <summary>던전에 서는 직업별 전신 그림을 스프라이트로 맞추고 PortraitArtSet에 넣는다. 그림 파일은 고치지 않고, 공격받을 때 보여 줄 외곽선 그림을 따로 만든다.</summary>
+    /// <summary>던전에 서는 직업과 적의 전신 그림을 스프라이트로 맞추고 PortraitArtSet에 넣는다. 그림 파일은 고치지 않고, 공격받을 때 보여 줄 외곽선 그림을 따로 만든다.</summary>
     public static class CharacterArtImporter
     {
         private const string ArtFolder = "Assets/Imported/Characters/";
+        private const string EnemyFolder = "Assets/Imported/Enemies/";
         private const string OutlineFolder = ArtFolder + "Outlines/";
         private const string ArtSetPath = "Assets/Resources/" + PortraitArtSet.ResourcePath + ".asset";
         private const byte SolidAlpha = 40;
@@ -32,6 +34,15 @@ namespace NotMyCompanion.EditorTools
             ("Monk", "수도사.png", 140),
         };
 
+        /// <summary>적, 그림 파일, 머리 끝의 높이(위쪽에서 잰 픽셀), 용병의 키에 대한 배율.</summary>
+        private static readonly (EnemyKind kind, string file, int headTop, float scale)[] Enemies =
+        {
+            (EnemyKind.SkeletonSoldier, "해골병사.png", 80, 1f),
+            (EnemyKind.CoffinBearer, "관짝망자.png", 97, 1f),
+            (EnemyKind.SkeletonArcher, "해골궁수.png", 97, 1f),
+            (EnemyKind.Gravedigger, "1스테이지보스.png", 38, 1.35f),
+        };
+
         [MenuItem("Tools/Not my Companion/5. Import Character Art")]
         public static string Import()
         {
@@ -49,22 +60,50 @@ namespace NotMyCompanion.EditorTools
             artSet.fullBodies.Clear();
             foreach (var (job, file, headTop) in Characters)
             {
-                var (feet, height) = MeasureFeet(ArtFolder + file);
-                var body = new PortraitArtSet.FullBodyEntry
-                {
-                    job = job,
-                    sprite = BuildingOutlineBaker.ImportSprite(ArtFolder + file, false),
-                    feet = feet / (float)height,
-                    headTop = (height - headTop) / (float)height,
-                };
-                body.outline = BuildingOutlineBaker.Bake(ArtFolder + file, $"{OutlineFolder}{job}Outline.png", BattleUnitView.BodySize(body)).outline;
-                body.sprite = BuildingOutlineBaker.ImportSprite(ArtFolder + file, false); // 외곽선을 만들며 켜진 Read/Write를 다시 끈다.
-                artSet.fullBodies.Add(body);
+                artSet.fullBodies.Add(ImportBody(job, ArtFolder + file, headTop, 1f));
             }
 
             EditorUtility.SetDirty(artSet);
             AssetDatabase.SaveAssetIfDirty(artSet);
             return $"Imported {Characters.Length} characters.";
+        }
+
+        /// <summary>적의 전신 그림만 넣는다. 용병의 그림은 건드리지 않는다.</summary>
+        [MenuItem("Tools/Not my Companion/9. Import Enemy Art")]
+        public static string ImportEnemies()
+        {
+            var artSet = AssetDatabase.LoadAssetAtPath<PortraitArtSet>(ArtSetPath);
+            if (artSet == null) throw new InvalidOperationException($"그림 묶음이 없습니다: {ArtSetPath}");
+            foreach (var enemy in Enemies)
+            {
+                if (!File.Exists(EnemyFolder + enemy.file))
+                    throw new InvalidOperationException($"적 그림이 없습니다: {EnemyFolder + enemy.file}. Assets/Imported 저장소를 먼저 받으세요.");
+            }
+
+            Directory.CreateDirectory(OutlineFolder);
+            artSet.enemyBodies.Clear();
+            foreach (var (kind, file, headTop, scale) in Enemies)
+                artSet.enemyBodies.Add(ImportBody(kind.ToString(), EnemyFolder + file, headTop, scale));
+
+            EditorUtility.SetDirty(artSet);
+            AssetDatabase.SaveAssetIfDirty(artSet);
+            return $"Imported {Enemies.Length} enemies.";
+        }
+
+        private static PortraitArtSet.FullBodyEntry ImportBody(string id, string path, int headTop, float scale)
+        {
+            var (feet, height) = MeasureFeet(path);
+            var body = new PortraitArtSet.FullBodyEntry
+            {
+                job = id,
+                sprite = BuildingOutlineBaker.ImportSprite(path, false),
+                feet = feet / (float)height,
+                headTop = (height - headTop) / (float)height,
+                scale = scale,
+            };
+            body.outline = BuildingOutlineBaker.Bake(path, $"{OutlineFolder}{id}Outline.png", BattleUnitView.BodySize(body)).outline;
+            body.sprite = BuildingOutlineBaker.ImportSprite(path, false); // 외곽선을 만들며 켜진 Read/Write를 다시 끈다.
+            return body;
         }
 
         /// <summary>그림 아래쪽에서 발바닥까지의 픽셀 수와 그림 높이.</summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NotMyCompanion.Combat;
 using NotMyCompanion.Data;
 using UnityEngine;
 
@@ -41,7 +42,7 @@ namespace NotMyCompanion.UI
         [Serializable]
         public class FullBodyEntry
         {
-            /// <summary>직업 이름 (JobCatalog). 예: Shieldbearer</summary>
+            /// <summary>직업 이름 (JobCatalog). 예: Shieldbearer. 적이면 EnemyKind의 이름이다.</summary>
             public string job;
             public Sprite sprite;
 
@@ -50,6 +51,9 @@ namespace NotMyCompanion.UI
 
             /// <summary>머리(투구·모자·두건) 끝의 높이. 창이나 깃털처럼 더 높은 장식은 치지 않는다.</summary>
             public float headTop = 1f;
+
+            /// <summary>용병의 키에 대한 배율. 보스처럼 큰 적은 1보다 크다.</summary>
+            public float scale = 1f;
 
             /// <summary>그림 윤곽을 따라 뒤에 까는 외곽선. 그림보다 사방으로 BuildingHoverGlow.OutlineMargin만큼 더 크다.</summary>
             public Sprite outline;
@@ -84,10 +88,14 @@ namespace NotMyCompanion.UI
         /// <summary>던전에 서는 직업별 전신 그림. 오른쪽을 본다. 발바닥에서 머리 끝까지가 같은 키로 보이게 그린다.</summary>
         public List<FullBodyEntry> fullBodies = new List<FullBodyEntry>();
 
+        /// <summary>적의 전신 그림. 왼쪽을 본다. 없는 적은 임시 도형으로 그린다.</summary>
+        public List<FullBodyEntry> enemyBodies = new List<FullBodyEntry>();
+
         public Sprite Body(BodyBuild build) => bodies.Find(e => e.build == build)?.sprite;
         public Sprite Hair(HairStyle style) => hairs.Find(e => e.style == style)?.sprite;
         public Sprite Mark(DistinctMark mark) => marks.Find(e => e.mark == mark)?.sprite;
         public Sprite Armor(string job) => armors.Find(e => e.job == job)?.sprite;
         public FullBodyEntry FullBody(string job) => fullBodies.Find(e => e.job == job && e.sprite != null);
+        public FullBodyEntry EnemyBody(EnemyKind kind) => enemyBodies.Find(e => e.job == kind.ToString() && e.sprite != null);
     }
 }

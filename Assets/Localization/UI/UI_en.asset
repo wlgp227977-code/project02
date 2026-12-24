@@ -349,6 +349,37 @@ MonoBehaviour:
   - rid: 4297332888519049317
   - rid: 4297332888519049318
   - rid: 4297332888519049319
+  - rid: 4297332888519049321
+  - rid: 4297332888519049322
+  - rid: 4297332888519049323
+  - rid: 4297332888519049324
+  - rid: 4297332888519049325
+  - rid: 4297332888519049326
+  - rid: 4297332888519049327
+  - rid: 4297332888519049328
+  - rid: 4297332888519049329
+  - rid: 4297332888519049330
+  - rid: 4297332888519049331
+  - rid: 4297332888519049332
+  - rid: 4297332888519049333
+  - rid: 4297332888519049334
+  - rid: 4297332888519049335
+  - rid: 4297332888519049336
+  - rid: 4297332888519049337
+  - rid: 4297332888519049338
+  - rid: 4297332888519049339
+  - rid: 4297332888519049340
+  - rid: 4297332888519049341
+  - rid: 4297332888519049342
+  - rid: 4297332888519049343
+  - rid: 4297332888519049344
+  - rid: 4297332888519049345
+  - rid: 4297332888519049346
+  - rid: 4297332888519049347
+  - rid: 4297332888519049348
+  - rid: 4297332888519049349
+  - rid: 4297332888519049350
+  - rid: 4297332888519049351
   references:
     version: 2
     RefIds:
@@ -1831,21 +1862,21 @@ MonoBehaviour:
         m_KeyId: 4441017409583
         m_Metadata:
           m_Items: []
-        m_Value: Slash
+        m_Value: Rusty Slash
     - rid: 4297332867044999457
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409584
         m_Metadata:
           m_Items: []
-        m_Value: Strike one enemy in ranks 1-2.
+        m_Value: Strike one enemy in ranks 1-2. May cause bleeding.
     - rid: 4297332867044999458
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409585
         m_Metadata:
           m_Items: []
-        m_Value: Lunge
+        m_Value: Bone Throw
     - rid: 4297332867044999459
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1859,35 +1890,35 @@ MonoBehaviour:
         m_KeyId: 4441017409587
         m_Metadata:
           m_Items: []
-        m_Value: Smash
+        m_Value: Lid Smash
     - rid: 4297332867044999461
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409588
         m_Metadata:
           m_Items: []
-        m_Value: Strike one enemy in ranks 1-2.
+        m_Value: Strike one enemy in ranks 1-2. May stun.
     - rid: 4297332867044999462
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409589
         m_Metadata:
           m_Items: []
-        m_Value: Shove
+        m_Value: Grave Dirt
     - rid: 4297332867044999463
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409590
         m_Metadata:
           m_Items: []
-        m_Value: Lightly strike one enemy in ranks 1-2.
+        m_Value: Lightly strike one enemy in ranks 1-2 and lower the damage they deal.
     - rid: 4297332867044999464
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409591
         m_Metadata:
           m_Items: []
-        m_Value: Shoot
+        m_Value: Bone Arrow
     - rid: 4297332867044999465
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1901,7 +1932,7 @@ MonoBehaviour:
         m_KeyId: 4441017409593
         m_Metadata:
           m_Items: []
-        m_Value: Jab
+        m_Value: Bow Strike
     - rid: 4297332867044999467
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1915,21 +1946,21 @@ MonoBehaviour:
         m_KeyId: 4441017409595
         m_Metadata:
           m_Items: []
-        m_Value: Fighter
+        m_Value: Skeleton Soldier
     - rid: 4297332867044999469
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409596
         m_Metadata:
           m_Items: []
-        m_Value: Defender
+        m_Value: Coffin Bearer
     - rid: 4297332867044999470
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 4441017409597
         m_Metadata:
           m_Items: []
-        m_Value: Shooter
+        m_Value: Skeleton Archer
     - rid: 4297332867044999471
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -2722,3 +2753,220 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Kill Selected
+    - rid: 4297332888519049321
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493660098560
+        m_Metadata:
+          m_Items: []
+        m_Value: Gravedigger
+    - rid: 4297332888519049322
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875776
+        m_Metadata:
+          m_Items: []
+        m_Value: Shovel Slam
+    - rid: 4297332888519049323
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875777
+        m_Metadata:
+          m_Items: []
+        m_Value: Heavily strike one enemy in ranks 1-2. May stun.
+    - rid: 4297332888519049324
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875778
+        m_Metadata:
+          m_Items: []
+        m_Value: Grave Sweep
+    - rid: 4297332888519049325
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875779
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike all enemies in ranks 1-2.
+    - rid: 4297332888519049326
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875780
+        m_Metadata:
+          m_Items: []
+        m_Value: Drag Under
+    - rid: 4297332888519049327
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875781
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike one enemy in ranks 1-3 and push them back one rank.
+    - rid: 4297332888519049328
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875782
+        m_Metadata:
+          m_Items: []
+        m_Value: Raise Lantern
+    - rid: 4297332888519049329
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 377493676875783
+        m_Metadata:
+          m_Items: []
+        m_Value: Raise the damage dealt by all allies.
+    - rid: 4297332888519049330
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299805327360
+        m_Metadata:
+          m_Items: []
+        m_Value: Shovel Flurry
+    - rid: 4297332888519049331
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299817910272
+        m_Metadata:
+          m_Items: []
+        m_Value: Strike one enemy in ranks 1-2 twice.
+    - rid: 4297332888519049332
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299817910273
+        m_Metadata:
+          m_Items: []
+        m_Value: Grave Upheaval
+    - rid: 4297332888519049333
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299817910274
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike all enemies.
+    - rid: 4297332888519049334
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299817910275
+        m_Metadata:
+          m_Items: []
+        m_Value: Bone Claws
+    - rid: 4297332888519049335
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299817910276
+        m_Metadata:
+          m_Items: []
+        m_Value: Strike one enemy in ranks 1-4. May cause bleeding.
+    - rid: 4297332888519049336
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299817910277
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} flies into a frenzy!'
+    - rid: 4297332888519049337
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 378299817910278
+        m_Metadata:
+          m_Items: []
+        m_Value: Frenzied
+    - rid: 4297332888519049338
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220532318208
+        m_Metadata:
+          m_Items: []
+        m_Value: Grave
+    - rid: 4297332888519049339
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220544901120
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name}''s Grave'
+    - rid: 4297332888519049340
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220544901121
+        m_Metadata:
+          m_Items: []
+        m_Value: Risen {name}
+    - rid: 4297332888519049341
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220544901122
+        m_Metadata:
+          m_Items: []
+        m_Value: Name Carved
+    - rid: 4297332888519049342
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220544901123
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} {health}/{max}'
+    - rid: 4297332888519049343
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220549095424
+        m_Metadata:
+          m_Items: []
+        m_Value: Break the grave to free {name}. Fleeing leaves them to die.
+    - rid: 4297332888519049344
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220549095425
+        m_Metadata:
+          m_Items: []
+        m_Value: '{boss} carves {name}''s name into a gravestone!'
+    - rid: 4297332888519049345
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220549095426
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} is buried alive!'
+    - rid: 4297332888519049346
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220549095427
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} is suffocating in the grave.'
+    - rid: 4297332888519049347
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220549095428
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} dies in the grave and rises as a skeleton!'
+    - rid: 4297332888519049348
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220549095429
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} breaks free of the grave!'
+    - rid: 4297332888519049349
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 380220549095430
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} was left in the grave.'
+    - rid: 4297332888519049350
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 382542557732864
+        m_Metadata:
+          m_Items: []
+        m_Value: Boss Battle
+    - rid: 4297332888519049351
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 389548567945216
+        m_Metadata:
+          m_Items: []
+        m_Value: Halve Boss HP

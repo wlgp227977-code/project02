@@ -27,6 +27,9 @@ namespace NotMyCompanion.Combat
 
         /// <summary>적이 노릴 수 없다. 스킬을 쓰거나 도망을 시도하면 풀린다.</summary>
         Stealth,
+
+        /// <summary>묘비에 이름이 새겨졌다. 보스의 다음 차례에 산 채로 묻힌다.</summary>
+        Engraved,
     }
 
     /// <summary>스킬이 대상에게 거는 효과 하나. 공격 스킬이면 맞았을 때만 걸린다.</summary>
@@ -80,7 +83,7 @@ namespace NotMyCompanion.Combat
         public bool EndsWithTurns => IsDamageChange || Kind == StatusKind.Taunt;
 
         /// <summary>차례로 세지 않고 정해진 일이 일어날 때까지 이어지는 효과인지.</summary>
-        public bool IsOpenEnded => Kind == StatusKind.Covered || Kind == StatusKind.Stealth;
+        public bool IsOpenEnded => Kind == StatusKind.Covered || Kind == StatusKind.Stealth || Kind == StatusKind.Engraved;
 
         /// <summary>상태 이상 회복으로 없어지는 효과인지.</summary>
         public bool IsHarmful

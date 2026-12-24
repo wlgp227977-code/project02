@@ -18,10 +18,12 @@ namespace NotMyCompanion.UI
     /// </summary>
     public class BattleUnitView : MonoBehaviour, IPointerClickHandler
     {
+        /// <summary>한 열을 차지하는 유닛의 폭.</summary>
         public const float Width = 184f;
         public const float Height = 400f;
 
-        private const float BarWidth = Width - 24f;
+        private const float RankPitch = 200f; // 열 사이의 간격 (BattleView.RankSpacing)
+        private const float BarMargin = 24f;
         private const float BarY = -136f;
         private const float FloatRise = 80f;
 
@@ -39,11 +41,11 @@ namespace NotMyCompanion.UI
 
         // 걸린 효과는 그림 왼쪽에 위에서부터 한 줄씩 쌓는다.
         private static readonly Vector2 BadgeSize = new Vector2(84f, 24f);
-        private const float BadgeX = -76f;
+        private const float BadgeInset = 16f; // 칸의 왼쪽 끝에서 효과 가운데까지
         private const float BadgeTop = 96f;
         private const float BadgeSpacing = 27f;
 
-        /// <summary>전신 그림의 키(발바닥~머리 끝). 직업과 관계없이 같다. 가장 긴 창 끝이 칸 위쪽을 넘지 않는 크기다.</summary>
+        /// <summary>전신 그림의 키(발바닥~머리 끝). 직업과 관계없이 같고, 큰 적만 배율(FullBodyEntry.scale)을 곱한다. 가장 긴 창 끝이 칸 위쪽을 넘지 않는 크기다.</summary>
         private const float BodyHeight = 225f;
         private const float GroundY = -80f;
 
@@ -65,6 +67,8 @@ namespace NotMyCompanion.UI
         private static readonly Color HungryColor = new Color(1f, 0.66f, 0.24f);
         private static readonly Color RevealedColor = new Color(0.95f, 0.36f, 0.26f);
         private static readonly Color RevealedBodyTint = new Color(0.72f, 0.48f, 0.66f);
+        private static readonly Color PhaseTwoColor = new Color(0.55f, 0.95f, 0.45f);
+        private static readonly Color PhaseTwoBodyTint = new Color(0.72f, 0.95f, 0.70f);
         private static readonly Color BadgeColor = new Color(0.07f, 0.05f, 0.08f, 0.85f);
         private static readonly Color StunColor = new Color(1f, 0.88f, 0.40f);
         private static readonly Color BleedingColor = new Color(1f, 0.42f, 0.36f);
@@ -97,50 +101,54 @@ namespace NotMyCompanion.UI
             var root = new GameObject("Unit_" + unit.Name).transform;
             root.SetParent(parent, false);
             root.gameObject.AddComponent<SortingGroup>().sortingOrder = sortingOrder;
-            root.gameObject.AddComponent<BoxCollider2D>().size = new Vector2(Width, Height) / BattleStage.PixelsPerUnit;
+            var width = WidthOf(unit);
+            root.gameObject.AddComponent<BoxCollider2D>().size = new Vector2(width, Height) / BattleStage.PixelsPerUnit;
             var view = root.gameObject.AddComponent<BattleUnitView>();
             view.Unit = unit;
             view.IsAlly = isAlly;
             view._onClick = onClick;
 
             var job = unit.Adventurer?.displayIdentity?.job;
-            var artSet = unit.Enemy.HasValue ? null : Resources.Load<PortraitArtSet>(PortraitArtSet.ResourcePath);
-            var body = artSet != null ? artSet.FullBody(job) : null;
+            var artSet = Resources.Load<PortraitArtSet>(PortraitArtSet.ResourcePath);
+            var body = artSet == null ? null : unit.Enemy.HasValue ? artSet.EnemyBody(unit.Enemy.Value) : artSet.FullBody(job);
             if (body != null)
             {
                 (view._body, view._outline) = AddBody(root, body); // 전신 그림은 판 없이 바닥에 바로 세운다.
             }
             else
             {
-                AddPanel("Back", root, PlaceholderSprites.Rounded, BackColor, BackOrder);
+                AddPanel("Back", root, width, PlaceholderSprites.Rounded, BackColor, BackOrder);
                 AddPortrait(root, unit, job);
             }
 
-            view._hitText = Label("HitChance", root, 172f, 34f, 26f, LightText);
-            view._statusText = Label("Status", root, 142f, 30f, 24f, HungryColor);
-            Label("Name", root, -102f, 36f, 26f, LightText).text = unit.Name;
+            view._hitText = Label("HitChance", root, width, 172f, 34f, 26f, LightText);
+            view._statusText = Label("Status", root, width, 142f, 30f, 24f, HungryColor);
+            Label("Name", root, width, -102f, 36f, 26f, LightText).text = unit.Name;
 
             // 채운 막대는 빈 막대의 자식이라 빈 막대에 대한 비율(0~1)로 크기를 정한다.
             var bar = WorldSprite.Create("HealthBar", root, PlaceholderSprites.Square, new Vector2(0f, BarY),
-                new Vector2(BarWidth, 26f), EmptyHealthColor, BarOrder);
+                new Vector2(width - BarMargin, 26f), EmptyHealthColor, BarOrder);
             var fill = WorldSprite.Create("Fill", bar.transform, PlaceholderSprites.Square, Vector2.zero, Vector2.one, HealthColor, BarOrder + 1);
             view._healthFill = fill.transform;
-            view._healthText = Label("HealthText", root, BarY, 26f, 20f, LightText);
+            view._healthText = Label("HealthText", root, width, BarY, 26f, 20f, LightText);
 
-            view._rankText = Label("Rank", root, -174f, 32f, 22f, DimText);
-            view._frame = AddPanel("Frame", root, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
-            view._pickFrame = AddPanel("PickFrame", root, PlaceholderSprites.RoundedFrame, Color.clear, PickOrder);
+            view._rankText = Label("Rank", root, width, -174f, 32f, 22f, DimText);
+            view._frame = AddPanel("Frame", root, width, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
+            view._pickFrame = AddPanel("PickFrame", root, width, PlaceholderSprites.RoundedFrame, Color.clear, PickOrder);
 
             view.SetHealth(unit.Health);
             view.ClearTarget();
             return view;
         }
 
-        /// <summary>화면에 그릴 전신 그림 전체의 크기. 키가 BodyHeight가 되게 한다. 외곽선 그림도 이 크기로 만든다.</summary>
+        /// <summary>차지하는 열을 모두 덮는 칸의 폭.</summary>
+        private static float WidthOf(CombatUnit unit) => Width + RankPitch * (unit.Size - 1);
+
+        /// <summary>화면에 그릴 전신 그림 전체의 크기. 키가 BodyHeight에 배율을 곱한 값이 되게 한다. 외곽선 그림도 이 크기로 만든다.</summary>
         public static Vector2 BodySize(PortraitArtSet.FullBodyEntry body)
         {
             var art = body.sprite.rect;
-            var height = BodyHeight / (body.headTop - body.feet);
+            var height = BodyHeight * body.scale / (body.headTop - body.feet);
             return new Vector2(height * art.width / art.height, height);
         }
 
@@ -186,7 +194,9 @@ namespace NotMyCompanion.UI
             _healthText.text = $"{health}/{Unit.MaxHealth}";
         }
 
-        public void SetRank(int rank) => _rankText.text = GameText.Get("common.rank", ("rank", rank));
+        /// <param name="rank">맨 앞 열. 여러 열을 차지하면 1-2처럼 보여 준다.</param>
+        public void SetRank(int rank)
+            => _rankText.text = GameText.Get("common.rank", ("rank", Unit.Size > 1 ? $"{rank}-{rank + Unit.Size - 1}" : rank.ToString()));
 
         public void SetCurrent(bool isCurrent)
         {
@@ -229,6 +239,20 @@ namespace NotMyCompanion.UI
             if (_body != null) _body.color = RevealedBodyTint;
         }
 
+        /// <summary>무덤 위에 묻힌 용병의 이름과 남은 체력을 보여 준다.</summary>
+        public void ShowBuried(int health)
+        {
+            _statusText.text = GameText.Get("battle.unit.buried", ("name", Unit.Buried.Name), ("health", health), ("max", Unit.Buried.MaxHealth));
+            _statusText.color = HungryColor;
+        }
+
+        /// <summary>페이즈 2가 된 보스 표시. 페이즈 2 그림이 생길 때까지 머리 위 글자와 그림의 색으로 보여 준다.</summary>
+        public void ShowPhaseTwo()
+        {
+            ShowStatus("battle.unit.phase_two", PhaseTwoColor);
+            if (_body != null) _body.color = PhaseTwoBodyTint;
+        }
+
         private void ShowStatus(string key, Color color)
         {
             _statusText.text = GameText.Get(key);
@@ -254,9 +278,9 @@ namespace NotMyCompanion.UI
             {
                 var badge = new GameObject("Status");
                 badge.transform.SetParent(transform, false);
-                badge.transform.localPosition = new Vector3(BadgeX, BadgeTop - BadgeSpacing * i, 0f) / BattleStage.PixelsPerUnit;
+                badge.transform.localPosition = new Vector3(BadgeInset - WidthOf(Unit) * 0.5f, BadgeTop - BadgeSpacing * i, 0f) / BattleStage.PixelsPerUnit;
                 WorldSprite.Create("Back", badge.transform, PlaceholderSprites.Square, Vector2.zero, BadgeSize, BadgeColor, BarOrder);
-                var label = Label("Text", badge.transform, 0f, BadgeSize.y, 19f, ColorOf(statuses[i]));
+                var label = Label("Text", badge.transform, BadgeSize.x, 0f, BadgeSize.y, 19f, ColorOf(statuses[i]));
                 label.rectTransform.sizeDelta = (BadgeSize - new Vector2(6f, 0f)) / BattleStage.PixelsPerUnit;
                 label.text = texts[i];
                 _badges.Add(badge);
@@ -280,6 +304,7 @@ namespace NotMyCompanion.UI
                 case StatusKind.Stun: return StunColor;
                 case StatusKind.Bleeding: return BleedingColor;
                 case StatusKind.Poison: return PoisonColor;
+                case StatusKind.Engraved: return RevealedColor;
                 default: return status.IsHarmful ? DebuffColor : BuffColor;
             }
         }
@@ -312,7 +337,7 @@ namespace NotMyCompanion.UI
 
         private IEnumerator Float(string text, Color color, float size, float duration)
         {
-            var label = Label("Float", transform, 90f, 60f, size, color);
+            var label = Label("Float", transform, WidthOf(Unit), 90f, 60f, size, color);
             label.text = text;
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = false;
@@ -360,9 +385,9 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>유닛의 칸을 꽉 채우는 둥근 판이나 테두리.</summary>
-        private static SpriteRenderer AddPanel(string name, Transform root, Sprite sprite, Color color, int order)
+        private static SpriteRenderer AddPanel(string name, Transform root, float width, Sprite sprite, Color color, int order)
         {
-            var size = new Vector2(Width, Height);
+            var size = new Vector2(width, Height);
             var panel = WorldSprite.Create(name, root, sprite, Vector2.zero, size, color, order);
             WorldSprite.Slice(panel, size);
             return panel;
@@ -371,11 +396,11 @@ namespace NotMyCompanion.UI
         /// <summary>월드의 TextMeshPro는 글자 크기 10이 1 단위다.</summary>
         private const float FontScale = 10f / BattleStage.PixelsPerUnit;
 
-        private static TextMeshPro Label(string name, Transform parent, float y, float height, float size, Color color)
+        private static TextMeshPro Label(string name, Transform parent, float width, float y, float height, float size, Color color)
         {
             var label = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshPro>();
             label.transform.SetParent(parent, false);
-            label.rectTransform.sizeDelta = new Vector2(Width - 12f, height) / BattleStage.PixelsPerUnit;
+            label.rectTransform.sizeDelta = new Vector2(width - 12f, height) / BattleStage.PixelsPerUnit;
             label.transform.localPosition = new Vector3(0f, y / BattleStage.PixelsPerUnit, 0f);
             label.fontSize = size * FontScale;
             label.enableAutoSizing = true;

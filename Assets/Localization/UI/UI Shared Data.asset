@@ -1063,77 +1063,77 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409583
-    m_Key: skill.Slash.name
+    m_Key: skill.RustySlash.name
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409584
-    m_Key: skill.Slash.description
+    m_Key: skill.RustySlash.description
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409585
-    m_Key: skill.Lunge.name
+    m_Key: skill.BoneThrow.name
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409586
-    m_Key: skill.Lunge.description
+    m_Key: skill.BoneThrow.description
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409587
-    m_Key: skill.Smash.name
+    m_Key: skill.LidSmash.name
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409588
-    m_Key: skill.Smash.description
+    m_Key: skill.LidSmash.description
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409589
-    m_Key: skill.Shove.name
+    m_Key: skill.GraveDirt.name
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409590
-    m_Key: skill.Shove.description
+    m_Key: skill.GraveDirt.description
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409591
-    m_Key: skill.Shoot.name
+    m_Key: skill.BoneArrow.name
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409592
-    m_Key: skill.Shoot.description
+    m_Key: skill.BoneArrow.description
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409593
-    m_Key: skill.Jab.name
+    m_Key: skill.BowStrike.name
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409594
-    m_Key: skill.Jab.description
+    m_Key: skill.BowStrike.description
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409595
-    m_Key: enemy.Melee
+    m_Key: enemy.SkeletonSoldier
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409596
-    m_Key: enemy.Defender
+    m_Key: enemy.CoffinBearer
     m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 4441017409597
-    m_Key: enemy.Ranged
+    m_Key: enemy.SkeletonArcher
     m_Flags: 0
     m_Metadata:
       m_Items: []
@@ -1674,6 +1674,161 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 357484086943746
     m_Key: cheat.kill_confirm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493660098560
+    m_Key: enemy.Gravedigger
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875776
+    m_Key: skill.ShovelSlam.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875777
+    m_Key: skill.ShovelSlam.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875778
+    m_Key: skill.GraveSweep.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875779
+    m_Key: skill.GraveSweep.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875780
+    m_Key: skill.DragUnder.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875781
+    m_Key: skill.DragUnder.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875782
+    m_Key: skill.RaiseLantern.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 377493676875783
+    m_Key: skill.RaiseLantern.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299805327360
+    m_Key: skill.ShovelFlurry.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299817910272
+    m_Key: skill.ShovelFlurry.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299817910273
+    m_Key: skill.GraveUpheaval.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299817910274
+    m_Key: skill.GraveUpheaval.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299817910275
+    m_Key: skill.BoneClaws.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299817910276
+    m_Key: skill.BoneClaws.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299817910277
+    m_Key: battle.log.phase_changed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 378299817910278
+    m_Key: battle.unit.phase_two
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220532318208
+    m_Key: enemy.Grave
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220544901120
+    m_Key: enemy.grave_of
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220544901121
+    m_Key: enemy.risen
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220544901122
+    m_Key: effect.Engraved
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220544901123
+    m_Key: battle.unit.buried
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220549095424
+    m_Key: battle.hint.buried
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220549095425
+    m_Key: battle.log.name_carved
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220549095426
+    m_Key: battle.log.buried
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220549095427
+    m_Key: battle.log.burial_damage
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220549095428
+    m_Key: battle.log.risen
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220549095429
+    m_Key: battle.log.unburied
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 380220549095430
+    m_Key: battle.log.left_behind
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382542557732864
+    m_Key: cheat.boss
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 389548567945216
+    m_Key: cheat.halve_boss
     m_Flags: 0
     m_Metadata:
       m_Items: []

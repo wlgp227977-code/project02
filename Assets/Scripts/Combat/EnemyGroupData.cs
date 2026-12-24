@@ -16,7 +16,7 @@ namespace NotMyCompanion.Combat
         /// <summary>한쪽이 설 수 있는 열의 수.</summary>
         public const int MaxSize = 4;
 
-        [Tooltip("나오는 적. 위에서부터 1열(최전방)이며 1~4마리까지 넣을 수 있다.")]
+        [Tooltip("나오는 적. 위에서부터 1열(최전방)이며 1~4마리까지 넣을 수 있다. 2열을 차지하는 보스는 둘로 센다.")]
         [SerializeField] private EnemyKind[] enemies = new EnemyKind[1];
 
         public IReadOnlyList<EnemyKind> Enemies => enemies;

@@ -20,6 +20,9 @@ namespace NotMyCompanion.Dungeon
 
         public RoomType Type { get; internal set; }
 
+        /// <summary>일반 전투 방 중 몇 번째인지 (0부터). 나오는 무리를 정한다. 다른 방이면 0.</summary>
+        public int BattleIndex { get; internal set; }
+
         /// <summary>들어간 적이 있는지.</summary>
         public bool IsVisited { get; internal set; }
 
