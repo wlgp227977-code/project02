@@ -7,7 +7,7 @@ namespace NotMyCompanion.Combat
     [Serializable]
     public sealed class CombatStats
     {
-        [Tooltip("속도. 높을수록 먼저 행동한다.")]
+        [Tooltip("속도. 같은 편 안에서 높을수록 먼저 행동한다.")]
         [SerializeField, Min(0)] private int speed;
         [Tooltip("최소 공격력")]
         [SerializeField, Min(0)] private int minAttack;

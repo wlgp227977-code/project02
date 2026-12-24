@@ -3,7 +3,7 @@ namespace NotMyCompanion.Combat
     /// <summary>전투 규칙 수치. 모두 임시값이며 docs/combat-rules.md와 함께 바꾼다. 확률의 단위는 %다.</summary>
     public static class CombatRules
     {
-        /// <summary>행동 순서를 정할 때 속도에 더하는 난수의 최댓값 (1부터).</summary>
+        /// <summary>같은 편 안에서 행동 순서를 정할 때 속도에 더하는 난수의 최댓값 (1부터).</summary>
         public const int InitiativeDie = 8;
 
         public const int MinHitChance = 5;

@@ -373,13 +373,15 @@ namespace NotMyCompanion.Combat
         // 차례
         // ------------------------------------------------------------------
 
+        /// <summary>라운드마다 파티가 모두 행동한 뒤 적이 모두 행동한다. 같은 편 안에서는 속도로 순서를 정한다.</summary>
         private void StartRound()
         {
             Round++;
             _turnOrder.Clear();
             _turnOrder.AddRange(_allies.Concat(_enemies)
                 .Select(unit => (unit, roll: unit.Stats.Speed + _rng.Next(1, CombatRules.InitiativeDie + 1), tie: _rng.Next()))
-                .OrderByDescending(entry => entry.roll)
+                .OrderByDescending(entry => IsAlly(entry.unit))
+                .ThenByDescending(entry => entry.roll)
                 .ThenBy(entry => entry.tie)
                 .Select(entry => entry.unit));
         }
