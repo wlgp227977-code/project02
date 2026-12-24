@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 전투 승리.
+    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 전투 승리.
     /// Esc 창의 톱니바퀴 버튼으로 켜고 끈다. Esc 창을 닫아도 남아 있어 게임을 하면서 쓸 수 있다.
     /// 지금 쓸 수 없는 버튼은 흐려진다.
     /// 마우스로 끌어 화면 안의 원하는 곳에 둘 수 있고, 게임을 끌 때까지 그 자리에 남는다.
@@ -25,6 +25,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button expeditionButton;
         [SerializeField] private Button applicantsButton;
         [SerializeField] private Button doppelgangerButton;
+        [SerializeField] private Button jumbledFaceButton;
         [SerializeField] private Button winButton;
 
         // 지금 씬의 화면. 씬에 없으면 null이다.
@@ -44,7 +45,8 @@ namespace NotMyCompanion.UI
             AddCheat(goldButton, GiveGold);
             AddCheat(expeditionButton, RunExpedition);
             AddCheat(applicantsButton, AddApplicants);
-            AddCheat(doppelgangerButton, AddDoppelganger);
+            AddCheat(doppelgangerButton, () => AddDoppelganger(false));
+            AddCheat(jumbledFaceButton, () => AddDoppelganger(true));
             AddCheat(winButton, WinBattle);
         }
 
@@ -97,7 +99,7 @@ namespace NotMyCompanion.UI
         private void Refresh()
         {
             expeditionButton.interactable = CanRunExpedition;
-            applicantsButton.interactable = doppelgangerButton.interactable
+            applicantsButton.interactable = doppelgangerButton.interactable = jumbledFaceButton.interactable
                 = GameSession.State.waitingApplicants.Count < GameRules.MaxWaitingApplicants;
             winButton.interactable = _battle != null && _battle.CanWinNow;
         }
@@ -142,9 +144,9 @@ namespace NotMyCompanion.UI
             if (_recruitment != null) _recruitment.OnApplicantsAdded();
         }
 
-        private void AddDoppelganger()
+        private void AddDoppelganger(bool jumbledFace)
         {
-            if (!GameSession.State.AddDoppelgangerApplicant(new System.Random())) return;
+            if (!GameSession.State.AddDoppelgangerApplicant(new System.Random(), jumbledFace)) return;
             GameSession.Commit();
             if (_recruitment != null) _recruitment.OnApplicantsAdded();
         }

@@ -48,6 +48,7 @@ namespace NotMyCompanion.UI
             Clear();
 
             var hairColor = HairTint(appearance.hairColor);
+            var jumble = appearance.HasJumbledFace ? new FaceJumble(appearance.jumbleSeed) : null;
 
             // 뒷머리
             if (!HasArt(appearance.hairStyle))
@@ -84,17 +85,44 @@ namespace NotMyCompanion.UI
                 Circle("EarL", -108, 440, 42, 62, Skin);
                 Circle("EarR", 108, 440, 42, 62, Skin);
                 Circle("Head", 0, 440, 214, 246, Skin);
-                Rounded("Nose", 0, 425, 18, 42, SkinShade);
+                if (jumble == null) Rounded("Nose", 0, 425, 18, 42, SkinShade);
             }
 
             // 휜 코는 얼굴의 코를 덮는 그림이라 수염과 머리카락보다 먼저 그린다.
             var markArt = ArtSet != null ? artSet.Mark(appearance.mark) : null;
             var isNose = appearance.mark == DistinctMark.CrookedNose;
-            if (markArt != null && isNose)
+            if (jumble != null)
+                DrawJumbledNose(jumble, isNose ? markArt : null);
+            else if (markArt != null && isNose)
                 Layer("Mark", markArt, Color.white);
 
             // 눈 (화면 기준 왼쪽 = 인물의 오른쪽)
             var eyeColor = EyeTint(appearance.eyeColor);
+            // 뒤섞인 눈과 입은 수염, 머리카락, 특징에 가려지지 않게 나중에 그린다.
+            if (jumble == null) DrawEyesAndMouth(eyeColor);
+
+            // 머리카락
+            var hairArt = ArtSet != null ? artSet.Hair(appearance.hairStyle) : null;
+            if (hairArt != null)
+                Layer("Hair", hairArt, hairColor);
+            else
+                DrawHairFront(appearance.hairStyle, hairColor);
+
+            // 뒤섞인 눈과 입은 특징보다 위에 그린다. 안대만은 원래처럼 그 자리를 가린다.
+            var hidesEye = appearance.mark == DistinctMark.EyePatch;
+            if (jumble != null && hidesEye) DrawJumbledEyesAndMouth(jumble, eyeColor);
+
+            // 특징
+            if (markArt == null)
+                DrawMark(appearance.mark);
+            else if (!isNose)
+                Layer("Mark", markArt, Color.white);
+
+            if (jumble != null && !hidesEye) DrawJumbledEyesAndMouth(jumble, eyeColor);
+        }
+
+        private void DrawEyesAndMouth(Color eyeColor)
+        {
             if (ArtSet != null && artSet.eyeWhites != null && artSet.eye != null)
             {
                 Layer("Sclera", artSet.eyeWhites, Color.white);
@@ -113,19 +141,6 @@ namespace NotMyCompanion.UI
                 Layer("Mouth", artSet.mouth, Color.white);
             else
                 Rounded("Mouth", 0, 378, 62, 10, Dark);
-
-            // 머리카락
-            var hairArt = ArtSet != null ? artSet.Hair(appearance.hairStyle) : null;
-            if (hairArt != null)
-                Layer("Hair", hairArt, hairColor);
-            else
-                DrawHairFront(appearance.hairStyle, hairColor);
-
-            // 특징
-            if (markArt == null)
-                DrawMark(appearance.mark);
-            else if (!isNose)
-                Layer("Mark", markArt, Color.white);
         }
 
         private void DrawHairFront(HairStyle style, Color color)
