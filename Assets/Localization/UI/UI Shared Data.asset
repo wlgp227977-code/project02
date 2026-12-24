@@ -1582,6 +1582,46 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 327755216707584
+    m_Key: effect.AttackUp
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327755225096192
+    m_Key: effect.AttackDown
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327755225096193
+    m_Key: effect.Guarded
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327755225096194
+    m_Key: effect.Marked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327755225096195
+    m_Key: battle.float.resisted
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327755225096196
+    m_Key: battle.float.cured
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327755225096197
+    m_Key: battle.log.status_damage
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 327755225096198
+    m_Key: battle.log.stunned
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

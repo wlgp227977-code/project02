@@ -122,7 +122,7 @@ namespace NotMyCompanion.Combat
             foreach (var each in targets)
             {
                 if (skill.TargetsEnemies) Attack(user, skill, each);
-                else Heal(skill, each);
+                else Support(skill, each);
             }
 
             if (skill.RetreatsAfterUse) Swap(user, 1);
@@ -205,6 +205,7 @@ namespace NotMyCompanion.Combat
         private void Attack(CombatUnit user, CombatSkill skill, CombatUnit target)
         {
             var wasHit = false;
+            var wasCritical = false;
             for (var i = 0; i < skill.Hits && target.IsAlive; i++)
             {
                 if (!Roll(HitChance(skill, target)))
@@ -214,20 +215,67 @@ namespace NotMyCompanion.Combat
                 }
 
                 wasHit = true;
+                if (skill.DamagePercent == 0) continue; // 표식 찍기처럼 효과만 거는 스킬
+
                 var critical = Roll(user.Stats.Critical);
+                wasCritical |= critical;
                 var damage = RollDamage(user, skill, target, critical);
                 target.TakeDamage(damage);
                 Emit(new BattleEvent(BattleEventType.Damaged, target) { Skill = skill, Amount = damage, IsCritical = critical });
             }
 
-            if (!target.IsAlive) Kill(target);
-            else if (wasHit && skill.PushesTarget) Swap(target, 1);
-            if (wasHit && IsAlly(target) && !target.IsRevealed) WakeHunger(target);
+            if (!target.IsAlive)
+            {
+                Kill(target);
+            }
+            else if (wasHit)
+            {
+                ApplyEffects(skill, target, wasCritical);
+                if (skill.PushesTarget) Swap(target, 1);
+            }
+
+            if (wasHit && skill.DamagePercent > 0) WakeHunger(target);
+        }
+
+        /// <summary>아군이나 자신에게 쓰는 스킬: 회복하고, 상태 이상을 없애고, 효과를 건다.</summary>
+        private void Support(CombatSkill skill, CombatUnit target)
+        {
+            if (skill.MaxHeal > 0) Heal(skill, target);
+            if (skill.CuresStatus)
+            {
+                target.Cure();
+                Emit(new BattleEvent(BattleEventType.Cured, target) { Skill = skill });
+            }
+
+            ApplyEffects(skill, target, false);
+        }
+
+        private void ApplyEffects(CombatSkill skill, CombatUnit target, bool wasCritical)
+        {
+            foreach (var effect in skill.Effects)
+            {
+                var isStun = effect.Kind == StatusKind.Stun;
+                if (isStun && target.IsStunned) continue; // 이미 기절했으면 한 번만 쉰다.
+
+                var chance = effect.Chance;
+                if (isStun) chance += (wasCritical ? CombatRules.CriticalStunBonus : 0) - target.Stats.StunResistance;
+                if (!Roll(chance))
+                {
+                    if (isStun) Emit(new BattleEvent(BattleEventType.StunResisted, target) { Skill = skill });
+                    continue;
+                }
+
+                var status = new CombatStatus(effect.Kind, effect.Power, isStun ? 1 : CombatRules.StatusTurns,
+                    skill.Info.Id, target == _turnOrder[0]);
+                target.AddStatus(status);
+                Emit(new BattleEvent(BattleEventType.StatusApplied, target) { Skill = skill, Status = status });
+            }
         }
 
         /// <summary>동료가 다치면 숨어 있던 도플갱어가 배고파한다. 자기가 다친 것으로는 배고파하지 않는다.</summary>
         private void WakeHunger(CombatUnit wounded)
         {
+            if (!IsAlly(wounded) || wounded.IsRevealed) return;
             foreach (var unit in _allies)
             {
                 if (unit == wounded || !unit.IsDoppelganger || !IsControllable(unit)) continue;
@@ -248,7 +296,8 @@ namespace NotMyCompanion.Combat
             var attack = critical
                 ? user.Stats.MaxAttack * CombatRules.CriticalMultiplier
                 : _rng.Next(user.Stats.MinAttack, user.Stats.MaxAttack + 1);
-            var damage = attack * skill.DamagePercent * (100 - target.Stats.Protection) / 10000m;
+            var damage = attack * skill.DamagePercent * (100 - target.Stats.Protection) / 10000m
+                * user.DamageMultiplier(StatusKind.DamageDealt) * target.DamageMultiplier(StatusKind.DamageTaken);
             return Math.Max(CombatRules.MinDamage, (int)Math.Round(damage, MidpointRounding.AwayFromZero));
         }
 
@@ -262,7 +311,6 @@ namespace NotMyCompanion.Combat
         {
             Emit(new BattleEvent(BattleEventType.Died, unit));
             SideOf(unit).Remove(unit);
-            // 자기 차례에 죽는 경우는 없으므로 맨 앞(지금 차례)은 빠지지 않는다.
             _turnOrder.Remove(unit);
         }
 
@@ -295,15 +343,14 @@ namespace NotMyCompanion.Combat
                 .Select(entry => entry.unit));
         }
 
+        /// <summary>지금 차례를 끝내고, 행동할 수 있는 인원의 차례가 올 때까지 진행한다. 그동안 일어난 일을 모두 돌려준다.</summary>
         private IReadOnlyList<BattleEvent> EndTurn()
         {
-            if (Outcome == BattleOutcome.Ongoing)
-            {
-                if (_allies.All(unit => unit.IsRevealed)) Outcome = BattleOutcome.Defeat; // 모두 죽었거나 정체를 드러낸 도플갱어만 남았다.
-                else if (_enemies.Count == 0 && !_allies.Any(unit => unit.IsRevealed)) Outcome = BattleOutcome.Victory;
-            }
-
+            _turnOrder[0].PassTurn(status => status.IsDamageChange);
             _turnOrder.RemoveAt(0);
+            CheckOutcome();
+            while (Outcome == BattleOutcome.Ongoing && !BeginTurn()) CheckOutcome();
+
             if (Outcome != BattleOutcome.Ongoing)
             {
                 _turnOrder.Clear();
@@ -311,15 +358,49 @@ namespace NotMyCompanion.Combat
                 _allies.RemoveAll(unit => unit.IsRevealed);
                 Emit(new BattleEvent(BattleEventType.Ended));
             }
-            else if (_turnOrder.Count == 0)
+
+            var events = _events;
+            _events = new List<BattleEvent>();
+            return events;
+        }
+
+        private void CheckOutcome()
+        {
+            if (Outcome != BattleOutcome.Ongoing) return;
+            if (_allies.All(unit => unit.IsRevealed)) Outcome = BattleOutcome.Defeat; // 모두 죽었거나 정체를 드러낸 도플갱어만 남았다.
+            else if (_enemies.Count == 0 && !_allies.Any(unit => unit.IsRevealed)) Outcome = BattleOutcome.Victory;
+        }
+
+        /// <summary>
+        /// 다음 차례를 시작한다. 출혈과 독의 피해를 먼저 받고, 기절했으면 차례를 쉰다.
+        /// 피해로 죽거나 쉬어서 행동하지 못하면 false.
+        /// </summary>
+        private bool BeginTurn()
+        {
+            if (_turnOrder.Count == 0)
             {
                 StartRound();
                 Emit(new BattleEvent(BattleEventType.RoundStarted));
             }
 
-            var events = _events;
-            _events = new List<BattleEvent>();
-            return events;
+            var unit = _turnOrder[0];
+            foreach (var status in unit.Statuses.Where(status => status.IsDamageOverTime).ToArray())
+            {
+                unit.TakeDamage(CombatRules.DamageOverTime);
+                unit.PassTurn(each => each.Kind == status.Kind);
+                Emit(new BattleEvent(BattleEventType.StatusDamaged, unit) { Status = status, Amount = CombatRules.DamageOverTime });
+                WakeHunger(unit);
+                if (unit.IsAlive) continue;
+                Kill(unit);
+                return false;
+            }
+
+            if (!unit.IsStunned) return true;
+            unit.RemoveStun();
+            unit.PassTurn(status => status.IsDamageChange);
+            Emit(new BattleEvent(BattleEventType.TurnSkipped, unit));
+            _turnOrder.RemoveAt(0);
+            return false;
         }
 
         private CombatUnit RequireTurn() => Current ?? throw new InvalidOperationException("이미 끝난 전투입니다.");

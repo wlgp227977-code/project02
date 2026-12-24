@@ -20,6 +20,7 @@ MonoBehaviour:
     dodge: 15
     critical: 10
     protection: 0
+    stunResistance: 20
   skills:
   - id: ArrowStab
     target: 3
@@ -34,7 +35,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: ShootArrow
     target: 3
     firstUseRank: 2
@@ -48,7 +50,11 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: Bleeding
+    curesStatus: 0
+    effects:
+    - kind: 1
+      power: 0
+      chance: 100
   - id: Stealth
     target: 0
     firstUseRank: 2
@@ -62,7 +68,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: FallBack
     target: 3
     firstUseRank: 1
@@ -76,4 +83,5 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []

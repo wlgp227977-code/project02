@@ -330,6 +330,14 @@ MonoBehaviour:
   - rid: 4297332888519049298
   - rid: 4297332888519049299
   - rid: 4297332888519049300
+  - rid: 4297332888519049301
+  - rid: 4297332888519049302
+  - rid: 4297332888519049303
+  - rid: 4297332888519049304
+  - rid: 4297332888519049305
+  - rid: 4297332888519049306
+  - rid: 4297332888519049307
+  - rid: 4297332888519049308
   references:
     version: 2
     RefIds:
@@ -1343,7 +1351,7 @@ MonoBehaviour:
         m_KeyId: 4441013215237
         m_Metadata:
           m_Items: []
-        m_Value: Raise the morale of the whole party.
+        m_Value: Raise the party's morale and increase everyone's damage.
     - rid: 4297332867044999390
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1553,7 +1561,7 @@ MonoBehaviour:
         m_KeyId: 4441017409546
         m_Metadata:
           m_Items: []
-        m_Value: Shoot one enemy in ranks 3-4 and cause bleeding.
+        m_Value: Shoot one enemy in ranks 1-4 and cause bleeding.
     - rid: 4297332867044999420
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1595,7 +1603,7 @@ MonoBehaviour:
         m_KeyId: 4441017409552
         m_Metadata:
           m_Items: []
-        m_Value: Hit one enemy in ranks 3-4 several times.
+        m_Value: Hit one enemy in ranks 1-4 several times.
     - rid: 4297332867044999426
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1609,7 +1617,7 @@ MonoBehaviour:
         m_KeyId: 4441017409554
         m_Metadata:
           m_Items: []
-        m_Value: Deal high damage to one enemy in ranks 3-4 with a single shot.
+        m_Value: Deal high damage to one enemy in ranks 1-4 with a single shot.
     - rid: 4297332867044999428
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1637,7 +1645,7 @@ MonoBehaviour:
         m_KeyId: 4441017409558
         m_Metadata:
           m_Items: []
-        m_Value: Deal medium damage to one enemy in ranks 3-4.
+        m_Value: Deal medium damage to one enemy in ranks 1-4 and poison them.
     - rid: 4297332867044999432
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1679,7 +1687,7 @@ MonoBehaviour:
         m_KeyId: 4441017409564
         m_Metadata:
           m_Items: []
-        m_Value: Throw a dagger at one enemy in ranks 3-4.
+        m_Value: Throw a dagger at one enemy in ranks 1-4.
     - rid: 4297332867044999438
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -2570,3 +2578,59 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Vanished
+    - rid: 4297332888519049301
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755216707584
+        m_Metadata:
+          m_Items: []
+        m_Value: ATK Up
+    - rid: 4297332888519049302
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755225096192
+        m_Metadata:
+          m_Items: []
+        m_Value: ATK Down
+    - rid: 4297332888519049303
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755225096193
+        m_Metadata:
+          m_Items: []
+        m_Value: Guard
+    - rid: 4297332888519049304
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755225096194
+        m_Metadata:
+          m_Items: []
+        m_Value: Marked
+    - rid: 4297332888519049305
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755225096195
+        m_Metadata:
+          m_Items: []
+        m_Value: Resisted
+    - rid: 4297332888519049306
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755225096196
+        m_Metadata:
+          m_Items: []
+        m_Value: Cured
+    - rid: 4297332888519049307
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755225096197
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} suffers from {effect}.'
+    - rid: 4297332888519049308
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 327755225096198
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} is stunned and loses a turn.'

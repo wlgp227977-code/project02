@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 using TMPro;
@@ -34,6 +36,12 @@ namespace NotMyCompanion.UI
 
         private const float PortraitScale = 0.34f;
 
+        // 걸린 효과는 그림 왼쪽에 위에서부터 한 줄씩 쌓는다.
+        private static readonly Vector2 BadgeSize = new Vector2(84f, 24f);
+        private const float BadgeX = -76f;
+        private const float BadgeTop = 96f;
+        private const float BadgeSpacing = 27f;
+
         /// <summary>전신 그림의 키(발바닥~머리 끝). 직업과 관계없이 같다. 가장 긴 창 끝이 칸 위쪽을 넘지 않는 크기다.</summary>
         private const float BodyHeight = 225f;
         private const float GroundY = -80f;
@@ -54,6 +62,12 @@ namespace NotMyCompanion.UI
         private static readonly Color HungryColor = new Color(1f, 0.66f, 0.24f);
         private static readonly Color RevealedColor = new Color(0.95f, 0.36f, 0.26f);
         private static readonly Color RevealedBodyTint = new Color(0.72f, 0.48f, 0.66f);
+        private static readonly Color BadgeColor = new Color(0.07f, 0.05f, 0.08f, 0.85f);
+        private static readonly Color StunColor = new Color(1f, 0.88f, 0.40f);
+        private static readonly Color BleedingColor = new Color(1f, 0.42f, 0.36f);
+        private static readonly Color PoisonColor = new Color(0.62f, 0.86f, 0.32f);
+        private static readonly Color BuffColor = new Color(0.55f, 0.80f, 1f);
+        private static readonly Color DebuffColor = new Color(0.90f, 0.58f, 0.95f);
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f);
 
@@ -66,6 +80,8 @@ namespace NotMyCompanion.UI
         private TMP_Text _rankText;
         private TMP_Text _hitText;
         private TMP_Text _statusText;
+        private readonly List<GameObject> _badges = new List<GameObject>();
+        private string _badgeText = "";
         private bool _isCurrent;
 
         public CombatUnit Unit { get; private set; }
@@ -208,6 +224,55 @@ namespace NotMyCompanion.UI
         {
             _statusText.text = GameText.Get(key);
             _statusText.color = color;
+        }
+
+        /// <summary>걸려 있는 효과의 이름과 남은 차례를 보여 준다.</summary>
+        public void SetStatuses(IReadOnlyList<CombatStatus> statuses)
+        {
+            var texts = statuses.Select(status => $"{NameOf(status)} {status.Turns}").ToArray();
+            var all = string.Join("\n", texts);
+            if (all == _badgeText) return;
+            _badgeText = all;
+
+            foreach (var badge in _badges)
+            {
+                badge.SetActive(false); // 지워지기 전에 FadeOut이 찾지 않게 한다.
+                Destroy(badge);
+            }
+
+            _badges.Clear();
+            for (var i = 0; i < texts.Length; i++)
+            {
+                var badge = new GameObject("Status");
+                badge.transform.SetParent(transform, false);
+                badge.transform.localPosition = new Vector3(BadgeX, BadgeTop - BadgeSpacing * i, 0f) / BattleStage.PixelsPerUnit;
+                WorldSprite.Create("Back", badge.transform, PlaceholderSprites.Square, Vector2.zero, BadgeSize, BadgeColor, BarOrder);
+                var label = Label("Text", badge.transform, 0f, BadgeSize.y, 19f, ColorOf(statuses[i]));
+                label.rectTransform.sizeDelta = (BadgeSize - new Vector2(6f, 0f)) / BattleStage.PixelsPerUnit;
+                label.text = texts[i];
+                _badges.Add(badge);
+            }
+        }
+
+        public static string NameOf(CombatStatus status)
+        {
+            switch (status.Kind)
+            {
+                case StatusKind.DamageDealt: return GameText.Get(status.IsHarmful ? "effect.AttackDown" : "effect.AttackUp");
+                case StatusKind.DamageTaken: return GameText.Get(status.IsHarmful ? "effect.Marked" : "effect.Guarded");
+                default: return GameText.Get($"effect.{status.Kind}");
+            }
+        }
+
+        public static Color ColorOf(CombatStatus status)
+        {
+            switch (status.Kind)
+            {
+                case StatusKind.Stun: return StunColor;
+                case StatusKind.Bleeding: return BleedingColor;
+                case StatusKind.Poison: return PoisonColor;
+                default: return status.IsHarmful ? DebuffColor : BuffColor;
+            }
         }
 
         /// <summary>전신 그림은 윤곽을 따라 외곽선으로, 외곽선 그림이 없으면(적) 칸의 테두리로 표시한다.</summary>

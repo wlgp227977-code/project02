@@ -20,6 +20,7 @@ MonoBehaviour:
     dodge: 5
     critical: 10
     protection: 0
+    stunResistance: 30
   skills:
   - id: AxeThrow
     target: 3
@@ -34,7 +35,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: TwinAxeFlurry
     target: 3
     firstUseRank: 1
@@ -48,7 +50,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: Unyielding
     target: 0
     firstUseRank: 1
@@ -62,7 +65,11 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 1
+    effects:
+    - kind: 3
+      power: 50
+      chance: 100
   - id: Frenzy
     target: 5
     firstUseRank: 1
@@ -76,4 +83,5 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []

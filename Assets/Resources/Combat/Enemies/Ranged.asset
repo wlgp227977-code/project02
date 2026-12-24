@@ -20,6 +20,7 @@ MonoBehaviour:
     dodge: 10
     critical: 5
     protection: 0
+    stunResistance: 20
   skills:
   - id: Shoot
     target: 3
@@ -34,7 +35,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: Jab
     target: 3
     firstUseRank: 1
@@ -48,4 +50,5 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
