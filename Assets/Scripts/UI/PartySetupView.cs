@@ -5,13 +5,14 @@ using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 던전 화면의 파티 구성: 오른쪽 보유 용병 목록과 아래쪽 파티 4칸.
     /// 용병을 끌어 칸에 놓아 편성하고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다.
-    /// 파티 칸을 누르면 칸 위에 세부창과 빼기 버튼이 나온다.
+    /// 목록의 용병을 누르면 세부창이 열리고, 파티 칸을 누르면 칸 위에 세부창과 빼기 버튼이 나온다.
     /// 스테이지 선택 화면에 붙어 있어 탐험하는 동안에는 함께 꺼지고, 돌아오면 다시 그린다.
     /// </summary>
     public class PartySetupView : MonoBehaviour, IMercenaryDragOwner
@@ -26,7 +27,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text partyHeader;
         [SerializeField] private MercenaryDetailPanel detail;
 
-        private readonly List<GameObject> _rows = new List<GameObject>();
+        private readonly List<(string id, Image background)> _rows = new List<(string id, Image background)>();
         private MercenaryDrag _drag;
 
         /// <summary>칸 위에 버튼이 나와 있는 용병의 id.</summary>
@@ -74,16 +75,20 @@ namespace NotMyCompanion.UI
             rosterHeader.text = GameText.Get("common.roster_count", ("count", state.adventurers.Count), ("max", GameRules.MaxRoster));
             partyHeader.text = GameText.Get("camp.party_count", ("count", state.Party.Count()), ("max", GameRules.PartySize));
 
-            foreach (var row in _rows) Destroy(row);
+            foreach (var row in _rows) Destroy(row.background.gameObject);
             _rows.Clear();
             rosterEmptyText.gameObject.SetActive(state.adventurers.Count == 0);
             foreach (var adventurer in state.adventurers)
             {
-                var row = RosterRow.Create(rosterContent, adventurer).gameObject;
-                var dragItem = row.AddComponent<CampDragItem>();
-                dragItem.AdventurerId = adventurer.id;
+                var row = RosterRow.Create(rosterContent, adventurer);
+                var id = adventurer.id;
+                var button = row.gameObject.AddComponent<Button>();
+                button.targetGraphic = row;
+                button.onClick.AddListener(() => Select(null, _detailId == id ? null : id)); // 다시 누르면 닫는다.
+                var dragItem = row.gameObject.AddComponent<CampDragItem>();
+                dragItem.AdventurerId = id;
                 dragItem.CanDrag = !adventurer.IsInInfirmary; // 치료소에 있는 용병은 캠프의 치료소 창에서만 옮긴다.
-                _rows.Add(row);
+                _rows.Add((id, row));
             }
 
             ShowSelection();
@@ -104,6 +109,9 @@ namespace NotMyCompanion.UI
                 var member = GameSession.State.GetAtRank(slot.Rank);
                 slot.Show(member, member != null && member.id == _menuId);
             }
+
+            foreach (var row in _rows)
+                row.background.color = row.id == _detailId ? RosterRow.SelectedColor : RosterRow.RowColor;
 
             var shown = Find(_detailId);
             if (shown != null) detail.Show(shown);
