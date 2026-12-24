@@ -156,7 +156,7 @@ namespace NotMyCompanion.UI
         {
             var results = BattleAftermath.Apply(GameSession.State, battle);
             GameSession.Commit();
-            _run.FinishBattle(battle.Outcome);
+            _run.FinishBattle(battle.Outcome, battle.Enemies.Count == 0);
             return results;
         }
 

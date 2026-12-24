@@ -222,7 +222,7 @@ namespace NotMyCompanion.UI
 
             foreach (var view in AllViews()) view.SetCurrent(false);
             Clear(turnOrderArea);
-            resultPanel.Show(_battle.Outcome, results, _onClosed);
+            resultPanel.Show(_battle.Outcome, _battle.Enemies.Count == 0, results, _onClosed);
         }
 
         // ------------------------------------------------------------------
