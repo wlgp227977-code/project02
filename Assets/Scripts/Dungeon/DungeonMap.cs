@@ -94,6 +94,7 @@ namespace NotMyCompanion.Dungeon
             {
                 var room = Pick(rest, rng);
                 room.Type = RoomType.Battle;
+                room.BattleIndex = i;
                 rest.Remove(room);
             }
 

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a036eccc63074d43903302a7b66c4f3, type: 3}
+  m_Name: Grave
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
+  health: 50
+  stats:
+    speed: 0
+    minAttack: 0
+    maxAttack: 0
+    dodge: 0
+    critical: 0
+    protection: 0
+    stunResistance: 100
+  skills: []
+  phaseTwoHealthPercent: 50
+  phaseTwoSkills: []
+  burialDamagePercent: 0

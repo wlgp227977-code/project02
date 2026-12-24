@@ -10,24 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6a036eccc63074d43903302a7b66c4f3, type: 3}
-  m_Name: Ranged
+  m_Name: SkeletonSoldier
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
-  health: 35
+  health: 50
   stats:
-    speed: 6
-    minAttack: 9
-    maxAttack: 14
-    dodge: 10
+    speed: 4
+    minAttack: 10
+    maxAttack: 16
+    dodge: 5
     critical: 5
     protection: 0
-    stunResistance: 20
+    stunResistance: 30
   skills:
-  - id: Shoot
+  - id: RustySlash
     target: 3
-    firstUseRank: 2
-    lastUseRank: 4
-    firstTargetRank: 2
-    lastTargetRank: 4
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
     accuracy: 85
     damagePercent: 100
     hits: 1
@@ -36,14 +36,17 @@ MonoBehaviour:
     minHeal: 0
     maxHeal: 0
     curesStatus: 0
-    effects: []
-  - id: Jab
+    effects:
+    - kind: 1
+      power: 0
+      chance: 25
+  - id: BoneThrow
     target: 3
     firstUseRank: 1
-    lastUseRank: 2
+    lastUseRank: 4
     firstTargetRank: 1
-    lastTargetRank: 2
-    accuracy: 80
+    lastTargetRank: 3
+    accuracy: 75
     damagePercent: 60
     hits: 1
     retreatsAfterUse: 0

@@ -1,0 +1,157 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a036eccc63074d43903302a7b66c4f3, type: 3}
+  m_Name: Gravedigger
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
+  health: 180
+  size: 2
+  stats:
+    speed: 3
+    minAttack: 12
+    maxAttack: 18
+    dodge: 0
+    critical: 5
+    protection: 10
+    stunResistance: 80
+  skills:
+  - id: ShovelSlam
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 3
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 85
+    damagePercent: 130
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects:
+    - kind: 0
+      power: 0
+      chance: 60
+  - id: GraveSweep
+    target: 4
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 80
+    damagePercent: 50
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects: []
+  - id: DragUnder
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 3
+    accuracy: 80
+    damagePercent: 60
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 1
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects: []
+  - id: RaiseLantern
+    target: 2
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects:
+    - kind: 3
+      power: 25
+      chance: 100
+  phaseTwoHealthPercent: 60
+  phaseTwoSkills:
+  - id: ShovelFlurry
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 3
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 80
+    damagePercent: 75
+    hits: 2
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects: []
+  - id: GraveUpheaval
+    target: 4
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 4
+    accuracy: 80
+    damagePercent: 50
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects: []
+  - id: DragUnder
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 3
+    accuracy: 80
+    damagePercent: 60
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 1
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects: []
+  - id: BoneClaws
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 4
+    accuracy: 85
+    damagePercent: 80
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    curesStatus: 0
+    effects:
+    - kind: 1
+      power: 0
+      chance: 60
+  burialDamagePercent: 20

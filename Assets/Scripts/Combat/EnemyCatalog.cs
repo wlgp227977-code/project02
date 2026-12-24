@@ -6,36 +6,63 @@ using UnityEngine;
 
 namespace NotMyCompanion.Combat
 {
-    /// <summary>적의 종류. 전투를 시험하기 위한 역할이며 이름과 콘셉트는 미정이다. EnemyCombatData 에셋의 파일 이름으로도 쓰고, 무리 에셋에 번호로 저장되므로 새 값은 맨 뒤에 넣는다.</summary>
+    /// <summary>적의 종류. 테마는 docs/stage-themes.md를 본다. EnemyCombatData 에셋의 파일 이름으로도 쓰고, 무리 에셋에 번호로 저장되므로 새 값은 맨 뒤에 넣는다.</summary>
     public enum EnemyKind
     {
-        Melee,
-        Defender,
-        Ranged,
+        SkeletonSoldier,
+        CoffinBearer,
+        SkeletonArcher,
+
+        /// <summary>스테이지 1의 보스, 무덤 파는 자.</summary>
+        Gravedigger,
+
+        /// <summary>용병이 산 채로 묻힌 무덤. 행동하지 않는다. 무리에 직접 넣지 않는다.</summary>
+        Grave,
     }
 
-    /// <summary>시험용 적을 만든다 (docs/combat-rules.md 7장). 체력·능력치·스킬은 EnemyCombatData, 무리 구성은 EnemyGroupData 에셋에 있다.</summary>
+    /// <summary>적을 만든다 (docs/combat-rules.md 7장). 체력·능력치·스킬은 EnemyCombatData, 무리 구성은 EnemyGroupData 에셋에 있다.</summary>
     public static class EnemyCatalog
     {
         /// <summary>작은 무리. 1열부터 순서대로.</summary>
         public static IReadOnlyList<EnemyKind> SmallGroup => LoadGroup("Small");
 
-        /// <summary>큰 무리. 1열부터 순서대로.</summary>
-        public static IReadOnlyList<EnemyKind> LargeGroup => LoadGroup("Large");
+        /// <summary>방어형이 앞을 막는 무리. 1열부터 순서대로.</summary>
+        public static IReadOnlyList<EnemyKind> GuardedGroup => LoadGroup("Guarded");
+
+        /// <summary>보스와 부하. 1열부터 순서대로.</summary>
+        public static IReadOnlyList<EnemyKind> BossGroup => LoadGroup("Boss");
 
         /// <summary>체력이 가득 찬 적을 새로 만든다.</summary>
         public static CombatUnit Create(EnemyKind kind) => Create(kind, NameOf(kind));
 
-        /// <summary>무리를 새로 만든다. 같은 종류가 여럿이면 이름 뒤에 번호를 붙인다 (Fighter 1, Fighter 2).</summary>
+        /// <summary>무리를 새로 만든다. 같은 종류가 여럿이면 이름 뒤에 번호를 붙인다 (Skeleton Soldier 1, Skeleton Soldier 2).</summary>
         public static List<CombatUnit> CreateGroup(IReadOnlyList<EnemyKind> kinds)
         {
-            return kinds.Select((kind, index) =>
+            var group = kinds.Select((kind, index) =>
             {
                 var name = NameOf(kind);
                 var number = kinds.Take(index + 1).Count(k => k == kind);
                 return Create(kind, kinds.Count(k => k == kind) > 1 ? GameText.Get("enemy.numbered", ("name", name), ("number", number)) : name);
             }).ToList();
+            if (group.Sum(unit => unit.Size) > EnemyGroupData.MaxSize)
+                throw new InvalidOperationException($"적 무리가 {EnemyGroupData.MaxSize}열을 넘습니다: {string.Join(", ", kinds)}");
+            return group;
         }
+
+        /// <summary>용병을 묻은 무덤을 만든다.</summary>
+        /// <param name="damagePercent">묻힌 용병이 라운드마다 받는 피해 (최대 체력 대비 %).</param>
+        internal static CombatUnit CreateGrave(CombatUnit buried, int damagePercent, int round)
+        {
+            var grave = Create(EnemyKind.Grave, GameText.Get("enemy.grave_of", ("name", buried.Name)));
+            grave.Buried = buried;
+            grave.BurialDamagePercent = damagePercent;
+            grave.BurialRound = round;
+            return grave;
+        }
+
+        /// <summary>무덤 안에서 죽은 용병이 일어난 해골 병사를 만든다.</summary>
+        internal static CombatUnit CreateRisen(CombatUnit dead)
+            => Create(EnemyKind.SkeletonSoldier, GameText.Get("enemy.risen", ("name", dead.Name)));
 
         private static IReadOnlyList<EnemyKind> LoadGroup(string name)
         {
@@ -50,7 +77,11 @@ namespace NotMyCompanion.Combat
         {
             var data = Resources.Load<EnemyCombatData>(EnemyCombatData.ResourceFolder + kind);
             if (data == null) throw new InvalidOperationException($"적 데이터 에셋이 없습니다: Resources/{EnemyCombatData.ResourceFolder}{kind}");
-            return new CombatUnit(name, data.Stats, data.Skills.ToArray(), data.Health, data.Health, enemy: kind);
+            return new CombatUnit(name, data.Stats, data.Skills.ToArray(), data.Health, data.Health, enemy: kind,
+                phaseTwoHealthPercent: data.PhaseTwoHealthPercent, phaseTwoSkills: data.PhaseTwoSkills.ToArray(), size: data.Size)
+            {
+                BurialDamagePercent = data.BurialDamagePercent,
+            };
         }
     }
 }

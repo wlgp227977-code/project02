@@ -53,13 +53,24 @@ namespace NotMyCompanion.Dungeon
             if (room.HasEnemies) State = DungeonRunState.InBattle;
         }
 
+        /// <summary>치트: 어디에 있든 마지막 전투 방으로 옮겨 전투를 시작한다. 도망치면 원래 있던 방으로 돌아간다.</summary>
+        public void JumpToFinalRoom()
+        {
+            if (State != DungeonRunState.Exploring) throw new InvalidOperationException("탐험 중이 아닙니다.");
+            _previous = Current;
+            Current = Map.FinalRoom;
+            Current.IsVisited = true;
+            State = DungeonRunState.InBattle;
+        }
+
         /// <summary>지금 방에 있는 적의 무리. 1열부터 순서대로.</summary>
         public IReadOnlyList<EnemyKind> CurrentEnemies
         {
             get
             {
                 if (!Current.HasEnemies) return Array.Empty<EnemyKind>();
-                return Current.Type == RoomType.FinalBattle ? EnemyCatalog.LargeGroup : EnemyCatalog.SmallGroup;
+                if (Current.Type == RoomType.FinalBattle) return EnemyCatalog.BossGroup;
+                return Current.BattleIndex == 0 ? EnemyCatalog.SmallGroup : EnemyCatalog.GuardedGroup;
             }
         }
 

@@ -87,34 +87,36 @@ namespace NotMyCompanion.EditorTools
         /// </summary>
         private static CheatPanel CheatUi(Transform canvas, PauseMenu pauseMenu)
         {
-            var size = new Vector2(340f, 694f);
+            var size = new Vector2(340f, 770f);
             var box = B.Box("CheatPanel", canvas, Vector2.zero, size, CheatPanelColor);
             var rect = box.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero; // CheatPanel이 왼쪽 아래에서 잰 위치로 옮긴다.
             rect.anchoredPosition = new Vector2(24f, BattleUiBuilder.PanelHeight + 24f);
             box.raycastTarget = true; // 버튼 사이를 눌러도 뒤의 화면이 눌리지 않게 막는다.
 
-            var titleArea = B.Box("TitleArea", box.transform, new Vector2(-25f, 317f), new Vector2(250f, 50f), Color.clear);
+            var titleArea = B.Box("TitleArea", box.transform, new Vector2(-25f, 355f), new Vector2(250f, 50f), Color.clear);
             var title = B.Text("Title", titleArea.rectTransform, 30, B.LightText, TextAlignmentOptions.Left);
             title.fontStyle = FontStyles.Bold;
             SceneText.Set(title, "cheat.title");
 
-            var close = CheatButton("CloseButton", box.rectTransform, new Vector2(140f, 317f), new Vector2(44f, 44f), "X");
-            var buttonSize = new Vector2(300f, 64f);
-            var gold = CheatButton("GoldButton", box.rectTransform, new Vector2(0f, 247f), buttonSize, "cheat.gold");
-            var expedition = CheatButton("ExpeditionButton", box.rectTransform, new Vector2(0f, 171f), buttonSize, "cheat.expedition");
-            var applicants = CheatButton("ApplicantsButton", box.rectTransform, new Vector2(0f, 95f), buttonSize, "cheat.applicants");
-            var doppelganger = CheatButton("DoppelgangerButton", box.rectTransform, new Vector2(0f, 19f), buttonSize, "cheat.doppelganger");
-            var jumbledFace = CheatButton("JumbledFaceButton", box.rectTransform, new Vector2(0f, -57f), buttonSize, "cheat.jumbled_face");
-            var win = CheatButton("WinButton", box.rectTransform, new Vector2(0f, -133f), buttonSize, "cheat.win");
+            var close = CheatButton("CloseButton", box.rectTransform, new Vector2(140f, 355f), new Vector2(44f, 44f), "X");
+            var buttonSize = new Vector2(300f, 58f);
+            var gold = CheatButton("GoldButton", box.rectTransform, new Vector2(0f, 287f), buttonSize, "cheat.gold");
+            var expedition = CheatButton("ExpeditionButton", box.rectTransform, new Vector2(0f, 219f), buttonSize, "cheat.expedition");
+            var applicants = CheatButton("ApplicantsButton", box.rectTransform, new Vector2(0f, 151f), buttonSize, "cheat.applicants");
+            var doppelganger = CheatButton("DoppelgangerButton", box.rectTransform, new Vector2(0f, 83f), buttonSize, "cheat.doppelganger");
+            var jumbledFace = CheatButton("JumbledFaceButton", box.rectTransform, new Vector2(0f, 15f), buttonSize, "cheat.jumbled_face");
+            var boss = CheatButton("BossButton", box.rectTransform, new Vector2(0f, -53f), buttonSize, "cheat.boss");
+            var halveBoss = CheatButton("HalveBossButton", box.rectTransform, new Vector2(0f, -121f), buttonSize, "cheat.halve_boss");
+            var win = CheatButton("WinButton", box.rectTransform, new Vector2(0f, -189f), buttonSize, "cheat.win");
             // 글자는 고르는 단계에 따라 CheatPanel이 바꾼다.
-            var killAlly = CheatButton("KillAllyButton", box.rectTransform, new Vector2(0f, -209f), buttonSize, "");
-            var killEnemy = CheatButton("KillEnemyButton", box.rectTransform, new Vector2(0f, -285f), buttonSize, "");
+            var killAlly = CheatButton("KillAllyButton", box.rectTransform, new Vector2(0f, -257f), buttonSize, "");
+            var killEnemy = CheatButton("KillEnemyButton", box.rectTransform, new Vector2(0f, -325f), buttonSize, "");
 
             var panel = box.gameObject.AddComponent<CheatPanel>();
             B.SetRefs(panel, ("pauseMenu", pauseMenu), ("closeButton", close), ("goldButton", gold),
                 ("expeditionButton", expedition), ("applicantsButton", applicants),
-                ("doppelgangerButton", doppelganger), ("jumbledFaceButton", jumbledFace), ("winButton", win),
+                ("doppelgangerButton", doppelganger), ("jumbledFaceButton", jumbledFace), ("bossButton", boss), ("halveBossButton", halveBoss), ("winButton", win),
                 ("killAllyButton", killAlly), ("killAllyLabel", killAlly.GetComponentInChildren<TMP_Text>()),
                 ("killEnemyButton", killEnemy), ("killEnemyLabel", killEnemy.GetComponentInChildren<TMP_Text>()));
             box.gameObject.SetActive(false);

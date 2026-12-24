@@ -13,14 +13,41 @@ namespace NotMyCompanion.Combat
     {
         public readonly string Name;
         public readonly CombatStats Stats;
-        public readonly IReadOnlyList<CombatSkill> Skills;
         public readonly int MaxHealth;
+
+        /// <summary>차지하는 열의 수. 큰 보스만 2이고 나머지는 1이다.</summary>
+        public readonly int Size;
 
         /// <summary>이 용병의 보유 데이터. 적이면 null.</summary>
         public readonly AdventurerData Adventurer;
 
         /// <summary>적의 종류. 용병이면 null.</summary>
         public readonly EnemyKind? Enemy;
+
+        private readonly int _phaseTwoHealthPercent;
+        private readonly IReadOnlyList<CombatSkill> _phaseTwoSkills;
+
+        /// <summary>지금 쓰는 스킬. 페이즈 2가 되면 바뀐다.</summary>
+        public IReadOnlyList<CombatSkill> Skills { get; private set; }
+
+        /// <summary>페이즈가 있는 적인지.</summary>
+        public bool IsBoss => _phaseTwoSkills.Count > 0;
+
+        /// <summary>페이즈 2가 된 보스인지.</summary>
+        public bool IsInPhaseTwo { get; private set; }
+
+        /// <summary>묻힌 용병이 라운드마다 받는 피해 (최대 체력 대비 %). 묻을 줄 아는 보스와 무덤에만 있고, 나머지는 0이다.</summary>
+        internal int BurialDamagePercent { get; set; }
+
+        /// <summary>이미 용병을 묻은 보스인지. 전투마다 한 번만 묻는다.</summary>
+        internal bool HasBuried { get; set; }
+
+        /// <summary>이 무덤이 생긴 라운드.</summary>
+        internal int BurialRound { get; set; }
+
+        /// <summary>이 무덤에 묻힌 용병. 무덤이 아니면 null.</summary>
+        public CombatUnit Buried { get; internal set; }
+        public bool IsGrave => Buried != null;
 
         public int Health { get; private set; }
         public bool IsAlive => Health > 0;
@@ -43,21 +70,28 @@ namespace NotMyCompanion.Combat
         public bool IsTaunting => Has(StatusKind.Taunt);
         public bool IsStealthed => Has(StatusKind.Stealth);
 
+        public bool IsEngraved => Has(StatusKind.Engraved);
+
         /// <summary>다음 공격을 대신 받아 줄 용병. 없으면 null.</summary>
         public CombatUnit Guardian => _statuses.FirstOrDefault(status => status.Kind == StatusKind.Covered)?.Guardian;
 
         public CombatUnit(string name, CombatStats stats, IReadOnlyList<CombatSkill> skills, int maxHealth, int health,
-            AdventurerData adventurer = null, EnemyKind? enemy = null)
+            AdventurerData adventurer = null, EnemyKind? enemy = null,
+            int phaseTwoHealthPercent = 0, IReadOnlyList<CombatSkill> phaseTwoSkills = null, int size = 1)
         {
             if (maxHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maxHealth));
             if (health <= 0 || health > maxHealth) throw new ArgumentOutOfRangeException(nameof(health));
+            if (size <= 0) throw new ArgumentOutOfRangeException(nameof(size));
             Name = name;
             Stats = stats ?? throw new ArgumentNullException(nameof(stats));
             Skills = skills ?? throw new ArgumentNullException(nameof(skills));
             MaxHealth = maxHealth;
+            Size = size;
             Health = health;
             Adventurer = adventurer;
             Enemy = enemy;
+            _phaseTwoHealthPercent = phaseTwoHealthPercent;
+            _phaseTwoSkills = phaseTwoSkills ?? Array.Empty<CombatSkill>();
         }
 
         public static CombatUnit FromAdventurer(AdventurerData adventurer)
@@ -83,6 +117,16 @@ namespace NotMyCompanion.Combat
 
         /// <summary>기절, 출혈, 독, 디버프를 없앤다. 버프는 남긴다.</summary>
         internal void Cure() => _statuses.RemoveAll(status => status.IsHarmful);
+
+        /// <summary>체력이 기준 이하로 떨어진 보스를 페이즈 2로 바꾼다: 스킬이 바뀌고 기절, 출혈, 독, 디버프가 사라진다. 한 번만 바뀌며, 바뀌었으면 true.</summary>
+        internal bool TryEnterPhaseTwo()
+        {
+            if (IsInPhaseTwo || !IsAlive || _phaseTwoSkills.Count == 0 || Health * 100 > MaxHealth * _phaseTwoHealthPercent) return false;
+            IsInPhaseTwo = true;
+            Skills = _phaseTwoSkills;
+            Cure();
+            return true;
+        }
 
         /// <summary>조건에 맞는 효과의 남은 차례를 하나 줄이고, 다 된 것은 없앤다.</summary>
         internal void PassTurn(Predicate<CombatStatus> match)

@@ -30,6 +30,8 @@ namespace NotMyCompanion.UI
         private const float CoverTime = 0.7f;
         private const float HungerTime = 1f;
         private const float RevealTime = 1.4f;
+        private const float PhaseTime = 1.4f;
+        private const float BurialTime = 1.4f;
         private const float VanishTime = 0.6f;
         private const float HealTime = 0.6f; // 초록 외곽선이 눈에 들어올 시간을 준다.
         private const float FloatTime = 0.9f;
@@ -88,6 +90,7 @@ namespace NotMyCompanion.UI
         private bool _picksAlly;
         private CombatUnit _picked;
         private CombatUnit _killRequested;
+        private bool _halveRequested; // 치트로 보스의 체력을 깎는다.
 
         private IReadOnlyList<BattleEvent> _pending;
         private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
@@ -123,6 +126,7 @@ namespace NotMyCompanion.UI
             _battle = new Battle(allies, enemies, _rng);
             _winRequested = false;
             _killRequested = null;
+            _halveRequested = false;
             CancelKill();
             foreach (var unit in _battle.Allies) AddUnit(unit, true);
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
@@ -141,6 +145,11 @@ namespace NotMyCompanion.UI
 
         /// <summary>치트: 진행 중인 행동의 연출이 끝나는 대로 승리한다.</summary>
         public void WinNow() => _winRequested = CanWinNow;
+
+        public bool CanHalveBossHealth => CanWinNow && !_halveRequested && _battle.CanHalveBossHealth;
+
+        /// <summary>치트: 진행 중인 행동의 연출이 끝나는 대로 보스의 남은 체력을 절반 깎는다.</summary>
+        public void HalveBossHealth() => _halveRequested = CanHalveBossHealth;
 
         /// <summary>치트로 죽일 대상을 이쪽에서 고를 수 있는지. 정체를 드러낸 도플갱어는 아군 쪽에 선다.</summary>
         public bool CanKill(bool ally)
@@ -194,8 +203,11 @@ namespace NotMyCompanion.UI
         private void AddUnit(CombatUnit unit, bool isAlly)
         {
             var side = isAlly ? _allies : _enemies;
-            side.Add(BattleUnitView.Create(stage.Units, unit, isAlly, _allies.Count + _enemies.Count, OnUnitClicked));
+            side.Add(CreateView(unit, isAlly));
         }
+
+        private BattleUnitView CreateView(CombatUnit unit, bool isAlly)
+            => BattleUnitView.Create(stage.Units, unit, isAlly, _allies.Count + _enemies.Count, OnUnitClicked);
 
         /// <summary>전투가 없는 방에 파티만 세운다. 조작 버튼은 감추고 다음 방은 지도에서 고르게 한다.</summary>
         public void ShowRoom(IEnumerable<CombatUnit> party, string title, string message)
@@ -258,6 +270,15 @@ namespace NotMyCompanion.UI
                     continue;
                 }
 
+                if (_halveRequested)
+                {
+                    _halveRequested = false;
+                    _pending = _battle.HalveBossHealth();
+                    yield return PlayAll(_pending);
+                    messageText.text = "";
+                    continue;
+                }
+
                 var unit = _battle.Current;
                 ShowTurnOrder();
                 foreach (var view in AllViews())
@@ -270,7 +291,7 @@ namespace NotMyCompanion.UI
                 if (_battle.IsControllable(unit))
                 {
                     OpenCommands(unit);
-                    while (_pending == null && !_winRequested && _killRequested == null) yield return null;
+                    while (_pending == null && !_winRequested && _killRequested == null && !_halveRequested) yield return null;
                     CloseCommands();
                     if (_pending == null) continue;
                 }
@@ -377,6 +398,13 @@ namespace NotMyCompanion.UI
             foreach (var view in AllViews()) view.ClearTarget();
             if (_selected == null)
             {
+                var grave = _battle.Enemies.FirstOrDefault(enemy => enemy.IsGrave);
+                if (grave != null)
+                {
+                    hintText.text = Warning(GameText.Get("battle.hint.buried", ("name", grave.Buried.Name)));
+                    return;
+                }
+
                 hintText.text = GameText.Get(unit.Skills.Count > 0 ? "battle.hint.choose_skill" : "battle.hint.no_skills");
                 return;
             }
@@ -390,7 +418,7 @@ namespace NotMyCompanion.UI
         private string Guide(CombatUnit unit, CombatSkill skill)
         {
             if (!skill.HasEffect) return Warning(GameText.Get("battle.guide.unavailable"));
-            if (!skill.CanUseFrom(_battle.RankOf(unit)))
+            if (!_battle.CanUseFrom(unit, skill))
                 return Warning(RankText("battle.guide.use_rank", skill.FirstUseRank, skill.LastUseRank));
             if (!skill.TargetsEnemies && !_battle.CanUse(unit, skill)) return Warning(GameText.Get("battle.guide.no_ally"));
             if (!_battle.CanUse(unit, skill))
@@ -577,6 +605,63 @@ namespace NotMyCompanion.UI
                     yield return new WaitForSeconds(RevealTime - HitTime);
                     break;
 
+                case BattleEventType.PhaseChanged:
+                    messageText.text = GameText.Get("battle.log.phase_changed", ("name", battleEvent.Unit.Name));
+                    view.ShowPhaseTwo();
+                    yield return WorldTween.Shake(view.transform, CriticalShake, HitTime);
+                    yield return new WaitForSeconds(PhaseTime - HitTime);
+                    break;
+
+                case BattleEventType.NameCarved:
+                    messageText.text = GameText.Get("battle.log.name_carved", ("boss", battleEvent.Other.Name), ("name", battleEvent.Unit.Name));
+                    view.ShowAttacked();
+                    yield return new WaitForSeconds(BurialTime);
+                    break;
+
+                case BattleEventType.Buried:
+                    messageText.text = GameText.Get("battle.log.buried", ("name", battleEvent.Unit.Name));
+                    view.ShowAttacked();
+                    yield return new WaitForSeconds(BurialTime);
+                    yield return Leave(new List<BattleUnitView> { view }, DeathTime);
+                    var grave = CreateView(battleEvent.Other, false);
+                    grave.ShowBuried(battleEvent.HealthAfter);
+                    yield return Enter(grave, 0);
+                    break;
+
+                case BattleEventType.BurialDamaged:
+                    var tomb = ViewOf(battleEvent.Other);
+                    messageText.text = GameText.Get("battle.log.burial_damage", ("name", battleEvent.Unit.Name));
+                    tomb.ShowBuried(battleEvent.HealthAfter);
+                    tomb.ShowFloat(battleEvent.Amount.ToString(), DamageText, 40f, FloatTime);
+                    yield return WorldTween.Shake(tomb.transform, HitShake, HitTime);
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.Risen:
+                    messageText.text = GameText.Get("battle.log.risen", ("name", battleEvent.Unit.Buried.Name));
+                    yield return new WaitForSeconds(BurialTime);
+                    var rank = _enemies.IndexOf(view);
+                    yield return view.FadeOut(DeathTime);
+                    _enemies.Remove(view);
+                    Destroy(view.gameObject);
+                    yield return Enter(CreateView(battleEvent.Other, false), rank);
+                    break;
+
+                case BattleEventType.Unburied:
+                    messageText.text = GameText.Get("battle.log.unburied", ("name", battleEvent.Unit.Name));
+                    var freed = CreateView(battleEvent.Unit, true);
+                    freed.SetHealth(battleEvent.HealthAfter);
+                    freed.SetStatuses(battleEvent.StatusesAfter);
+                    if (battleEvent.Unit.IsHungry) freed.ShowHungry();
+                    yield return Enter(freed, _allies.Count);
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.LeftBehind:
+                    messageText.text = GameText.Get("battle.log.left_behind", ("name", battleEvent.Unit.Name));
+                    yield return new WaitForSeconds(BurialTime);
+                    break;
+
                 case BattleEventType.Passed:
                     messageText.text = GameText.Get("battle.log.waits", ("name", battleEvent.Unit.Name));
                     yield return new WaitForSeconds(0.5f);
@@ -612,6 +697,15 @@ namespace NotMyCompanion.UI
                 Destroy(view.gameObject);
             }
 
+            yield return SlideUnits();
+        }
+
+        /// <summary>새 유닛을 그 자리에 세우고 뒤의 인원을 민다.</summary>
+        private IEnumerator Enter(BattleUnitView view, int index)
+        {
+            SideOf(view).Insert(index, view);
+            view.transform.localPosition = HomeOf(view);
+            RedrawPicks();
             yield return SlideUnits();
         }
 
@@ -668,15 +762,19 @@ namespace NotMyCompanion.UI
             foreach (var view in AllViews())
             {
                 view.transform.localPosition = HomeOf(view);
-                view.SetRank(SideOf(view).IndexOf(view) + 1);
+                view.SetRank(FirstRankOf(view));
             }
         }
 
         private Vector3 HomeOf(BattleUnitView view)
         {
-            var x = FirstRankX + RankSpacing * SideOf(view).IndexOf(view);
+            // 여러 열을 차지하면 그 열들의 가운데에 선다.
+            var x = FirstRankX + RankSpacing * (FirstRankOf(view) - 1 + (view.Unit.Size - 1) * 0.5f);
             return new Vector3(view.IsAlly ? -x : x, 0f, 0f);
         }
+
+        /// <summary>화면에서 서 있는 맨 앞 열. 연출 중에는 전투의 열과 다를 수 있다.</summary>
+        private int FirstRankOf(BattleUnitView view) => SideOf(view).TakeWhile(each => each != view).Sum(each => each.Unit.Size) + 1;
 
         private void ShowTurnOrder()
         {

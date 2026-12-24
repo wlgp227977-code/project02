@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 전투 승리, 고른 아군이나 적 죽이기.
+    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 보스전 시작, 보스 체력 절반, 전투 승리, 고른 아군이나 적 죽이기.
     /// Esc 창의 톱니바퀴 버튼으로 켜고 끈다. Esc 창을 닫아도 남아 있어 게임을 하면서 쓸 수 있다.
     /// 지금 쓸 수 없는 버튼은 흐려진다.
     /// 마우스로 끌어 화면 안의 원하는 곳에 둘 수 있고, 게임을 끌 때까지 그 자리에 남는다.
@@ -27,6 +27,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button applicantsButton;
         [SerializeField] private Button doppelgangerButton;
         [SerializeField] private Button jumbledFaceButton;
+        [SerializeField] private Button bossButton;
+        [SerializeField] private Button halveBossButton;
         [SerializeField] private Button winButton;
         [SerializeField] private Button killAllyButton;
         [SerializeField] private TMP_Text killAllyLabel;
@@ -52,6 +54,8 @@ namespace NotMyCompanion.UI
             AddCheat(applicantsButton, AddApplicants);
             AddCheat(doppelgangerButton, () => AddDoppelganger(false));
             AddCheat(jumbledFaceButton, () => AddDoppelganger(true));
+            AddCheat(bossButton, StartBoss);
+            AddCheat(halveBossButton, HalveBossHealth);
             AddCheat(winButton, WinBattle);
             AddCheat(killAllyButton, () => KillUnit(true));
             AddCheat(killEnemyButton, () => KillUnit(false));
@@ -112,6 +116,8 @@ namespace NotMyCompanion.UI
             expeditionButton.interactable = CanRunExpedition;
             applicantsButton.interactable = doppelgangerButton.interactable = jumbledFaceButton.interactable
                 = GameSession.State.waitingApplicants.Count < GameRules.MaxWaitingApplicants;
+            bossButton.interactable = CanStartBoss;
+            halveBossButton.interactable = _battle != null && _battle.CanHalveBossHealth;
             winButton.interactable = _battle != null && _battle.CanWinNow;
             RefreshKill(killAllyButton, killAllyLabel, true);
             RefreshKill(killEnemyButton, killEnemyLabel, false);
@@ -132,6 +138,12 @@ namespace NotMyCompanion.UI
             => !_isTravelling
                && (_dungeon == null || _dungeon.IsSelectingStage)
                && (_expeditionResult == null || !_expeditionResult.IsOpen);
+
+        /// <summary>던전 화면이 아니면 던전으로 옮겨 갈 수 있는지 본다. 파티에 1명 이상 있어야 한다.</summary>
+        private bool CanStartBoss
+            => _dungeon != null
+                ? _dungeon.CanStartBoss
+                : !_isTravelling && Expedition.CanStart(GameSession.State) && (_expeditionResult == null || !_expeditionResult.IsOpen);
 
         private static void GiveGold()
         {
@@ -160,6 +172,24 @@ namespace NotMyCompanion.UI
             _isTravelling = false;
         }
 
+        /// <summary>보스전으로 바로 들어간다. 던전 화면이 아니면 던전으로 옮긴 뒤 시작한다.</summary>
+        private void StartBoss()
+        {
+            if (!CanStartBoss) return;
+            pauseMenu.Resume();
+            if (_dungeon != null) _dungeon.StartBoss();
+            else StartCoroutine(StartBossAtDungeon());
+        }
+
+        private IEnumerator StartBossAtDungeon()
+        {
+            _isTravelling = true;
+            SceneFlow.GoToDungeon();
+            while (_dungeon == null || !_dungeon.CanStartBoss) yield return null; // 씬이 바뀌고 화면이 밝아질 때까지 기다린다.
+            _dungeon.StartBoss();
+            _isTravelling = false;
+        }
+
         private void AddApplicants()
         {
             if (GameSession.State.AddNewApplicants(new System.Random()) == 0) return;
@@ -172,6 +202,13 @@ namespace NotMyCompanion.UI
             if (!GameSession.State.AddDoppelgangerApplicant(new System.Random(), jumbledFace)) return;
             GameSession.Commit();
             if (_recruitment != null) _recruitment.OnApplicantsAdded();
+        }
+
+        private void HalveBossHealth()
+        {
+            if (_battle == null || !_battle.CanHalveBossHealth) return;
+            pauseMenu.Resume();
+            _battle.HalveBossHealth();
         }
 
         private void WinBattle()

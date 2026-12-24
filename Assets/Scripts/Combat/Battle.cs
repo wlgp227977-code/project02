@@ -63,8 +63,21 @@ namespace NotMyCompanion.Combat
         /// <summary>플레이어가 행동을 고르는 용병인지. 배고파하는 도플갱어는 차례가 오면 스스로 정체를 드러낸다.</summary>
         public bool IsControllable(CombatUnit unit) => IsAlly(unit) && !unit.IsHungry && !unit.IsRevealed;
 
-        /// <summary>서 있는 열 (1부터). 죽었으면 0.</summary>
-        public int RankOf(CombatUnit unit) => SideOf(unit).IndexOf(unit) + 1;
+        /// <summary>서 있는 열 (1부터). 여러 열을 차지하면 맨 앞 열이다. 죽었으면 0.</summary>
+        public int RankOf(CombatUnit unit)
+        {
+            var side = SideOf(unit);
+            var index = side.IndexOf(unit);
+            return index < 0 ? 0 : side.Take(index).Sum(each => each.Size) + 1;
+        }
+
+        /// <summary>지금 서 있는 열에서 쓸 수 있는 스킬인지. 여러 열을 차지하면 그중 하나만 맞으면 된다.</summary>
+        public bool CanUseFrom(CombatUnit unit, CombatSkill skill)
+            => Enumerable.Range(RankOf(unit), unit.Size).Any(skill.CanUseFrom);
+
+        /// <summary>스킬의 대상 열에 있는지. 여러 열을 차지하면 그중 하나만 닿으면 맞는다.</summary>
+        private bool IsReached(CombatUnit unit, CombatSkill skill)
+            => Enumerable.Range(RankOf(unit), unit.Size).Any(skill.Reaches);
 
         /// <summary>
         /// 지금 이 스킬로 노릴 수 있는 대상. 쓸 수 없는 스킬이면 비어 있다.
@@ -72,7 +85,7 @@ namespace NotMyCompanion.Combat
         /// </summary>
         public IReadOnlyList<CombatUnit> GetTargets(CombatUnit user, CombatSkill skill)
         {
-            if (!user.IsAlive || !skill.HasEffect || !skill.CanUseFrom(RankOf(user))) return Array.Empty<CombatUnit>();
+            if (!user.IsAlive || !skill.HasEffect || !CanUseFrom(user, skill)) return Array.Empty<CombatUnit>();
             if (skill.Target == SkillTarget.Self)
             {
                 // 적이 노릴 다른 용병이 없으면 숨을 수 없다.
@@ -81,8 +94,8 @@ namespace NotMyCompanion.Combat
             }
 
             if (!skill.TargetsEnemies)
-                return SideOf(user).Where(unit => !unit.IsRevealed && !(unit == user && skill.Applies(StatusKind.Covered))).ToArray();
-            var targets = OpponentsOf(user).Where((_, index) => skill.Reaches(index + 1));
+                return SideOf(user).Where(unit => !unit.IsRevealed && !unit.IsGrave && !(unit == user && skill.Applies(StatusKind.Covered))).ToArray();
+            var targets = OpponentsOf(user).Where(unit => IsReached(unit, skill));
             // 정체를 드러낸 도플갱어는 옆에 서 있으므로, 한 명을 고르는 공격이면 열과 상관없이 노릴 수 있다.
             if (IsAlly(user) && skill.Target == SkillTarget.OneEnemy) targets = targets.Concat(_allies.Where(unit => unit.IsRevealed));
             if (IsAlly(user) || skill.Target == SkillTarget.AllEnemies) return targets.ToArray();
@@ -94,12 +107,13 @@ namespace NotMyCompanion.Combat
 
         public bool CanUse(CombatUnit user, CombatSkill skill) => GetTargets(user, skill).Count > 0;
 
-        /// <summary>앞(-1)이나 뒤(+1)로 한 칸 옮길 수 있는지. 자리를 바꿀 아군이 있어야 한다.</summary>
+        /// <summary>앞(-1)이나 뒤(+1)의 아군과 자리를 바꿀 수 있는지.</summary>
         public bool CanMove(CombatUnit unit, int direction)
         {
             if (!unit.IsAlive || Math.Abs(direction) != 1) return false;
-            var rank = RankOf(unit) + direction;
-            return rank >= 1 && rank <= SideOf(unit).Count;
+            var side = SideOf(unit);
+            var index = side.IndexOf(unit) + direction;
+            return index >= 0 && index < side.Count && !unit.IsGrave && !side[index].IsGrave; // 무덤은 움직이지 않는다.
         }
 
         public static int HitChance(CombatSkill skill, CombatUnit target)
@@ -138,6 +152,7 @@ namespace NotMyCompanion.Combat
             }
 
             if (skill.RetreatsAfterUse) Swap(user, 1);
+            foreach (var enemy in _enemies) ChangePhase(enemy); // 연속 공격과 전체 공격이 다 끝난 뒤에 바뀐다.
             return EndTurn();
         }
 
@@ -190,6 +205,7 @@ namespace NotMyCompanion.Combat
             {
                 unit.IsHungry = false;
                 unit.IsRevealed = true;
+                unit.Remove(StatusKind.Engraved);
                 unit.Remove(StatusKind.Taunt);
                 unit.Remove(StatusKind.Stealth);
                 unit.Remove(StatusKind.Covered);
@@ -201,6 +217,41 @@ namespace NotMyCompanion.Combat
             if (prey == null) return Pass();
             Emit(new BattleEvent(BattleEventType.SkillUsed, unit) { Skill = _doppelgangerAttack });
             Attack(unit, _doppelgangerAttack, TakeCover(prey));
+            return EndTurn();
+        }
+
+        /// <summary>지금 용병을 묻는 차례로 쓸 수 있는지. 숨지 않은 용병이 있어야 한다.</summary>
+        public bool CanBury(CombatUnit unit) => HasBurialLeft(unit) && _allies.Any(ally => !ally.IsRevealed && !ally.IsStealthed);
+
+        /// <summary>아직 용병을 묻을 수 있는 보스인지. 페이즈 2에서 한 번만 묻고, 묻고도 파티에 한 명은 남아야 한다.</summary>
+        private bool HasBurialLeft(CombatUnit unit)
+            => !IsAlly(unit) && !unit.IsGrave && unit.IsInPhaseTwo && unit.BurialDamagePercent > 0 && !unit.HasBuried
+               && _enemies.Sum(enemy => enemy.Size) < EnemyGroupData.MaxSize && _allies.Count(ally => !ally.IsRevealed) > 1;
+
+        /// <summary>
+        /// 용병을 산 채로 묻는다. 먼저 한 차례 동안 묘비에 이름을 새겨 예고하고, 다음 차례에 묻는다.
+        /// 예고한 용병이 그사이에 죽었으면 다른 이름을 다시 새긴다.
+        /// </summary>
+        public IReadOnlyList<BattleEvent> TakeBurialTurn()
+        {
+            var boss = RequireTurn();
+            if (!CanBury(boss)) throw new InvalidOperationException("지금은 묻을 수 없습니다.");
+
+            var candidates = _allies.Where(unit => !unit.IsRevealed && !unit.IsStealthed).ToArray();
+            var target = _allies.FirstOrDefault(unit => unit.IsEngraved && !unit.IsRevealed);
+            if (target == null)
+            {
+                target = candidates[_rng.Next(candidates.Length)];
+                target.AddStatus(new CombatStatus(StatusKind.Engraved, 0, 1, null, false));
+                Emit(new BattleEvent(BattleEventType.NameCarved, target) { Other = boss });
+                return EndTurn();
+            }
+
+            // 한 명을 노리는 공격처럼 도발한 용병에게 끌리고, 숨은 용병은 찾지 못하며, 대신 맞아 줄 용병이 있으면 그 용병이 묻힌다.
+            var taunting = candidates.Where(unit => unit.IsTaunting).ToArray();
+            if (taunting.Length > 0) target = taunting[_rng.Next(taunting.Length)];
+            else if (target.IsStealthed) target = candidates[_rng.Next(candidates.Length)];
+            Bury(boss, TakeCover(target));
             return EndTurn();
         }
 
@@ -230,6 +281,25 @@ namespace NotMyCompanion.Combat
             if (unit == current) StartNextTurn();
             return FinishAction();
         }
+
+        /// <summary>치트: 보스의 남은 체력을 절반 깎는다. 차례는 그대로다. 기준 이하가 되면 평소처럼 페이즈 2가 되고, 이것으로 죽지는 않는다.</summary>
+        public IReadOnlyList<BattleEvent> HalveBossHealth()
+        {
+            RequireTurn();
+            foreach (var boss in _enemies.Where(CanHalve).ToArray())
+            {
+                var damage = boss.Health / 2;
+                boss.TakeDamage(damage);
+                Emit(new BattleEvent(BattleEventType.Damaged, boss) { Amount = damage });
+                ChangePhase(boss);
+            }
+
+            return FinishAction();
+        }
+
+        public bool CanHalveBossHealth => Outcome == BattleOutcome.Ongoing && _enemies.Any(CanHalve);
+
+        private static bool CanHalve(CombatUnit unit) => unit.IsBoss && unit.Health > 1;
 
         // ------------------------------------------------------------------
         // 계산
@@ -302,6 +372,7 @@ namespace NotMyCompanion.Combat
 
         private void ApplyEffects(CombatUnit user, CombatSkill skill, CombatUnit target, bool wasCritical)
         {
+            if (target.IsGrave) return; // 차례가 없으므로 효과가 걸리지 않는다.
             foreach (var effect in skill.Effects)
             {
                 var isStun = effect.Kind == StatusKind.Stun;
@@ -353,6 +424,55 @@ namespace NotMyCompanion.Combat
             return Math.Max(CombatRules.MinDamage, (int)Math.Round(damage, MidpointRounding.AwayFromZero));
         }
 
+        /// <summary>체력이 기준 이하인 보스를 페이즈 2로 바꾼다. 차례는 쓰지 않는다. 바뀌었으면 true.</summary>
+        private bool ChangePhase(CombatUnit unit)
+        {
+            if (!unit.TryEnterPhaseTwo()) return false;
+            Emit(new BattleEvent(BattleEventType.PhaseChanged, unit));
+            return true;
+        }
+
+        /// <summary>용병을 파티의 열에서 빼고 적 1열에 무덤을 세운다.</summary>
+        private void Bury(CombatUnit boss, CombatUnit unit)
+        {
+            boss.HasBuried = true;
+            ClearEngravings();
+            unit.Remove(StatusKind.Taunt);
+            unit.Remove(StatusKind.Stealth);
+            unit.Remove(StatusKind.Covered);
+            StopCovering(unit);
+            _allies.Remove(unit);
+            _turnOrder.Remove(unit);
+
+            var grave = EnemyCatalog.CreateGrave(unit, boss.BurialDamagePercent, Round);
+            _enemies.Insert(0, grave);
+            Emit(new BattleEvent(BattleEventType.Buried, unit) { Other = grave });
+            EndFullStealth();
+        }
+
+        /// <summary>라운드가 끝날 때 묻힌 용병이 피해를 받는다. 죽으면 무덤 자리에 해골 병사가 선다. 묻힌 라운드에는 받지 않는다.</summary>
+        private void HurtBuried()
+        {
+            for (var i = 0; i < _enemies.Count; i++)
+            {
+                var grave = _enemies[i];
+                if (!grave.IsGrave || grave.BurialRound == Round) continue;
+                var unit = grave.Buried;
+                var damage = Math.Max(CombatRules.MinDamage, (unit.MaxHealth * grave.BurialDamagePercent + 99) / 100);
+                unit.TakeDamage(damage);
+                Emit(new BattleEvent(BattleEventType.BurialDamaged, unit) { Other = grave, Amount = damage });
+                if (unit.IsAlive) continue;
+
+                _enemies[i] = EnemyCatalog.CreateRisen(unit);
+                Emit(new BattleEvent(BattleEventType.Risen, grave) { Other = _enemies[i] });
+            }
+        }
+
+        private void ClearEngravings()
+        {
+            foreach (var unit in _party) unit.Remove(StatusKind.Engraved);
+        }
+
         private void Heal(CombatSkill skill, CombatUnit target)
         {
             var healed = target.Restore(_rng.Next(skill.MinHeal, skill.MaxHeal + 1));
@@ -366,7 +486,19 @@ namespace NotMyCompanion.Combat
             SideOf(unit).Remove(unit);
             _turnOrder.Remove(unit);
 
-            // 모두 숨어 있으면 전투가 끝나지 않으므로 은신이 풀린다.
+            if (unit.IsGrave)
+            {
+                _allies.Add(unit.Buried); // 다음 라운드부터 행동한다.
+                Emit(new BattleEvent(BattleEventType.Unburied, unit.Buried) { Other = unit });
+            }
+
+            if (!_enemies.Any(HasBurialLeft)) ClearEngravings(); // 묻을 보스가 죽었거나 묻을 수 없게 되었다.
+            EndFullStealth();
+        }
+
+        /// <summary>모두 숨어 있으면 전투가 끝나지 않으므로 은신이 풀린다.</summary>
+        private void EndFullStealth()
+        {
             if (_allies.All(ally => ally.IsStealthed))
                 foreach (var ally in _allies) ally.Remove(StatusKind.Stealth);
         }
@@ -395,6 +527,7 @@ namespace NotMyCompanion.Combat
             Round++;
             _turnOrder.Clear();
             _turnOrder.AddRange(_allies.Concat(_enemies)
+                .Where(unit => !unit.IsGrave)
                 .Select(unit => (unit, roll: unit.Stats.Speed + _rng.Next(1, CombatRules.InitiativeDie + 1), tie: _rng.Next()))
                 .OrderByDescending(entry => IsAlly(entry.unit))
                 .ThenByDescending(entry => entry.roll)
@@ -424,6 +557,7 @@ namespace NotMyCompanion.Combat
             if (Outcome != BattleOutcome.Ongoing)
             {
                 _turnOrder.Clear();
+                if (Outcome != BattleOutcome.Victory) AbandonBuried();
                 foreach (var unit in _allies.Where(unit => unit.IsRevealed)) Emit(new BattleEvent(BattleEventType.Vanished, unit));
                 _allies.RemoveAll(unit => unit.IsRevealed);
                 Emit(new BattleEvent(BattleEventType.Ended));
@@ -432,6 +566,16 @@ namespace NotMyCompanion.Combat
             var events = _events;
             _events = new List<BattleEvent>();
             return events;
+        }
+
+        /// <summary>도망치거나 패배하면 무덤에 남은 용병은 죽는다.</summary>
+        private void AbandonBuried()
+        {
+            foreach (var grave in _enemies.Where(unit => unit.IsGrave))
+            {
+                grave.Buried.TakeDamage(grave.Buried.Health);
+                if (Outcome == BattleOutcome.Escaped) Emit(new BattleEvent(BattleEventType.LeftBehind, grave.Buried) { Other = grave });
+            }
         }
 
         private void CheckOutcome()
@@ -449,6 +593,7 @@ namespace NotMyCompanion.Combat
         {
             if (_turnOrder.Count == 0)
             {
+                HurtBuried();
                 StartRound();
                 Emit(new BattleEvent(BattleEventType.RoundStarted));
             }
@@ -460,9 +605,13 @@ namespace NotMyCompanion.Combat
                 unit.PassTurn(each => each.Kind == status.Kind);
                 Emit(new BattleEvent(BattleEventType.StatusDamaged, unit) { Status = status, Amount = CombatRules.DamageOverTime });
                 WakeHunger(unit);
-                if (unit.IsAlive) continue;
-                Kill(unit);
-                return false;
+                if (!unit.IsAlive)
+                {
+                    Kill(unit);
+                    return false;
+                }
+
+                if (ChangePhase(unit)) break; // 남은 출혈과 독도 함께 사라졌다.
             }
 
             if (!unit.IsStunned) return true;
