@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 using TMPro;
@@ -24,6 +25,8 @@ namespace NotMyCompanion.UI
         private const float SkillNameTime = 0.35f;
         private const float EnemySkillNameTime = 0.8f; // 누구를 노리는지 알아볼 시간을 준다.
         private const float HitTime = 0.35f;
+        private const float StatusTime = 0.4f;
+        private const float SkipTime = 0.9f;
         private const float HungerTime = 1f;
         private const float RevealTime = 1.4f;
         private const float VanishTime = 0.6f;
@@ -31,6 +34,7 @@ namespace NotMyCompanion.UI
         private const float FloatTime = 0.9f;
         private const float SlideTime = 0.25f;
         private const float EnemyRemoveTime = 0.5f;
+        private const float DeathTime = 0.5f;
         private const float LungeDistance = 0.45f;
         private const float HitShake = 0.08f;
         private const float CriticalShake = 0.16f;
@@ -186,7 +190,11 @@ namespace NotMyCompanion.UI
 
                 var unit = _battle.Current;
                 ShowTurnOrder();
-                foreach (var view in AllViews()) view.SetCurrent(view.Unit == unit);
+                foreach (var view in AllViews())
+                {
+                    view.SetCurrent(view.Unit == unit);
+                    view.SetStatuses(view.Unit.Statuses); // 연출 없이 끝난 효과도 여기서 지워진다.
+                }
 
                 _pending = null;
                 if (_battle.IsControllable(unit))
@@ -206,7 +214,7 @@ namespace NotMyCompanion.UI
                 // 마지막 연출을 보는 동안 게임을 꺼도 결과가 남도록 먼저 넘긴다.
                 if (_battle.Outcome != BattleOutcome.Ongoing) results = _onEnded(_battle);
 
-                foreach (var battleEvent in _pending) yield return Play(battleEvent);
+                yield return PlayAll(_pending);
                 foreach (var view in AllViews()) view.ClearTarget(); // 공격과 회복의 표시를 지운다.
                 messageText.text = "";
             }
@@ -294,9 +302,7 @@ namespace NotMyCompanion.UI
                 return;
             }
 
-            var planned = _selected.PlannedEffect != null
-                ? " " + Warning(GameText.Get("battle.hint.planned_effect", ("effect", GameText.Get($"effect.{_selected.PlannedEffect}")))) : "";
-            hintText.text = $"{_selected.Info.Description}{planned}\n{Guide(unit, _selected)}";
+            hintText.text = $"{_selected.Info.Description}\n{Guide(unit, _selected)}";
             foreach (var target in _battle.GetTargets(unit, _selected))
                 ViewOf(target).MarkTarget(_selected.TargetsEnemies ? Battle.HitChance(_selected, target) : (int?)null);
         }
@@ -322,9 +328,75 @@ namespace NotMyCompanion.UI
         // 연출
         // ------------------------------------------------------------------
 
+        /// <summary>일어난 순서대로 보여 준다. 한 스킬이 여러 명에게 닿은 결과는 모두에게 한꺼번에 보여 준다.</summary>
+        private IEnumerator PlayAll(IReadOnlyList<BattleEvent> events)
+        {
+            for (var i = 0; i < events.Count;)
+            {
+                if (!IsSkillResult(events[i].Type))
+                {
+                    yield return Play(events[i++]);
+                    continue;
+                }
+
+                // 죽음과 배고픔은 대상의 결과 사이에 끼어 있으므로 함께 모았다가 뒤에 보여 준다.
+                var results = new List<BattleEvent>();
+                var deaths = new List<BattleEvent>();
+                var hungers = new List<BattleEvent>();
+                for (; i < events.Count; i++)
+                {
+                    if (IsSkillResult(events[i].Type)) results.Add(events[i]);
+                    else if (events[i].Type == BattleEventType.Died) deaths.Add(events[i]);
+                    else if (events[i].Type == BattleEventType.Hungered) hungers.Add(events[i]);
+                    else break;
+                }
+
+                yield return PlayTogether(results.GroupBy(result => result.Unit).Select(PlayInOrder));
+                if (deaths.Count > 0) yield return PlayDeaths(deaths);
+                yield return PlayInOrder(hungers);
+            }
+        }
+
+        /// <summary>스킬이 대상 한 명에게 일으킨 일인지.</summary>
+        private static bool IsSkillResult(BattleEventType type)
+        {
+            switch (type)
+            {
+                case BattleEventType.Missed:
+                case BattleEventType.Damaged:
+                case BattleEventType.Healed:
+                case BattleEventType.StatusApplied:
+                case BattleEventType.StunResisted:
+                case BattleEventType.Cured:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private IEnumerator PlayInOrder(IEnumerable<BattleEvent> events)
+        {
+            foreach (var battleEvent in events) yield return Play(battleEvent);
+        }
+
+        /// <summary>연출을 동시에 시작하고 모두 끝날 때까지 기다린다.</summary>
+        private IEnumerator PlayTogether(IEnumerable<IEnumerator> routines)
+        {
+            var running = routines.Select(StartCoroutine).ToList();
+            foreach (var routine in running) yield return routine;
+        }
+
+        /// <summary>함께 죽은 인원을 한꺼번에 지운다.</summary>
+        private IEnumerator PlayDeaths(List<BattleEvent> deaths)
+        {
+            messageText.text = string.Join(" ", deaths.Select(death => GameText.Get("battle.log.died", ("name", death.Unit.Name))));
+            yield return Leave(deaths.Select(death => ViewOf(death.Unit)).ToList(), DeathTime);
+        }
+
         private IEnumerator Play(BattleEvent battleEvent)
         {
             var view = battleEvent.Unit != null ? ViewOf(battleEvent.Unit) : null;
+            if (view != null) view.SetStatuses(battleEvent.StatusesAfter);
             switch (battleEvent.Type)
             {
                 case BattleEventType.SkillUsed:
@@ -357,14 +429,13 @@ namespace NotMyCompanion.UI
                     break;
 
                 case BattleEventType.Died:
-                    messageText.text = GameText.Get("battle.log.died", ("name", battleEvent.Unit.Name));
-                    yield return Leave(view);
+                    yield return PlayDeaths(new List<BattleEvent> { battleEvent });
                     break;
 
                 case BattleEventType.Vanished:
                     messageText.text = GameText.Get("battle.log.vanished", ("name", battleEvent.Unit.Name));
                     yield return new WaitForSeconds(VanishTime);
-                    yield return Leave(view);
+                    yield return Leave(new List<BattleUnitView> { view }, DeathTime);
                     break;
 
                 case BattleEventType.Swapped:
@@ -375,6 +446,35 @@ namespace NotMyCompanion.UI
                     side[to] = view;
                     side[from] = other;
                     yield return SlideUnits();
+                    break;
+
+                case BattleEventType.StatusApplied:
+                    view.ShowFloat(BattleUnitView.NameOf(battleEvent.Status), BattleUnitView.ColorOf(battleEvent.Status), 32f, FloatTime);
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.StunResisted:
+                    view.ShowFloat(GameText.Get("battle.float.resisted"), LightText, 32f, FloatTime);
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.StatusDamaged:
+                    view.SetHealth(battleEvent.HealthAfter);
+                    messageText.text = GameText.Get("battle.log.status_damage", ("name", battleEvent.Unit.Name), ("effect", BattleUnitView.NameOf(battleEvent.Status)));
+                    view.ShowFloat(battleEvent.Amount.ToString(), BattleUnitView.ColorOf(battleEvent.Status), 40f, FloatTime);
+                    yield return WorldTween.Shake(view.transform, HitShake, HitTime);
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.Cured:
+                    view.ShowHealed();
+                    view.ShowFloat(GameText.Get("battle.float.cured"), HealText, 32f, FloatTime);
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.TurnSkipped:
+                    messageText.text = GameText.Get("battle.log.stunned", ("name", battleEvent.Unit.Name));
+                    yield return new WaitForSeconds(SkipTime);
                     break;
 
                 case BattleEventType.Hungered:
@@ -416,11 +516,15 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>죽거나 떠난 유닛을 서서히 지우고 뒤의 인원을 당긴다.</summary>
-        private IEnumerator Leave(BattleUnitView view)
+        private IEnumerator Leave(List<BattleUnitView> views, float duration)
         {
-            yield return view.FadeOut(0.5f);
-            SideOf(view).Remove(view);
-            Destroy(view.gameObject);
+            yield return PlayTogether(views.Select(view => view.FadeOut(duration)));
+            foreach (var view in views)
+            {
+                SideOf(view).Remove(view);
+                Destroy(view.gameObject);
+            }
+
             yield return SlideUnits();
         }
 
@@ -429,15 +533,7 @@ namespace NotMyCompanion.UI
         {
             var removed = new List<BattleUnitView>(_enemies);
             removed.AddRange(_allies.FindAll(view => view.Unit.IsRevealed));
-            foreach (var view in removed) StartCoroutine(view.FadeOut(EnemyRemoveTime));
-            yield return new WaitForSeconds(EnemyRemoveTime + 0.1f);
-            foreach (var view in removed)
-            {
-                SideOf(view).Remove(view);
-                Destroy(view.gameObject);
-            }
-
-            yield return SlideUnits();
+            yield return Leave(removed, EnemyRemoveTime);
         }
 
         /// <summary>이번 행동에서 공격받는 용병을 표시한다. 빗나가는 공격도 노린 대상을 보여 준다.</summary>

@@ -20,6 +20,7 @@ MonoBehaviour:
     dodge: 10
     critical: 5
     protection: 0
+    stunResistance: 20
   skills:
   - id: Mend
     target: 1
@@ -34,7 +35,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 10
     maxHeal: 14
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: Antidote
     target: 1
     firstUseRank: 2
@@ -48,7 +50,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 1
+    effects: []
   - id: PoisonGrenade
     target: 4
     firstUseRank: 2
@@ -62,7 +65,11 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: Poison
+    curesStatus: 0
+    effects:
+    - kind: 2
+      power: 0
+      chance: 100
   - id: DaggerSlash
     target: 3
     firstUseRank: 1
@@ -76,4 +83,5 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []

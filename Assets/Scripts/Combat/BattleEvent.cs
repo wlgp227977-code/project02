@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace NotMyCompanion.Combat
 {
     public enum BattleOutcome
@@ -29,6 +32,21 @@ namespace NotMyCompanion.Combat
 
         /// <summary>도망치거나 패배했을 때 정체를 드러낸 도플갱어 Unit이 파티를 떠났다.</summary>
         Vanished,
+
+        /// <summary>Unit에게 Status가 걸렸다.</summary>
+        StatusApplied,
+
+        /// <summary>Unit이 기절을 버텨 냈다.</summary>
+        StunResisted,
+
+        /// <summary>출혈이나 독(Status)으로 Unit이 차례를 시작하며 피해를 받았다.</summary>
+        StatusDamaged,
+
+        /// <summary>Unit의 기절, 출혈, 독, 디버프가 사라졌다.</summary>
+        Cured,
+
+        /// <summary>기절한 Unit이 차례를 쉬었다.</summary>
+        TurnSkipped,
         Passed,
         FleeFailed,
         Fled,
@@ -55,12 +73,18 @@ namespace NotMyCompanion.Combat
         public int Amount { get; internal set; }
         public bool IsCritical { get; internal set; }
         public int HealthAfter { get; internal set; }
+        public CombatStatus Status { get; internal set; }
+
+        /// <summary>이 일이 일어난 직후 Unit에게 걸려 있던 효과. HealthAfter처럼 그 순간의 값이다.</summary>
+        public IReadOnlyList<CombatStatus> StatusesAfter { get; }
 
         internal BattleEvent(BattleEventType type, CombatUnit unit = null)
         {
             Type = type;
             Unit = unit;
-            if (unit != null) HealthAfter = unit.Health;
+            if (unit == null) return;
+            HealthAfter = unit.Health;
+            StatusesAfter = unit.Statuses.ToArray();
         }
     }
 }

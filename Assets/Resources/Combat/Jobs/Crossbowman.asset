@@ -20,6 +20,7 @@ MonoBehaviour:
     dodge: 5
     critical: 10
     protection: 0
+    stunResistance: 20
   skills:
   - id: RapidFire
     target: 3
@@ -34,7 +35,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: AimedShot
     target: 3
     firstUseRank: 3
@@ -48,7 +50,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: KnockBack
     target: 3
     firstUseRank: 1
@@ -62,7 +65,8 @@ MonoBehaviour:
     pushesTarget: 1
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: PoisonBolt
     target: 3
     firstUseRank: 2
@@ -76,4 +80,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: Poison
+    curesStatus: 0
+    effects:
+    - kind: 2
+      power: 0
+      chance: 100

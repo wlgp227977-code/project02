@@ -20,6 +20,7 @@ MonoBehaviour:
     dodge: 5
     critical: 5
     protection: 20
+    stunResistance: 50
   skills:
   - id: Taunt
     target: 0
@@ -34,7 +35,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: HeavyStrike
     target: 3
     firstUseRank: 1
@@ -48,7 +50,11 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: Stun
+    curesStatus: 0
+    effects:
+    - kind: 0
+      power: 0
+      chance: 100
   - id: Rally
     target: 2
     firstUseRank: 1
@@ -62,7 +68,11 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects:
+    - kind: 3
+      power: 25
+      chance: 100
   - id: BasicAttack
     target: 3
     firstUseRank: 1
@@ -76,4 +86,5 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []

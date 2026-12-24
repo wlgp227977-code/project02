@@ -20,6 +20,7 @@ MonoBehaviour:
     dodge: 10
     critical: 10
     protection: 0
+    stunResistance: 30
   skills:
   - id: SkullSplitter
     target: 3
@@ -34,7 +35,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects: []
   - id: Stomp
     target: 0
     firstUseRank: 1
@@ -48,7 +50,11 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects:
+    - kind: 3
+      power: 50
+      chance: 100
   - id: Thrust
     target: 3
     firstUseRank: 1
@@ -62,7 +68,11 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: Bleeding
+    curesStatus: 0
+    effects:
+    - kind: 1
+      power: 0
+      chance: 50
   - id: Block
     target: 0
     firstUseRank: 1
@@ -76,4 +86,8 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    plannedEffect: 
+    curesStatus: 0
+    effects:
+    - kind: 4
+      power: -50
+      chance: 100

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Combat
@@ -33,6 +34,13 @@ namespace NotMyCompanion.Combat
         /// <summary>정체를 드러낸 도플갱어. 플레이어가 조종할 수 없고 다친 동료를 공격한다.</summary>
         public bool IsRevealed { get; internal set; }
 
+        private readonly List<CombatStatus> _statuses = new List<CombatStatus>();
+
+        /// <summary>걸려 있는 효과. 먼저 걸린 것부터.</summary>
+        public IReadOnlyList<CombatStatus> Statuses => _statuses;
+
+        public bool IsStunned => _statuses.Any(status => status.Kind == StatusKind.Stun);
+
         public CombatUnit(string name, CombatStats stats, IReadOnlyList<CombatSkill> skills, int maxHealth, int health,
             AdventurerData adventurer = null, EnemyKind? enemy = null)
         {
@@ -55,6 +63,31 @@ namespace NotMyCompanion.Combat
             return new CombatUnit(adventurer.displayIdentity?.name, JobCombatCatalog.GetStats(job), JobCombatCatalog.GetSkills(job),
                 maxHealth, Math.Min(adventurer.health, maxHealth), adventurer);
         }
+
+        /// <summary>효과를 건다. 같은 효과가 이미 있으면 새것으로 바꿔 지속 시간을 처음으로 돌린다.</summary>
+        internal void AddStatus(CombatStatus status)
+        {
+            var index = _statuses.FindIndex(each => each.IsSameEffect(status));
+            if (index >= 0) _statuses[index] = status;
+            else _statuses.Add(status);
+        }
+
+        internal void RemoveStun() => _statuses.RemoveAll(status => status.Kind == StatusKind.Stun);
+
+        /// <summary>기절, 출혈, 독, 디버프를 없앤다. 버프는 남긴다.</summary>
+        internal void Cure() => _statuses.RemoveAll(status => status.IsHarmful);
+
+        /// <summary>조건에 맞는 효과의 남은 차례를 하나 줄이고, 다 된 것은 없앤다.</summary>
+        internal void PassTurn(Predicate<CombatStatus> match)
+        {
+            for (var i = 0; i < _statuses.Count; i++)
+                if (match(_statuses[i])) _statuses[i] = _statuses[i].AfterTurn();
+            _statuses.RemoveAll(status => status.Turns <= 0);
+        }
+
+        /// <summary>주는 피해나 받는 피해에 곱하는 배율. 여러 개가 걸려 있으면 모두 곱한다.</summary>
+        internal decimal DamageMultiplier(StatusKind kind)
+            => _statuses.Where(status => status.Kind == kind).Aggregate(1m, (total, status) => total * (100 + status.Power) / 100m);
 
         /// <summary>체력을 깎고 실제로 잃은 양을 돌려준다.</summary>
         internal int TakeDamage(int amount)

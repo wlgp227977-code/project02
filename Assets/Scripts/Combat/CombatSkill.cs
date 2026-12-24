@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NotMyCompanion.Data;
 using UnityEngine;
 
@@ -21,7 +22,7 @@ namespace NotMyCompanion.Combat
 
     /// <summary>
     /// 스킬 하나의 전투 수치. 값은 JobCombatData와 EnemyCombatData 에셋에서 정한다.
-    /// 피해도 회복도 없는 스킬은 효과가 3차 빌드에 들어가므로 아직 쓸 수 없다.
+    /// 피해도 회복도 효과도 없는 스킬(도발, 대신 맞기, 은신)은 아직 만들지 않아 쓸 수 없다.
     /// </summary>
     [Serializable]
     public sealed class CombatSkill
@@ -44,7 +45,7 @@ namespace NotMyCompanion.Combat
         [Header("공격")]
         [Tooltip("명중 (%). 실제 확률은 여기서 대상의 회피를 뺀 값이다.")]
         [SerializeField, Min(0)] private int accuracy;
-        [Tooltip("한 발의 피해 (공격력 대비 %). 피해와 회복량이 모두 0이면 아직 쓸 수 없는 스킬이다.")]
+        [Tooltip("한 발의 피해 (공격력 대비 %). 0이면 피해 없이 효과만 건다.")]
         [SerializeField, Min(0)] private int damagePercent;
         [Tooltip("때리는 횟수")]
         [SerializeField, Min(1)] private int hits = 1;
@@ -59,9 +60,11 @@ namespace NotMyCompanion.Combat
         [Tooltip("최대 회복량. 최소 회복량보다 작으면 최소 회복량과 같게 친다.")]
         [SerializeField, Min(0)] private int maxHeal;
 
-        [Header("아직 없는 효과")]
-        [Tooltip("3차 빌드에 들어갈 추가 효과의 ID (스트링 테이블의 effect.{ID}). 없으면 비운다.")]
-        [SerializeField] private string plannedEffect;
+        [Header("상태 이상과 버프")]
+        [Tooltip("대상의 기절, 출혈, 독, 디버프를 없앤다. 아래 효과를 걸기 전에 없앤다.")]
+        [SerializeField] private bool curesStatus;
+        [Tooltip("대상에게 거는 효과")]
+        [SerializeField] private SkillEffect[] effects = new SkillEffect[0];
 
         /// <summary>정체를 드러낸 도플갱어의 공격. 직업과 관계없이 같고, 열을 따지지 않는다 (docs/combat-rules.md 4.2).</summary>
         internal static CombatSkill CreateDoppelgangerAttack() => new CombatSkill
@@ -100,10 +103,11 @@ namespace NotMyCompanion.Combat
         /// <summary>맞은 대상을 한 열 뒤로 민다.</summary>
         public bool PushesTarget => pushesTarget;
 
-        /// <summary>설명에는 있지만 3차 빌드에 들어가 아직 일어나지 않는 추가 효과의 ID (스트링 테이블의 effect.{ID}). 없으면 null.</summary>
-        public string PlannedEffect => string.IsNullOrEmpty(plannedEffect) ? null : plannedEffect;
+        /// <summary>대상의 기절, 출혈, 독, 디버프를 없앤다.</summary>
+        public bool CuresStatus => curesStatus;
+        public IReadOnlyList<SkillEffect> Effects => effects;
 
-        public bool HasEffect => DamagePercent > 0 || MaxHeal > 0;
+        public bool HasEffect => DamagePercent > 0 || MaxHeal > 0 || CuresStatus || Effects.Count > 0;
 
         public bool TargetsEnemies =>
             Target == SkillTarget.OneEnemy || Target == SkillTarget.AllEnemies || Target == SkillTarget.RandomEnemy;

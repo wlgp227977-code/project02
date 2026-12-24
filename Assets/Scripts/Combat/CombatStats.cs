@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NotMyCompanion.Combat
 {
-    /// <summary>체력을 뺀 전투 능력치. 회피·치명타·방어율의 단위는 %다. 값은 JobCombatData와 EnemyCombatData 에셋에서 정한다.</summary>
+    /// <summary>체력을 뺀 전투 능력치. 회피·치명타·방어율·기절 저항의 단위는 %다. 값은 JobCombatData와 EnemyCombatData 에셋에서 정한다.</summary>
     [Serializable]
     public sealed class CombatStats
     {
@@ -19,6 +19,8 @@ namespace NotMyCompanion.Combat
         [SerializeField, Range(0, 100)] private int critical;
         [Tooltip("방어율 (%). 받는 피해가 이만큼 줄어든다.")]
         [SerializeField, Range(0, 100)] private int protection;
+        [Tooltip("기절 저항 (%). 스킬의 기절 확률에서 이만큼 뺀다.")]
+        [SerializeField, Range(0, 100)] private int stunResistance;
 
         public int Speed => speed;
         public int MinAttack => minAttack;
@@ -26,5 +28,6 @@ namespace NotMyCompanion.Combat
         public int Dodge => dodge;
         public int Critical => critical;
         public int Protection => protection;
+        public int StunResistance => stunResistance;
     }
 }
