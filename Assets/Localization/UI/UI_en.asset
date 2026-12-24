@@ -378,6 +378,39 @@ MonoBehaviour:
   - rid: 4297332888519049349
   - rid: 4297332888519049350
   - rid: 4297332888519049351
+  - rid: 4297332888519049353
+  - rid: 4297332888519049357
+  - rid: 4297332888519049358
+  - rid: 4297332888519049359
+  - rid: 4297332888519049360
+  - rid: 4297332888519049361
+  - rid: 4297332888519049362
+  - rid: 4297332888519049363
+  - rid: 4297332888519049364
+  - rid: 4297332888519049365
+  - rid: 4297332888519049366
+  - rid: 4297332888519049367
+  - rid: 4297332888519049368
+  - rid: 4297332888519049369
+  - rid: 4297332888519049370
+  - rid: 4297332888519049371
+  - rid: 4297332888519049372
+  - rid: 4297332888519049373
+  - rid: 4297332888519049378
+  - rid: 4297332888519049379
+  - rid: 4297332888519049380
+  - rid: 4297332888519049381
+  - rid: 4297332888519049382
+  - rid: 4297332888519049383
+  - rid: 4297332888519049384
+  - rid: 4297332888519049385
+  - rid: 4297332888519049386
+  - rid: 4297332888519049387
+  - rid: 4297332888519049388
+  - rid: 4297332888519049389
+  - rid: 4297332888519049390
+  - rid: 4297332888519049391
+  - rid: 4297332888519049392
   references:
     version: 2
     RefIds:
@@ -2393,7 +2426,7 @@ MonoBehaviour:
         m_Value: 'To whoever reads this,
 
 
-          I am no hand at letters, so I will be brief. {name}, {job} of the {company}, born in {origin}. Give me a bed and fair pay, and I will go where you send me.
+          I am no hand at letters, so I will be brief. {name}, {job} of the {company}, from {origin}. Give me a bed and fair pay, and I will go where you send me.
 
 
           - {name}'
@@ -2954,3 +2987,236 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Halve Boss HP
+    - rid: 4297332888519049353
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826944
+        m_Metadata:
+          m_Items: []
+        m_Value: '<size=80%><i>{question}</i></size>
+
+          {answer}'
+    - rid: 4297332888519049357
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826948
+        m_Metadata:
+          m_Items: []
+        m_Value: My trade is {current}. I have never worked as anything else.
+    - rid: 4297332888519049358
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826949
+        m_Metadata:
+          m_Items: []
+        m_Value: '{current}, since the day I first took up arms. Nothing else.'
+    - rid: 4297332888519049359
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826950
+        m_Metadata:
+          m_Items: []
+        m_Value: My trade is {current} now. Before that, it was {previous}.
+    - rid: 4297332888519049360
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826951
+        m_Metadata:
+          m_Items: []
+        m_Value: I started out as {previous}, but it did not suit me. These days my trade is {current}.
+    - rid: 4297332888519049361
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826952
+        m_Metadata:
+          m_Items: []
+        m_Value: The {current}. I have never served under any other banner.
+    - rid: 4297332888519049362
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826953
+        m_Metadata:
+          m_Items: []
+        m_Value: Only ever the {current}. They were my first company.
+    - rid: 4297332888519049363
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826954
+        m_Metadata:
+          m_Items: []
+        m_Value: The {current} now. Before them, I served with the {previous}.
+    - rid: 4297332888519049364
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826955
+        m_Metadata:
+          m_Items: []
+        m_Value: I left the {previous} a while back. I have been with the {current} since.
+    - rid: 4297332888519049365
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826956
+        m_Metadata:
+          m_Items: []
+        m_Value: '{current}. It is the only home I have ever known.'
+    - rid: 4297332888519049366
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826957
+        m_Metadata:
+          m_Items: []
+        m_Value: Born and raised in {current}. I never lived anywhere else.
+    - rid: 4297332888519049367
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826958
+        m_Metadata:
+          m_Items: []
+        m_Value: I come from {current}, but I spent years in {previous}.
+    - rid: 4297332888519049368
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 406642063826959
+        m_Metadata:
+          m_Items: []
+        m_Value: '{current} is my home. I was living in {previous} for a long while, though.'
+    - rid: 4297332888519049369
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 408379147411456
+        m_Metadata:
+          m_Items: []
+        m_Value: Found something that does not match the Company Roster? Click it in the ID card or application, then click the same entry in the roster.
+    - rid: 4297332888519049370
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 408379155800064
+        m_Metadata:
+          m_Items: []
+        m_Value: '{entry} selected in the Company Roster. Now click the same entry in the application or ID card.'
+    - rid: 4297332888519049371
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 408379155800065
+        m_Metadata:
+          m_Items: []
+        m_Value: '{entry} selected. Now click the same entry in the Company Roster.'
+    - rid: 4297332888519049372
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 408379155800066
+        m_Metadata:
+          m_Items: []
+        m_Value: '{entry}: <b>{value}</b>. This matches the Company Roster.'
+    - rid: 4297332888519049373
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 408379155800067
+        m_Metadata:
+          m_Items: []
+        m_Value: '{first}: {firstValue}. {second}: {secondValue}. Explain this.'
+    - rid: 4297332888519049378
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254145
+        m_Metadata:
+          m_Items: []
+        m_Value: You
+    - rid: 4297332888519049379
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254146
+        m_Metadata:
+          m_Items: []
+        m_Value: What happened to your face?
+    - rid: 4297332888519049380
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254147
+        m_Metadata:
+          m_Items: []
+        m_Value: My name? It changes with the moon. Does yours not?
+    - rid: 4297332888519049381
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254148
+        m_Metadata:
+          m_Items: []
+        m_Value: I ate the old name. This one tastes better.
+    - rid: 4297332888519049382
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254149
+        m_Metadata:
+          m_Items: []
+        m_Value: That was a different animal's hair. This one fits me better.
+    - rid: 4297332888519049383
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254150
+        m_Metadata:
+          m_Items: []
+        m_Value: I lent my hair to a cousin. He gave back the wrong one.
+    - rid: 4297332888519049384
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254151
+        m_Metadata:
+          m_Items: []
+        m_Value: They were the right color this morning. I must have blinked too hard.
+    - rid: 4297332888519049385
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254152
+        m_Metadata:
+          m_Items: []
+        m_Value: Those eyes were full, so I am using these now.
+    - rid: 4297332888519049386
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254153
+        m_Metadata:
+          m_Items: []
+        m_Value: My bones were still deciding when that was written.
+    - rid: 4297332888519049387
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254154
+        m_Metadata:
+          m_Items: []
+        m_Value: I was folded differently that day.
+    - rid: 4297332888519049388
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254155
+        m_Metadata:
+          m_Items: []
+        m_Value: It wandered off to another part of me. They do that, do they not?
+    - rid: 4297332888519049389
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254156
+        m_Metadata:
+          m_Items: []
+        m_Value: Ah, you are thinking of my other face.
+    - rid: 4297332888519049390
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254157
+        m_Metadata:
+          m_Items: []
+        m_Value: What is wrong with it? Everything is there. I counted.
+    - rid: 4297332888519049391
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 410049621254158
+        m_Metadata:
+          m_Items: []
+        m_Value: Is this not where yours go? How strange you look.
+    - rid: 4297332888519049392
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 411566097031168
+        m_Metadata:
+          m_Items: []
+        m_Value: '{entry} selected in the Company Roster. Now click the same entry in the ID card.'

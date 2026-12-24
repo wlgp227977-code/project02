@@ -41,6 +41,15 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button hireButton;
         [SerializeField] private Button rejectButton;
 
+        [Header("Questions")]
+        /// <summary>다음에 할 일을 알려 주는 위쪽 쪽지. 대화창이 떠 있는 동안에는 숨긴다.</summary>
+        [SerializeField] private GameObject hintPanel;
+        [SerializeField] private TMP_Text hintText;
+        /// <summary>지원자의 대답이 나오는 아래쪽 대화창. 누르면 닫힌다.</summary>
+        [SerializeField] private CanvasGroup dialogueGroup;
+        [SerializeField] private TMP_Text dialogueText;
+        [SerializeField] private Button dialogueCloseButton;
+
         [Header("Result Popup")]
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private TMP_Text resultText;
@@ -68,11 +77,21 @@ namespace NotMyCompanion.UI
         private const float FarScale = 0.4f;
         private const float AppearSeconds = 1.1f;
         private const float DisappearSeconds = 0.9f;
+        private const float DialogueFadeSeconds = 0.2f;
 
         private RectTransform _portraitRect;
         private Vector2 _portraitHome;
         private InspectionSession _session;
         private RecruitmentResult _pendingResult;
+        /// <summary>대조하려고 처음 고른 항목.</summary>
+        private (InspectionTarget target, EntryKey entry)? _firstPick;
+        /// <summary>같은 항목을 짚은 다른 자료.</summary>
+        private InspectionTarget? _secondPick;
+        /// <summary>짚어 물은 결과. 있으면 다음에 누를 때 처음부터 다시 고른다.</summary>
+        private string _answer;
+        /// <summary>결과가 지원자의 대답인지. 아니면 명부와 맞는다는 안내다.</summary>
+        private bool _applicantAnswered;
+        private Coroutine _dialogueFade;
         private bool _executionShown;
         private bool _busy;
         private Coroutine _routine;
@@ -87,6 +106,14 @@ namespace NotMyCompanion.UI
                 var target = item.target;
                 item.button.onClick.AddListener(() => OpenDocument(target));
             }
+
+            foreach (var window in documentWindows)
+            {
+                window.EntryClicked += OnEntryClicked;
+                window.Closed += OnDocumentClosed;
+            }
+
+            dialogueCloseButton.onClick.AddListener(ClearPicks);
 
             hireButton.onClick.AddListener(OnHireClicked);
             replacePopup.Close();
@@ -142,6 +169,7 @@ namespace NotMyCompanion.UI
 
         private IEnumerator EnterRoutine(InspectionSession session)
         {
+            ClearPicks();
             SetBusy(true);
             CloseAllDocuments();
             SetSubmittedItemsVisible(false);
@@ -201,6 +229,115 @@ namespace NotMyCompanion.UI
                 if (item.submittedByApplicant)
                     item.button.gameObject.SetActive(visible);
             }
+
+            // 서류를 내기 전에는 물어볼 것도 없다.
+            hintPanel.SetActive(visible);
+            if (!visible) HideDialogue();
+        }
+
+        // ------------------------------------------------------------------
+        // 질문
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// 서류(신분증이나 지원서)와 명부에서 같은 항목을 하나씩 고르면 바로 지원자에게 묻는다. 고른 항목을 다시 누르면 취소되고,
+        /// 대조할 수 없는 항목을 누르면 나중에 누른 쪽만 남는다.
+        /// </summary>
+        private void OnEntryClicked(DocumentWindow window, EntryKey entry)
+        {
+            if (!CanAsk()) return;
+            if (_answer != null) ClearPicks();
+
+            if (_firstPick is var (target, picked) && picked.Equals(entry))
+            {
+                if (target == window.Target)
+                {
+                    ClearPicks();
+                    return;
+                }
+
+                if (InspectionSession.CanConfront(target, window.Target))
+                {
+                    Confront(window.Target);
+                    return;
+                }
+            }
+
+            _firstPick = (window.Target, entry);
+            ShowPicks();
+        }
+
+        private bool CanAsk() => !_busy && _session != null && !replacePopup.IsOpen;
+
+        /// <summary>처음 고른 항목과 second의 같은 항목을 짚어 묻는다.</summary>
+        private void Confront(InspectionTarget second)
+        {
+            var (first, entry) = _firstPick.Value;
+            _secondPick = second;
+            _answer = _session.Confront(first == InspectionTarget.Roster ? second : first, entry, out _applicantAnswered);
+            ShowPicks();
+        }
+
+        /// <summary>창을 닫으면 그 창에서 고른 항목도 취소한다. 이미 들은 대답은 남겨 둔다.</summary>
+        private void OnDocumentClosed(DocumentWindow window)
+        {
+            if (_answer == null && _firstPick?.target == window.Target) ClearPicks();
+        }
+
+        private void ClearPicks()
+        {
+            _firstPick = null;
+            _secondPick = null;
+            _answer = null;
+            _applicantAnswered = false;
+            ShowPicks();
+        }
+
+        /// <summary>고른 항목을 강조하고, 대답은 아래쪽 대화창에, 다음에 할 일은 위쪽 쪽지에 보여 준다.</summary>
+        private void ShowPicks()
+        {
+            foreach (var window in documentWindows)
+            {
+                var picked = _firstPick?.target == window.Target || _secondPick == window.Target;
+                window.SetSelectedEntry(picked ? _firstPick?.entry : null);
+            }
+
+            if (_applicantAnswered)
+            {
+                hintPanel.SetActive(false);
+                ShowDialogue(_answer);
+                return;
+            }
+
+            // 지원자가 서류를 내기 전에는 쪽지도 보이지 않는다.
+            if (dialogueGroup.gameObject.activeSelf) hintPanel.SetActive(true);
+            HideDialogue();
+            hintText.text = _answer ?? Hint();
+        }
+
+        private void ShowDialogue(string text)
+        {
+            HideDialogue();
+            dialogueText.text = text;
+            dialogueGroup.alpha = 0f;
+            dialogueGroup.gameObject.SetActive(true);
+            _dialogueFade = StartCoroutine(UiTween.Fade(dialogueGroup, 1f, DialogueFadeSeconds));
+        }
+
+        private void HideDialogue()
+        {
+            if (_dialogueFade != null) StopCoroutine(_dialogueFade);
+            _dialogueFade = null;
+            dialogueGroup.gameObject.SetActive(false);
+        }
+
+        private string Hint()
+        {
+            if (!(_firstPick is var (target, entry))) return GameText.Get("ask.hint.start");
+
+            // 생김새는 지원서에 없으므로 신분증에서만 고른다.
+            var key = target != InspectionTarget.Roster ? "ask.hint.pick_roster" : entry.IsAppearance ? "ask.hint.pick_card" : "ask.hint.pick_paper";
+            return GameText.Get(key, ("entry", entry.Label));
         }
 
         // ------------------------------------------------------------------

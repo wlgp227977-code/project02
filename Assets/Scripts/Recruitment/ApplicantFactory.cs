@@ -13,6 +13,7 @@ namespace NotMyCompanion.Recruitment
     /// 이후에는 기본 용병 30종 중 하나를 골라 직업·생김새를 그대로 쓰고, 이름·소속·출신지만 무작위로 정한다.
     /// 보유 용병·대기 지원자와 같은 얼굴의 기본 용병은 고르지 않는다 (같은 사람처럼 보여서).
     /// 도플갱어에게는 판별 규칙(기획서 3.3)에 맞는 불일치를 하나만 무작위로 넣는다.
+    /// 진짜 용병도 가끔 직업·소속·출신지 중 하나가 서류끼리 다르다. 이때는 물어보면 대답(Testimony)이 두 기록을 모두 설명한다.
     /// </summary>
     [NoAutoStaticsCleanup]
     public static class ApplicantFactory
@@ -84,8 +85,6 @@ namespace NotMyCompanion.Recruitment
         };
 
         public static int NameCount => Names.Length;
-
-        private static readonly string[] Jobs = JobCatalog.Jobs.ToArray();
 
         private static readonly AppearanceField[] AppearanceFields =
             (AppearanceField[])Enum.GetValues(typeof(AppearanceField));
@@ -203,7 +202,9 @@ namespace NotMyCompanion.Recruitment
             if (!doppelganger)
             {
                 usedLooks.Add(template.appearance.LookKey);
-                return Human(id, record);
+                var human = Human(id, record);
+                if (rng.NextDouble() < GameRules.HumanDocumentMismatchChance) MakePapersOutdated(rng, human);
+                return human;
             }
 
             if (jumbledFace)
@@ -215,7 +216,7 @@ namespace NotMyCompanion.Recruitment
             // 바꾼 값이 원래와 같게 보이는 경우(예: 삭발의 머리색)를 피하려고 규칙으로 확인하며 다시 만든다.
             for (var attempt = 0; attempt < 60; attempt++)
             {
-                var flaw = (Flaw)rng.Next(Enum.GetValues(typeof(Flaw)).Length);
+                var flaw = PickFlaw(rng);
                 // 실패한 시도에서 고른 이름이 쓰인 이름으로 남지 않도록 사본에 기록하고, 성공했을 때만 반영한다.
                 var attemptNames = new HashSet<string>(usedNames);
                 var applicant = Doppelganger(id, record, a => ApplyFlaw(rng, a, flaw, attemptNames));
@@ -239,6 +240,28 @@ namespace NotMyCompanion.Recruitment
             var free = Templates.Where(t => !usedLooks.Contains(t.appearance.LookKey)).ToArray();
             var pick = free.FirstOrDefault(t => t.job == job).appearance ?? free.FirstOrDefault().appearance;
             return pick?.Clone();
+        }
+
+        /// <summary>
+        /// 도플갱어 전체에서 생김새가 단서인 비율이 정해진 값이 되도록 고른다.
+        /// 뒤죽박죽 얼굴도 생김새 단서이고 여기 오기 전에 정해지므로, 그만큼을 빼고 남은 비율을 쓴다.
+        /// </summary>
+        private static Flaw PickFlaw(Random rng)
+        {
+            const float jumbled = GameRules.NewApplicantJumbledFaceChance / GameRules.NewApplicantDoppelgangerChance;
+            const float appearance = (GameRules.DoppelgangerAppearanceClueShare - jumbled) / (1f - jumbled);
+            if (rng.NextDouble() < appearance)
+                return rng.Next(2) == 0 ? Flaw.Appearance : Flaw.ForgedIdAppearance;
+            return rng.Next(2) == 0 ? Flaw.SubmittedDocument : Flaw.IdCardDocument;
+        }
+
+        /// <summary>진짜 용병의 신분증이나 지원서 중 하나에 예전 값이 남아 있게 한다. 명부에는 언제나 진실만 있다.</summary>
+        private static void MakePapersOutdated(Random rng, ApplicantDefinition human)
+        {
+            var field = Pick(rng, Testimony.Fields);
+            // 도플갱어의 서류 불일치와 같은 모양이 나오도록 둘 중 하나만 바꾼다.
+            var paper = rng.Next(2) == 0 ? human.submittedDocuments : human.idCard.identity;
+            paper.Set(field, PickOther(rng, IdentityCatalog.Values(field), paper.Get(field)));
         }
 
         private static void ApplyFlaw(Random rng, ApplicantDefinition applicant, Flaw flaw, ISet<string> usedNames)
@@ -293,17 +316,16 @@ namespace NotMyCompanion.Recruitment
         /// <summary>이름을 바꿀 때는 다른 지원자·용병과 겹치지 않는 이름을 쓴다.</summary>
         private static void ChangeOneDocument(Random rng, IdentityInfo identity, ISet<string> usedNames)
         {
-            switch (Pick(rng, DocumentFields))
+            var field = Pick(rng, DocumentFields);
+            if (field != DocumentField.Name)
             {
-                case DocumentField.Name:
-                    var free = Names.Where(n => !usedNames.Contains(n)).ToArray();
-                    identity.name = PickOther(rng, free.Length > 1 ? free : Names, identity.name);
-                    usedNames.Add(identity.name);
-                    break;
-                case DocumentField.Job: identity.job = PickOther(rng, Jobs, identity.job); break;
-                case DocumentField.Affiliation: identity.affiliation = PickOther(rng, IdentityCatalog.Affiliations, identity.affiliation); break;
-                case DocumentField.Origin: identity.origin = PickOther(rng, IdentityCatalog.Origins, identity.origin); break;
+                identity.Set(field, PickOther(rng, IdentityCatalog.Values(field), identity.Get(field)));
+                return;
             }
+
+            var free = Names.Where(n => !usedNames.Contains(n)).ToArray();
+            identity.name = PickOther(rng, free.Length > 1 ? free : Names, identity.name);
+            usedNames.Add(identity.name);
         }
 
         // ------------------------------------------------------------------
@@ -346,7 +368,7 @@ namespace NotMyCompanion.Recruitment
 
         private static T Pick<T>(Random rng, IReadOnlyList<T> items) => items[rng.Next(items.Count)];
 
-        private static string PickOther(Random rng, IReadOnlyList<string> items, string current)
+        private static string PickOther(Random rng, IEnumerable<string> items, string current)
         {
             var others = items.Where(i => i != current).ToArray();
             return Pick(rng, others);

@@ -159,6 +159,28 @@ namespace NotMyCompanion.EditorTools
                 DocumentWindowUi(docLayer, InspectionTarget.Documents, new Vector2(250, 50)),
             };
 
+            // --- 안내 쪽지: 위쪽 메모와 보유 용병 목록 사이. 지원자의 얼굴과 펼친 서류를 가리지 않는 높이다 ---
+            var hintPanel = AddImage(NewRect("HintPanel", root).gameObject, PaperColor);
+            hintPanel.rectTransform.anchorMin = new Vector2(0f, 1f);
+            hintPanel.rectTransform.anchorMax = Vector2.one;
+            hintPanel.rectTransform.offsetMin = new Vector2(395f, -112f);
+            hintPanel.rectTransform.offsetMax = new Vector2(-450f, -12f);
+            var hintText = FitText("HintText", hintPanel.rectTransform, 25f, InkColor);
+            hintPanel.gameObject.SetActive(false);
+
+            // --- 대화창: 화면 아래쪽. 대답을 들으며 결정할 수 있게 도장은 가리지 않는다. 누르면 닫힌다 ---
+            var dialogue = AddImage(NewRect("DialoguePanel", root).gameObject, new Color(0.05f, 0.03f, 0.05f, 0.9f));
+            dialogue.raycastTarget = true;
+            dialogue.rectTransform.anchorMin = Vector2.zero;
+            dialogue.rectTransform.anchorMax = new Vector2(0.5f, 0f);
+            dialogue.rectTransform.offsetMin = new Vector2(24f, 20f);
+            dialogue.rectTransform.offsetMax = new Vector2(372f, 190f);
+            var dialogueGroup = dialogue.gameObject.AddComponent<CanvasGroup>();
+            var dialogueClose = dialogue.gameObject.AddComponent<Button>();
+            dialogueClose.transition = Selectable.Transition.None;
+            var dialogueText = FitText("DialogueText", dialogue.rectTransform, 34f, LightText);
+            dialogue.gameObject.SetActive(false);
+
             // --- 연출용 화면 번쩍임 ---
             var flash = Stretch("FlashOverlay", root, Color.clear);
 
@@ -207,6 +229,12 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("rosterContent").objectReferenceValue = rosterContent;
             so.FindProperty("rosterEmptyText").objectReferenceValue = rosterEmpty;
 
+            so.FindProperty("hintPanel").objectReferenceValue = hintPanel.gameObject;
+            so.FindProperty("hintText").objectReferenceValue = hintText;
+            so.FindProperty("dialogueGroup").objectReferenceValue = dialogueGroup;
+            so.FindProperty("dialogueText").objectReferenceValue = dialogueText;
+            so.FindProperty("dialogueCloseButton").objectReferenceValue = dialogueClose;
+
             var items = new[]
             {
                 (InspectionTarget.Roster, rosterItem, false),
@@ -233,6 +261,18 @@ namespace NotMyCompanion.EditorTools
             EnsureAssetFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException($"Failed to save scene {ScenePath}");
+        }
+
+        /// <summary>칸을 채우는 글. 좁은 화면이나 긴 글에서는 잘리지 않게 작아진다.</summary>
+        private static TextMeshProUGUI FitText(string name, RectTransform parent, float size, Color color)
+        {
+            var text = Text(name, parent, size, color, TextAlignmentOptions.Left, 22f);
+            text.rectTransform.offsetMin = new Vector2(22f, 12f);
+            text.rectTransform.offsetMax = new Vector2(-22f, -12f);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 18f;
+            text.fontSizeMax = size;
+            return text;
         }
 
         /// <summary>화면 오른쪽 끝의 보유 용병 목록(스크롤). 줄은 실행 중에 RosterRow로 채운다. bottom은 아래쪽을 비워 둘 높이.</summary>

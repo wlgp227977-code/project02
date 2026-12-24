@@ -54,6 +54,69 @@ namespace NotMyCompanion.Recruitment
             }
         }
 
+        /// <summary>두 자료를 대조할 수 있는지. 명부에는 진실만 있으므로 언제나 명부와 서류(신분증이나 지원서)를 대조한다.</summary>
+        public static bool CanConfront(InspectionTarget first, InspectionTarget second)
+            => (first == InspectionTarget.Roster) != (second == InspectionTarget.Roster);
+
+        /// <summary>
+        /// 서류와 명부의 같은 항목을 짚어 물었을 때의 글.
+        /// 명부와 맞으면 맞다고만 알려 주고, 다르면 지원자가 대답한다 (기획서 3.3).
+        /// 생김새는 서류가 명부와 같아도 지원자 본인의 모습이 명부와 다르면 그것을 묻는다.
+        /// </summary>
+        /// <param name="answered">지원자가 대답했으면 true, 명부와 맞아 물을 것이 없으면 false.</param>
+        public string Confront(InspectionTarget paper, EntryKey entry, out bool answered)
+        {
+            answered = true;
+            if (entry.IsAppearance && Applicant.visibleAppearance.HasJumbledFace)
+                return Exchange(GameText.Get("ask.face"), Testimony.AbsurdAnswer(Applicant, "face"));
+
+            if (!MatchesRoster(paper, entry)) return Question(paper, entry);
+            if (entry.IsAppearance && !MatchesRoster(InspectionTarget.Appearance, entry)) return Question(InspectionTarget.Appearance, entry);
+            answered = false;
+            return GameText.Get("ask.match", ("entry", entry.Label), ("value", ValueIn(InspectionTarget.Roster, entry)));
+        }
+
+        private bool MatchesRoster(InspectionTarget source, EntryKey entry)
+            => entry.IsAppearance
+                ? AppearanceIn(source).Matches(AppearanceIn(InspectionTarget.Roster), entry.Appearance)
+                : IdentityIn(source).Get(entry.Document) == IdentityIn(InspectionTarget.Roster).Get(entry.Document);
+
+        private string Question(InspectionTarget source, EntryKey entry)
+        {
+            var label = source == InspectionTarget.Appearance ? GameText.Get("ask.you") : Label(source);
+            var question = GameText.Get("ask.mismatch", ("first", label), ("firstValue", ValueIn(source, entry)),
+                ("second", Label(InspectionTarget.Roster)), ("secondValue", ValueIn(InspectionTarget.Roster, entry)));
+            return Exchange(question, Testimony.Answer(Applicant, entry));
+        }
+
+        private static string Exchange(string question, string answer)
+            => GameText.Get("ask.exchange", ("question", question), ("answer", answer));
+
+        private string ValueIn(InspectionTarget target, EntryKey entry)
+            => entry.IsAppearance ? AppearanceIn(target).Get(entry.Appearance) : IdentityIn(target).GetText(entry.Document);
+
+        private IdentityInfo IdentityIn(InspectionTarget target)
+        {
+            switch (target)
+            {
+                case InspectionTarget.IdCard: return Applicant.idCard.identity;
+                case InspectionTarget.Documents: return Applicant.submittedDocuments;
+                case InspectionTarget.Roster: return Applicant.rosterRecord.identity;
+                default: throw new ArgumentOutOfRangeException(nameof(target), target, null);
+            }
+        }
+
+        private AppearanceInfo AppearanceIn(InspectionTarget target)
+        {
+            switch (target)
+            {
+                case InspectionTarget.Appearance: return Applicant.visibleAppearance;
+                case InspectionTarget.IdCard: return Applicant.idCard.appearance;
+                case InspectionTarget.Roster: return Applicant.rosterRecord.appearance;
+                default: throw new ArgumentOutOfRangeException(nameof(target), target, null);
+            }
+        }
+
         /// <summary>
         /// 확인한 자료에 붙은 초상화의 생김새. 신분증과 명부에 있다. 확인하지 않았거나 기록이 없으면 null.
         /// 지원자의 현재 모습이 아니라 그 자료에 기록된 생김새다.
@@ -83,14 +146,17 @@ namespace NotMyCompanion.Recruitment
         {
             return string.Join("\n", Line(DocumentField.Name), Line(DocumentField.Job), Line(DocumentField.Affiliation), Line(DocumentField.Origin));
 
-            string Line(DocumentField field) => FormatLine(IdentityInfo.Label(field), info.GetText(field));
+            string Line(DocumentField field) => EntryLink(new EntryKey(field), FormatLine(IdentityInfo.Label(field), info.GetText(field)));
         }
+
+        /// <summary>서류에서 눌러 짚을 수 있는 항목.</summary>
+        public static string EntryLink(EntryKey entry, string text) => $"<link=\"{entry.Id}\">{text}</link>";
 
         public static string FormatAppearance(AppearanceInfo info)
         {
             return string.Join("\n", Line(AppearanceField.Hair), Line(AppearanceField.Eyes), Line(AppearanceField.Build), Line(AppearanceField.Mark));
 
-            string Line(AppearanceField field) => FormatLine(AppearanceInfo.Label(field), info.Get(field));
+            string Line(AppearanceField field) => EntryLink(new EntryKey(field), FormatLine(AppearanceInfo.Label(field), info.Get(field)));
         }
 
         private static string FormatLine(string label, string value) => GameText.Get("document.line", ("label", label), ("value", value));

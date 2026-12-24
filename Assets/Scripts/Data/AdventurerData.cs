@@ -14,7 +14,7 @@ namespace NotMyCompanion.Data
         public string id;
         public string sourceApplicantId;
 
-        /// <summary>플레이어에게 보이는 신원 (제출 서류 기준).</summary>
+        /// <summary>플레이어에게 보이는 신원 (진짜 용병은 명부, 도플갱어는 제출 서류 기준).</summary>
         public IdentityInfo displayIdentity = new IdentityInfo();
         public AppearanceInfo appearance = new AppearanceInfo();
 
@@ -57,11 +57,13 @@ namespace NotMyCompanion.Data
         public static AdventurerData FromApplicant(ApplicantDefinition applicant)
         {
             var isDoppelganger = applicant.trueIdentity == TrueIdentity.Doppelganger;
+            // 진짜 용병은 지원서에 예전 직업·소속·출신지를 적었을 수 있으므로 명부의 신원을 쓴다. 도플갱어는 주장한 신원 그대로 들어온다.
+            var identity = !isDoppelganger && applicant.hasRosterRecord ? applicant.rosterRecord.identity : applicant.submittedDocuments;
             var adventurer = new AdventurerData
             {
                 id = Guid.NewGuid().ToString("N"),
                 sourceApplicantId = applicant.id,
-                displayIdentity = applicant.submittedDocuments.Clone(),
+                displayIdentity = identity.Clone(),
                 appearance = applicant.visibleAppearance.Clone(),
                 trueIdentity = applicant.trueIdentity,
                 isHired = true,
