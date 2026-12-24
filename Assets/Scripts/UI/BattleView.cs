@@ -82,6 +82,13 @@ namespace NotMyCompanion.UI
         private CombatSkill _selected;
         private bool _awaitingInput;
         private bool _winRequested;
+
+        // 치트로 죽일 대상 고르기
+        private bool _isPicking;
+        private bool _picksAlly;
+        private CombatUnit _picked;
+        private CombatUnit _killRequested;
+
         private IReadOnlyList<BattleEvent> _pending;
         private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
         private Action _onClosed;
@@ -115,6 +122,8 @@ namespace NotMyCompanion.UI
             _rng = new System.Random();
             _battle = new Battle(allies, enemies, _rng);
             _winRequested = false;
+            _killRequested = null;
+            CancelKill();
             foreach (var unit in _battle.Allies) AddUnit(unit, true);
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
@@ -132,6 +141,47 @@ namespace NotMyCompanion.UI
 
         /// <summary>치트: 진행 중인 행동의 연출이 끝나는 대로 승리한다.</summary>
         public void WinNow() => _winRequested = CanWinNow;
+
+        /// <summary>치트로 죽일 대상을 이쪽에서 고를 수 있는지. 정체를 드러낸 도플갱어는 아군 쪽에 선다.</summary>
+        public bool CanKill(bool ally)
+            => CanWinNow && _killRequested == null && (ally ? _battle.Allies : _battle.Enemies).Count > 0;
+
+        public bool IsPickingKill(bool ally) => _isPicking && _picksAlly == ally;
+        public bool HasKillPick => _isPicking && _picked != null;
+
+        /// <summary>
+        /// 치트 버튼을 누를 때마다 부른다. 처음에는 대상을 고를 수 있게 하고, 대상을 고른 뒤에는 진행 중인 연출이 끝나는 대로 죽인다.
+        /// 아무도 고르지 않고 다시 부르면 취소한다.
+        /// </summary>
+        public void ToggleKill(bool ally)
+        {
+            if (!CanKill(ally)) return;
+            if (!IsPickingKill(ally))
+            {
+                _isPicking = true;
+                _picksAlly = ally;
+                _picked = null;
+                RedrawPicks();
+                return;
+            }
+
+            _killRequested = _picked;
+            CancelKill();
+        }
+
+        public void CancelKill()
+        {
+            if (!_isPicking) return;
+            _isPicking = false;
+            _picked = null;
+            RedrawPicks();
+        }
+
+        private void RedrawPicks()
+        {
+            foreach (var view in AllViews())
+                view.ShowPick(_isPicking && view.IsAlly == _picksAlly, _picked != null && view.Unit == _picked);
+        }
 
         private void Open()
         {
@@ -189,6 +239,25 @@ namespace NotMyCompanion.UI
                     break;
                 }
 
+                if (_picked != null && _battle.RankOf(_picked) == 0)
+                {
+                    _picked = null; // 고른 뒤에 다른 이유로 죽었다.
+                    RedrawPicks();
+                }
+
+                if (_killRequested != null)
+                {
+                    var target = _killRequested;
+                    _killRequested = null;
+                    if (_battle.RankOf(target) == 0) continue;
+                    _pending = _battle.KillNow(target);
+                    if (_battle.Outcome != BattleOutcome.Ongoing) results = _onEnded(_battle);
+                    ViewOf(target).SetHealth(0);
+                    yield return PlayAll(_pending);
+                    messageText.text = "";
+                    continue;
+                }
+
                 var unit = _battle.Current;
                 ShowTurnOrder();
                 foreach (var view in AllViews())
@@ -201,7 +270,7 @@ namespace NotMyCompanion.UI
                 if (_battle.IsControllable(unit))
                 {
                     OpenCommands(unit);
-                    while (_pending == null && !_winRequested) yield return null;
+                    while (_pending == null && !_winRequested && _killRequested == null) yield return null;
                     CloseCommands();
                     if (_pending == null) continue;
                 }
@@ -220,6 +289,7 @@ namespace NotMyCompanion.UI
                 messageText.text = "";
             }
 
+            CancelKill();
             foreach (var view in AllViews()) view.SetCurrent(false);
             Clear(turnOrderArea);
             resultPanel.Show(_battle.Outcome, _battle.Enemies.Count == 0, results, _onClosed);
@@ -264,6 +334,14 @@ namespace NotMyCompanion.UI
 
         private void OnUnitClicked(BattleUnitView view)
         {
+            if (_isPicking)
+            {
+                if (view.IsAlly != _picksAlly || _battle.RankOf(view.Unit) == 0) return;
+                _picked = _picked == view.Unit ? null : view.Unit; // 다시 누르면 취소
+                RedrawPicks();
+                return;
+            }
+
             if (!_awaitingInput || _selected == null) return;
             foreach (var target in _battle.GetTargets(_battle.Current, _selected))
             {

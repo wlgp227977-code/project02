@@ -1657,6 +1657,26 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 357484078555136
+    m_Key: cheat.kill_ally
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 357484086943744
+    m_Key: cheat.kill_enemy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 357484086943745
+    m_Key: cheat.kill_pick
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 357484086943746
+    m_Key: cheat.kill_confirm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

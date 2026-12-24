@@ -32,7 +32,8 @@ namespace NotMyCompanion.UI
         private const int BarOrder = 100;
         private const int TextOrder = 102;
         private const int FrameOrder = 103;
-        private const int FloatOrder = 104;
+        private const int PickOrder = 104;
+        private const int FloatOrder = 105;
 
         private const float PortraitScale = 0.34f;
 
@@ -50,6 +51,8 @@ namespace NotMyCompanion.UI
         private static readonly Color CurrentColor = new Color(0.95f, 0.88f, 0.70f);
         private static readonly Color EnemyTargetColor = new Color(0.86f, 0.24f, 0.18f);
         private static readonly Color AllyTargetColor = new Color(0.95f, 0.82f, 0.12f);
+        private static readonly Color PickableColor = new Color(1f, 1f, 1f, 0.35f);
+        private static readonly Color PickedColor = new Color(1f, 0.16f, 0.12f);
         private static readonly Color HealedColor = new Color(0.42f, 0.76f, 0.40f);
 
         // 외곽선 그림의 금빛에 곱하는 색. 흰색이면 캠프 건물의 외곽선과 같은 금색이다.
@@ -72,6 +75,7 @@ namespace NotMyCompanion.UI
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f);
 
         private SpriteRenderer _frame;
+        private SpriteRenderer _pickFrame; // 치트로 죽일 대상을 고를 때만 보인다.
         private SpriteRenderer _outline;
         private SpriteRenderer _body; // 전신 그림이 없으면 null
         private Transform _healthFill;
@@ -125,6 +129,7 @@ namespace NotMyCompanion.UI
 
             view._rankText = Label("Rank", root, -174f, 32f, 22f, DimText);
             view._frame = AddPanel("Frame", root, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
+            view._pickFrame = AddPanel("PickFrame", root, PlaceholderSprites.RoundedFrame, Color.clear, PickOrder);
 
             view.SetHealth(unit.Health);
             view.ClearTarget();
@@ -203,6 +208,10 @@ namespace NotMyCompanion.UI
             else ClearHighlight();
             _hitText.text = "";
         }
+
+        /// <summary>치트로 죽일 대상 표시. 차례·스킬 표시와 따로 그려서 서로 지우지 않는다.</summary>
+        public void ShowPick(bool isPickable, bool isPicked)
+            => _pickFrame.color = isPicked ? PickedColor : isPickable ? PickableColor : Color.clear;
 
         /// <summary>적의 공격을 받는 동안 그림 윤곽을 붉은 외곽선으로 감싼다. ClearTarget으로 지운다.</summary>
         public void ShowAttacked() => Highlight(AttackedTint, EnemyTargetColor);

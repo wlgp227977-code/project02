@@ -345,6 +345,10 @@ MonoBehaviour:
   - rid: 4297332888519049313
   - rid: 4297332888519049314
   - rid: 4297332888519049315
+  - rid: 4297332888519049316
+  - rid: 4297332888519049317
+  - rid: 4297332888519049318
+  - rid: 4297332888519049319
   references:
     version: 2
     RefIds:
@@ -2690,3 +2694,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: The party got away. No enemies are left here.
+    - rid: 4297332888519049316
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 357484078555136
+        m_Metadata:
+          m_Items: []
+        m_Value: Kill Ally
+    - rid: 4297332888519049317
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 357484086943744
+        m_Metadata:
+          m_Items: []
+        m_Value: Kill Enemy
+    - rid: 4297332888519049318
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 357484086943745
+        m_Metadata:
+          m_Items: []
+        m_Value: Pick a Target
+    - rid: 4297332888519049319
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 357484086943746
+        m_Metadata:
+          m_Items: []
+        m_Value: Kill Selected
