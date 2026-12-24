@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b5a243147ed6c04dadb47ed77fea439, type: 3}
+  m_Name: Rules
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.CombatRulesData
+  initiativeDie: 8
+  minHitChance: 5
+  maxHitChance: 95
+  criticalDamagePercent: 150
+  minDamage: 1
+  fleeChance: 70
+  fleeChancePerFailure: 5
+  statusTurns: 3
+  damageOverTime: 3
+  criticalStunBonus: 20
+  doppelgangerAccuracy: 90
+  doppelgangerDamagePercent: 100
