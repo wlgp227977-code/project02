@@ -51,16 +51,21 @@ namespace NotMyCompanion.UI
         private static readonly Color AttackedTint = new Color(1f, 0.26f, 0.22f);
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
+        private static readonly Color HungryColor = new Color(1f, 0.66f, 0.24f);
+        private static readonly Color RevealedColor = new Color(0.95f, 0.36f, 0.26f);
+        private static readonly Color RevealedBodyTint = new Color(0.72f, 0.48f, 0.66f);
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f);
 
         private SpriteRenderer _frame;
         private SpriteRenderer _outline;
+        private SpriteRenderer _body; // 전신 그림이 없으면 null
         private Transform _healthFill;
         private Action<BattleUnitView> _onClick;
         private TMP_Text _healthText;
         private TMP_Text _rankText;
         private TMP_Text _hitText;
+        private TMP_Text _statusText;
         private bool _isCurrent;
 
         public CombatUnit Unit { get; private set; }
@@ -83,7 +88,7 @@ namespace NotMyCompanion.UI
             var body = artSet != null ? artSet.FullBody(job) : null;
             if (body != null)
             {
-                view._outline = AddBody(root, body); // 전신 그림은 판 없이 바닥에 바로 세운다.
+                (view._body, view._outline) = AddBody(root, body); // 전신 그림은 판 없이 바닥에 바로 세운다.
             }
             else
             {
@@ -92,6 +97,7 @@ namespace NotMyCompanion.UI
             }
 
             view._hitText = Label("HitChance", root, 172f, 34f, 26f, LightText);
+            view._statusText = Label("Status", root, 142f, 30f, 24f, HungryColor);
             Label("Name", root, -102f, 36f, 26f, LightText).text = unit.Name;
 
             // 채운 막대는 빈 막대의 자식이라 빈 막대에 대한 비율(0~1)로 크기를 정한다.
@@ -117,8 +123,8 @@ namespace NotMyCompanion.UI
             return new Vector2(height * art.width / art.height, height);
         }
 
-        /// <summary>발바닥을 바닥 선에 맞춰 전신 그림을 세우고, 그 뒤에 꺼 둔 외곽선을 돌려준다. 외곽선 그림이 없으면 null.</summary>
-        private static SpriteRenderer AddBody(Transform root, PortraitArtSet.FullBodyEntry body)
+        /// <summary>발바닥을 바닥 선에 맞춰 전신 그림을 세우고, 그 그림과 뒤에 꺼 둔 외곽선을 돌려준다. 외곽선 그림이 없으면 외곽선은 null.</summary>
+        private static (SpriteRenderer body, SpriteRenderer outline) AddBody(Transform root, PortraitArtSet.FullBodyEntry body)
         {
             var size = BodySize(body);
             var center = new Vector2(0f, GroundY + (0.5f - body.feet) * size.y);
@@ -131,8 +137,7 @@ namespace NotMyCompanion.UI
                 outline.enabled = false;
             }
 
-            WorldSprite.Create("Body", root, body.sprite, center, size, Color.white, BodyOrder);
-            return outline;
+            return (WorldSprite.Create("Body", root, body.sprite, center, size, Color.white, BodyOrder), outline);
         }
 
         /// <summary>전신 그림이 없는 적과 직업은 상반신 그림을 그린다.</summary>
@@ -171,7 +176,8 @@ namespace NotMyCompanion.UI
         /// <summary>고른 스킬이 닿는 대상으로 표시한다. 명중률이 없는 스킬(회복)이면 hitChance는 null.</summary>
         public void MarkTarget(int? hitChance)
         {
-            Highlight(AllyTargetTint, IsAlly ? AllyTargetColor : EnemyTargetColor);
+            var isHostile = !IsAlly || Unit.IsRevealed;
+            Highlight(isHostile ? AttackedTint : AllyTargetTint, isHostile ? EnemyTargetColor : AllyTargetColor);
             _hitText.text = hitChance.HasValue ? GameText.Get("battle.unit.hit_chance", ("chance", hitChance.Value)) : "";
         }
 
@@ -187,6 +193,22 @@ namespace NotMyCompanion.UI
 
         /// <summary>회복되는 순간을 초록색으로 표시한다. ClearTarget으로 지운다.</summary>
         public void ShowHealed() => Highlight(HealedTint, HealedColor);
+
+        /// <summary>배고파하는 도플갱어 표시. 정체를 드러내거나 전투가 끝날 때까지 머리 위에 남는다.</summary>
+        public void ShowHungry() => ShowStatus("battle.unit.hungry", HungryColor);
+
+        /// <summary>정체를 드러낸 도플갱어 표시. 머리 위 글자와 그림의 색을 바꾼다.</summary>
+        public void ShowRevealed()
+        {
+            ShowStatus("battle.unit.doppelganger", RevealedColor);
+            if (_body != null) _body.color = RevealedBodyTint;
+        }
+
+        private void ShowStatus(string key, Color color)
+        {
+            _statusText.text = GameText.Get(key);
+            _statusText.color = color;
+        }
 
         /// <summary>전신 그림은 윤곽을 따라 외곽선으로, 외곽선 그림이 없으면(적) 칸의 테두리로 표시한다.</summary>
         private void Highlight(Color outlineTint, Color frameColor)

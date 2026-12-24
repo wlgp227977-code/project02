@@ -63,6 +63,17 @@ namespace NotMyCompanion.Combat
         [Tooltip("3차 빌드에 들어갈 추가 효과의 ID (스트링 테이블의 effect.{ID}). 없으면 비운다.")]
         [SerializeField] private string plannedEffect;
 
+        /// <summary>정체를 드러낸 도플갱어의 공격. 직업과 관계없이 같고, 열을 따지지 않는다 (docs/combat-rules.md 4.2).</summary>
+        internal static CombatSkill CreateDoppelgangerAttack() => new CombatSkill
+        {
+            id = "Bite",
+            target = SkillTarget.OneEnemy,
+            firstTargetRank = 1,
+            lastTargetRank = 4,
+            accuracy = CombatRules.DoppelgangerAccuracy,
+            damagePercent = CombatRules.DoppelgangerDamagePercent,
+        };
+
         public SkillInfo Info => new SkillInfo(id);
         public SkillTarget Target => target;
 

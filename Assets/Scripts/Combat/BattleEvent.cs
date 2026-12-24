@@ -20,6 +20,15 @@ namespace NotMyCompanion.Combat
 
         /// <summary>Unit과 Other가 자리를 바꿨다.</summary>
         Swapped,
+
+        /// <summary>동료가 다친 것을 보고 도플갱어 Unit이 배고파한다.</summary>
+        Hungered,
+
+        /// <summary>도플갱어 Unit이 정체를 드러냈다.</summary>
+        Revealed,
+
+        /// <summary>도망치거나 패배했을 때 정체를 드러낸 도플갱어 Unit이 파티를 떠났다.</summary>
+        Vanished,
         Passed,
         FleeFailed,
         Fled,

@@ -24,6 +24,9 @@ namespace NotMyCompanion.UI
         private const float SkillNameTime = 0.35f;
         private const float EnemySkillNameTime = 0.8f; // 누구를 노리는지 알아볼 시간을 준다.
         private const float HitTime = 0.35f;
+        private const float HungerTime = 1f;
+        private const float RevealTime = 1.4f;
+        private const float VanishTime = 0.6f;
         private const float HealTime = 0.6f; // 초록 외곽선이 눈에 들어올 시간을 준다.
         private const float FloatTime = 0.9f;
         private const float SlideTime = 0.25f;
@@ -186,7 +189,7 @@ namespace NotMyCompanion.UI
                 foreach (var view in AllViews()) view.SetCurrent(view.Unit == unit);
 
                 _pending = null;
-                if (_battle.IsAlly(unit))
+                if (_battle.IsControllable(unit))
                 {
                     OpenCommands(unit);
                     while (_pending == null && !_winRequested) yield return null;
@@ -197,7 +200,7 @@ namespace NotMyCompanion.UI
                 {
                     actorText.text = unit.Name;
                     yield return new WaitForSeconds(EnemyThinkTime);
-                    _pending = EnemyBrain.TakeTurn(_battle, _rng);
+                    _pending = _battle.IsAlly(unit) ? _battle.TakeDoppelgangerTurn() : EnemyBrain.TakeTurn(_battle, _rng);
                 }
 
                 // 마지막 연출을 보는 동안 게임을 꺼도 결과가 남도록 먼저 넘긴다.
@@ -326,8 +329,9 @@ namespace NotMyCompanion.UI
             {
                 case BattleEventType.SkillUsed:
                     messageText.text = GameText.Get("battle.log.skill", ("name", battleEvent.Unit.Name), ("skill", battleEvent.Skill.Info.Name));
-                    if (!view.IsAlly && battleEvent.Skill.TargetsEnemies) MarkAttacked();
-                    yield return new WaitForSeconds(view.IsAlly ? SkillNameTime : EnemySkillNameTime);
+                    var controlled = _battle.IsControllable(battleEvent.Unit);
+                    if (!controlled && battleEvent.Skill.TargetsEnemies) MarkAttacked();
+                    yield return new WaitForSeconds(controlled ? SkillNameTime : EnemySkillNameTime);
                     if (battleEvent.Skill.TargetsEnemies) yield return Lunge(view);
                     break;
 
@@ -354,10 +358,13 @@ namespace NotMyCompanion.UI
 
                 case BattleEventType.Died:
                     messageText.text = GameText.Get("battle.log.died", ("name", battleEvent.Unit.Name));
-                    yield return view.FadeOut(0.5f);
-                    SideOf(view).Remove(view);
-                    Destroy(view.gameObject);
-                    yield return SlideUnits();
+                    yield return Leave(view);
+                    break;
+
+                case BattleEventType.Vanished:
+                    messageText.text = GameText.Get("battle.log.vanished", ("name", battleEvent.Unit.Name));
+                    yield return new WaitForSeconds(VanishTime);
+                    yield return Leave(view);
                     break;
 
                 case BattleEventType.Swapped:
@@ -368,6 +375,19 @@ namespace NotMyCompanion.UI
                     side[to] = view;
                     side[from] = other;
                     yield return SlideUnits();
+                    break;
+
+                case BattleEventType.Hungered:
+                    messageText.text = GameText.Get("battle.log.hungry", ("name", battleEvent.Unit.Name));
+                    view.ShowHungry();
+                    yield return new WaitForSeconds(HungerTime);
+                    break;
+
+                case BattleEventType.Revealed:
+                    messageText.text = GameText.Get("battle.log.revealed", ("name", battleEvent.Unit.Name));
+                    view.ShowRevealed();
+                    yield return WorldTween.Shake(view.transform, CriticalShake, HitTime);
+                    yield return new WaitForSeconds(RevealTime - HitTime);
                     break;
 
                 case BattleEventType.Passed:
@@ -395,13 +415,29 @@ namespace NotMyCompanion.UI
             }
         }
 
-        /// <summary>적을 한꺼번에 사라지게 한다.</summary>
+        /// <summary>죽거나 떠난 유닛을 서서히 지우고 뒤의 인원을 당긴다.</summary>
+        private IEnumerator Leave(BattleUnitView view)
+        {
+            yield return view.FadeOut(0.5f);
+            SideOf(view).Remove(view);
+            Destroy(view.gameObject);
+            yield return SlideUnits();
+        }
+
+        /// <summary>적과 정체를 드러낸 도플갱어를 한꺼번에 사라지게 한다.</summary>
         private IEnumerator RemoveEnemies()
         {
-            foreach (var view in _enemies) StartCoroutine(view.FadeOut(EnemyRemoveTime));
+            var removed = new List<BattleUnitView>(_enemies);
+            removed.AddRange(_allies.FindAll(view => view.Unit.IsRevealed));
+            foreach (var view in removed) StartCoroutine(view.FadeOut(EnemyRemoveTime));
             yield return new WaitForSeconds(EnemyRemoveTime + 0.1f);
-            foreach (var view in _enemies) Destroy(view.gameObject);
-            _enemies.Clear();
+            foreach (var view in removed)
+            {
+                SideOf(view).Remove(view);
+                Destroy(view.gameObject);
+            }
+
+            yield return SlideUnits();
         }
 
         /// <summary>이번 행동에서 공격받는 용병을 표시한다. 빗나가는 공격도 노린 대상을 보여 준다.</summary>
@@ -417,9 +453,22 @@ namespace NotMyCompanion.UI
         private IEnumerator Lunge(BattleUnitView view)
         {
             var home = view.transform.localPosition;
-            var forward = new Vector3(view.IsAlly ? LungeDistance : -LungeDistance, 0f, 0f);
+            var toRight = IsTargetOnRight(view);
+            var forward = new Vector3(toRight ? LungeDistance : -LungeDistance, 0f, 0f);
             yield return WorldTween.Move(view.transform, home + forward, 0.1f);
             yield return WorldTween.Move(view.transform, home, 0.12f);
+        }
+
+        /// <summary>노린 대상이 있는 쪽. 도플갱어가 정체를 드러내면 같은 편끼리도 공격한다.</summary>
+        private bool IsTargetOnRight(BattleUnitView view)
+        {
+            foreach (var battleEvent in _pending)
+            {
+                if (battleEvent.Type == BattleEventType.Damaged || battleEvent.Type == BattleEventType.Missed)
+                    return ViewOf(battleEvent.Unit).transform.localPosition.x > view.transform.localPosition.x;
+            }
+
+            return view.IsAlly;
         }
 
         private IEnumerator SlideUnits()
@@ -457,7 +506,7 @@ namespace NotMyCompanion.UI
                 var image = chip.gameObject.AddComponent<Image>();
                 image.sprite = PlaceholderSprites.Rounded;
                 image.type = Image.Type.Sliced;
-                image.color = _battle.IsAlly(unit) ? AllyChipColor : EnemyChipColor;
+                image.color = _battle.IsAlly(unit) && !unit.IsRevealed ? AllyChipColor : EnemyChipColor;
                 image.raycastTarget = false;
 
                 var labelRect = new GameObject("Label", typeof(RectTransform)).GetComponent<RectTransform>();

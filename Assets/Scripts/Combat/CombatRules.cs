@@ -18,5 +18,9 @@ namespace NotMyCompanion.Combat
 
         /// <summary>같은 전투에서 도망에 실패할 때마다 오르는 성공 확률.</summary>
         public const int FleeChancePerFailure = 5;
+
+        /// <summary>정체를 드러낸 도플갱어의 공격. 피해는 자기 공격력 대비 %다.</summary>
+        public const int DoppelgangerAccuracy = 90;
+        public const int DoppelgangerDamagePercent = 100;
     }
 }

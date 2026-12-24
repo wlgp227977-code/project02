@@ -14,6 +14,7 @@ namespace NotMyCompanion.Combat
         private readonly List<CombatUnit> _enemies;
         private readonly List<CombatUnit> _party;
         private readonly Random _rng;
+        private readonly CombatSkill _doppelgangerAttack = CombatSkill.CreateDoppelgangerAttack();
 
         /// <summary>이번 라운드에 아직 행동하지 않은 인원. 맨 앞이 지금 차례다.</summary>
         private readonly List<CombatUnit> _turnOrder = new List<CombatUnit>();
@@ -56,7 +57,11 @@ namespace NotMyCompanion.Combat
         // 조회
         // ------------------------------------------------------------------
 
+        /// <summary>파티의 열에 서는지. 정체를 드러낸 도플갱어도 포함한다.</summary>
         public bool IsAlly(CombatUnit unit) => _party.Contains(unit);
+
+        /// <summary>플레이어가 행동을 고르는 용병인지. 배고파하는 도플갱어는 차례가 오면 스스로 정체를 드러낸다.</summary>
+        public bool IsControllable(CombatUnit unit) => IsAlly(unit) && !unit.IsHungry && !unit.IsRevealed;
 
         /// <summary>서 있는 열 (1부터). 죽었으면 0.</summary>
         public int RankOf(CombatUnit unit) => SideOf(unit).IndexOf(unit) + 1;
@@ -69,8 +74,11 @@ namespace NotMyCompanion.Combat
         {
             if (!user.IsAlive || !skill.HasEffect || !skill.CanUseFrom(RankOf(user))) return Array.Empty<CombatUnit>();
             if (skill.Target == SkillTarget.Self) return new[] { user };
-            if (!skill.TargetsEnemies) return SideOf(user).ToArray();
-            return OpponentsOf(user).Where((_, index) => skill.Reaches(index + 1)).ToArray();
+            if (!skill.TargetsEnemies) return SideOf(user).Where(unit => !unit.IsRevealed).ToArray();
+            var targets = OpponentsOf(user).Where((_, index) => skill.Reaches(index + 1));
+            // 정체를 드러낸 도플갱어는 옆에 서 있으므로, 한 명을 고르는 공격이면 열과 상관없이 노릴 수 있다.
+            if (IsAlly(user) && skill.Target == SkillTarget.OneEnemy) targets = targets.Concat(_allies.Where(unit => unit.IsRevealed));
+            return targets.ToArray();
         }
 
         public bool CanUse(CombatUnit user, CombatSkill skill) => GetTargets(user, skill).Count > 0;
@@ -156,12 +164,37 @@ namespace NotMyCompanion.Combat
             return EndTurn();
         }
 
-        /// <summary>치트: 누구 차례든 남은 적을 모두 쓰러뜨리고 승리로 끝낸다.</summary>
+        /// <summary>
+        /// 배고파하거나 정체를 드러낸 도플갱어의 차례를 진행한다 (기획서 4.2 B).
+        /// 숨어 있었으면 정체를 드러내고, 다친 동료가 있으면 열과 상관없이 공격한다.
+        /// </summary>
+        public IReadOnlyList<BattleEvent> TakeDoppelgangerTurn()
+        {
+            var unit = RequireTurn();
+            if (!IsAlly(unit) || IsControllable(unit)) throw new InvalidOperationException("정체를 드러낼 도플갱어의 차례가 아닙니다.");
+
+            if (!unit.IsRevealed)
+            {
+                unit.IsHungry = false;
+                unit.IsRevealed = true;
+                Emit(new BattleEvent(BattleEventType.Revealed, unit));
+            }
+
+            var prey = FindPrey();
+            if (prey == null) return Pass();
+            Emit(new BattleEvent(BattleEventType.SkillUsed, unit) { Skill = _doppelgangerAttack });
+            Attack(unit, _doppelgangerAttack, prey);
+            return EndTurn();
+        }
+
+        /// <summary>치트: 누구 차례든 남은 적과 정체를 드러낸 도플갱어를 모두 쓰러뜨리고 승리로 끝낸다.</summary>
         public void WinNow()
         {
             RequireTurn();
             foreach (var enemy in _enemies) enemy.TakeDamage(enemy.Health);
             _enemies.Clear();
+            foreach (var unit in _allies.Where(unit => unit.IsRevealed)) unit.TakeDamage(unit.Health);
+            _allies.RemoveAll(unit => !unit.IsAlive);
             EndTurn();
         }
 
@@ -189,7 +222,25 @@ namespace NotMyCompanion.Combat
 
             if (!target.IsAlive) Kill(target);
             else if (wasHit && skill.PushesTarget) Swap(target, 1);
+            if (wasHit && IsAlly(target) && !target.IsRevealed) WakeHunger(target);
         }
+
+        /// <summary>동료가 다치면 숨어 있던 도플갱어가 배고파한다. 자기가 다친 것으로는 배고파하지 않는다.</summary>
+        private void WakeHunger(CombatUnit wounded)
+        {
+            foreach (var unit in _allies)
+            {
+                if (unit == wounded || !unit.IsDoppelganger || !IsControllable(unit)) continue;
+                unit.IsHungry = true;
+                Emit(new BattleEvent(BattleEventType.Hungered, unit));
+            }
+        }
+
+        /// <summary>남은 체력 비율이 가장 낮은 다친 동료. 같으면 앞 열이다. 없으면 null.</summary>
+        private CombatUnit FindPrey() => _allies
+            .Where(unit => !unit.IsRevealed && unit.Health < unit.MaxHealth)
+            .OrderBy(unit => (double)unit.Health / unit.MaxHealth)
+            .FirstOrDefault();
 
         private int RollDamage(CombatUnit user, CombatSkill skill, CombatUnit target, bool critical)
         {
@@ -248,14 +299,16 @@ namespace NotMyCompanion.Combat
         {
             if (Outcome == BattleOutcome.Ongoing)
             {
-                if (_enemies.Count == 0) Outcome = BattleOutcome.Victory;
-                else if (_allies.Count == 0) Outcome = BattleOutcome.Defeat;
+                if (_allies.All(unit => unit.IsRevealed)) Outcome = BattleOutcome.Defeat; // 모두 죽었거나 정체를 드러낸 도플갱어만 남았다.
+                else if (_enemies.Count == 0 && !_allies.Any(unit => unit.IsRevealed)) Outcome = BattleOutcome.Victory;
             }
 
             _turnOrder.RemoveAt(0);
             if (Outcome != BattleOutcome.Ongoing)
             {
                 _turnOrder.Clear();
+                foreach (var unit in _allies.Where(unit => unit.IsRevealed)) Emit(new BattleEvent(BattleEventType.Vanished, unit));
+                _allies.RemoveAll(unit => unit.IsRevealed);
                 Emit(new BattleEvent(BattleEventType.Ended));
             }
             else if (_turnOrder.Count == 0)
