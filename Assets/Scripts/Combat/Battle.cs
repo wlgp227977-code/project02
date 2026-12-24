@@ -366,7 +366,12 @@ namespace NotMyCompanion.Combat
                 if (isStun && target.IsStunned) continue; // 이미 기절했으면 한 번만 쉰다.
 
                 var chance = effect.Chance;
-                if (isStun) chance += (wasCritical ? CombatRules.CriticalStunBonus : 0) - target.Stats.StunResistance;
+                if (isStun)
+                {
+                    // 저항이 100%면 치명타 보너스가 있어도 기절하지 않는다.
+                    var resistance = target.Stats.StunResistance;
+                    chance = resistance >= 100 ? 0 : chance + (wasCritical ? CombatRules.CriticalStunBonus : 0) - resistance;
+                }
                 if (!Roll(chance))
                 {
                     if (isStun) Emit(new BattleEvent(BattleEventType.StunResisted, target) { Skill = skill });

@@ -19,7 +19,7 @@ namespace NotMyCompanion.Combat
         [SerializeField, Range(0, 100)] private int critical;
         [Tooltip("방어율 (%). 받는 피해가 이만큼 줄어든다.")]
         [SerializeField, Range(0, 100)] private int protection;
-        [Tooltip("기절 저항 (%). 스킬의 기절 확률에서 이만큼 뺀다.")]
+        [Tooltip("기절 저항 (%). 스킬의 기절 확률에서 이만큼 뺀다. 100이면 치명타여도 기절하지 않는다.")]
         [SerializeField, Range(0, 100)] private int stunResistance;
 
         public int Speed => speed;
