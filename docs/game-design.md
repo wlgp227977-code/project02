@@ -77,6 +77,7 @@ Camp → Recruitment → Party Management → Dungeon → Return to Camp
   - Add Doppelganger: 도플갱어 지원자 1명이 대기 목록 두 번째에 온다 (대기 지원자가 없으면 첫 번째). 대기 지원자가 가득 차면 쓸 수 없다.
   - Add Jumbled Face: 눈·코·입이 뒤죽박죽인 도플갱어 지원자 1명이 온다. 자리와 조건은 Add Doppelganger와 같다.
   - Win Battle: 전투를 바로 승리로 끝낸다. 전투 중에만 쓸 수 있다.
+  - Kill Ally, Kill Enemy: 누르면 그쪽 대상을 고를 수 있게 되고, 대상을 고른 뒤 다시 누르면 그 대상이 바로 죽는다. 고르지 않고 다시 누르면 취소된다. 정체를 드러낸 도플갱어는 Kill Ally로 고른다. 아군이 죽으면 맞아 죽었을 때처럼 숨어 있던 도플갱어가 배고파한다. 전투 중에만 쓸 수 있다.
 
 ## 2.1 Camp (거점)
 

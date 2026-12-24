@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using NotMyCompanion.Core;
 using NotMyCompanion.Recruitment;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -10,7 +11,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 전투 승리.
+    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 전투 승리, 고른 아군이나 적 죽이기.
     /// Esc 창의 톱니바퀴 버튼으로 켜고 끈다. Esc 창을 닫아도 남아 있어 게임을 하면서 쓸 수 있다.
     /// 지금 쓸 수 없는 버튼은 흐려진다.
     /// 마우스로 끌어 화면 안의 원하는 곳에 둘 수 있고, 게임을 끌 때까지 그 자리에 남는다.
@@ -27,6 +28,10 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button doppelgangerButton;
         [SerializeField] private Button jumbledFaceButton;
         [SerializeField] private Button winButton;
+        [SerializeField] private Button killAllyButton;
+        [SerializeField] private TMP_Text killAllyLabel;
+        [SerializeField] private Button killEnemyButton;
+        [SerializeField] private TMP_Text killEnemyLabel;
 
         // 지금 씬의 화면. 씬에 없으면 null이다.
         private DungeonView _dungeon;
@@ -48,6 +53,8 @@ namespace NotMyCompanion.UI
             AddCheat(doppelgangerButton, () => AddDoppelganger(false));
             AddCheat(jumbledFaceButton, () => AddDoppelganger(true));
             AddCheat(winButton, WinBattle);
+            AddCheat(killAllyButton, () => KillUnit(true));
+            AddCheat(killEnemyButton, () => KillUnit(false));
         }
 
         private void AddCheat(Button button, Action cheat) => button.onClick.AddListener(() =>
@@ -64,7 +71,11 @@ namespace NotMyCompanion.UI
             Refresh();
         }
 
-        private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (_battle != null) _battle.CancelKill(); // 버튼이 없으면 고르기를 끝낼 수 없다.
+        }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => FindViews();
 
@@ -102,6 +113,18 @@ namespace NotMyCompanion.UI
             applicantsButton.interactable = doppelgangerButton.interactable = jumbledFaceButton.interactable
                 = GameSession.State.waitingApplicants.Count < GameRules.MaxWaitingApplicants;
             winButton.interactable = _battle != null && _battle.CanWinNow;
+            RefreshKill(killAllyButton, killAllyLabel, true);
+            RefreshKill(killEnemyButton, killEnemyLabel, false);
+        }
+
+        /// <summary>죽이기 버튼의 글자로 다음에 할 일을 알려 준다: 고르기 시작, 고르는 중, 고른 대상 죽이기.</summary>
+        private void RefreshKill(Button button, TMP_Text label, bool ally)
+        {
+            var canKill = _battle != null && _battle.CanKill(ally);
+            button.interactable = canKill;
+            var key = ally ? "cheat.kill_ally" : "cheat.kill_enemy";
+            if (canKill && _battle.IsPickingKill(ally)) key = _battle.HasKillPick ? "cheat.kill_confirm" : "cheat.kill_pick";
+            label.text = GameText.Get(key);
         }
 
         /// <summary>던전을 탐험하는 중이거나 결과 화면이 떠 있을 때는 탐험을 새로 다녀올 수 없다.</summary>
@@ -156,6 +179,14 @@ namespace NotMyCompanion.UI
             if (_battle == null || !_battle.CanWinNow) return;
             pauseMenu.Resume();
             _battle.WinNow();
+        }
+
+        /// <summary>처음 누르면 전투 화면에서 대상을 고르게 하고, 고른 뒤 다시 누르면 죽인다.</summary>
+        private void KillUnit(bool ally)
+        {
+            if (_battle == null || !_battle.CanKill(ally)) return;
+            pauseMenu.Resume(); // Esc 창이 전투 화면을 가려 대상을 누를 수 없다.
+            _battle.ToggleKill(ally);
         }
     }
 }

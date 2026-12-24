@@ -215,6 +215,22 @@ namespace NotMyCompanion.Combat
             EndTurn();
         }
 
+        /// <summary>
+        /// 치트: 누구 차례든 살아 있는 한 명을 바로 죽인다. 지금 차례인 인원이 죽으면 다음 차례로 넘어가고, 아니면 차례는 그대로다.
+        /// 아군이 죽으면 맞아 죽었을 때처럼 도플갱어가 배고파한다.
+        /// </summary>
+        public IReadOnlyList<BattleEvent> KillNow(CombatUnit unit)
+        {
+            var current = RequireTurn();
+            if (RankOf(unit) == 0) throw new ArgumentException("전투에 서 있지 않은 대상입니다.", nameof(unit));
+            unit.TakeDamage(unit.Health);
+            Kill(unit);
+            WakeHunger(unit);
+            CheckOutcome();
+            if (unit == current) StartNextTurn();
+            return FinishAction();
+        }
+
         // ------------------------------------------------------------------
         // 계산
         // ------------------------------------------------------------------
@@ -392,8 +408,19 @@ namespace NotMyCompanion.Combat
             _turnOrder[0].PassTurn(status => status.EndsWithTurns);
             _turnOrder.RemoveAt(0);
             CheckOutcome();
-            while (Outcome == BattleOutcome.Ongoing && !BeginTurn()) CheckOutcome();
+            StartNextTurn();
+            return FinishAction();
+        }
 
+        /// <summary>전투가 이어지면 행동할 수 있는 인원의 차례가 올 때까지 진행한다.</summary>
+        private void StartNextTurn()
+        {
+            while (Outcome == BattleOutcome.Ongoing && !BeginTurn()) CheckOutcome();
+        }
+
+        /// <summary>전투가 끝났으면 마무리하고, 그동안 일어난 일을 모두 돌려준다.</summary>
+        private IReadOnlyList<BattleEvent> FinishAction()
+        {
             if (Outcome != BattleOutcome.Ongoing)
             {
                 _turnOrder.Clear();
