@@ -87,9 +87,9 @@ namespace NotMyCompanion.Combat
             if (IsAlly(user) && skill.Target == SkillTarget.OneEnemy) targets = targets.Concat(_allies.Where(unit => unit.IsRevealed));
             if (IsAlly(user) || skill.Target == SkillTarget.AllEnemies) return targets.ToArray();
 
-            // 적이 한 명을 노리는 공격은 숨은 용병에게 닿지 않고, 도발한 용병이 있으면 그쪽으로만 향한다.
-            var visible = targets.Where(unit => !unit.IsStealthed).ToArray();
-            return visible.Any(unit => unit.IsTaunting) ? visible.Where(unit => unit.IsTaunting).ToArray() : visible;
+            // 적이 한 명을 노리는 공격은 숨은 용병에게 닿지 않고, 도발한 용병이 있으면 열과 상관없이 그쪽으로만 향한다.
+            var taunting = _allies.Where(unit => unit.IsTaunting && !unit.IsStealthed).ToArray();
+            return taunting.Length > 0 ? taunting : targets.Where(unit => !unit.IsStealthed).ToArray();
         }
 
         public bool CanUse(CombatUnit user, CombatSkill skill) => GetTargets(user, skill).Count > 0;
