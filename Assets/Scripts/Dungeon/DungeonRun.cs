@@ -12,7 +12,7 @@ namespace NotMyCompanion.Dungeon
         /// <summary>지금 방의 적과 싸우는 중.</summary>
         InBattle,
 
-        /// <summary>마지막 전투에서 이겼다.</summary>
+        /// <summary>마지막 전투의 적을 모두 쓰러뜨렸다.</summary>
         Cleared,
 
         /// <summary>파티가 모두 죽었다.</summary>
@@ -65,8 +65,10 @@ namespace NotMyCompanion.Dungeon
 
         /// <summary>
         /// 전투 결과를 반영한다. 이기면 방이 비워지고, 도망치면 직전 방으로 돌아가며 적은 그 방에 남는다.
+        /// 적을 모두 쓰러뜨린 뒤 정체를 드러낸 도플갱어에게서 도망쳤으면 방은 비워지고, 마지막 전투였으면 클리어다.
         /// </summary>
-        public void FinishBattle(BattleOutcome outcome)
+        /// <param name="enemiesDefeated">적이 모두 죽었는지. 정체를 드러낸 도플갱어는 적으로 치지 않는다.</param>
+        public void FinishBattle(BattleOutcome outcome, bool enemiesDefeated)
         {
             if (State != DungeonRunState.InBattle) throw new InvalidOperationException("전투 중이 아닙니다.");
             switch (outcome)
@@ -76,6 +78,12 @@ namespace NotMyCompanion.Dungeon
                     State = Current.Type == RoomType.FinalBattle ? DungeonRunState.Cleared : DungeonRunState.Exploring;
                     break;
                 case BattleOutcome.Escaped:
+                    Current.IsCleared = enemiesDefeated;
+                    if (enemiesDefeated && Current.Type == RoomType.FinalBattle)
+                    {
+                        State = DungeonRunState.Cleared;
+                        break;
+                    }
                     Current = _previous;
                     State = DungeonRunState.Exploring;
                     break;

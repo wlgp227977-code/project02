@@ -29,7 +29,7 @@ namespace NotMyCompanion.UI
             _onContinue?.Invoke();
         });
 
-        public void Show(BattleOutcome outcome, IReadOnlyList<BattleMemberResult> members, Action onContinue)
+        public void Show(BattleOutcome outcome, bool enemiesDefeated, IReadOnlyList<BattleMemberResult> members, Action onContinue)
         {
             _onContinue = onContinue;
             continueButton.interactable = true;
@@ -41,7 +41,9 @@ namespace NotMyCompanion.UI
                     break;
                 case BattleOutcome.Escaped:
                     titleText.text = GameText.Get("battle.result.escaped.title");
-                    summaryText.text = GameText.Get("battle.result.escaped.summary");
+                    summaryText.text = GameText.Get(enemiesDefeated
+                        ? "battle.result.escaped.cleared_summary"
+                        : "battle.result.escaped.summary");
                     break;
                 default:
                     titleText.text = GameText.Get("battle.result.defeat.title");

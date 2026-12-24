@@ -344,6 +344,7 @@ MonoBehaviour:
   - rid: 4297332888519049312
   - rid: 4297332888519049313
   - rid: 4297332888519049314
+  - rid: 4297332888519049315
   references:
     version: 2
     RefIds:
@@ -2682,3 +2683,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: This needs another ally in the party who is not hiding.
+    - rid: 4297332888519049315
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 353021372653568
+        m_Metadata:
+          m_Items: []
+        m_Value: The party got away. No enemies are left here.

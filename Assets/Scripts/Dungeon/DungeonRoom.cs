@@ -23,7 +23,7 @@ namespace NotMyCompanion.Dungeon
         /// <summary>들어간 적이 있는지.</summary>
         public bool IsVisited { get; internal set; }
 
-        /// <summary>전투에서 이겨 비워졌는지.</summary>
+        /// <summary>적을 모두 쓰러뜨려 비워졌는지.</summary>
         public bool IsCleared { get; internal set; }
 
         public bool HasEnemies => !IsCleared && (Type == RoomType.Battle || Type == RoomType.FinalBattle);
