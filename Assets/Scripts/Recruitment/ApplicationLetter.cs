@@ -25,15 +25,17 @@ namespace NotMyCompanion.Recruitment
 
         internal static string Format(int template, IdentityInfo info)
         {
-            return GameText.Get($"letter.{template + 1}", ("name", Bold(info.name)), ("job", Bold(info.JobText)),
-                ("company", Bold(info.AffiliationText)), ("origin", Bold(info.OriginText)));
+            return GameText.Get($"letter.{template + 1}", ("name", Entry(DocumentField.Name)), ("job", Entry(DocumentField.Job)),
+                ("company", Entry(DocumentField.Affiliation)), ("origin", Entry(DocumentField.Origin)));
+
+            string Entry(DocumentField field) => InspectionSession.EntryLink(new EntryKey(field), Bold(info.GetText(field)));
         }
 
         /// <summary>신분증·명부와 대조할 수 있는 말은 굵게 표시한다. 맞는 항목과 틀린 항목을 구분하지 않는다.</summary>
         private static string Bold(string text) => $"<b>{text}</b>";
 
         /// <summary>string.GetHashCode는 실행 환경마다 달라질 수 있어 직접 계산한다 (FNV-1a).</summary>
-        private static uint StableHash(string text)
+        internal static uint StableHash(string text)
         {
             var hash = 2166136261u;
             foreach (var c in text ?? string.Empty)

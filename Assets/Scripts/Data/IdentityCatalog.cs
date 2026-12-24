@@ -23,6 +23,18 @@ namespace NotMyCompanion.Data
             "NorthernFort", "RiversideVillage", "MiningTown", "SouthernMonastery", "BorderVillage", "ForestVillage", "PortCity", "MarshVillage",
         };
 
+        /// <summary>직업·소속·출신지 항목이 가질 수 있는 ID 전체.</summary>
+        public static IEnumerable<string> Values(DocumentField field)
+        {
+            switch (field)
+            {
+                case DocumentField.Job: return JobCatalog.Jobs;
+                case DocumentField.Affiliation: return Affiliations;
+                case DocumentField.Origin: return Origins;
+                default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
+            }
+        }
+
         public static string JobName(string id) => Name("job", id, JobCatalog.Jobs);
         public static string AffiliationName(string id) => Name("affiliation", id, Affiliations);
         public static string OriginName(string id) => Name("origin", id, Origins);

@@ -9,9 +9,10 @@ namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 펼쳐 본 서류 한 장. 여러 장을 동시에 펼칠 수 있고,
-    /// 누르면 맨 앞으로 오며 제목줄을 끌어 옮길 수 있다.
+    /// 누르면 맨 앞으로 오며 제목줄을 끌어 옮길 수 있다. 본문의 항목(링크)은 가리키면 밝아지고, 눌러 고를 수 있다.
     /// </summary>
-    public class DocumentWindow : MonoBehaviour, IPointerDownHandler, IBeginDragHandler, IDragHandler
+    public class DocumentWindow : MonoBehaviour, IPointerDownHandler, IPointerClickHandler, IPointerMoveHandler,
+        IPointerExitHandler, IBeginDragHandler, IDragHandler
     {
         [SerializeField] private InspectionTarget target;
         [SerializeField] private TMP_Text titleText;
@@ -21,14 +22,23 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button closeButton;
         [SerializeField] private RectTransform dragHandle;
 
+        private const string HoverMark = "<mark=#C08A2E40>";
+        private const string SelectedMark = "<mark=#C0392B66>";
+
         private RectTransform _rect;
         private Canvas _canvas;
         private bool _dragging;
+        private string _body = string.Empty;
+        private string _hoveredEntry;
+        private string _selectedEntry;
 
         public InspectionTarget Target => target;
         public bool IsOpen => gameObject.activeSelf;
 
         public event Action<DocumentWindow> Closed;
+
+        /// <summary>본문의 항목을 눌렀다.</summary>
+        public event Action<DocumentWindow, EntryKey> EntryClicked;
 
         private void Awake()
         {
@@ -41,7 +51,9 @@ namespace NotMyCompanion.UI
         public void Open(string title, string body, AppearanceInfo appearance = null)
         {
             titleText.text = title;
-            bodyText.text = body;
+            _body = body;
+            _hoveredEntry = null;
+            RefreshBody();
             if (portrait != null)
             {
                 portrait.gameObject.SetActive(appearance != null);
@@ -73,6 +85,63 @@ namespace NotMyCompanion.UI
         public void BringToFront() => transform.SetAsLastSibling();
 
         public void OnPointerDown(PointerEventData eventData) => BringToFront();
+
+        /// <summary>고른 항목을 강조한다. null이면 강조를 없앤다.</summary>
+        public void SetSelectedEntry(EntryKey? entry)
+        {
+            _selectedEntry = entry?.Id;
+            RefreshBody();
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.dragging || eventData.button != PointerEventData.InputButton.Left) return;
+            if (EntryKey.TryParse(EntryAt(eventData.position, eventData.pressEventCamera), out var entry))
+                EntryClicked?.Invoke(this, entry);
+        }
+
+        public void OnPointerMove(PointerEventData eventData) => SetHoveredEntry(EntryAt(eventData.position, eventData.enterEventCamera));
+
+        public void OnPointerExit(PointerEventData eventData) => SetHoveredEntry(null);
+
+        private void SetHoveredEntry(string entry)
+        {
+            if (_hoveredEntry == entry) return;
+            _hoveredEntry = entry;
+            RefreshBody();
+        }
+
+        private string EntryAt(Vector2 screenPosition, Camera eventCamera)
+        {
+            var index = TMP_TextUtilities.FindIntersectingLink(bodyText, screenPosition, eventCamera);
+            return index < 0 ? null : bodyText.textInfo.linkInfo[index].GetLinkID();
+        }
+
+        private void RefreshBody()
+        {
+            var text = _body;
+            if (_hoveredEntry != _selectedEntry) text = Highlight(text, _hoveredEntry, HoverMark);
+            bodyText.text = Highlight(text, _selectedEntry, SelectedMark);
+        }
+
+        /// <summary>항목의 링크 안쪽을 형광펜으로 칠한다. 지원서에는 같은 항목이 두 번 나올 수 있다.</summary>
+        private static string Highlight(string text, string entry, string mark)
+        {
+            const string close = "</link>";
+            if (entry == null) return text;
+
+            var open = $"<link=\"{entry}\">";
+            for (var at = text.IndexOf(open, StringComparison.Ordinal); at >= 0;)
+            {
+                var start = at + open.Length;
+                var end = text.IndexOf(close, start, StringComparison.Ordinal);
+                if (end < 0) break;
+                text = text.Insert(end, "</mark>").Insert(start, mark);
+                at = text.IndexOf(open, end + mark.Length, StringComparison.Ordinal);
+            }
+
+            return text;
+        }
 
         public void OnBeginDrag(PointerEventData eventData)
         {

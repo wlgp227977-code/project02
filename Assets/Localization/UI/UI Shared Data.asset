@@ -1822,6 +1822,171 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 406642063826944
+    m_Key: ask.exchange
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826948
+    m_Key: ask.answer.job.single.1
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826949
+    m_Key: ask.answer.job.single.2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826950
+    m_Key: ask.answer.job.moved.1
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826951
+    m_Key: ask.answer.job.moved.2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826952
+    m_Key: ask.answer.affiliation.single.1
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826953
+    m_Key: ask.answer.affiliation.single.2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826954
+    m_Key: ask.answer.affiliation.moved.1
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826955
+    m_Key: ask.answer.affiliation.moved.2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826956
+    m_Key: ask.answer.origin.single.1
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826957
+    m_Key: ask.answer.origin.single.2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826958
+    m_Key: ask.answer.origin.moved.1
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 406642063826959
+    m_Key: ask.answer.origin.moved.2
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 408379147411456
+    m_Key: ask.hint.start
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 408379155800064
+    m_Key: ask.hint.pick_paper
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 408379155800065
+    m_Key: ask.hint.pick_roster
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 408379155800066
+    m_Key: ask.match
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 408379155800067
+    m_Key: ask.mismatch
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254145
+    m_Key: ask.you
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254146
+    m_Key: ask.face
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254147
+    m_Key: ask.absurd.name.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254148
+    m_Key: ask.absurd.name.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254149
+    m_Key: ask.absurd.hair.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254150
+    m_Key: ask.absurd.hair.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254151
+    m_Key: ask.absurd.eyes.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254152
+    m_Key: ask.absurd.eyes.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254153
+    m_Key: ask.absurd.build.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254154
+    m_Key: ask.absurd.build.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254155
+    m_Key: ask.absurd.mark.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254156
+    m_Key: ask.absurd.mark.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254157
+    m_Key: ask.absurd.face.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 410049621254158
+    m_Key: ask.absurd.face.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 411566097031168
+    m_Key: ask.hint.pick_card
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

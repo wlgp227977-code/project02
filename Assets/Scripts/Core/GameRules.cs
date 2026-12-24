@@ -51,5 +51,11 @@ namespace NotMyCompanion.Core
 
         /// <summary>새 지원자가 눈·코·입이 뒤죽박죽인 도플갱어일 확률. 도플갱어 확률에 포함된다.</summary>
         public const float NewApplicantJumbledFaceChance = 0.05f;
+
+        /// <summary>도플갱어 가운데 생김새(뒤죽박죽 얼굴 포함)가 단서인 비율. 나머지는 서류가 단서다.</summary>
+        public const float DoppelgangerAppearanceClueShare = 0.35f;
+
+        /// <summary>새로 오는 진짜 용병의 직업·소속·출신지 중 하나가 서류끼리 다를 확률.</summary>
+        public const float HumanDocumentMismatchChance = 0.30f;
     }
 }

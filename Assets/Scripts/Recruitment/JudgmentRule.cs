@@ -26,8 +26,9 @@ namespace NotMyCompanion.Recruitment
         /// <summary>
         /// 기획서 3.3 판별 규칙.
         /// ① 생김새가 다르거나 눈·코·입이 뒤섞여 있으면 서류와 관계없이 도플갱어.
-        /// ② 생김새가 같아도 서류가 하나라도 다르면 도플갱어.
-        /// 둘 다 일치할 때만 진짜 용병.
+        /// ② 서류끼리 이름이 다르면 도플갱어.
+        /// ③ 직업·소속·출신지가 다르면, 대답이 서로 다른 기록을 모두 설명하지 못할 때 도플갱어.
+        /// 해당하는 것이 없으면 진짜 용병. documentMismatches에는 ②와 설명되지 않는 ③만 들어간다.
         /// </summary>
         public TrueIdentity Verdict =>
             appearanceMismatches.Count > 0 || documentMismatches.Count > 0
@@ -57,10 +58,10 @@ namespace NotMyCompanion.Recruitment
             if (applicant.hasRosterRecord)
                 CompareAppearance(applicant.visibleAppearance, applicant.rosterRecord.appearance, "the roster", report);
 
-            // ② 서류: 제출 서류 vs 신분증, 제출 서류 vs 명부
-            CompareDocuments(applicant.submittedDocuments, applicant.idCard.identity, "the ID card", report);
+            // ②③ 서류: 제출 서류 vs 신분증, 제출 서류 vs 명부
+            CompareDocuments(applicant, applicant.idCard.identity, "the ID card", report);
             if (applicant.hasRosterRecord)
-                CompareDocuments(applicant.submittedDocuments, applicant.rosterRecord.identity, "the roster", report);
+                CompareDocuments(applicant, applicant.rosterRecord.identity, "the roster", report);
             else
                 report.documentMismatches.Add(new Mismatch(false, "No roster record for the submitted name"));
 
@@ -89,15 +90,15 @@ namespace NotMyCompanion.Recruitment
             }
         }
 
-        private static void CompareDocuments(IdentityInfo submitted, IdentityInfo recorded, string source, JudgmentReport report)
+        private static void CompareDocuments(ApplicantDefinition applicant, IdentityInfo recorded, string source, JudgmentReport report)
         {
             foreach (var field in DocumentFields)
             {
-                if (!SameText(submitted.Get(field), recorded.Get(field)))
-                {
-                    report.documentMismatches.Add(new Mismatch(false,
-                        $"Application '{IdentityInfo.Label(field)}' differs from {source}"));
-                }
+                if (SameText(applicant.submittedDocuments.Get(field), recorded.Get(field))) continue;
+                if (field != DocumentField.Name && Testimony.Of(applicant, field).Explains(applicant)) continue;
+
+                report.documentMismatches.Add(new Mismatch(false,
+                    $"Application '{IdentityInfo.Label(field)}' differs from {source}"));
             }
         }
 

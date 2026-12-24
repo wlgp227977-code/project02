@@ -29,14 +29,17 @@ namespace NotMyCompanion.Data
         public string OriginText => IdentityCatalog.OriginName(origin);
 
         /// <summary>화면에 보여 줄 글자.</summary>
-        public string GetText(DocumentField field)
+        public string GetText(DocumentField field) => ValueText(field, Get(field));
+
+        /// <summary>항목 값(ID)을 화면에 보여 줄 글자로 바꾼다.</summary>
+        public static string ValueText(DocumentField field, string value)
         {
             switch (field)
             {
-                case DocumentField.Name: return name;
-                case DocumentField.Job: return JobText;
-                case DocumentField.Affiliation: return AffiliationText;
-                case DocumentField.Origin: return OriginText;
+                case DocumentField.Name: return value;
+                case DocumentField.Job: return IdentityCatalog.JobName(value);
+                case DocumentField.Affiliation: return IdentityCatalog.AffiliationName(value);
+                case DocumentField.Origin: return IdentityCatalog.OriginName(value);
                 default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
             }
         }
@@ -50,6 +53,19 @@ namespace NotMyCompanion.Data
                 case DocumentField.Job: return job;
                 case DocumentField.Affiliation: return affiliation;
                 case DocumentField.Origin: return origin;
+                default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
+            }
+        }
+
+        /// <summary>항목 값을 바꾼다. 직업·소속·출신지는 ID다.</summary>
+        public void Set(DocumentField field, string value)
+        {
+            switch (field)
+            {
+                case DocumentField.Name: name = value; break;
+                case DocumentField.Job: job = value; break;
+                case DocumentField.Affiliation: affiliation = value; break;
+                case DocumentField.Origin: origin = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(field), field, null);
             }
         }
