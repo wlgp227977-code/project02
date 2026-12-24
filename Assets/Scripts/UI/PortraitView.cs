@@ -108,13 +108,17 @@ namespace NotMyCompanion.UI
             else
                 DrawHairFront(appearance.hairStyle, hairColor);
 
+            // 뒤섞인 눈과 입은 특징보다 위에 그린다. 안대만은 원래처럼 그 자리를 가린다.
+            var hidesEye = appearance.mark == DistinctMark.EyePatch;
+            if (jumble != null && hidesEye) DrawJumbledEyesAndMouth(jumble, eyeColor);
+
             // 특징
             if (markArt == null)
                 DrawMark(appearance.mark);
             else if (!isNose)
                 Layer("Mark", markArt, Color.white);
 
-            if (jumble != null) DrawJumbledEyesAndMouth(jumble, eyeColor);
+            if (jumble != null && !hidesEye) DrawJumbledEyesAndMouth(jumble, eyeColor);
         }
 
         private void DrawEyesAndMouth(Color eyeColor)
