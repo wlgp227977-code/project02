@@ -304,7 +304,6 @@ namespace NotMyCompanion.UI
                 case StatusKind.Stun: return StunColor;
                 case StatusKind.Bleeding: return BleedingColor;
                 case StatusKind.Poison: return PoisonColor;
-                case StatusKind.Engraved: return RevealedColor;
                 default: return status.IsHarmful ? DebuffColor : BuffColor;
             }
         }

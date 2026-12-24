@@ -369,10 +369,8 @@ MonoBehaviour:
   - rid: 4297332888519049338
   - rid: 4297332888519049339
   - rid: 4297332888519049340
-  - rid: 4297332888519049341
   - rid: 4297332888519049342
   - rid: 4297332888519049343
-  - rid: 4297332888519049344
   - rid: 4297332888519049345
   - rid: 4297332888519049346
   - rid: 4297332888519049347
@@ -2893,13 +2891,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Risen {name}
-    - rid: 4297332888519049341
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 380220544901122
-        m_Metadata:
-          m_Items: []
-        m_Value: Name Carved
     - rid: 4297332888519049342
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -2913,14 +2904,7 @@ MonoBehaviour:
         m_KeyId: 380220549095424
         m_Metadata:
           m_Items: []
-        m_Value: Break the grave to free {name}. Fleeing leaves them to die.
-    - rid: 4297332888519049344
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 380220549095425
-        m_Metadata:
-          m_Items: []
-        m_Value: '{boss} carves {name}''s name into a gravestone!'
+        m_Value: Break the grave or slay the boss to free {name}. Fleeing leaves them to die.
     - rid: 4297332888519049345
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

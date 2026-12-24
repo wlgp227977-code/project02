@@ -1777,11 +1777,6 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
-  - m_Id: 380220544901122
-    m_Key: effect.Engraved
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 380220544901123
     m_Key: battle.unit.buried
     m_Flags: 1
@@ -1789,11 +1784,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 380220549095424
     m_Key: battle.hint.buried
-    m_Flags: 1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 380220549095425
-    m_Key: battle.log.name_carved
     m_Flags: 1
     m_Metadata:
       m_Items: []
