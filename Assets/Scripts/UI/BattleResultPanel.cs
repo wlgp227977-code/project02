@@ -66,12 +66,13 @@ namespace NotMyCompanion.UI
             var identity = member.Adventurer.displayIdentity;
             var face = FaceThumbnail.CreateArmored(root, FaceSize, identity.job);
             face.anchoredPosition = new Vector2(0f, 45f);
-            if (member.Died) face.gameObject.AddComponent<CanvasGroup>().alpha = 0.3f;
+            var gone = member.Died || member.Vanished;
+            if (gone) face.gameObject.AddComponent<CanvasGroup>().alpha = 0.3f;
 
             Label(root, identity.name, -45f, 28f, FontStyles.Bold);
-            Label(root, member.Died ? $"<color=#EE7361>{GameText.Get("battle.result.died")}</color>" : RosterRow.HealthText(member.Adventurer), -82f, 26f, FontStyles.Normal);
+            Label(root, gone ? $"<color=#EE7361>{GameText.Get(member.Died ? "battle.result.died" : "battle.result.vanished")}</color>" : RosterRow.HealthText(member.Adventurer), -82f, 26f, FontStyles.Normal);
             var change = member.HealthAfter - member.HealthBefore;
-            if (!member.Died && change != 0) Label(root, $"({change:+0;-0})", -114f, 22f, FontStyles.Normal);
+            if (!gone && change != 0) Label(root, $"({change:+0;-0})", -114f, 22f, FontStyles.Normal);
         }
 
         private static void Label(Transform parent, string text, float y, float size, FontStyles style)

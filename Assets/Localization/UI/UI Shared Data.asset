@@ -1542,6 +1542,46 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 321215353053184
+    m_Key: battle.unit.hungry
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 321215365636096
+    m_Key: battle.unit.doppelganger
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 321215365636097
+    m_Key: battle.log.hungry
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 321215365636098
+    m_Key: battle.log.revealed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 321215365636099
+    m_Key: skill.Bite.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 321215365636100
+    m_Key: skill.Bite.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 323666961489920
+    m_Key: battle.log.vanished
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 323666969878528
+    m_Key: battle.result.vanished
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

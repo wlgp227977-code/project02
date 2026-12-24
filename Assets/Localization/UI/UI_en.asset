@@ -322,6 +322,14 @@ MonoBehaviour:
   - rid: 4297332888519049288
   - rid: 4297332888519049289
   - rid: 4297332888519049291
+  - rid: 4297332888519049293
+  - rid: 4297332888519049294
+  - rid: 4297332888519049295
+  - rid: 4297332888519049296
+  - rid: 4297332888519049297
+  - rid: 4297332888519049298
+  - rid: 4297332888519049299
+  - rid: 4297332888519049300
   references:
     version: 2
     RefIds:
@@ -2506,3 +2514,59 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Add Jumbled Face
+    - rid: 4297332888519049293
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 321215353053184
+        m_Metadata:
+          m_Items: []
+        m_Value: Hungry
+    - rid: 4297332888519049294
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 321215365636096
+        m_Metadata:
+          m_Items: []
+        m_Value: Doppelganger
+    - rid: 4297332888519049295
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 321215365636097
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} stares hungrily at the wound...'
+    - rid: 4297332888519049296
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 321215365636098
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} was a doppelganger!'
+    - rid: 4297332888519049297
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 321215365636099
+        m_Metadata:
+          m_Items: []
+        m_Value: Bite
+    - rid: 4297332888519049298
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 321215365636100
+        m_Metadata:
+          m_Items: []
+        m_Value: Bites a wounded companion in any rank.
+    - rid: 4297332888519049299
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 323666961489920
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} vanishes into the dark.'
+    - rid: 4297332888519049300
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 323666969878528
+        m_Metadata:
+          m_Items: []
+        m_Value: Vanished

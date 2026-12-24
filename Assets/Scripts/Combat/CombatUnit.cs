@@ -24,6 +24,15 @@ namespace NotMyCompanion.Combat
         public int Health { get; private set; }
         public bool IsAlive => Health > 0;
 
+        /// <summary>파티에 숨어든 도플갱어인지. 정체를 드러내기 전에는 화면에 보여 주지 않는다.</summary>
+        public bool IsDoppelganger => Adventurer != null && Adventurer.IsDoppelganger;
+
+        /// <summary>동료의 상처를 보고 배고파하는 도플갱어. 다음 차례에 정체를 드러낸다. 전투가 끝나면 사라진다.</summary>
+        public bool IsHungry { get; internal set; }
+
+        /// <summary>정체를 드러낸 도플갱어. 플레이어가 조종할 수 없고 다친 동료를 공격한다.</summary>
+        public bool IsRevealed { get; internal set; }
+
         public CombatUnit(string name, CombatStats stats, IReadOnlyList<CombatSkill> skills, int maxHealth, int health,
             AdventurerData adventurer = null, EnemyKind? enemy = null)
         {
