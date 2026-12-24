@@ -6,7 +6,7 @@ namespace NotMyCompanion.Combat
 {
     /// <summary>
     /// 적의 행동 (docs/combat-rules.md 7장): 지금 쓸 수 있는 스킬과 대상 조합 중 하나를 무작위로 고른다.
-    /// 도발한 용병에게 닿는 스킬이 있으면 그중에서만 고른다 (4.4).
+    /// 도발한 용병을 노릴 수 있는 스킬이 있으면 그중에서만 고른다 (4.4).
     /// 쓸 스킬이 없으면 앞으로 한 칸 옮기고, 맨 앞이면 넘긴다.
     /// </summary>
     public static class EnemyBrain
