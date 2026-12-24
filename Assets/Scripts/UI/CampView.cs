@@ -39,8 +39,6 @@ namespace NotMyCompanion.UI
         [Header("Detail")]
         [SerializeField] private MercenaryDetailPanel detail;
 
-        private static readonly Color RowSelectedColor = new Color(0.36f, 0.25f, 0.17f);
-
         private readonly List<GameObject> _rows = new List<GameObject>();
         private string _selectedId;
         private MercenaryDrag _drag;
@@ -159,7 +157,7 @@ namespace NotMyCompanion.UI
         private GameObject CreateRow(AdventurerData adventurer)
         {
             var background = RosterRow.Create(rosterContent, adventurer);
-            if (adventurer.id == _selectedId) background.color = RowSelectedColor;
+            if (adventurer.id == _selectedId) background.color = RosterRow.SelectedColor;
 
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;

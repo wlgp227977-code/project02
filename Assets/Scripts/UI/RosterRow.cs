@@ -21,6 +21,10 @@ namespace NotMyCompanion.UI
         private const float HealthCellGap = 3f;
 
         public static readonly Color RowColor = new Color(0.20f, 0.15f, 0.13f, 0.5f);
+
+        /// <summary>세부창이 열려 있는 용병의 줄.</summary>
+        public static readonly Color SelectedColor = new Color(0.36f, 0.25f, 0.17f);
+
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
