@@ -612,12 +612,6 @@ namespace NotMyCompanion.UI
                     yield return new WaitForSeconds(PhaseTime - HitTime);
                     break;
 
-                case BattleEventType.NameCarved:
-                    messageText.text = GameText.Get("battle.log.name_carved", ("boss", battleEvent.Other.Name), ("name", battleEvent.Unit.Name));
-                    view.ShowAttacked();
-                    yield return new WaitForSeconds(BurialTime);
-                    break;
-
                 case BattleEventType.Buried:
                     messageText.text = GameText.Get("battle.log.buried", ("name", battleEvent.Unit.Name));
                     view.ShowAttacked();

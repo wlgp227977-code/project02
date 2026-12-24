@@ -70,8 +70,6 @@ namespace NotMyCompanion.Combat
         public bool IsTaunting => Has(StatusKind.Taunt);
         public bool IsStealthed => Has(StatusKind.Stealth);
 
-        public bool IsEngraved => Has(StatusKind.Engraved);
-
         /// <summary>다음 공격을 대신 받아 줄 용병. 없으면 null.</summary>
         public CombatUnit Guardian => _statuses.FirstOrDefault(status => status.Kind == StatusKind.Covered)?.Guardian;
 
