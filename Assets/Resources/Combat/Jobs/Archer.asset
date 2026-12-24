@@ -39,7 +39,7 @@ MonoBehaviour:
     target: 3
     firstUseRank: 2
     lastUseRank: 4
-    firstTargetRank: 3
+    firstTargetRank: 1
     lastTargetRank: 4
     accuracy: 90
     damagePercent: 100
