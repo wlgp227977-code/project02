@@ -21,7 +21,7 @@ MonoBehaviour:
     dodge: 0
     critical: 5
     protection: 10
-    stunResistance: 80
+    stunResistance: 100
   skills:
   - id: ShovelSlam
     target: 3
