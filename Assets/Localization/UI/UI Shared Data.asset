@@ -1622,6 +1622,36 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
+  - m_Id: 346500756660224
+    m_Key: effect.Taunt
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 346500769243136
+    m_Key: effect.Covered
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 346500769243137
+    m_Key: effect.Stealth
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 346500769243138
+    m_Key: battle.float.covers
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 346500769243139
+    m_Key: battle.log.covered
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 346500769243140
+    m_Key: battle.guide.no_ally
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

@@ -73,12 +73,23 @@ namespace NotMyCompanion.Combat
         public IReadOnlyList<CombatUnit> GetTargets(CombatUnit user, CombatSkill skill)
         {
             if (!user.IsAlive || !skill.HasEffect || !skill.CanUseFrom(RankOf(user))) return Array.Empty<CombatUnit>();
-            if (skill.Target == SkillTarget.Self) return new[] { user };
-            if (!skill.TargetsEnemies) return SideOf(user).Where(unit => !unit.IsRevealed).ToArray();
+            if (skill.Target == SkillTarget.Self)
+            {
+                // 적이 노릴 다른 용병이 없으면 숨을 수 없다.
+                if (skill.Applies(StatusKind.Stealth) && SideOf(user).All(unit => unit == user || unit.IsStealthed)) return Array.Empty<CombatUnit>();
+                return new[] { user };
+            }
+
+            if (!skill.TargetsEnemies)
+                return SideOf(user).Where(unit => !unit.IsRevealed && !(unit == user && skill.Applies(StatusKind.Covered))).ToArray();
             var targets = OpponentsOf(user).Where((_, index) => skill.Reaches(index + 1));
             // 정체를 드러낸 도플갱어는 옆에 서 있으므로, 한 명을 고르는 공격이면 열과 상관없이 노릴 수 있다.
             if (IsAlly(user) && skill.Target == SkillTarget.OneEnemy) targets = targets.Concat(_allies.Where(unit => unit.IsRevealed));
-            return targets.ToArray();
+            if (IsAlly(user) || skill.Target == SkillTarget.AllEnemies) return targets.ToArray();
+
+            // 적이 한 명을 노리는 공격은 숨은 용병에게 닿지 않고, 도발한 용병이 있으면 그쪽으로만 향한다.
+            var visible = targets.Where(unit => !unit.IsStealthed).ToArray();
+            return visible.Any(unit => unit.IsTaunting) ? visible.Where(unit => unit.IsTaunting).ToArray() : visible;
         }
 
         public bool CanUse(CombatUnit user, CombatSkill skill) => GetTargets(user, skill).Count > 0;
@@ -118,11 +129,12 @@ namespace NotMyCompanion.Combat
                 targets = new[] { targets[_rng.Next(targets.Count)] };
             }
 
+            user.Remove(StatusKind.Stealth);
             Emit(new BattleEvent(BattleEventType.SkillUsed, user) { Skill = skill });
             foreach (var each in targets)
             {
-                if (skill.TargetsEnemies) Attack(user, skill, each);
-                else Support(skill, each);
+                if (skill.TargetsEnemies) Attack(user, skill, skill.Target == SkillTarget.AllEnemies ? each : TakeCover(each));
+                else Support(user, skill, each);
             }
 
             if (skill.RetreatsAfterUse) Swap(user, 1);
@@ -143,6 +155,7 @@ namespace NotMyCompanion.Combat
         {
             var unit = RequireTurn();
             if (!IsAlly(unit)) throw new InvalidOperationException("적은 도망치지 않습니다.");
+            unit.Remove(StatusKind.Stealth);
 
             if (Roll(FleeChance))
             {
@@ -177,13 +190,17 @@ namespace NotMyCompanion.Combat
             {
                 unit.IsHungry = false;
                 unit.IsRevealed = true;
+                unit.Remove(StatusKind.Taunt);
+                unit.Remove(StatusKind.Stealth);
+                unit.Remove(StatusKind.Covered);
+                StopCovering(unit);
                 Emit(new BattleEvent(BattleEventType.Revealed, unit));
             }
 
             var prey = FindPrey();
             if (prey == null) return Pass();
             Emit(new BattleEvent(BattleEventType.SkillUsed, unit) { Skill = _doppelgangerAttack });
-            Attack(unit, _doppelgangerAttack, prey);
+            Attack(unit, _doppelgangerAttack, TakeCover(prey));
             return EndTurn();
         }
 
@@ -230,7 +247,7 @@ namespace NotMyCompanion.Combat
             }
             else if (wasHit)
             {
-                ApplyEffects(skill, target, wasCritical);
+                ApplyEffects(user, skill, target, wasCritical);
                 if (skill.PushesTarget) Swap(target, 1);
             }
 
@@ -238,7 +255,7 @@ namespace NotMyCompanion.Combat
         }
 
         /// <summary>아군이나 자신에게 쓰는 스킬: 회복하고, 상태 이상을 없애고, 효과를 건다.</summary>
-        private void Support(CombatSkill skill, CombatUnit target)
+        private void Support(CombatUnit user, CombatSkill skill, CombatUnit target)
         {
             if (skill.MaxHeal > 0) Heal(skill, target);
             if (skill.CuresStatus)
@@ -247,10 +264,27 @@ namespace NotMyCompanion.Combat
                 Emit(new BattleEvent(BattleEventType.Cured, target) { Skill = skill });
             }
 
-            ApplyEffects(skill, target, false);
+            ApplyEffects(user, skill, target, false);
         }
 
-        private void ApplyEffects(CombatSkill skill, CombatUnit target, bool wasCritical)
+        /// <summary>한 명을 노린 공격을 실제로 받을 쪽. 대신 맞아 줄 용병이 있으면 그 용병이 받고, 대신 맞기는 끝난다.</summary>
+        private CombatUnit TakeCover(CombatUnit target)
+        {
+            var guardian = target.Guardian;
+            if (guardian == null) return target;
+            target.Remove(StatusKind.Covered);
+            Emit(new BattleEvent(BattleEventType.Covered, target) { Other = guardian });
+            return guardian;
+        }
+
+        /// <summary>이 용병이 지켜 주던 아군의 대신 맞기를 없앤다.</summary>
+        private void StopCovering(CombatUnit guardian)
+        {
+            foreach (var unit in SideOf(guardian))
+                if (unit.Guardian == guardian) unit.Remove(StatusKind.Covered);
+        }
+
+        private void ApplyEffects(CombatUnit user, CombatSkill skill, CombatUnit target, bool wasCritical)
         {
             foreach (var effect in skill.Effects)
             {
@@ -265,8 +299,10 @@ namespace NotMyCompanion.Combat
                     continue;
                 }
 
+                var isCover = effect.Kind == StatusKind.Covered;
+                if (isCover) StopCovering(user); // 한 번에 한 명만 지킨다.
                 var status = new CombatStatus(effect.Kind, effect.Power, isStun ? 1 : CombatRules.StatusTurns,
-                    skill.Info.Id, target == _turnOrder[0]);
+                    skill.Info.Id, target == _turnOrder[0], isCover ? user : null);
                 target.AddStatus(status);
                 Emit(new BattleEvent(BattleEventType.StatusApplied, target) { Skill = skill, Status = status });
             }
@@ -310,8 +346,13 @@ namespace NotMyCompanion.Combat
         private void Kill(CombatUnit unit)
         {
             Emit(new BattleEvent(BattleEventType.Died, unit));
+            StopCovering(unit);
             SideOf(unit).Remove(unit);
             _turnOrder.Remove(unit);
+
+            // 모두 숨어 있으면 전투가 끝나지 않으므로 은신이 풀린다.
+            if (_allies.All(ally => ally.IsStealthed))
+                foreach (var ally in _allies) ally.Remove(StatusKind.Stealth);
         }
 
         /// <summary>옆 열의 아군과 자리를 바꾼다. 아무도 없으면 움직이지 않는다.</summary>
@@ -346,7 +387,7 @@ namespace NotMyCompanion.Combat
         /// <summary>지금 차례를 끝내고, 행동할 수 있는 인원의 차례가 올 때까지 진행한다. 그동안 일어난 일을 모두 돌려준다.</summary>
         private IReadOnlyList<BattleEvent> EndTurn()
         {
-            _turnOrder[0].PassTurn(status => status.IsDamageChange);
+            _turnOrder[0].PassTurn(status => status.EndsWithTurns);
             _turnOrder.RemoveAt(0);
             CheckOutcome();
             while (Outcome == BattleOutcome.Ongoing && !BeginTurn()) CheckOutcome();
@@ -396,8 +437,8 @@ namespace NotMyCompanion.Combat
             }
 
             if (!unit.IsStunned) return true;
-            unit.RemoveStun();
-            unit.PassTurn(status => status.IsDamageChange);
+            unit.Remove(StatusKind.Stun);
+            unit.PassTurn(status => status.EndsWithTurns);
             Emit(new BattleEvent(BattleEventType.TurnSkipped, unit));
             _turnOrder.RemoveAt(0);
             return false;

@@ -69,7 +69,10 @@ MonoBehaviour:
     minHeal: 0
     maxHeal: 0
     curesStatus: 0
-    effects: []
+    effects:
+    - kind: 7
+      power: 0
+      chance: 100
   - id: FallBack
     target: 3
     firstUseRank: 1

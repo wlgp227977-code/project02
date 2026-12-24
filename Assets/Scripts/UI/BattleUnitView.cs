@@ -226,10 +226,10 @@ namespace NotMyCompanion.UI
             _statusText.color = color;
         }
 
-        /// <summary>걸려 있는 효과의 이름과 남은 차례를 보여 준다.</summary>
+        /// <summary>걸려 있는 효과의 이름과 남은 차례를 보여 준다. 차례로 세지 않는 효과는 이름만 나온다.</summary>
         public void SetStatuses(IReadOnlyList<CombatStatus> statuses)
         {
-            var texts = statuses.Select(status => $"{NameOf(status)} {status.Turns}").ToArray();
+            var texts = statuses.Select(status => status.IsOpenEnded ? NameOf(status) : $"{NameOf(status)} {status.Turns}").ToArray();
             var all = string.Join("\n", texts);
             if (all == _badgeText) return;
             _badgeText = all;

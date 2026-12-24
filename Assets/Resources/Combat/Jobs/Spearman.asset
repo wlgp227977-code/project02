@@ -51,7 +51,10 @@ MonoBehaviour:
     minHeal: 0
     maxHeal: 0
     curesStatus: 0
-    effects: []
+    effects:
+    - kind: 6
+      power: 0
+      chance: 100
   - id: ShieldBash
     target: 3
     firstUseRank: 1

@@ -39,7 +39,12 @@ namespace NotMyCompanion.Combat
         /// <summary>걸려 있는 효과. 먼저 걸린 것부터.</summary>
         public IReadOnlyList<CombatStatus> Statuses => _statuses;
 
-        public bool IsStunned => _statuses.Any(status => status.Kind == StatusKind.Stun);
+        public bool IsStunned => Has(StatusKind.Stun);
+        public bool IsTaunting => Has(StatusKind.Taunt);
+        public bool IsStealthed => Has(StatusKind.Stealth);
+
+        /// <summary>다음 공격을 대신 받아 줄 용병. 없으면 null.</summary>
+        public CombatUnit Guardian => _statuses.FirstOrDefault(status => status.Kind == StatusKind.Covered)?.Guardian;
 
         public CombatUnit(string name, CombatStats stats, IReadOnlyList<CombatSkill> skills, int maxHealth, int health,
             AdventurerData adventurer = null, EnemyKind? enemy = null)
@@ -72,7 +77,9 @@ namespace NotMyCompanion.Combat
             else _statuses.Add(status);
         }
 
-        internal void RemoveStun() => _statuses.RemoveAll(status => status.Kind == StatusKind.Stun);
+        internal void Remove(StatusKind kind) => _statuses.RemoveAll(status => status.Kind == kind);
+
+        private bool Has(StatusKind kind) => _statuses.Any(status => status.Kind == kind);
 
         /// <summary>기절, 출혈, 독, 디버프를 없앤다. 버프는 남긴다.</summary>
         internal void Cure() => _statuses.RemoveAll(status => status.IsHarmful);
