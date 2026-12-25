@@ -15,6 +15,7 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 575e398357699da4c820897e4b25031c, type: 2}
   m_Tables:
   - {fileID: 11400000, guid: d3b8f7bc775e23c49b7f76dd852f2fa1, type: 2}
+  - {fileID: 11400000, guid: 77c1028de14a5a6479972192a215032a, type: 2}
   m_ProviderId: Unity.Localization.Providers.ReferencedAssetProvider
   m_Extensions: []
   references:

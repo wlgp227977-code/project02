@@ -82,7 +82,7 @@ namespace NotMyCompanion.UI
             {
                 var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
                 var (first, last) = JobCatalog.GetPreferredRanks(role);
-                nameText.text = adventurer.displayIdentity.name;
+                nameText.text = adventurer.displayIdentity.NameText;
                 roleText.text = JobCatalog.Label(role);
                 warningText.gameObject.SetActive(rank < first || rank > last);
             }

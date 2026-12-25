@@ -75,7 +75,7 @@ namespace NotMyCompanion.UI
             healthText.gameObject.SetActive(adventurer != null);
             if (adventurer != null)
             {
-                nameText.text = adventurer.displayIdentity.name;
+                nameText.text = adventurer.displayIdentity.NameText;
                 healthText.text = RosterRow.HealthText(adventurer);
                 // 탐험을 한 번 다녀오면 회복할 양을 미리 보여 준다.
                 if (adventurer.InfirmaryHealAmount > 0)

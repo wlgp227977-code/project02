@@ -71,7 +71,7 @@ namespace NotMyCompanion.UI
             var gone = member.Died || member.Vanished;
             if (gone) face.gameObject.AddComponent<CanvasGroup>().alpha = 0.3f;
 
-            Label(root, identity.name, -45f, 28f, FontStyles.Bold);
+            Label(root, identity.NameText, -45f, 28f, FontStyles.Bold);
             Label(root, gone ? $"<color=#EE7361>{GameText.Get(member.Died ? "battle.result.died" : "battle.result.vanished")}</color>" : RosterRow.HealthText(member.Adventurer), -82f, 26f, FontStyles.Normal);
             var change = member.HealthAfter - member.HealthBefore;
             if (!gone && change != 0) Label(root, $"({change:+0;-0})", -114f, 22f, FontStyles.Normal);

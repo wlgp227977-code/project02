@@ -357,7 +357,7 @@ namespace NotMyCompanion.UI
             CloseAllDocuments();
             SetSubmittedItemsVisible(false);
 
-            var name = result.applicant.submittedDocuments.name;
+            var name = result.applicant.submittedDocuments.NameText;
             switch (result.outcome)
             {
                 case RecruitmentOutcome.Hired:
@@ -476,7 +476,7 @@ namespace NotMyCompanion.UI
 
             // 창이 열린 사이에 지원자가 바뀌었으면 (그럴 일은 없어야 하지만) 고용하지 않는다.
             var applicant = _session.Applicant;
-            replacePopup.Open(applicant.submittedDocuments.name, GameSession.State.adventurers, replaced =>
+            replacePopup.Open(applicant.submittedDocuments.NameText, GameSession.State.adventurers, replaced =>
             {
                 if (recruitmentManager.CurrentSession?.Applicant == applicant)
                     recruitmentManager.Hire(replaced);

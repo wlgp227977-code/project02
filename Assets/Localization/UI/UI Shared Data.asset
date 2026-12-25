@@ -1987,6 +1987,291 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
+  - m_Id: 925559900106752
+    m_Key: title.options.language
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 928388555501568
+    m_Key: camp.building.Blacksmith
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 928390094811136
+    m_Key: camp.building.Dungeon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 928391457959936
+    m_Key: camp.building.Infirmary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 928392712056832
+    m_Key: camp.building.RecruitTent
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 928394205229056
+    m_Key: camp.building.Shop
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 928395463520256
+    m_Key: camp.building.TrainingGround
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929138857766912
+    m_Key: name.Bran
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929140426436608
+    m_Key: name.Elise
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929141865082880
+    m_Key: name.Doren
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929143291146240
+    m_Key: name.Kael
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929144641712128
+    m_Key: name.Rine
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929146952773632
+    m_Key: name.Mira
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929148211064832
+    m_Key: name.Seira
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929149494521856
+    m_Key: name.Osric
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929150937362432
+    m_Key: name.Hagen
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929152191459328
+    m_Key: name.Lucien
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929153470722048
+    m_Key: name.Bern
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929154980671488
+    m_Key: name.Isa
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929156306071552
+    m_Key: name.Torvin
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929157635665920
+    m_Key: name.Neri
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929159044952064
+    m_Key: name.Garrett
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929160840114176
+    m_Key: name.Silva
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929162224234496
+    m_Key: name.Rowen
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929163633520640
+    m_Key: name.Edda
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929164971503616
+    m_Key: name.Malcolm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929166296903680
+    m_Key: name.Pia
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929168066899968
+    m_Key: name.Kane
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929169526517760
+    m_Key: name.Yur
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929171032272896
+    m_Key: name.Astrid
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929172558999552
+    m_Key: name.Dell
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929173838262272
+    m_Key: name.Bria
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929175083970560
+    m_Key: name.Cornel
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929176325484544
+    m_Key: name.Marta
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929177738964992
+    m_Key: name.Ulric
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929178997256192
+    m_Key: name.Jenna
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929180259741696
+    m_Key: name.Halvard
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929181669027840
+    m_Key: name.Alric
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929182910541824
+    m_Key: name.Tessa
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929184185610240
+    m_Key: name.Godwin
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929185607479296
+    m_Key: name.Lena
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929186916102144
+    m_Key: name.Barric
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929188329582592
+    m_Key: name.Yvonne
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929189948583936
+    m_Key: name.Felix
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929191424978944
+    m_Key: name.Sigrid
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929193023008768
+    m_Key: name.Morgan
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929194541346816
+    m_Key: name.Nia
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929195858358272
+    m_Key: name.Edric
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929197200535552
+    m_Key: name.Kara
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929198492381184
+    m_Key: name.Roland
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929199977164800
+    m_Key: name.Wendy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929201252233216
+    m_Key: name.Grim
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929202565050368
+    m_Key: name.Odell
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929203995308032
+    m_Key: name.Tanya
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929205261987840
+    m_Key: name.Beck
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929206532861952
+    m_Key: name.Solvei
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 929207958925312
+    m_Key: name.Hern
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

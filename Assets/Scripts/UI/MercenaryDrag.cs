@@ -72,7 +72,7 @@ namespace NotMyCompanion.UI
             face.anchoredPosition = new Vector2(10f, 0f);
 
             var name = NewUi("Name", _ghost).gameObject.AddComponent<TextMeshProUGUI>();
-            name.text = adventurer.displayIdentity.name;
+            name.text = adventurer.displayIdentity.NameText;
             name.fontSize = 30f;
             name.color = LightText;
             name.fontStyle = FontStyles.Bold;

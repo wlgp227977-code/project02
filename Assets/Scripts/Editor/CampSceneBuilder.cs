@@ -35,6 +35,7 @@ namespace NotMyCompanion.EditorTools
 
         private const string OutlineName = "Outline";
         private const string NameplateName = "Nameplate";
+        private const string BuildingPrefix = "Building_";
 
         // 월드에 그리는 순서. 건물은 놓은 차례대로 2씩 커진다 (외곽선, 그림).
         private const int BackgroundOrder = 0;
@@ -46,6 +47,7 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color FireLight = new Color(1f, 0.55f, 0.22f);
         private static readonly Color BarColor = new Color(0.09f, 0.07f, 0.06f);
         internal static readonly Color BarEdge = new Color(0.35f, 0.24f, 0.15f);
+        private static readonly Color NameplateTextColor = new Color(0.77f, 0.73f, 0.83f); // 배너 그림에 쓰인 글자색
         private static readonly Color PlateColor = new Color(0.08f, 0.06f, 0.05f, 0.85f);
         internal static readonly Color RosterBackColor = new Color(0.10f, 0.08f, 0.07f, 0.45f); // 뒤의 마을이 비쳐 보이는 반투명
 
@@ -593,13 +595,33 @@ namespace NotMyCompanion.EditorTools
             return canvas;
         }
 
-        /// <summary>건물 꼭대기 위의 이름판. 평소에는 안 보이고 외곽선이 빛날 때 함께 나타난다. BuildingArt 다음에 부른다. 이름은 배너 그림에 그려져 있다.</summary>
+        /// <summary>건물 꼭대기 위의 이름판. 평소에는 안 보이고 외곽선이 빛날 때 함께 나타난다. BuildingArt 다음에 부른다. 영어 이름은 배너 그림에 그려져 있다.</summary>
         private static void Nameplate(Transform parent, Vector2 position, string bannerFile)
         {
             var plate = Picture(NameplateName, parent, BuildingOutlineBaker.ImportSprite(UiImageFolder + bannerFile, false),
                 position, NameplateSize, NameplateOrder, false);
             plate.color = Color.clear;
             B.SetRefs(parent.GetComponent<BuildingHoverGlow>(), ("nameplate", plate));
+            NameplateLabel(parent);
+        }
+
+        /// <summary>영어가 아닐 때 빈 배너 위에 쓰는 이름. 글자는 스트링 테이블의 camp.building.{건물}에 있다.</summary>
+        internal static void NameplateLabel(Transform building)
+        {
+            var label = new GameObject("NameplateLabel", typeof(RectTransform)).AddComponent<TextMeshPro>();
+            label.transform.SetParent(building, false);
+            label.transform.localPosition = building.Find(NameplateName).localPosition;
+            label.rectTransform.sizeDelta = new Vector2(290f, 40f) / BattleStage.PixelsPerUnit; // 배너 그림에서 글자를 쓸 수 있는 넓이
+            label.fontSize = 28f * 10f / BattleStage.PixelsPerUnit; // 월드의 TextMeshPro는 글자 크기 10이 1 단위다.
+            label.fontStyle = FontStyles.Bold;
+            label.color = NameplateTextColor;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.sortingOrder = NameplateOrder + 1;
+            SceneText.Set(label, "camp.building." + building.name.Substring(BuildingPrefix.Length));
+            label.alpha = 0f; // 마우스를 올릴 때 BuildingHoverGlow가 켠다.
+            B.SetRefs(building.GetComponent<BuildingHoverGlow>(), ("nameplateLabel", label),
+                ("blankNameplate", BuildingOutlineBaker.ImportSprite(UiImageFolder + "banner_blank.png", false)));
         }
     }
 }

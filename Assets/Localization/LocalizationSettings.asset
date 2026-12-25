@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.LocalizationSettings
   m_AvailableLocales:
   - rid: 4297332867044999242
+  - rid: 2474949580760285184
   m_ProjectLocaleCode: en
   m_ResourceDatabase:
     rid: 4297332867044999238
@@ -29,6 +30,13 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 2474949580760285184
+      type: {class: Locale, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_Code: ko
+        m_LocaleName: "\uD55C\uAD6D\uC5B4"
+        m_FallbackCode: en
+        m_Enabled: 1
     - rid: 4297332867044999238
       type: {class: ResourceDatabase, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -55,8 +63,14 @@ MonoBehaviour:
         m_ByAddress:
         - key: UI_en
           value: {fileID: 11400000, guid: d3b8f7bc775e23c49b7f76dd852f2fa1, type: 2}
+        - key: UI_ko
+          value: {fileID: 11400000, guid: 77c1028de14a5a6479972192a215032a, type: 2}
         - key: f6495ba9495ad2747bb9b378cb9752ad_en
           value: {fileID: 11400000, guid: d3b8f7bc775e23c49b7f76dd852f2fa1, type: 2}
+        - key: f6495ba9495ad2747bb9b378cb9752ad_ko
+          value: {fileID: 11400000, guid: 77c1028de14a5a6479972192a215032a, type: 2}
         m_OwnedAddresses:
         - UI_en
+        - UI_ko
         - f6495ba9495ad2747bb9b378cb9752ad_en
+        - f6495ba9495ad2747bb9b378cb9752ad_ko

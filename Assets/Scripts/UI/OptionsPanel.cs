@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using NotMyCompanion.Core;
 using TMPro;
+using Unity.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>옵션 창: 전체 음량, 전체 화면, 해상도. 바꾸는 즉시 적용하고, 닫을 때 저장한다.</summary>
+    /// <summary>옵션 창: 전체 음량, 전체 화면, 해상도, 언어. 바꾸는 즉시 적용하고, 닫을 때 저장한다.</summary>
     public class OptionsPanel : MonoBehaviour
     {
         [SerializeField] private Slider volumeSlider;
@@ -15,6 +16,11 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button previousResolutionButton;
         [SerializeField] private Button nextResolutionButton;
         [SerializeField] private TMP_Text resolutionText;
+
+        // 게임 도중에는 이미 만들어진 글자가 바뀌지 않으므로 언어는 시작화면에서만 고른다. Esc 창에서는 비어 있다.
+        [SerializeField] private Button previousLanguageButton;
+        [SerializeField] private Button nextLanguageButton;
+        [SerializeField] private TMP_Text languageText;
 
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
         private int _index;
@@ -25,6 +31,9 @@ namespace NotMyCompanion.UI
             fullscreenToggle.onValueChanged.AddListener(_ => ApplyScreen());
             previousResolutionButton.onClick.AddListener(() => StepResolution(-1));
             nextResolutionButton.onClick.AddListener(() => StepResolution(1));
+            if (languageText == null) return;
+            previousLanguageButton.onClick.AddListener(() => StepLanguage(-1));
+            nextLanguageButton.onClick.AddListener(() => StepLanguage(1));
         }
 
         private void OnEnable()
@@ -34,6 +43,7 @@ namespace NotMyCompanion.UI
             fullscreenToggle.SetIsOnWithoutNotify(GameSettings.Fullscreen);
             ListResolutions();
             ShowResolution();
+            if (languageText != null) ShowLanguage();
         }
 
         private void OnDisable() => GameSettings.Save();
@@ -68,9 +78,21 @@ namespace NotMyCompanion.UI
             ApplyScreen();
         }
 
+        private void StepLanguage(int step)
+        {
+            var locales = LocalizationSettings.Instance.AvailableLocales;
+            var index = 0;
+            for (var i = 0; i < locales.Count; i++)
+                if (locales[i].Code == GameSettings.Language.Code) index = i;
+            GameSettings.Language = locales[(index + step + locales.Count) % locales.Count];
+            ShowLanguage();
+        }
+
         private void ApplyScreen() => GameSettings.SetScreen(_resolutions[_index], fullscreenToggle.isOn);
 
         private void ShowVolume() => volumeText.text = $"{Mathf.RoundToInt(volumeSlider.value * 100f)}%";
+
+        private void ShowLanguage() => languageText.text = GameSettings.Language.LocaleName;
 
         private void ShowResolution() => resolutionText.text = $"{_resolutions[_index].x} x {_resolutions[_index].y}";
     }

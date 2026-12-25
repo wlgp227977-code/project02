@@ -101,7 +101,7 @@ namespace NotMyCompanion.UI
             var role = JobCatalog.GetRole(identity.job);
 
             // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
-            nameText.text = identity.name;
+            nameText.text = identity.NameText;
             // <pos>는 첫 줄만 옮긴다. 긴 값이 줄바꿈돼도 오른쪽 칸에 맞도록 <indent>를 쓴다.
             infoText.text =
                 InfoLine("identity.job", identity.JobText) +

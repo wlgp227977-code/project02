@@ -62,7 +62,7 @@ namespace NotMyCompanion.UI
                 foreach (var graphic in face.GetComponentsInChildren<Graphic>()) graphic.color *= OffFaceTint;
             }
 
-            Label("Name", row, adventurer.displayIdentity.name, 30, off ? OffNameText : LightText, FontStyles.Bold, 6f, -16f, 42f);
+            Label("Name", row, adventurer.displayIdentity.NameText, 30, off ? OffNameText : LightText, FontStyles.Bold, 6f, -16f, 42f);
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
             Label("Job", row, $"{adventurer.displayIdentity.JobText} · {JobCatalog.Label(role)}", 24, off ? OffJobText : DimText, FontStyles.Normal, 47f, -16f, 34f);
             DrawHealthBar(row, adventurer, off ? OffHealthColor : HealthColor);

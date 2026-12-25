@@ -3,7 +3,7 @@ using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Data
 {
-    /// <summary>이름·직업·소속·출신지로 이루어진 신원 정보. 직업·소속·출신지는 ID이고, 화면에는 GetText의 글자를 보여 준다.</summary>
+    /// <summary>이름·직업·소속·출신지로 이루어진 신원 정보. 모두 ID이고, 화면에는 GetText의 글자를 보여 준다.</summary>
     [Serializable]
     public class IdentityInfo
     {
@@ -24,6 +24,7 @@ namespace NotMyCompanion.Data
             this.origin = origin;
         }
 
+        public string NameText => IdentityCatalog.PersonName(name);
         public string JobText => IdentityCatalog.JobName(job);
         public string AffiliationText => IdentityCatalog.AffiliationName(affiliation);
         public string OriginText => IdentityCatalog.OriginName(origin);
@@ -36,7 +37,7 @@ namespace NotMyCompanion.Data
         {
             switch (field)
             {
-                case DocumentField.Name: return value;
+                case DocumentField.Name: return IdentityCatalog.PersonName(value);
                 case DocumentField.Job: return IdentityCatalog.JobName(value);
                 case DocumentField.Affiliation: return IdentityCatalog.AffiliationName(value);
                 case DocumentField.Origin: return IdentityCatalog.OriginName(value);
@@ -44,7 +45,7 @@ namespace NotMyCompanion.Data
             }
         }
 
-        /// <summary>대조용 값. 직업·소속·출신지는 ID다.</summary>
+        /// <summary>대조용 값(ID).</summary>
         public string Get(DocumentField field)
         {
             switch (field)
@@ -57,7 +58,7 @@ namespace NotMyCompanion.Data
             }
         }
 
-        /// <summary>항목 값을 바꾼다. 직업·소속·출신지는 ID다.</summary>
+        /// <summary>항목 값(ID)을 바꾼다.</summary>
         public void Set(DocumentField field, string value)
         {
             switch (field)

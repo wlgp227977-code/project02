@@ -7,7 +7,7 @@ using Unity.Scripting.LifecycleManagement;
 namespace NotMyCompanion.Data
 {
     /// <summary>
-    /// 소속과 출신지의 ID. 저장과 서류 대조에는 ID를 쓰고, 화면에 보이는 글자는 스트링 테이블에서 가져온다.
+    /// 이름, 소속, 출신지의 ID. 저장과 서류 대조에는 ID를 쓰고, 화면에 보이는 글자는 스트링 테이블에서 가져온다.
     /// ID는 저장 파일에 남으므로 보이는 이름을 바꾸더라도 ID는 바꾸지 않는다. 직업의 ID는 JobCatalog에 있다.
     /// </summary>
     [NoAutoStaticsCleanup] // 바뀌지 않는 표라서 초기화할 필요가 없다.
@@ -23,6 +23,17 @@ namespace NotMyCompanion.Data
             "NorthernFort", "RiversideVillage", "MiningTown", "SouthernMonastery", "BorderVillage", "ForestVillage", "PortCity", "MarshVillage",
         };
 
+        /// <summary>이름의 ID. 보유 용병 20명 + 대기 지원자 8명이 모두 다른 이름을 쓸 수 있을 만큼 둔다.</summary>
+        internal static readonly string[] Names =
+        {
+            "Bran", "Elise", "Doren", "Kael", "Rine", "Mira", "Seira", "Osric",
+            "Hagen", "Lucien", "Bern", "Isa", "Torvin", "Neri", "Garrett", "Silva",
+            "Rowen", "Edda", "Malcolm", "Pia", "Kane", "Yur", "Astrid", "Dell",
+            "Bria", "Cornel", "Marta", "Ulric", "Jenna", "Halvard", "Alric", "Tessa",
+            "Godwin", "Lena", "Barric", "Yvonne", "Felix", "Sigrid", "Morgan", "Nia",
+            "Edric", "Kara", "Roland", "Wendy", "Grim", "Odell", "Tanya", "Beck", "Solvei", "Hern",
+        };
+
         /// <summary>직업·소속·출신지 항목이 가질 수 있는 ID 전체.</summary>
         public static IEnumerable<string> Values(DocumentField field)
         {
@@ -35,6 +46,7 @@ namespace NotMyCompanion.Data
             }
         }
 
+        public static string PersonName(string id) => Name("name", id, Names);
         public static string JobName(string id) => Name("job", id, JobCatalog.Jobs);
         public static string AffiliationName(string id) => Name("affiliation", id, Affiliations);
         public static string OriginName(string id) => Name("origin", id, Origins);

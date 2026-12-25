@@ -48,7 +48,7 @@ namespace NotMyCompanion.Recruitment
                 case InspectionTarget.Roster:
                     return Applicant.hasRosterRecord
                         ? FormatRecord(Applicant.rosterRecord)
-                        : GameText.Get("document.no_record", ("name", Applicant.submittedDocuments.name));
+                        : GameText.Get("document.no_record", ("name", Applicant.submittedDocuments.NameText));
                 default:
                     throw new ArgumentOutOfRangeException(nameof(target), target, null);
             }
