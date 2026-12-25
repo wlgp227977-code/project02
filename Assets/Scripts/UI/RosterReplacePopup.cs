@@ -102,7 +102,7 @@ namespace NotMyCompanion.UI
 
             var role = JobCatalog.GetRole(adventurer.displayIdentity.job);
             var place = RosterRow.PlaceText(adventurer);
-            Label(row, adventurer.displayIdentity.name, 30, LightText, FontStyles.Bold, 12f, 46f);
+            Label(row, adventurer.displayIdentity.NameText, 30, LightText, FontStyles.Bold, 12f, 46f);
             Label(row, $"{adventurer.displayIdentity.JobText} · {JobCatalog.Label(role)} · {place} · {RosterRow.HealthText(adventurer)}", 24, DimText, FontStyles.Normal, 58f, 36f);
 
             return background;

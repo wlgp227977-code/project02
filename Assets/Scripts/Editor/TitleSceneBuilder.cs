@@ -67,7 +67,7 @@ namespace NotMyCompanion.EditorTools
             var options = WoodButton("OptionsButton", left, new Vector2(MenuX, -184f), "title.options");
             var quit = WoodButton("QuitButton", left, new Vector2(MenuX, -322f), "title.quit");
 
-            var optionsUi = OptionsUi(root);
+            var optionsUi = OptionsUi(root, true);
             var quitUi = QuitUi(root);
 
             var view = canvas.gameObject.AddComponent<TitleView>();
@@ -84,22 +84,32 @@ namespace NotMyCompanion.EditorTools
             return $"Built {ScenePath}. Build scenes: {string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, s => s.path))}";
         }
 
-        /// <summary>옵션 창. Esc 창(PauseMenuBuilder)도 함께 쓴다. 처음에는 닫혀 있다.</summary>
-        internal static (GameObject panel, Slider volume, Toggle fullscreen, Button previous, Button next, Button close) OptionsUi(RectTransform root)
+        /// <summary>옵션 창. Esc 창(PauseMenuBuilder)도 함께 쓰지만 언어는 시작화면에만 둔다. 처음에는 닫혀 있다.</summary>
+        internal static (GameObject panel, Slider volume, Toggle fullscreen, Button previous, Button next, Button close) OptionsUi(RectTransform root, bool withLanguage = false)
         {
-            var (optionsDim, optionsBox) = Window("OptionsPanel", root, new Vector2(860f, 580f), "title.options");
-            var volume = Row(optionsBox, 110f, "title.options.volume");
+            var extra = withLanguage ? 50f : 0f; // 언어 한 줄(100)만큼 창을 위아래로 늘린다.
+            var (optionsDim, optionsBox) = Window("OptionsPanel", root, new Vector2(860f, 580f + extra * 2f), "title.options");
+            var volume = Row(optionsBox, 110f + extra, "title.options.volume");
             var slider = VolumeSlider(volume, new Vector2(130f, 0f), new Vector2(330f, 40f));
             var volumeText = Value("Value", volume, new Vector2(355f, 0f), 100f);
-            var fullscreen = CheckBox(Row(optionsBox, 10f, "title.options.fullscreen"), new Vector2(-13f, 0f));
-            var resolution = Row(optionsBox, -90f, "title.options.resolution");
+            var fullscreen = CheckBox(Row(optionsBox, 10f + extra, "title.options.fullscreen"), new Vector2(-13f, 0f));
+            var resolution = Row(optionsBox, -90f + extra, "title.options.resolution");
             var previous = PanelButton("Previous", resolution, new Vector2(-5f, 0f), new Vector2(60f, 60f), B.ButtonColor, "<");
             var resolutionText = Value("Value", resolution, new Vector2(185f, 0f), 300f);
             var next = PanelButton("Next", resolution, new Vector2(375f, 0f), new Vector2(60f, 60f), B.ButtonColor, ">");
-            var close = PanelButton("CloseButton", optionsBox, new Vector2(0f, -215f), new Vector2(240f, 70f), B.ButtonColor, "title.options.close");
+            var close = PanelButton("CloseButton", optionsBox, new Vector2(0f, -215f - extra), new Vector2(240f, 70f), B.ButtonColor, "title.options.close");
             var optionsPanel = optionsDim.AddComponent<OptionsPanel>();
             B.SetRefs(optionsPanel, ("volumeSlider", slider), ("volumeText", volumeText), ("fullscreenToggle", fullscreen),
                 ("previousResolutionButton", previous), ("nextResolutionButton", next), ("resolutionText", resolutionText));
+            if (withLanguage)
+            {
+                var language = Row(optionsBox, -190f + extra, "title.options.language");
+                var previousLanguage = PanelButton("Previous", language, new Vector2(-5f, 0f), new Vector2(60f, 60f), B.ButtonColor, "<");
+                var languageText = Value("Value", language, new Vector2(185f, 0f), 300f);
+                var nextLanguage = PanelButton("Next", language, new Vector2(375f, 0f), new Vector2(60f, 60f), B.ButtonColor, ">");
+                B.SetRefs(optionsPanel, ("previousLanguageButton", previousLanguage), ("nextLanguageButton", nextLanguage), ("languageText", languageText));
+            }
+
             optionsDim.SetActive(false);
             return (optionsDim, slider, fullscreen, previous, next, close);
         }

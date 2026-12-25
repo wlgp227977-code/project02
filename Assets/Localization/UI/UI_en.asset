@@ -411,9 +411,465 @@ MonoBehaviour:
   - rid: 4297332888519049390
   - rid: 4297332888519049391
   - rid: 4297332888519049392
+  - rid: 2474949580760285185
+  - rid: 2474949580760285650
+  - rid: 2474949580760285652
+  - rid: 2474949580760285654
+  - rid: 2474949580760285656
+  - rid: 2474949580760285658
+  - rid: 2474949580760285660
+  - rid: 2474949580760285662
+  - rid: 2474949580760285664
+  - rid: 2474949580760285666
+  - rid: 2474949580760285668
+  - rid: 2474949580760285670
+  - rid: 2474949580760285672
+  - rid: 2474949580760285674
+  - rid: 2474949580760285676
+  - rid: 2474949580760285678
+  - rid: 2474949580760285680
+  - rid: 2474949580760285682
+  - rid: 2474949580760285684
+  - rid: 2474949580760285686
+  - rid: 2474949580760285688
+  - rid: 2474949580760285690
+  - rid: 2474949580760285692
+  - rid: 2474949580760285694
+  - rid: 2474949580760285696
+  - rid: 2474949580760285698
+  - rid: 2474949580760285700
+  - rid: 2474949580760285702
+  - rid: 2474949580760285704
+  - rid: 2474949580760285706
+  - rid: 2474949580760285708
+  - rid: 2474949580760285710
+  - rid: 2474949580760285712
+  - rid: 2474949580760285714
+  - rid: 2474949580760285716
+  - rid: 2474949580760285718
+  - rid: 2474949580760285720
+  - rid: 2474949580760285722
+  - rid: 2474949580760285724
+  - rid: 2474949580760285726
+  - rid: 2474949580760285728
+  - rid: 2474949580760285730
+  - rid: 2474949580760285732
+  - rid: 2474949580760285734
+  - rid: 2474949580760285736
+  - rid: 2474949580760285738
+  - rid: 2474949580760285740
+  - rid: 2474949580760285742
+  - rid: 2474949580760285744
+  - rid: 2474949580760285746
+  - rid: 2474949580760285748
+  - rid: 2474949580760285750
+  - rid: 2474949580760285752
+  - rid: 2474949580760285754
+  - rid: 2474949580760285756
+  - rid: 2474949580760285758
+  - rid: 2474949580760285760
   references:
     version: 2
     RefIds:
+    - rid: 2474949580760285185
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 925559900106752
+        m_Metadata:
+          m_Items: []
+        m_Value: Language
+    - rid: 2474949580760285650
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 928388555501568
+        m_Metadata:
+          m_Items: []
+        m_Value: Blacksmith
+    - rid: 2474949580760285652
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 928390094811136
+        m_Metadata:
+          m_Items: []
+        m_Value: Dungeon
+    - rid: 2474949580760285654
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 928391457959936
+        m_Metadata:
+          m_Items: []
+        m_Value: Infirmary
+    - rid: 2474949580760285656
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 928392712056832
+        m_Metadata:
+          m_Items: []
+        m_Value: Recruitment Tent
+    - rid: 2474949580760285658
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 928394205229056
+        m_Metadata:
+          m_Items: []
+        m_Value: Shop
+    - rid: 2474949580760285660
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 928395463520256
+        m_Metadata:
+          m_Items: []
+        m_Value: Training Ground
+    - rid: 2474949580760285662
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929138857766912
+        m_Metadata:
+          m_Items: []
+        m_Value: Bran
+    - rid: 2474949580760285664
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929140426436608
+        m_Metadata:
+          m_Items: []
+        m_Value: Elise
+    - rid: 2474949580760285666
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929141865082880
+        m_Metadata:
+          m_Items: []
+        m_Value: Doren
+    - rid: 2474949580760285668
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929143291146240
+        m_Metadata:
+          m_Items: []
+        m_Value: Kael
+    - rid: 2474949580760285670
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929144641712128
+        m_Metadata:
+          m_Items: []
+        m_Value: Rine
+    - rid: 2474949580760285672
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929146952773632
+        m_Metadata:
+          m_Items: []
+        m_Value: Mira
+    - rid: 2474949580760285674
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929148211064832
+        m_Metadata:
+          m_Items: []
+        m_Value: Seira
+    - rid: 2474949580760285676
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929149494521856
+        m_Metadata:
+          m_Items: []
+        m_Value: Osric
+    - rid: 2474949580760285678
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929150937362432
+        m_Metadata:
+          m_Items: []
+        m_Value: Hagen
+    - rid: 2474949580760285680
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929152191459328
+        m_Metadata:
+          m_Items: []
+        m_Value: Lucien
+    - rid: 2474949580760285682
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929153470722048
+        m_Metadata:
+          m_Items: []
+        m_Value: Bern
+    - rid: 2474949580760285684
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929154980671488
+        m_Metadata:
+          m_Items: []
+        m_Value: Isa
+    - rid: 2474949580760285686
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929156306071552
+        m_Metadata:
+          m_Items: []
+        m_Value: Torvin
+    - rid: 2474949580760285688
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929157635665920
+        m_Metadata:
+          m_Items: []
+        m_Value: Neri
+    - rid: 2474949580760285690
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929159044952064
+        m_Metadata:
+          m_Items: []
+        m_Value: Garrett
+    - rid: 2474949580760285692
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929160840114176
+        m_Metadata:
+          m_Items: []
+        m_Value: Silva
+    - rid: 2474949580760285694
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929162224234496
+        m_Metadata:
+          m_Items: []
+        m_Value: Rowen
+    - rid: 2474949580760285696
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929163633520640
+        m_Metadata:
+          m_Items: []
+        m_Value: Edda
+    - rid: 2474949580760285698
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929164971503616
+        m_Metadata:
+          m_Items: []
+        m_Value: Malcolm
+    - rid: 2474949580760285700
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929166296903680
+        m_Metadata:
+          m_Items: []
+        m_Value: Pia
+    - rid: 2474949580760285702
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929168066899968
+        m_Metadata:
+          m_Items: []
+        m_Value: Kane
+    - rid: 2474949580760285704
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929169526517760
+        m_Metadata:
+          m_Items: []
+        m_Value: Yur
+    - rid: 2474949580760285706
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929171032272896
+        m_Metadata:
+          m_Items: []
+        m_Value: Astrid
+    - rid: 2474949580760285708
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929172558999552
+        m_Metadata:
+          m_Items: []
+        m_Value: Dell
+    - rid: 2474949580760285710
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929173838262272
+        m_Metadata:
+          m_Items: []
+        m_Value: Bria
+    - rid: 2474949580760285712
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929175083970560
+        m_Metadata:
+          m_Items: []
+        m_Value: Cornel
+    - rid: 2474949580760285714
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929176325484544
+        m_Metadata:
+          m_Items: []
+        m_Value: Marta
+    - rid: 2474949580760285716
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929177738964992
+        m_Metadata:
+          m_Items: []
+        m_Value: Ulric
+    - rid: 2474949580760285718
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929178997256192
+        m_Metadata:
+          m_Items: []
+        m_Value: Jenna
+    - rid: 2474949580760285720
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929180259741696
+        m_Metadata:
+          m_Items: []
+        m_Value: Halvard
+    - rid: 2474949580760285722
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929181669027840
+        m_Metadata:
+          m_Items: []
+        m_Value: Alric
+    - rid: 2474949580760285724
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929182910541824
+        m_Metadata:
+          m_Items: []
+        m_Value: Tessa
+    - rid: 2474949580760285726
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929184185610240
+        m_Metadata:
+          m_Items: []
+        m_Value: Godwin
+    - rid: 2474949580760285728
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929185607479296
+        m_Metadata:
+          m_Items: []
+        m_Value: Lena
+    - rid: 2474949580760285730
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929186916102144
+        m_Metadata:
+          m_Items: []
+        m_Value: Barric
+    - rid: 2474949580760285732
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929188329582592
+        m_Metadata:
+          m_Items: []
+        m_Value: Yvonne
+    - rid: 2474949580760285734
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929189948583936
+        m_Metadata:
+          m_Items: []
+        m_Value: Felix
+    - rid: 2474949580760285736
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929191424978944
+        m_Metadata:
+          m_Items: []
+        m_Value: Sigrid
+    - rid: 2474949580760285738
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929193023008768
+        m_Metadata:
+          m_Items: []
+        m_Value: Morgan
+    - rid: 2474949580760285740
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929194541346816
+        m_Metadata:
+          m_Items: []
+        m_Value: Nia
+    - rid: 2474949580760285742
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929195858358272
+        m_Metadata:
+          m_Items: []
+        m_Value: Edric
+    - rid: 2474949580760285744
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929197200535552
+        m_Metadata:
+          m_Items: []
+        m_Value: Kara
+    - rid: 2474949580760285746
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929198492381184
+        m_Metadata:
+          m_Items: []
+        m_Value: Roland
+    - rid: 2474949580760285748
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929199977164800
+        m_Metadata:
+          m_Items: []
+        m_Value: Wendy
+    - rid: 2474949580760285750
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929201252233216
+        m_Metadata:
+          m_Items: []
+        m_Value: Grim
+    - rid: 2474949580760285752
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929202565050368
+        m_Metadata:
+          m_Items: []
+        m_Value: Odell
+    - rid: 2474949580760285754
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929203995308032
+        m_Metadata:
+          m_Items: []
+        m_Value: Tanya
+    - rid: 2474949580760285756
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929205261987840
+        m_Metadata:
+          m_Items: []
+        m_Value: Beck
+    - rid: 2474949580760285758
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929206532861952
+        m_Metadata:
+          m_Items: []
+        m_Value: Solvei
+    - rid: 2474949580760285760
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 929207958925312
+        m_Metadata:
+          m_Items: []
+        m_Value: Hern
     - rid: 4297332867044999245
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

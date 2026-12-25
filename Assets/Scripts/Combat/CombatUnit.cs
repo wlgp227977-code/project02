@@ -97,7 +97,7 @@ namespace NotMyCompanion.Combat
             var job = adventurer.displayIdentity?.job;
             // 플레이 중에 에셋의 체력을 낮추면 현재 체력이 최대 체력보다 클 수 있다.
             var maxHealth = adventurer.MaxHealth;
-            return new CombatUnit(adventurer.displayIdentity?.name, JobCombatCatalog.GetStats(job), JobCombatCatalog.GetSkills(job),
+            return new CombatUnit(adventurer.displayIdentity?.NameText, JobCombatCatalog.GetStats(job), JobCombatCatalog.GetSkills(job),
                 maxHealth, Math.Min(adventurer.health, maxHealth), adventurer);
         }
 

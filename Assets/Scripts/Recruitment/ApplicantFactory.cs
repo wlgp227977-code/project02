@@ -73,16 +73,7 @@ namespace NotMyCompanion.Recruitment
 
         public static int TemplateCount => Templates.Length;
 
-        /// <summary>보유 용병 20명 + 대기 지원자 8명이 모두 다른 이름을 쓸 수 있을 만큼.</summary>
-        internal static readonly string[] Names =
-        {
-            "Bran", "Elise", "Doren", "Kael", "Rine", "Mira", "Seira", "Osric",
-            "Hagen", "Lucien", "Bern", "Isa", "Torvin", "Neri", "Garrett", "Silva",
-            "Rowen", "Edda", "Malcolm", "Pia", "Kane", "Yur", "Astrid", "Dell",
-            "Bria", "Cornel", "Marta", "Ulric", "Jenna", "Halvard", "Alric", "Tessa",
-            "Godwin", "Lena", "Barric", "Yvonne", "Felix", "Sigrid", "Morgan", "Nia",
-            "Edric", "Kara", "Roland", "Wendy", "Grim", "Odell", "Tanya", "Beck", "Solvei", "Hern",
-        };
+        private static string[] Names => IdentityCatalog.Names;
 
         public static int NameCount => Names.Length;
 

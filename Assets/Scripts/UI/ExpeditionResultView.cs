@@ -106,9 +106,9 @@ namespace NotMyCompanion.UI
                 if (report.victim == null)
                     sb.AppendLine($"· {GameText.Get("expedition.raid_no_victim")}");
                 else if (report.victimDied)
-                    sb.AppendLine($"· <color=#EE7361>{GameText.Get("expedition.raid_killed", ("name", report.victim.displayIdentity.name))}</color>");
+                    sb.AppendLine($"· <color=#EE7361>{GameText.Get("expedition.raid_killed", ("name", report.victim.displayIdentity.NameText))}</color>");
                 else
-                    sb.AppendLine($"· <color=#EE7361>{GameText.Get("expedition.raid_hurt", ("name", report.victim.displayIdentity.name), ("amount", report.healthLost))}</color>");
+                    sb.AppendLine($"· <color=#EE7361>{GameText.Get("expedition.raid_hurt", ("name", report.victim.displayIdentity.NameText), ("amount", report.healthLost))}</color>");
                 var beforeRaid = gold;
                 gold -= report.goldLost;
                 sb.AppendLine($"· {GameText.Get("expedition.raid_gold", ("amount", report.goldLost))}");
@@ -124,7 +124,7 @@ namespace NotMyCompanion.UI
 
             if (report.healed.Count == 1)
                 sb.AppendLine(GameText.Get("expedition.healed_one",
-                    ("name", report.healed[0].Adventurer.displayIdentity.name), ("amount", report.healed[0].Amount)));
+                    ("name", report.healed[0].Adventurer.displayIdentity.NameText), ("amount", report.healed[0].Amount)));
             else if (report.healed.Count > 1)
                 sb.AppendLine(GameText.Get("expedition.healed_many",
                     ("count", report.healed.Count), ("amount", GameRules.InfirmaryHealPerExpedition)));
@@ -139,6 +139,6 @@ namespace NotMyCompanion.UI
             => $"<size=85%>{GameText.Get("expedition.gold_total", ("before", before), ("after", after))}</size>";
 
         private static string Names(IEnumerable<AdventurerData> adventurers)
-            => string.Join(", ", adventurers.Select(a => a.displayIdentity.name));
+            => string.Join(", ", adventurers.Select(a => a.displayIdentity.NameText));
     }
 }

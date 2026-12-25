@@ -1,9 +1,10 @@
+using Unity.Localization;
 using UnityEngine;
 
 namespace NotMyCompanion.Core
 {
     /// <summary>
-    /// 옵션 창의 설정(음량, 화면). 게임 저장(SaveLoadManager)과 따로 PlayerPrefs에 두어, 새 게임을 시작해도 남는다.
+    /// 옵션 창의 설정(음량, 화면, 언어). 게임 저장(SaveLoadManager)과 따로 PlayerPrefs에 두어, 새 게임을 시작해도 남는다.
     /// </summary>
     public static class GameSettings
     {
@@ -11,6 +12,7 @@ namespace NotMyCompanion.Core
         private const string FullscreenKey = "settings.fullscreen";
         private const string WidthKey = "settings.width";
         private const string HeightKey = "settings.height";
+        private const string LanguageKey = "settings.language";
 
         /// <summary>전체 음량 (0~1).</summary>
         public static float Volume
@@ -20,6 +22,17 @@ namespace NotMyCompanion.Core
             {
                 PlayerPrefs.SetFloat(VolumeKey, Mathf.Clamp01(value));
                 AudioListener.volume = Volume;
+            }
+        }
+
+        /// <summary>화면 글자의 언어. 고른 적이 없으면 LocalizationSettings의 시작 언어(영어)를 쓴다.</summary>
+        public static Locale Language
+        {
+            get => LocalizationSettings.SelectedLocale;
+            set
+            {
+                PlayerPrefs.SetString(LanguageKey, value.Code);
+                LocalizationSettings.SelectedLocale = value;
             }
         }
 
@@ -43,6 +56,14 @@ namespace NotMyCompanion.Core
         {
             AudioListener.volume = Volume;
             if (PlayerPrefs.HasKey(WidthKey)) ApplyScreen(); // 바꾼 적이 없으면 기본 화면 그대로 둔다.
+            ApplyLanguage();
+        }
+
+        private static void ApplyLanguage()
+        {
+            var code = PlayerPrefs.GetString(LanguageKey, "");
+            var locale = code == "" ? null : LocalizationSettings.Instance.GetLocale(new LocaleIdentifier(code));
+            if (locale != null) LocalizationSettings.SelectedLocale = locale;
         }
 
         private static void ApplyScreen()
