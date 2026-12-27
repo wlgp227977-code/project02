@@ -33,16 +33,16 @@ namespace NotMyCompanion.Combat
         public static IReadOnlyList<EnemyKind> BossGroup => LoadGroup("Boss");
 
         /// <summary>체력이 가득 찬 적을 새로 만든다.</summary>
-        public static CombatUnit Create(EnemyKind kind) => Create(kind, NameOf(kind));
+        public static CombatUnit Create(EnemyKind kind) => Create(kind, () => NameOf(kind));
 
         /// <summary>무리를 새로 만든다. 같은 종류가 여럿이면 이름 뒤에 번호를 붙인다 (Skeleton Soldier 1, Skeleton Soldier 2).</summary>
         public static List<CombatUnit> CreateGroup(IReadOnlyList<EnemyKind> kinds)
         {
             var group = kinds.Select((kind, index) =>
             {
-                var name = NameOf(kind);
                 var number = kinds.Take(index + 1).Count(k => k == kind);
-                return Create(kind, kinds.Count(k => k == kind) > 1 ? GameText.Get("enemy.numbered", ("name", name), ("number", number)) : name);
+                if (kinds.Count(k => k == kind) == 1) return Create(kind);
+                return Create(kind, () => GameText.Get("enemy.numbered", ("name", NameOf(kind)), ("number", number)));
             }).ToList();
             if (group.Sum(unit => unit.Size) > EnemyGroupData.MaxSize)
                 throw new InvalidOperationException($"적 무리가 {EnemyGroupData.MaxSize}열을 넘습니다: {string.Join(", ", kinds)}");
@@ -53,7 +53,7 @@ namespace NotMyCompanion.Combat
         /// <param name="damagePercent">묻힌 용병이 라운드마다 받는 피해 (최대 체력 대비 %).</param>
         internal static CombatUnit CreateGrave(CombatUnit buried, int damagePercent, int round)
         {
-            var grave = Create(EnemyKind.Grave, GameText.Get("enemy.grave_of", ("name", buried.Name)));
+            var grave = Create(EnemyKind.Grave, () => GameText.Get("enemy.grave_of", ("name", buried.Name)));
             grave.Buried = buried;
             grave.BurialDamagePercent = damagePercent;
             grave.BurialRound = round;
@@ -62,7 +62,7 @@ namespace NotMyCompanion.Combat
 
         /// <summary>무덤 안에서 죽은 용병이 일어난 해골 병사를 만든다.</summary>
         internal static CombatUnit CreateRisen(CombatUnit dead)
-            => Create(EnemyKind.SkeletonSoldier, GameText.Get("enemy.risen", ("name", dead.Name)));
+            => Create(EnemyKind.SkeletonSoldier, () => GameText.Get("enemy.risen", ("name", dead.Name)));
 
         private static IReadOnlyList<EnemyKind> LoadGroup(string name)
         {
@@ -73,7 +73,7 @@ namespace NotMyCompanion.Combat
 
         private static string NameOf(EnemyKind kind) => GameText.Get($"enemy.{kind}");
 
-        private static CombatUnit Create(EnemyKind kind, string name)
+        private static CombatUnit Create(EnemyKind kind, Func<string> name)
         {
             var data = Resources.Load<EnemyCombatData>(EnemyCombatData.ResourceFolder + kind);
             if (data == null) throw new InvalidOperationException($"적 데이터 에셋이 없습니다: Resources/{EnemyCombatData.ResourceFolder}{kind}");

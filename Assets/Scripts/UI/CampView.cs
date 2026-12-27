@@ -111,6 +111,7 @@ namespace NotMyCompanion.UI
         private void OnEnable()
         {
             GameSession.Changed += Refresh;
+            GameSettings.LanguageChanged += Refresh;
             Refresh();
         }
 
@@ -124,6 +125,7 @@ namespace NotMyCompanion.UI
         private void OnDisable()
         {
             GameSession.Changed -= Refresh;
+            GameSettings.LanguageChanged -= Refresh;
         }
 
         private void Refresh()

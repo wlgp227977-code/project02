@@ -53,12 +53,14 @@ namespace NotMyCompanion.UI
         private void OnEnable()
         {
             GameSession.Changed += Refresh;
+            GameSettings.LanguageChanged += Refresh;
             Refresh();
         }
 
         private void OnDisable()
         {
             GameSession.Changed -= Refresh;
+            GameSettings.LanguageChanged -= Refresh;
             _menuId = _detailId = null; // 탐험에서 돌아왔을 때는 모두 닫혀 있다.
             CancelDrag();
         }

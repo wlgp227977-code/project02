@@ -30,6 +30,10 @@ namespace NotMyCompanion.UI
 
         private readonly List<GameObject> _faces = new List<GameObject>();
 
+        private ExpeditionReport _report;
+        private List<AdventurerData> _culprits = new List<AdventurerData>();
+        private bool _isDisposed; // 범인을 처리한 뒤인지
+
         public bool IsOpen => gameObject.activeSelf;
 
         private void Awake()
@@ -38,15 +42,19 @@ namespace NotMyCompanion.UI
             confirmButton.onClick.AddListener(Close);
         }
 
+        private void OnEnable() => GameSettings.LanguageChanged += ShowTexts;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= ShowTexts;
+
         /// <param name="report">방금 다녀온 탐험의 결과. 이어하기로 처리하지 않은 범인만 남았을 때는 null.</param>
         public void Show(ExpeditionReport report)
         {
-            var culprits = Expedition.PendingCulprits(GameSession.State);
-            titleText.text = GameText.Get(report == null ? "expedition.title_culprits_left" : report.HadRaid ? "expedition.title_raided" : "expedition.title");
-            bodyText.text = report == null ? GameText.Get("expedition.culprits_left") : Describe(report);
-
-            ShowCulprits(culprits);
-            var hasCulprits = culprits.Count > 0;
+            _report = report;
+            _culprits = Expedition.PendingCulprits(GameSession.State);
+            _isDisposed = false;
+            ShowTexts();
+            ShowCulprits(_culprits);
+            var hasCulprits = _culprits.Count > 0;
             disposeButton.gameObject.SetActive(hasCulprits);
             confirmButton.gameObject.SetActive(!hasCulprits);
             gameObject.SetActive(true);
@@ -54,13 +62,24 @@ namespace NotMyCompanion.UI
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         }
 
+        private void ShowTexts()
+        {
+            titleText.text = GameText.Get(_report == null ? "expedition.title_culprits_left" : _report.HadRaid ? "expedition.title_raided" : "expedition.title");
+            bodyText.text = _report == null ? GameText.Get("expedition.culprits_left") : Describe(_report);
+            if (!_isDisposed)
+                culpritText.text = GameText.Get("expedition.culprits", ("count", _culprits.Count), ("names", Names(_culprits)));
+            else
+                culpritText.text = _culprits.Count > 0
+                    ? GameText.Get("expedition.disposed", ("names", Names(_culprits)))
+                    : GameText.Get("expedition.no_culprits");
+        }
+
         private void Dispose()
         {
-            var disposed = Expedition.DisposeCulprits(GameSession.State);
+            _culprits = Expedition.DisposeCulprits(GameSession.State);
+            _isDisposed = true;
             GameSession.Commit();
-            culpritText.text = disposed.Count > 0
-                ? GameText.Get("expedition.disposed", ("names", Names(disposed)))
-                : GameText.Get("expedition.no_culprits");
+            ShowTexts();
             foreach (var face in _faces) face.SetActive(false);
             disposeButton.gameObject.SetActive(false);
             confirmButton.gameObject.SetActive(true);
@@ -77,7 +96,6 @@ namespace NotMyCompanion.UI
             culpritText.gameObject.SetActive(culprits.Count > 0);
             if (culprits.Count == 0) return;
 
-            culpritText.text = GameText.Get("expedition.culprits", ("count", culprits.Count), ("names", Names(culprits)));
             for (var i = 0; i < culprits.Count; i++)
             {
                 var face = FaceThumbnail.CreateMonster(culpritArea, FaceSize);

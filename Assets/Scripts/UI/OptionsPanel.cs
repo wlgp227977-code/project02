@@ -17,7 +17,6 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button nextResolutionButton;
         [SerializeField] private TMP_Text resolutionText;
 
-        // 게임 도중에는 이미 만들어진 글자가 바뀌지 않으므로 언어는 시작화면에서만 고른다. Esc 창에서는 비어 있다.
         [SerializeField] private Button previousLanguageButton;
         [SerializeField] private Button nextLanguageButton;
         [SerializeField] private TMP_Text languageText;
@@ -31,7 +30,6 @@ namespace NotMyCompanion.UI
             fullscreenToggle.onValueChanged.AddListener(_ => ApplyScreen());
             previousResolutionButton.onClick.AddListener(() => StepResolution(-1));
             nextResolutionButton.onClick.AddListener(() => StepResolution(1));
-            if (languageText == null) return;
             previousLanguageButton.onClick.AddListener(() => StepLanguage(-1));
             nextLanguageButton.onClick.AddListener(() => StepLanguage(1));
         }
@@ -43,7 +41,7 @@ namespace NotMyCompanion.UI
             fullscreenToggle.SetIsOnWithoutNotify(GameSettings.Fullscreen);
             ListResolutions();
             ShowResolution();
-            if (languageText != null) ShowLanguage();
+            ShowLanguage();
         }
 
         private void OnDisable() => GameSettings.Save();

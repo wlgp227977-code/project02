@@ -43,5 +43,7 @@ namespace NotMyCompanion.UI
             label.raycastTarget = false;
             return go;
         }
+
+        public static void SetLabel(GameObject button, string text) => button.GetComponentInChildren<TMP_Text>(true).text = text;
     }
 }

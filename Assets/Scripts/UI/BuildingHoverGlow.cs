@@ -1,6 +1,6 @@
 using System.Collections;
+using NotMyCompanion.Core;
 using TMPro;
-using Unity.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -38,18 +38,27 @@ namespace NotMyCompanion.UI
         public const float OutlineMargin = PlaceholderSprites.GlowRadius;
 
         private Coroutine _fade;
+        private Sprite _paintedNameplate;
 
         private void Awake()
         {
-            // 언어는 시작화면에서만 바꾸므로 씬에 들어올 때 한 번만 정한다.
-            if (nameplateLabel != null)
-            {
-                var translated = LocalizationSettings.SelectedLocale.Code != NameplateArtLanguage;
-                nameplateLabel.gameObject.SetActive(translated);
-                if (translated) nameplate.sprite = blankNameplate;
-            }
-
+            if (nameplate != null) _paintedNameplate = nameplate.sprite;
             SetAlpha(0f);
+        }
+
+        private void OnEnable()
+        {
+            GameSettings.LanguageChanged += ShowName;
+            ShowName();
+        }
+
+        /// <summary>영어면 이름이 그려진 이름판을, 다른 언어면 빈 이름판 위에 번역된 이름을 보여 준다.</summary>
+        private void ShowName()
+        {
+            if (nameplateLabel == null) return;
+            var translated = GameSettings.Language.Code != NameplateArtLanguage;
+            nameplateLabel.gameObject.SetActive(translated);
+            nameplate.sprite = translated ? blankNameplate : _paintedNameplate;
         }
 
         /// <summary>건물 윤곽에서 distance만큼 떨어진 곳의 외곽선 색. 선 바깥으로 갈수록 빛이 사라진다.</summary>
@@ -66,6 +75,7 @@ namespace NotMyCompanion.UI
 
         private void OnDisable()
         {
+            GameSettings.LanguageChanged -= ShowName;
             _fade = null; // 비활성화되면 코루틴도 함께 멈춘다.
             SetAlpha(0f);
         }

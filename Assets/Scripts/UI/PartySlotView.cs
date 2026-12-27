@@ -103,6 +103,8 @@ namespace NotMyCompanion.UI
             }
 
             if (_detailsButton == null) return;
+            SlotButton.SetLabel(_detailsButton, GameText.Get("camp.party.details")); // 만든 뒤에 언어가 바뀌었을 수 있다.
+            SlotButton.SetLabel(_removeButton, GameText.Get("camp.infirmary.remove"));
             _detailsButton.SetActive(visible);
             _removeButton.SetActive(visible);
         }
