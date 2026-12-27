@@ -2272,6 +2272,16 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1731275664908288
+    m_Key: battle.float.stress
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1731275681685504
+    m_Key: battle.unit.stress
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

@@ -68,6 +68,9 @@ namespace NotMyCompanion.Combat
 
         /// <summary>Unit을 향한 공격을 Other가 대신 받는다. 이어지는 결과는 Other에게 일어난다.</summary>
         Covered,
+
+        /// <summary>Unit의 스트레스가 Amount만큼 바뀌었다. 줄었으면 음수다.</summary>
+        StressChanged,
         Passed,
         FleeFailed,
         Fled,
@@ -90,10 +93,14 @@ namespace NotMyCompanion.Combat
 
         /// <summary>
         /// 피해량 또는 회복량. 남은 체력을 넘는 피해는 그대로 담고, 회복은 실제로 회복한 양을 담는다.
+        /// StressChanged와 Buried에서는 Unit의 스트레스가 실제로 바뀐 양이다.
         /// </summary>
         public int Amount { get; internal set; }
         public bool IsCritical { get; internal set; }
         public int HealthAfter { get; internal set; }
+
+        /// <summary>이 일이 일어난 직후 Unit의 스트레스.</summary>
+        public int StressAfter { get; }
         public CombatStatus Status { get; internal set; }
 
         /// <summary>이 일이 일어난 직후 Unit에게 걸려 있던 효과. HealthAfter처럼 그 순간의 값이다.</summary>
@@ -105,6 +112,7 @@ namespace NotMyCompanion.Combat
             Unit = unit;
             if (unit == null) return;
             HealthAfter = unit.Health;
+            StressAfter = unit.Stress;
             StatusesAfter = unit.Statuses.ToArray();
         }
     }

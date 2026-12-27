@@ -12,8 +12,8 @@ using UnityEngine.Rendering;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 전투에 선 한 명: 그림, 이름, 체력 막대, 열 번호, 차례·대상 테두리.
-    /// 체력은 연출 순서에 맞춰 SetHealth로만 바꾼다 (CombatUnit의 체력은 행동이 끝난 값이다).
+    /// 전투에 선 한 명: 그림, 이름, 체력 막대, 스트레스 막대(용병만), 열 번호, 차례·대상 테두리.
+    /// 체력과 스트레스는 연출 순서에 맞춰 SetHealth, SetStress로만 바꾼다 (CombatUnit에는 행동이 끝난 값이 있다).
     /// UI가 아니라 월드(BattleStage)에 선다. 크기와 위치의 숫자는 UI와 같은 단위이고 WorldSprite가 월드 단위로 바꾼다.
     /// </summary>
     public class BattleUnitView : MonoBehaviour, IPointerClickHandler
@@ -25,6 +25,8 @@ namespace NotMyCompanion.UI
         private const float RankPitch = 200f; // 열 사이의 간격 (BattleView.RankSpacing)
         private const float BarMargin = 24f;
         private const float BarY = -136f;
+        private const float StressBarY = -160f;
+        private const float StressBarHeight = 18f;
         private const float FloatRise = 80f;
 
         // 유닛 안에서 그리는 순서. 유닛끼리의 순서는 SortingGroup이 정한다.
@@ -76,6 +78,7 @@ namespace NotMyCompanion.UI
         private static readonly Color BuffColor = new Color(0.55f, 0.80f, 1f);
         private static readonly Color DebuffColor = new Color(0.90f, 0.58f, 0.95f);
         private static readonly Color HealthColor = new Color(0.80f, 0.13f, 0.11f);
+        private static readonly Color StressColor = new Color(0.46f, 0.32f, 0.72f);
         private static readonly Color EmptyHealthColor = new Color(0.07f, 0.04f, 0.04f);
 
         private SpriteRenderer _frame;
@@ -85,6 +88,8 @@ namespace NotMyCompanion.UI
         private Transform _healthFill;
         private Action<BattleUnitView> _onClick;
         private TMP_Text _healthText;
+        private Transform _stressFill; // 적이면 null
+        private TMP_Text _stressText;
         private TMP_Text _nameText;
         private TMP_Text _rankText;
         private TMP_Text _hitText;
@@ -94,6 +99,7 @@ namespace NotMyCompanion.UI
 
         // 언어가 바뀌면 글자를 다시 쓰도록 보여 주고 있는 값을 기억한다.
         private int _rank;
+        private int _stress;
         private int? _hitChance;
         private Func<string> _status;
         private CombatStatus[] _shownStatuses = Array.Empty<CombatStatus>();
@@ -134,18 +140,21 @@ namespace NotMyCompanion.UI
             view._nameText = Label("Name", root, width, -102f, 36f, 26f, LightText);
             view._nameText.text = unit.Name;
 
-            // 채운 막대는 빈 막대의 자식이라 빈 막대에 대한 비율(0~1)로 크기를 정한다.
-            var bar = WorldSprite.Create("HealthBar", root, PlaceholderSprites.Square, new Vector2(0f, BarY),
-                new Vector2(width - BarMargin, 26f), EmptyHealthColor, BarOrder);
-            var fill = WorldSprite.Create("Fill", bar.transform, PlaceholderSprites.Square, Vector2.zero, Vector2.one, HealthColor, BarOrder + 1);
-            view._healthFill = fill.transform;
+            view._healthFill = AddBar("HealthBar", root, width, BarY, 26f, HealthColor);
             view._healthText = Label("HealthText", root, width, BarY, 26f, 20f, LightText);
 
-            view._rankText = Label("Rank", root, width, -174f, 32f, 22f, DimText);
+            if (unit.Adventurer != null)
+            {
+                view._stressFill = AddBar("StressBar", root, width, StressBarY, StressBarHeight, StressColor);
+                view._stressText = Label("StressText", root, width, StressBarY, StressBarHeight, 16f, LightText);
+            }
+
+            view._rankText = Label("Rank", root, width, -184f, 26f, 20f, DimText);
             view._frame = AddPanel("Frame", root, width, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
             view._pickFrame = AddPanel("PickFrame", root, width, PlaceholderSprites.RoundedFrame, Color.clear, PickOrder);
 
             view.SetHealth(unit.Health);
+            view.SetStress(unit.Stress);
             view.ClearTarget();
             return view;
         }
@@ -197,10 +206,23 @@ namespace NotMyCompanion.UI
 
         public void SetHealth(int health)
         {
-            var ratio = health / (float)Unit.MaxHealth;
-            _healthFill.localScale = new Vector3(ratio, 1f, 1f);
-            _healthFill.localPosition = new Vector3((ratio - 1f) * 0.5f, 0f, 0f); // 왼쪽 끝에 붙인다.
+            Fill(_healthFill, health / (float)Unit.MaxHealth);
             _healthText.text = $"{health}/{Unit.MaxHealth}";
+        }
+
+        /// <summary>적에게는 스트레스 막대가 없으므로 아무 일도 하지 않는다.</summary>
+        public void SetStress(int stress)
+        {
+            if (_stressFill == null) return;
+            _stress = stress;
+            Fill(_stressFill, stress / (float)GameRules.MaxStress);
+            _stressText.text = GameText.Get("battle.unit.stress", ("stress", stress), ("max", GameRules.MaxStress));
+        }
+
+        private static void Fill(Transform fill, float ratio)
+        {
+            fill.localScale = new Vector3(ratio, 1f, 1f);
+            fill.localPosition = new Vector3((ratio - 1f) * 0.5f, 0f, 0f); // 왼쪽 끝에 붙인다.
         }
 
         /// <param name="rank">맨 앞 열. 여러 열을 차지하면 1-2처럼 보여 준다.</param>
@@ -215,6 +237,7 @@ namespace NotMyCompanion.UI
         {
             _nameText.text = Unit.Name;
             SetRank(_rank);
+            SetStress(_stress);
             ShowHitChance(_hitChance);
             if (_status != null) _statusText.text = _status();
 
@@ -418,6 +441,14 @@ namespace NotMyCompanion.UI
                 for (var i = 0; i < texts.Length; i++)
                     if (texts[i] != null) texts[i].alpha = textAlphas[i] * alpha; // 떠오르던 글자는 먼저 사라질 수 있다.
             }
+        }
+
+        /// <summary>빈 막대를 만들고 채운 막대를 돌려준다. 채운 막대는 빈 막대의 자식이라 빈 막대에 대한 비율(0~1)로 크기를 정한다.</summary>
+        private static Transform AddBar(string name, Transform root, float width, float y, float height, Color color)
+        {
+            var bar = WorldSprite.Create(name, root, PlaceholderSprites.Square, new Vector2(0f, y),
+                new Vector2(width - BarMargin, height), EmptyHealthColor, BarOrder);
+            return WorldSprite.Create("Fill", bar.transform, PlaceholderSprites.Square, Vector2.zero, Vector2.one, color, BarOrder + 1).transform;
         }
 
         /// <summary>유닛의 칸을 꽉 채우는 둥근 판이나 테두리.</summary>

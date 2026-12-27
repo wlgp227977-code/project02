@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Combat
@@ -56,6 +57,12 @@ namespace NotMyCompanion.Combat
         public int Health { get; private set; }
         public bool IsAlive => Health > 0;
 
+        /// <summary>쌓인 스트레스 (0~GameRules.MaxStress). 적과 도플갱어는 항상 0이다.</summary>
+        public int Stress { get; private set; }
+
+        /// <summary>스트레스를 받는지. 사람 용병만 받는다.</summary>
+        public bool FeelsStress => Adventurer != null && !IsDoppelganger;
+
         /// <summary>파티에 숨어든 도플갱어인지. 정체를 드러내기 전에는 화면에 보여 주지 않는다.</summary>
         public bool IsDoppelganger => Adventurer != null && Adventurer.IsDoppelganger;
 
@@ -91,6 +98,7 @@ namespace NotMyCompanion.Combat
             Size = size;
             Health = health;
             Adventurer = adventurer;
+            if (FeelsStress) Stress = Math.Max(0, Math.Min(adventurer.stress, GameRules.MaxStress));
             Enemy = enemy;
             _phaseTwoHealthPercent = phaseTwoHealthPercent;
             _phaseTwoSkills = phaseTwoSkills ?? Array.Empty<CombatSkill>();
@@ -156,6 +164,15 @@ namespace NotMyCompanion.Combat
             var gained = Math.Min(amount, MaxHealth - Health);
             Health += gained;
             return gained;
+        }
+
+        /// <summary>스트레스를 올리거나(양수) 내리고(음수) 실제로 바뀐 양을 돌려준다. 스트레스를 받지 않거나 죽었으면 0이다.</summary>
+        internal int ChangeStress(int amount)
+        {
+            if (!FeelsStress || !IsAlive) return 0;
+            var before = Stress;
+            Stress = Math.Max(0, Math.Min(before + amount, GameRules.MaxStress));
+            return Stress - before;
         }
     }
 }

@@ -29,7 +29,7 @@ namespace NotMyCompanion.Combat
     public static class BattleAftermath
     {
         /// <summary>
-        /// 살아남은 용병의 체력을 옮기고, 사망한 용병과 정체를 드러낸 도플갱어는 보유 목록에서 뺀다. 편성한 열은 바꾸지 않는다.
+        /// 살아남은 용병의 체력과 스트레스를 옮기고, 사망한 용병과 정체를 드러낸 도플갱어는 보유 목록에서 뺀다. 편성한 열은 바꾸지 않는다.
         /// 승리·패배·도망 모두 같다. 전투에 나갔던 순서(1열부터)대로 결과를 돌려준다.
         /// </summary>
         public static List<BattleMemberResult> Apply(GameState state, Battle battle)
@@ -43,6 +43,7 @@ namespace NotMyCompanion.Combat
                 var adventurer = unit.Adventurer;
                 results.Add(new BattleMemberResult(adventurer, adventurer.health, unit.Health, unit.IsAlive && unit.IsRevealed));
                 adventurer.health = unit.Health;
+                adventurer.stress = unit.Stress;
                 if (!unit.IsAlive || unit.IsRevealed) state.RemoveAdventurer(adventurer);
             }
 

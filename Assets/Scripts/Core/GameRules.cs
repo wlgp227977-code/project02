@@ -32,6 +32,9 @@ namespace NotMyCompanion.Core
         /// <summary>체력 막대 한 칸이 나타내는 체력.</summary>
         public const int HealthPerCell = 10;
 
+        /// <summary>스트레스의 최댓값. 용병은 0에서 시작한다.</summary>
+        public const int MaxStress = 200;
+
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;
 

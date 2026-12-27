@@ -468,6 +468,8 @@ MonoBehaviour:
   - rid: 2474949580760285756
   - rid: 2474949580760285758
   - rid: 2474949580760285760
+  - rid: 4297332979195183176
+  - rid: 4297332979195183177
   references:
     version: 2
     RefIds:
@@ -3676,3 +3678,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: '{entry} selected in the Company Roster. Now click the same entry in the ID card.'
+    - rid: 4297332979195183176
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1731275664908288
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress {amount}
+    - rid: 4297332979195183177
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1731275681685504
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress {stress}/{max}

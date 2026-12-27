@@ -35,6 +35,30 @@ namespace NotMyCompanion.Combat
         public static int DoppelgangerAccuracy => Data.DoppelgangerAccuracy;
         public static int DoppelgangerDamagePercent => Data.DoppelgangerDamagePercent;
 
+        /// <summary>적에게 치명타를 맞은 용병이 받는 스트레스.</summary>
+        public static int StressFromCritical => Data.StressFromCritical;
+
+        /// <summary>동료가 죽었을 때 남은 용병이 받는 스트레스.</summary>
+        public static int StressFromAllyDeath => Data.StressFromAllyDeath;
+
+        /// <summary>동료가 도플갱어로 드러났을 때 남은 용병이 받는 스트레스.</summary>
+        public static int StressFromReveal => Data.StressFromReveal;
+
+        /// <summary>산 채로 묻힌 용병이 받는 스트레스.</summary>
+        public static int StressFromBurial => Data.StressFromBurial;
+
+        /// <summary>동료가 묻혔을 때 남은 용병이 받는 스트레스.</summary>
+        public static int StressFromAllyBurial => Data.StressFromAllyBurial;
+
+        /// <summary>도망에 성공했을 때 파티 전체가 받는 스트레스.</summary>
+        public static int StressFromFleeing => Data.StressFromFleeing;
+
+        /// <summary>치명타를 낸 용병에게서 줄어드는 스트레스.</summary>
+        public static int StressReliefFromCritical => Data.StressReliefFromCritical;
+
+        /// <summary>적을 쓰러뜨린 용병에게서 줄어드는 스트레스.</summary>
+        public static int StressReliefFromKill => Data.StressReliefFromKill;
+
         private static CombatRulesData Data
         {
             get
