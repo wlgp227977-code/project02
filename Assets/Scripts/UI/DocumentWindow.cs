@@ -50,10 +50,8 @@ namespace NotMyCompanion.UI
         /// <summary>appearance가 null이면 초상화 자리를 빈 채로 둔다.</summary>
         public void Open(string title, string body, AppearanceInfo appearance = null)
         {
-            titleText.text = title;
-            _body = body;
             _hoveredEntry = null;
-            RefreshBody();
+            SetText(title, body);
             if (portrait != null)
             {
                 portrait.gameObject.SetActive(appearance != null);
@@ -63,6 +61,14 @@ namespace NotMyCompanion.UI
             gameObject.SetActive(true);
             KeepInsideHorizontally();
             BringToFront();
+        }
+
+        /// <summary>펼친 채로 글자만 바꾼다. 강조한 항목은 그대로 둔다.</summary>
+        public void SetText(string title, string body)
+        {
+            titleText.text = title;
+            _body = body;
+            RefreshBody();
         }
 
         /// <summary>좁은 화면(4:3 등)에서도 닫기 버튼이 보이도록, 펼칠 때 창을 화면 가로 안쪽으로 들인다.</summary>

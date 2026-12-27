@@ -11,7 +11,11 @@ namespace NotMyCompanion.Combat
     /// </summary>
     public sealed class CombatUnit
     {
-        public readonly string Name;
+        private readonly Func<string> _name;
+
+        /// <summary>지금 언어로 쓴 이름. 전투 중에 언어를 바꾸면 이름도 바뀐다.</summary>
+        public string Name => _name();
+
         public readonly CombatStats Stats;
         public readonly int MaxHealth;
 
@@ -73,14 +77,14 @@ namespace NotMyCompanion.Combat
         /// <summary>다음 공격을 대신 받아 줄 용병. 없으면 null.</summary>
         public CombatUnit Guardian => _statuses.FirstOrDefault(status => status.Kind == StatusKind.Covered)?.Guardian;
 
-        public CombatUnit(string name, CombatStats stats, IReadOnlyList<CombatSkill> skills, int maxHealth, int health,
+        public CombatUnit(Func<string> name, CombatStats stats, IReadOnlyList<CombatSkill> skills, int maxHealth, int health,
             AdventurerData adventurer = null, EnemyKind? enemy = null,
             int phaseTwoHealthPercent = 0, IReadOnlyList<CombatSkill> phaseTwoSkills = null, int size = 1)
         {
             if (maxHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maxHealth));
             if (health <= 0 || health > maxHealth) throw new ArgumentOutOfRangeException(nameof(health));
             if (size <= 0) throw new ArgumentOutOfRangeException(nameof(size));
-            Name = name;
+            _name = name ?? throw new ArgumentNullException(nameof(name));
             Stats = stats ?? throw new ArgumentNullException(nameof(stats));
             Skills = skills ?? throw new ArgumentNullException(nameof(skills));
             MaxHealth = maxHealth;
@@ -97,7 +101,7 @@ namespace NotMyCompanion.Combat
             var job = adventurer.displayIdentity?.job;
             // 플레이 중에 에셋의 체력을 낮추면 현재 체력이 최대 체력보다 클 수 있다.
             var maxHealth = adventurer.MaxHealth;
-            return new CombatUnit(adventurer.displayIdentity?.NameText, JobCombatCatalog.GetStats(job), JobCombatCatalog.GetSkills(job),
+            return new CombatUnit(() => adventurer.displayIdentity?.NameText, JobCombatCatalog.GetStats(job), JobCombatCatalog.GetSkills(job),
                 maxHealth, Math.Min(adventurer.health, maxHealth), adventurer);
         }
 

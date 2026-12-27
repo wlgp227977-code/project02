@@ -93,6 +93,9 @@ namespace NotMyCompanion.UI
         private bool _applicantAnswered;
         private Coroutine _dialogueFade;
         private bool _executionShown;
+        /// <summary>결과 창의 글과 확인 버튼 글자. 언어가 바뀌면 다시 읽는다.</summary>
+        private Func<string> _resultMessage;
+        private string _resultConfirmKey;
         private bool _busy;
         private Coroutine _routine;
 
@@ -139,6 +142,7 @@ namespace NotMyCompanion.UI
             recruitmentManager.Finished += OnFinished;
             recruitmentManager.WaitingCountChanged += ShowWaitingCount;
             adventurerManager.Changed += RefreshAdventurerList;
+            GameSettings.LanguageChanged += OnLanguageChanged;
             RefreshAdventurerList();
         }
 
@@ -149,6 +153,24 @@ namespace NotMyCompanion.UI
             recruitmentManager.Finished -= OnFinished;
             recruitmentManager.WaitingCountChanged -= ShowWaitingCount;
             adventurerManager.Changed -= RefreshAdventurerList;
+            GameSettings.LanguageChanged -= OnLanguageChanged;
+        }
+
+        /// <summary>진행은 그대로 두고 보이는 글자만 다시 쓴다.</summary>
+        private void OnLanguageChanged()
+        {
+            RefreshAdventurerList();
+            if (finishedPanel.activeSelf) ShowFinishedTexts();
+            else ShowWaitingCount();
+            if (resultPanel.activeSelf) ShowResultTexts();
+            if (_session == null) return;
+
+            foreach (var window in documentWindows)
+                if (window.IsOpen) window.SetText(InspectionSession.Label(window.Target), _session.GetRevealedText(window.Target));
+
+            if (_answer != null) Ask();
+            if (_applicantAnswered) dialogueText.text = _answer;
+            else hintText.text = _answer ?? Hint();
         }
 
         // ------------------------------------------------------------------
@@ -272,10 +294,17 @@ namespace NotMyCompanion.UI
         /// <summary>처음 고른 항목과 second의 같은 항목을 짚어 묻는다.</summary>
         private void Confront(InspectionTarget second)
         {
-            var (first, entry) = _firstPick.Value;
             _secondPick = second;
-            _answer = _session.Confront(first == InspectionTarget.Roster ? second : first, entry, out _applicantAnswered);
+            Ask();
             ShowPicks();
+        }
+
+        /// <summary>짚은 두 자료로 대답을 정한다. 같은 것을 짚으면 언제나 같은 대답이다.</summary>
+        private void Ask()
+        {
+            var (first, entry) = _firstPick.Value;
+            var paper = first == InspectionTarget.Roster ? _secondPick.Value : first;
+            _answer = _session.Confront(paper, entry, out _applicantAnswered);
         }
 
         /// <summary>창을 닫으면 그 창에서 고른 항목도 취소한다. 이미 들은 대답은 남겨 둔다.</summary>
@@ -357,24 +386,24 @@ namespace NotMyCompanion.UI
             CloseAllDocuments();
             SetSubmittedItemsVisible(false);
 
-            var name = result.applicant.submittedDocuments.NameText;
+            var applicant = result.applicant.submittedDocuments;
             switch (result.outcome)
             {
                 case RecruitmentOutcome.Hired:
                     yield return UiTween.ScaleFade(_portraitRect, portraitGroup, FarScale, 0f, DisappearSeconds);
-                    ShowResult(GameText.Get("recruit.result.hired", ("name", name)), GameText.Get("recruit.result.next"));
+                    ShowResult(() => GameText.Get("recruit.result.hired", ("name", applicant.NameText)), "recruit.result.next");
                     break;
 
                 case RecruitmentOutcome.RejectedLeft:
                     yield return UiTween.ScaleFade(_portraitRect, portraitGroup, FarScale, 0f, DisappearSeconds);
-                    ShowResult(GameText.Get("recruit.result.rejected", ("name", name)), GameText.Get("recruit.result.next"));
+                    ShowResult(() => GameText.Get("recruit.result.rejected", ("name", applicant.NameText)), "recruit.result.next");
                     break;
 
                 case RecruitmentOutcome.DoppelgangerExecuted:
                     portrait.ShowMonster();
                     StartCoroutine(Flash(new Color(0.6f, 0f, 0f, 0.45f), 0.5f));
                     yield return UiTween.Shake(_portraitRect, 18f, 0.9f);
-                    ShowResult(GameText.Get("recruit.result.berserk", ("name", name)), GameText.Get("recruit.result.execute"), false);
+                    ShowResult(() => GameText.Get("recruit.result.berserk", ("name", applicant.NameText)), "recruit.result.execute", false);
                     // 처리할 때까지 계속 날뛴다.
                     while (resultPanel.activeSelf && !_executionShown)
                         yield return UiTween.Shake(_portraitRect, 6f, 0.2f);
@@ -406,20 +435,27 @@ namespace NotMyCompanion.UI
             StartCoroutine(Flash(new Color(1f, 1f, 1f, 0.8f), 0.35f));
             StartCoroutine(UiTween.Fade(portraitGroup, 0f, 0.6f));
             yield return UiTween.Move(_portraitRect, _portraitHome + new Vector2(0f, -260f), 0.6f);
-            ShowResult(GameText.Get("recruit.result.executed"), GameText.Get("recruit.result.next"));
+            ShowResult(() => GameText.Get("recruit.result.executed"), "recruit.result.next");
         }
 
         /// <summary>canLeave가 false면 캠프로 돌아가는 버튼을 숨기고 확인 버튼을 가운데에 둔다 (날뛰는 도플갱어는 먼저 처리해야 한다).</summary>
-        private void ShowResult(string message, string confirmLabel, bool canLeave = true)
+        private void ShowResult(Func<string> message, string confirmKey, bool canLeave = true)
         {
-            resultText.text = message;
-            resultConfirmLabel.text = confirmLabel;
+            _resultMessage = message;
+            _resultConfirmKey = confirmKey;
+            ShowResultTexts();
             resultCampButton.gameObject.SetActive(canLeave);
             // 두 버튼은 가운데를 기준으로 좌우 대칭이다.
             var confirmRect = (RectTransform)resultConfirmButton.transform;
             var campRect = (RectTransform)resultCampButton.transform;
             confirmRect.anchoredPosition = new Vector2(canLeave ? -campRect.anchoredPosition.x : 0f, confirmRect.anchoredPosition.y);
             resultPanel.SetActive(true);
+        }
+
+        private void ShowResultTexts()
+        {
+            resultText.text = _resultMessage();
+            resultConfirmLabel.text = GameText.Get(_resultConfirmKey);
         }
 
         private IEnumerator Flash(Color color, float duration)
@@ -443,6 +479,11 @@ namespace NotMyCompanion.UI
             resultPanel.SetActive(false);
             finishedPanel.SetActive(true);
             SetBusy(true);
+            ShowFinishedTexts();
+        }
+
+        private void ShowFinishedTexts()
+        {
             headerText.text = GameText.Get("recruit.waiting_none");
             finishedText.text = GameText.Get("recruit.finished", ("count", adventurerManager.Adventurers.Count));
         }
@@ -476,7 +517,7 @@ namespace NotMyCompanion.UI
 
             // 창이 열린 사이에 지원자가 바뀌었으면 (그럴 일은 없어야 하지만) 고용하지 않는다.
             var applicant = _session.Applicant;
-            replacePopup.Open(applicant.submittedDocuments.NameText, GameSession.State.adventurers, replaced =>
+            replacePopup.Open(applicant.submittedDocuments, GameSession.State.adventurers, replaced =>
             {
                 if (recruitmentManager.CurrentSession?.Applicant == applicant)
                     recruitmentManager.Hire(replaced);

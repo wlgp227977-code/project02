@@ -92,6 +92,7 @@ namespace NotMyCompanion.UI
                 _removeButton = SlotButton.Create("RemoveButton", transform, GameText.Get("camp.infirmary.remove"), SlotButton.RemoveColor,
                     Vector2.zero, new Vector2(180f, 72f), 36f, () => RemoveClicked?.Invoke());
             if (_removeButton == null) return;
+            SlotButton.SetLabel(_removeButton, GameText.Get("camp.infirmary.remove")); // 만든 뒤에 언어가 바뀌었을 수 있다.
             _removeButton.SetActive(visible);
             _removeButton.transform.SetAsLastSibling();
         }

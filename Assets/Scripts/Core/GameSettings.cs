@@ -1,4 +1,6 @@
+using System;
 using Unity.Localization;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace NotMyCompanion.Core
@@ -13,6 +15,19 @@ namespace NotMyCompanion.Core
         private const string WidthKey = "settings.width";
         private const string HeightKey = "settings.height";
         private const string LanguageKey = "settings.language";
+
+        [NoAutoStaticsCleanup] // 이유는 GameSession을 본다.
+        private static Action _languageChanged;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetForPlayMode() => _languageChanged = null;
+
+        /// <summary>언어가 바뀌었음을 알린다. 코드로 글자를 넣는 화면은 이 이벤트로 글자를 다시 쓴다.</summary>
+        public static event Action LanguageChanged
+        {
+            add => _languageChanged += value;
+            remove => _languageChanged -= value;
+        }
 
         /// <summary>전체 음량 (0~1).</summary>
         public static float Volume
@@ -33,6 +48,7 @@ namespace NotMyCompanion.Core
             {
                 PlayerPrefs.SetString(LanguageKey, value.Code);
                 LocalizationSettings.SelectedLocale = value;
+                _languageChanged?.Invoke();
             }
         }
 

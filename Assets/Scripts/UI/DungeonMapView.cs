@@ -54,6 +54,10 @@ namespace NotMyCompanion.UI
             leaveButton.onClick.AddListener(() => _onLeave?.Invoke());
         }
 
+        private void OnEnable() => GameSettings.LanguageChanged += ShowLabels;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= ShowLabels;
+
         /// <summary>새 탐험의 지도를 그린다.</summary>
         public void Show(DungeonRun run, Action<DungeonRoom> onRoomChosen, Action onLeave)
         {
@@ -82,10 +86,16 @@ namespace NotMyCompanion.UI
                 roomButtons[i].interactable = reachable;
                 roomButtons[i].image.color = !room.IsKnown ? UnknownColor : room.HasEnemies ? EnemyColor : SafeColor;
                 roomFrames[i].color = isCurrent ? CurrentFrame : reachable ? ReachableFrame : Color.clear;
-                roomLabels[i].text = Describe(room);
             }
 
+            ShowLabels();
             leaveButton.gameObject.SetActive(_run.State == DungeonRunState.Exploring);
+        }
+
+        private void ShowLabels()
+        {
+            if (_run == null) return;
+            for (var i = 0; i < roomLabels.Length; i++) roomLabels[i].text = Describe(_run.Map.Rooms[i]);
         }
 
         private static string Describe(DungeonRoom room)

@@ -54,9 +54,11 @@ namespace NotMyCompanion.EditorTools
                 Navigate(cheat, quit, null);
                 Navigate(optionsUi.volume, null, optionsUi.fullscreen);
                 Navigate(optionsUi.fullscreen, optionsUi.volume, optionsUi.previous);
-                Navigate(optionsUi.previous, optionsUi.fullscreen, optionsUi.close, right: optionsUi.next);
-                Navigate(optionsUi.next, optionsUi.fullscreen, optionsUi.close, left: optionsUi.previous);
-                Navigate(optionsUi.close, optionsUi.previous, null);
+                Navigate(optionsUi.previous, optionsUi.fullscreen, optionsUi.previousLanguage, right: optionsUi.next);
+                Navigate(optionsUi.next, optionsUi.fullscreen, optionsUi.nextLanguage, left: optionsUi.previous);
+                Navigate(optionsUi.previousLanguage, optionsUi.previous, optionsUi.close, right: optionsUi.nextLanguage);
+                Navigate(optionsUi.nextLanguage, optionsUi.next, optionsUi.close, left: optionsUi.previousLanguage);
+                Navigate(optionsUi.close, optionsUi.previousLanguage, null);
                 Navigate(quitUi.confirm, null, null, right: quitUi.cancel);
                 Navigate(quitUi.cancel, null, null, left: quitUi.confirm);
 

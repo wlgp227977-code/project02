@@ -79,6 +79,13 @@ namespace NotMyCompanion.UI
         private readonly List<BattleUnitView> _allies = new List<BattleUnitView>();
         private readonly List<BattleUnitView> _enemies = new List<BattleUnitView>();
 
+        // 언어가 바뀌면 글자를 다시 쓰도록 보여 주고 있는 값을 기억한다. 연출 중에는 Battle의 값이 화면보다 앞서 있다.
+        private readonly List<(CombatUnit unit, TMP_Text label)> _turnLabels = new List<(CombatUnit unit, TMP_Text label)>();
+        private int _round;
+        private int _fleeChance;
+        private CombatUnit _actor;
+        private IReadOnlyList<CombatSkill> _shownSkills = Array.Empty<CombatSkill>();
+
         private System.Random _rng;
         private Battle _battle;
         private CombatSkill _selected;
@@ -110,6 +117,52 @@ namespace NotMyCompanion.UI
             passButton.onClick.AddListener(() => Act(() => _battle.Pass()));
         }
 
+        private void OnEnable() => GameSettings.LanguageChanged += RefreshTexts;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= RefreshTexts;
+
+        /// <summary>언어가 바뀌었을 때 보이는 글자를 다시 쓴다. 진행 중인 행동의 글과 떠오르는 글자는 곧 사라지므로 그대로 둔다.</summary>
+        private void RefreshTexts()
+        {
+            foreach (var view in AllViews()) view.RefreshTexts();
+            if (_battle == null)
+            {
+                ShowRoomGuide(); // 방의 이름과 설명은 DungeonView가 다시 넣는다.
+                return;
+            }
+
+            ShowRound(_round);
+            foreach (var (unit, label) in _turnLabels) label.text = unit.Name;
+            if (_actor != null) ShowActor(_actor);
+            ShowFleeChance(_fleeChance);
+            ShowSkillNames(_shownSkills);
+            if (_awaitingInput) RedrawSkills();
+        }
+
+        private void ShowRound(int round)
+        {
+            _round = round;
+            roundText.text = GameText.Get("battle.round", ("round", round));
+        }
+
+        private void ShowActor(CombatUnit unit)
+        {
+            _actor = unit;
+            actorText.text = unit.Name;
+        }
+
+        private void ShowFleeChance(int chance)
+        {
+            _fleeChance = chance;
+            fleeLabel.text = GameText.Get("battle.flee", ("chance", chance));
+        }
+
+        private void ShowSkillNames(IReadOnlyList<CombatSkill> skills)
+        {
+            _shownSkills = skills;
+            for (var i = 0; i < skillLabels.Length; i++) skillLabels[i].text = i < skills.Count ? skills[i].Info.Name : "-";
+        }
+
         /// <summary>
         /// 전투를 시작한다. 승패가 정해지는 순간 onEnded로 끝난 전투를 넘겨 결과를 받고,
         /// 플레이어가 결과 창을 닫으면 onClosed를 부른다.
@@ -124,6 +177,7 @@ namespace NotMyCompanion.UI
             _onClosed = onClosed;
             _rng = new System.Random();
             _battle = new Battle(allies, enemies, _rng);
+            _actor = null;
             _winRequested = false;
             _killRequested = null;
             _halveRequested = false;
@@ -133,13 +187,17 @@ namespace NotMyCompanion.UI
             PlaceUnits();
 
             resultPanel.Hide();
-            roundText.text = GameText.Get("battle.round", ("round", _battle.Round));
+            ShowRound(_battle.Round);
+            ShowFleeChance(_battle.FleeChance);
             messageText.text = "";
             CloseCommands();
             StartCoroutine(Run());
         }
 
         public bool IsOpen => gameObject.activeSelf;
+
+        /// <summary>전투가 없는 방을 보여 주고 있는지. 전투가 끝나도 결과 창을 닫을 때까지는 아니다.</summary>
+        public bool IsShowingRoom => IsOpen && _battle == null;
 
         public bool CanWinNow => _battle != null && _battle.Outcome == BattleOutcome.Ongoing && !_winRequested;
 
@@ -214,7 +272,7 @@ namespace NotMyCompanion.UI
         {
             Open();
             ClearUnits();
-            Clear(turnOrderArea);
+            ClearTurnOrder();
             _battle = null;
             foreach (var unit in party) AddUnit(unit, true);
             PlaceUnits();
@@ -223,8 +281,18 @@ namespace NotMyCompanion.UI
             CloseCommands();
             commands.alpha = 0f;
             commands.interactable = false; // 보이지 않는 버튼에 키보드로 닿지 않게 한다.
+            SetRoomText(title, message);
+            ShowRoomGuide();
+        }
+
+        public void SetRoomText(string title, string message)
+        {
             roundText.text = title;
             messageText.text = message;
+        }
+
+        private void ShowRoomGuide()
+        {
             actorText.text = GameText.Get("battle.room.choose_next");
             hintText.text = GameText.Get("battle.room.choose_next_hint");
         }
@@ -297,7 +365,7 @@ namespace NotMyCompanion.UI
                 }
                 else
                 {
-                    actorText.text = unit.Name;
+                    ShowActor(unit);
                     yield return new WaitForSeconds(EnemyThinkTime);
                     _pending = _battle.IsAlly(unit) ? _battle.TakeDoppelgangerTurn() : EnemyBrain.TakeTurn(_battle, _rng);
                 }
@@ -312,7 +380,7 @@ namespace NotMyCompanion.UI
 
             CancelKill();
             foreach (var view in AllViews()) view.SetCurrent(false);
-            Clear(turnOrderArea);
+            ClearTurnOrder();
             resultPanel.Show(_battle.Outcome, _battle.Enemies.Count == 0, results, _onClosed);
         }
 
@@ -327,10 +395,10 @@ namespace NotMyCompanion.UI
             commands.alpha = 1f;
             commands.interactable = true;
             commands.blocksRaycasts = true;
-            actorText.text = unit.Name;
+            ShowActor(unit);
             forwardButton.interactable = _battle.CanMove(unit, -1);
             backButton.interactable = _battle.CanMove(unit, 1);
-            fleeLabel.text = GameText.Get("battle.flee", ("chance", _battle.FleeChance));
+            ShowFleeChance(_battle.FleeChance);
             RedrawSkills();
         }
 
@@ -383,6 +451,7 @@ namespace NotMyCompanion.UI
         private void RedrawSkills()
         {
             var unit = _battle.Current;
+            ShowSkillNames(unit.Skills);
             for (var i = 0; i < skillButtons.Length; i++)
             {
                 var skill = i < unit.Skills.Count ? unit.Skills[i] : null;
@@ -391,7 +460,6 @@ namespace NotMyCompanion.UI
                 skillButtons[i].interactable = skill != null;
                 skillButtons[i].image.color = skill != null && skill == _selected ? SelectedSkillColor
                     : usable ? SkillColor : UnusableSkillColor;
-                skillLabels[i].text = skill?.Info.Name ?? "-";
                 skillLabels[i].color = usable ? LightText : UnusableText;
             }
 
@@ -672,7 +740,7 @@ namespace NotMyCompanion.UI
                     break;
 
                 case BattleEventType.RoundStarted:
-                    roundText.text = GameText.Get("battle.round", ("round", _battle.Round));
+                    ShowRound(_battle.Round);
                     break;
 
                 case BattleEventType.Ended:
@@ -772,7 +840,7 @@ namespace NotMyCompanion.UI
 
         private void ShowTurnOrder()
         {
-            Clear(turnOrderArea);
+            ClearTurnOrder();
             foreach (var unit in _battle.TurnOrder)
             {
                 var chip = new GameObject("Turn_" + unit.Name, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -792,6 +860,7 @@ namespace NotMyCompanion.UI
                 labelRect.offsetMax = new Vector2(-8f, -2f);
                 var label = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
                 label.text = unit.Name;
+                _turnLabels.Add((unit, label));
                 label.enableAutoSizing = true;
                 label.fontSizeMin = 14f;
                 label.fontSizeMax = 24f;
@@ -827,9 +896,10 @@ namespace NotMyCompanion.UI
             _enemies.Clear();
         }
 
-        private static void Clear(RectTransform area)
+        private void ClearTurnOrder()
         {
-            foreach (Transform child in area) Destroy(child.gameObject);
+            _turnLabels.Clear();
+            foreach (Transform child in turnOrderArea) Destroy(child.gameObject);
         }
     }
 }

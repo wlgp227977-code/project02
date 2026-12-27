@@ -85,11 +85,19 @@ namespace NotMyCompanion.UI
         private Transform _healthFill;
         private Action<BattleUnitView> _onClick;
         private TMP_Text _healthText;
+        private TMP_Text _nameText;
         private TMP_Text _rankText;
         private TMP_Text _hitText;
         private TMP_Text _statusText;
         private readonly List<GameObject> _badges = new List<GameObject>();
         private string _badgeText = "";
+
+        // 언어가 바뀌면 글자를 다시 쓰도록 보여 주고 있는 값을 기억한다.
+        private int _rank;
+        private int? _hitChance;
+        private Func<string> _status;
+        private CombatStatus[] _shownStatuses = Array.Empty<CombatStatus>();
+
         private bool _isCurrent;
 
         public CombatUnit Unit { get; private set; }
@@ -123,7 +131,8 @@ namespace NotMyCompanion.UI
 
             view._hitText = Label("HitChance", root, width, 172f, 34f, 26f, LightText);
             view._statusText = Label("Status", root, width, 142f, 30f, 24f, HungryColor);
-            Label("Name", root, width, -102f, 36f, 26f, LightText).text = unit.Name;
+            view._nameText = Label("Name", root, width, -102f, 36f, 26f, LightText);
+            view._nameText.text = unit.Name;
 
             // 채운 막대는 빈 막대의 자식이라 빈 막대에 대한 비율(0~1)로 크기를 정한다.
             var bar = WorldSprite.Create("HealthBar", root, PlaceholderSprites.Square, new Vector2(0f, BarY),
@@ -196,7 +205,24 @@ namespace NotMyCompanion.UI
 
         /// <param name="rank">맨 앞 열. 여러 열을 차지하면 1-2처럼 보여 준다.</param>
         public void SetRank(int rank)
-            => _rankText.text = GameText.Get("common.rank", ("rank", Unit.Size > 1 ? $"{rank}-{rank + Unit.Size - 1}" : rank.ToString()));
+        {
+            _rank = rank;
+            _rankText.text = GameText.Get("common.rank", ("rank", Unit.Size > 1 ? $"{rank}-{rank + Unit.Size - 1}" : rank.ToString()));
+        }
+
+        /// <summary>언어가 바뀌었을 때 보이는 글자를 다시 쓴다. 떠오르는 글자는 곧 사라지므로 그대로 둔다.</summary>
+        public void RefreshTexts()
+        {
+            _nameText.text = Unit.Name;
+            SetRank(_rank);
+            ShowHitChance(_hitChance);
+            if (_status != null) _statusText.text = _status();
+
+            // 사라지는 연출(FadeOut)이 쓰고 있을 수 있으므로 새로 만들지 않고 글자만 바꾼다.
+            for (var i = 0; i < _badges.Count; i++)
+                _badges[i].GetComponentInChildren<TMP_Text>().text = BadgeText(_shownStatuses[i]);
+            _badgeText = string.Join("\n", _shownStatuses.Select(BadgeText));
+        }
 
         public void SetCurrent(bool isCurrent)
         {
@@ -209,6 +235,12 @@ namespace NotMyCompanion.UI
         {
             var isHostile = !IsAlly || Unit.IsRevealed;
             Highlight(isHostile ? AttackedTint : AllyTargetTint, isHostile ? EnemyTargetColor : AllyTargetColor);
+            ShowHitChance(hitChance);
+        }
+
+        private void ShowHitChance(int? hitChance)
+        {
+            _hitChance = hitChance;
             _hitText.text = hitChance.HasValue ? GameText.Get("battle.unit.hit_chance", ("chance", hitChance.Value)) : "";
         }
 
@@ -216,7 +248,7 @@ namespace NotMyCompanion.UI
         {
             if (_isCurrent) Highlight(CurrentTint, CurrentColor);
             else ClearHighlight();
-            _hitText.text = "";
+            ShowHitChance(null);
         }
 
         /// <summary>치트로 죽일 대상 표시. 차례·스킬 표시와 따로 그려서 서로 지우지 않는다.</summary>
@@ -242,8 +274,7 @@ namespace NotMyCompanion.UI
         /// <summary>무덤 위에 묻힌 용병의 이름과 남은 체력을 보여 준다.</summary>
         public void ShowBuried(int health)
         {
-            _statusText.text = GameText.Get("battle.unit.buried", ("name", Unit.Buried.Name), ("health", health), ("max", Unit.Buried.MaxHealth));
-            _statusText.color = HungryColor;
+            ShowStatus(() => GameText.Get("battle.unit.buried", ("name", Unit.Buried.Name), ("health", health), ("max", Unit.Buried.MaxHealth)), HungryColor);
         }
 
         /// <summary>페이즈 2가 된 보스 표시. 페이즈 2 그림이 생길 때까지 머리 위 글자와 그림의 색으로 보여 준다.</summary>
@@ -253,19 +284,23 @@ namespace NotMyCompanion.UI
             if (_body != null) _body.color = PhaseTwoBodyTint;
         }
 
-        private void ShowStatus(string key, Color color)
+        private void ShowStatus(string key, Color color) => ShowStatus(() => GameText.Get(key), color);
+
+        private void ShowStatus(Func<string> text, Color color)
         {
-            _statusText.text = GameText.Get(key);
+            _status = text;
+            _statusText.text = text();
             _statusText.color = color;
         }
 
         /// <summary>걸려 있는 효과의 이름과 남은 차례를 보여 준다. 차례로 세지 않는 효과는 이름만 나온다.</summary>
         public void SetStatuses(IReadOnlyList<CombatStatus> statuses)
         {
-            var texts = statuses.Select(status => status.IsOpenEnded ? NameOf(status) : $"{NameOf(status)} {status.Turns}").ToArray();
+            var texts = statuses.Select(BadgeText).ToArray();
             var all = string.Join("\n", texts);
             if (all == _badgeText) return;
             _badgeText = all;
+            _shownStatuses = statuses.ToArray();
 
             foreach (var badge in _badges)
             {
@@ -286,6 +321,8 @@ namespace NotMyCompanion.UI
                 _badges.Add(badge);
             }
         }
+
+        private static string BadgeText(CombatStatus status) => status.IsOpenEnded ? NameOf(status) : $"{NameOf(status)} {status.Turns}";
 
         public static string NameOf(CombatStatus status)
         {

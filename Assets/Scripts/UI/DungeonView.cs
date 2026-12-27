@@ -39,6 +39,7 @@ namespace NotMyCompanion.UI
 
         private bool _isReady; // 들어올 때 밝아지는 연출이 끝났다.
         private bool _isFading;
+        private string _noticeKey; // 없으면 null
 
         /// <summary>진행 중인 탐험. 저장하지 않으므로 게임을 끄거나 나가면 사라진다.</summary>
         private DungeonRun _run;
@@ -56,8 +57,27 @@ namespace NotMyCompanion.UI
                 if (!expeditionResult.IsOpen) SceneFlow.GoToCamp();
             });
             firstStageButton.onClick.AddListener(OnFirstStageClicked);
-            noticeText.text = "";
+            ShowNotice(null);
             blackout.alpha = 1f;
+        }
+
+        private void OnEnable() => GameSettings.LanguageChanged += OnLanguageChanged;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= OnLanguageChanged;
+
+        private void OnLanguageChanged()
+        {
+            ShowNotice(_noticeKey);
+            if (_run == null || !battleView.IsShowingRoom) return;
+            var (title, message) = DescribeRoom(_run.Current);
+            battleView.SetRoomText(title, message);
+        }
+
+        /// <param name="key">스트링 테이블의 키. null이면 지운다.</param>
+        private void ShowNotice(string key)
+        {
+            _noticeKey = key;
+            noticeText.text = key == null ? "" : GameText.Get(key);
         }
 
         private IEnumerator Start()
@@ -76,7 +96,7 @@ namespace NotMyCompanion.UI
             if (_isFading || battleView.IsOpen || expeditionResult.IsOpen) return;
             if (!Expedition.CanStart(GameSession.State))
             {
-                noticeText.text = GameText.Get("dungeon.need_party");
+                ShowNotice("dungeon.need_party");
                 return;
             }
 
@@ -86,7 +106,7 @@ namespace NotMyCompanion.UI
         /// <summary>새 지도를 만들고 입구 방에서 시작한다.</summary>
         private void EnterDungeon()
         {
-            noticeText.text = "";
+            ShowNotice(null);
             stageSelect.SetActive(false);
             _run = new DungeonRun(DungeonMap.Create(new System.Random()));
             ShowCurrentRoom();
@@ -150,11 +170,11 @@ namespace NotMyCompanion.UI
         private void OnLeaveClicked()
         {
             if (_isFading || _run.State != DungeonRunState.Exploring) return;
-            StartCoroutine(FadeThrough(() => ExitDungeon("")));
+            StartCoroutine(FadeThrough(() => ExitDungeon(null)));
         }
 
         /// <summary>탐험을 끝낸다. 전투를 치렀으면 탐험 1회로 쳐서 습격·회복·보상·새 지원자를 처리하고 결과를 보여 준다.</summary>
-        private void ExitDungeon(string notice)
+        private void ExitDungeon(string noticeKey)
         {
             battleView.Close();
             stageSelect.SetActive(true);
@@ -165,7 +185,7 @@ namespace NotMyCompanion.UI
                 expeditionResult.Show(report);
             }
             _run = null;
-            noticeText.text = notice;
+            ShowNotice(noticeKey);
         }
 
         // ------------------------------------------------------------------
@@ -187,10 +207,10 @@ namespace NotMyCompanion.UI
             switch (_run.State)
             {
                 case DungeonRunState.Cleared:
-                    ExitDungeon(GameText.Get("dungeon.stage_cleared"));
+                    ExitDungeon("dungeon.stage_cleared");
                     break;
                 case DungeonRunState.Failed:
-                    ExitDungeon(GameText.Get("dungeon.failed"));
+                    ExitDungeon("dungeon.failed");
                     break;
                 default:
                     ShowCurrentRoom();

@@ -27,6 +27,8 @@ namespace NotMyCompanion.UI
         private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
 
         private readonly List<(AdventurerData adventurer, Image background)> _rows = new List<(AdventurerData, Image)>();
+        private IdentityInfo _applicant;
+        private IReadOnlyList<AdventurerData> _roster;
         private AdventurerData _selected;
         private Action<AdventurerData> _onConfirm;
 
@@ -38,22 +40,32 @@ namespace NotMyCompanion.UI
             cancelButton.onClick.AddListener(Close);
         }
 
-        public void Open(string applicantName, IReadOnlyList<AdventurerData> roster, Action<AdventurerData> onConfirm)
+        private void OnEnable() => GameSettings.LanguageChanged += Redraw;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= Redraw;
+
+        public void Open(IdentityInfo applicant, IReadOnlyList<AdventurerData> roster, Action<AdventurerData> onConfirm)
         {
             _onConfirm = onConfirm;
+            _applicant = applicant;
+            _roster = roster;
             _selected = null;
-            titleText.text = GameText.Get("recruit.replace.title", ("count", roster.Count))
-                + $"\n<size=80%>{GameText.Get("recruit.replace.hint", ("name", applicantName))}</size>";
-
-            foreach (var row in _rows) Destroy(row.background.gameObject);
-            _rows.Clear();
-            foreach (var adventurer in roster)
-                _rows.Add((adventurer, CreateRow(adventurer)));
-
-            confirmButton.interactable = false;
+            Redraw();
             gameObject.SetActive(true);
             // 키보드(Enter)로 뒤에 가려진 버튼이 눌리지 않도록 선택을 비운다.
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        }
+
+        private void Redraw()
+        {
+            titleText.text = GameText.Get("recruit.replace.title", ("count", _roster.Count))
+                + $"\n<size=80%>{GameText.Get("recruit.replace.hint", ("name", _applicant.NameText))}</size>";
+
+            foreach (var row in _rows) Destroy(row.background.gameObject);
+            _rows.Clear();
+            foreach (var adventurer in _roster)
+                _rows.Add((adventurer, CreateRow(adventurer)));
+            Select(_selected);
         }
 
         public void Close()
@@ -76,7 +88,7 @@ namespace NotMyCompanion.UI
             _selected = adventurer;
             foreach (var (a, background) in _rows)
                 background.color = a == adventurer ? RowSelectedColor : RowColor;
-            confirmButton.interactable = true;
+            confirmButton.interactable = adventurer != null;
         }
 
         private Image CreateRow(AdventurerData adventurer)

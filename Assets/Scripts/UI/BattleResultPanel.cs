@@ -22,6 +22,9 @@ namespace NotMyCompanion.UI
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
 
         private Action _onContinue;
+        private BattleOutcome _outcome;
+        private bool _enemiesDefeated;
+        private IReadOnlyList<BattleMemberResult> _members;
 
         private void Awake() => continueButton.onClick.AddListener(() =>
         {
@@ -29,11 +32,24 @@ namespace NotMyCompanion.UI
             _onContinue?.Invoke();
         });
 
+        private void OnEnable() => GameSettings.LanguageChanged += Redraw;
+
+        private void OnDisable() => GameSettings.LanguageChanged -= Redraw;
+
         public void Show(BattleOutcome outcome, bool enemiesDefeated, IReadOnlyList<BattleMemberResult> members, Action onContinue)
         {
             _onContinue = onContinue;
+            _outcome = outcome;
+            _enemiesDefeated = enemiesDefeated;
+            _members = members;
             continueButton.interactable = true;
-            switch (outcome)
+            Redraw();
+            gameObject.SetActive(true);
+        }
+
+        private void Redraw()
+        {
+            switch (_outcome)
             {
                 case BattleOutcome.Victory:
                     titleText.text = GameText.Get("battle.result.victory.title");
@@ -41,7 +57,7 @@ namespace NotMyCompanion.UI
                     break;
                 case BattleOutcome.Escaped:
                     titleText.text = GameText.Get("battle.result.escaped.title");
-                    summaryText.text = GameText.Get(enemiesDefeated
+                    summaryText.text = GameText.Get(_enemiesDefeated
                         ? "battle.result.escaped.cleared_summary"
                         : "battle.result.escaped.summary");
                     break;
@@ -52,9 +68,8 @@ namespace NotMyCompanion.UI
             }
 
             foreach (Transform child in memberArea) Destroy(child.gameObject);
-            for (var i = 0; i < members.Count; i++)
-                AddMember(members[i], (i - (members.Count - 1) * 0.5f) * MemberWidth);
-            gameObject.SetActive(true);
+            for (var i = 0; i < _members.Count; i++)
+                AddMember(_members[i], (i - (_members.Count - 1) * 0.5f) * MemberWidth);
         }
 
         public void Hide() => gameObject.SetActive(false);
