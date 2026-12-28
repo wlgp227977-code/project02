@@ -429,3 +429,26 @@ MonoBehaviour:
       outline: {fileID: 0}
       outlinePivot: {x: 0, y: 0}
       outlinePixelsPerUnit: 0
+  attackPoses: []
+  hitPoses:
+  - job: SkeletonSoldier
+    sprite: {fileID: 21300000, guid: 4c4dcbed77be2074fb8efb773f1cda17, type: 3}
+    feet: 0.018953754
+    headTop: 0.94086426
+    scale: 1
+    outline: {fileID: 0}
+    skill: 
+  - job: SkeletonArcher
+    sprite: {fileID: 21300000, guid: 0ca23ebb8611c1947933da80956808cc, type: 3}
+    feet: 0.050796058
+    headTop: 0.94465506
+    scale: 1
+    outline: {fileID: 0}
+    skill: 
+  - job: Wraith
+    sprite: {fileID: 21300000, guid: 5ab1d372e2433f54aaaf1ce6110fab15, type: 3}
+    feet: 0.012130402
+    headTop: 0.9370735
+    scale: 1
+    outline: {fileID: 0}
+    skill: 
