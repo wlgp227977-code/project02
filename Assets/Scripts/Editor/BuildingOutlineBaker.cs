@@ -12,7 +12,7 @@ namespace NotMyCompanion.EditorTools
     /// </summary>
     public static class BuildingOutlineBaker
     {
-        private const float PixelsPerUnit = 2f; // 캔버스 1단위당 외곽선 그림의 픽셀 수
+        internal const float PixelsPerUnit = 2f; // 캔버스 1단위당 외곽선 그림의 픽셀 수
         private const float SolidAlpha = 0.5f;
         internal const float Far = 1e12f;
 
@@ -41,7 +41,7 @@ namespace NotMyCompanion.EditorTools
             return (ImportSprite(artPath, true), ImportSprite(outlinePath, false));
         }
 
-        private static Texture2D Trace(Texture2D source, Vector2 displaySize)
+        internal static Texture2D Trace(Texture2D source, Vector2 displaySize)
         {
             var margin = Mathf.RoundToInt(BuildingHoverGlow.OutlineMargin * PixelsPerUnit);
             var artWidth = Mathf.RoundToInt(displaySize.x * PixelsPerUnit);

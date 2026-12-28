@@ -6,7 +6,10 @@ namespace NotMyCompanion.Dungeon
 {
     public enum DungeonRunState
     {
-        /// <summary>옆방으로 이동할 수 있다.</summary>
+        /// <summary>방을 걷는 중. 적이 있으면 도중에 만나고(MeetEnemies), 없으면 나가는 문에 닿는다(ReachDoor).</summary>
+        Walking,
+
+        /// <summary>나가는 문을 지나 옆방을 고를 수 있다.</summary>
         Exploring,
 
         /// <summary>지금 방의 적과 싸우는 중.</summary>
@@ -21,7 +24,7 @@ namespace NotMyCompanion.Dungeon
 
     /// <summary>
     /// 던전 탐험 한 번의 진행 (docs/dungeon-structure.md 4장). 화면을 모른다.
-    /// 전투가 있는 방에 들어가면 InBattle이 되고, 전투가 끝나면 FinishBattle로 결과를 알려야 이어진다.
+    /// 방에 들어가면 Walking이고, 적을 만나면 InBattle, 문을 지나면 Exploring이 된다. 전투가 끝나면 FinishBattle로 결과를 알려야 이어진다.
     /// </summary>
     public sealed class DungeonRun
     {
@@ -29,7 +32,7 @@ namespace NotMyCompanion.Dungeon
 
         public DungeonMap Map { get; }
         public DungeonRoom Current { get; private set; }
-        public DungeonRunState State { get; private set; } = DungeonRunState.Exploring;
+        public DungeonRunState State { get; private set; } = DungeonRunState.Walking;
 
         /// <summary>전투를 한 번이라도 끝까지 치렀는지 (승패와 도망을 가리지 않는다). 그래야 탐험 1회로 친다.</summary>
         public bool HasFought { get; private set; }
@@ -41,22 +44,40 @@ namespace NotMyCompanion.Dungeon
             Current.IsVisited = true;
         }
 
+        /// <summary>전투 중이 아니고 탐험이 끝나지 않았는지. 이때는 던전에서 나갈 수 있다.</summary>
+        public bool IsPeaceful => State == DungeonRunState.Walking || State == DungeonRunState.Exploring;
+
         public bool CanMoveTo(DungeonRoom room) => State == DungeonRunState.Exploring && Current.IsNextTo(room);
 
-        /// <summary>옆방으로 이동한다. 적이 있으면 바로 전투가 시작된다 (State가 InBattle이 된다).</summary>
+        /// <summary>옆방의 왼쪽 끝으로 들어간다. 적이 있는지는 걸어 봐야 안다.</summary>
         public void MoveTo(DungeonRoom room)
         {
             if (!CanMoveTo(room)) throw new InvalidOperationException("이동할 수 없는 방입니다.");
             _previous = Current;
             Current = room;
-            room.IsVisited = true;
-            if (room.HasEnemies) State = DungeonRunState.InBattle;
+            State = DungeonRunState.Walking;
+        }
+
+        /// <summary>걷다가 적을 만나 전투를 시작한다.</summary>
+        public void MeetEnemies()
+        {
+            if (State != DungeonRunState.Walking || !Current.HasEnemies) throw new InvalidOperationException("만날 적이 없습니다.");
+            Current.IsVisited = true;
+            State = DungeonRunState.InBattle;
+        }
+
+        /// <summary>적이 없는 방을 끝까지 걸어 나가는 문을 지난다. 이제 옆방을 고를 수 있다.</summary>
+        public void ReachDoor()
+        {
+            if (State != DungeonRunState.Walking || Current.HasEnemies) throw new InvalidOperationException("문을 지날 수 없습니다.");
+            Current.IsVisited = true;
+            State = DungeonRunState.Exploring;
         }
 
         /// <summary>치트: 어디에 있든 마지막 전투 방으로 옮겨 전투를 시작한다. 도망치면 원래 있던 방으로 돌아간다.</summary>
         public void JumpToFinalRoom()
         {
-            if (State != DungeonRunState.Exploring) throw new InvalidOperationException("탐험 중이 아닙니다.");
+            if (!IsPeaceful) throw new InvalidOperationException("탐험 중이 아닙니다.");
             _previous = Current;
             Current = Map.FinalRoom;
             Current.IsVisited = true;
@@ -86,7 +107,7 @@ namespace NotMyCompanion.Dungeon
             {
                 case BattleOutcome.Victory:
                     Current.IsCleared = true;
-                    State = Current.Type == RoomType.FinalBattle ? DungeonRunState.Cleared : DungeonRunState.Exploring;
+                    State = Current.Type == RoomType.FinalBattle ? DungeonRunState.Cleared : DungeonRunState.Walking;
                     break;
                 case BattleOutcome.Escaped:
                     Current.IsCleared = enemiesDefeated;
@@ -96,7 +117,7 @@ namespace NotMyCompanion.Dungeon
                         break;
                     }
                     Current = _previous;
-                    State = DungeonRunState.Exploring;
+                    State = DungeonRunState.Walking;
                     break;
                 case BattleOutcome.Defeat:
                     State = DungeonRunState.Failed;

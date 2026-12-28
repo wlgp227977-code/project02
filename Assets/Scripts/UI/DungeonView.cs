@@ -43,6 +43,7 @@ namespace NotMyCompanion.UI
 
         /// <summary>진행 중인 탐험. 저장하지 않으므로 게임을 끄거나 나가면 사라진다.</summary>
         private DungeonRun _run;
+        private DungeonRoom _battleRoom; // 마지막으로 싸운 방
 
         /// <summary>탐험하지 않고 스테이지를 고르는 화면에 있는지.</summary>
         public bool IsSelectingStage => !_isFading && !battleView.IsOpen;
@@ -122,19 +123,40 @@ namespace NotMyCompanion.UI
         private void EnterRoom(DungeonRoom room)
         {
             _run.MoveTo(room);
-            if (_run.State == DungeonRunState.InBattle) BeginBattle();
-            else ShowCurrentRoom();
+            ShowCurrentRoom();
             mapView.Refresh();
         }
 
+        /// <summary>걷다가 적을 만났거나, 적이 없는 방의 나가는 문을 지났다.</summary>
+        private void OnRoomWalked()
+        {
+            if (_run.Current.HasEnemies)
+            {
+                _run.MeetEnemies();
+                BeginBattle();
+            }
+            else
+            {
+                _run.ReachDoor();
+                var (title, message) = DescribeRoom(_run.Current);
+                battleView.SetRoomText(title, message);
+            }
+
+            mapView.Refresh();
+            UpdateInput();
+        }
+
         private void BeginBattle()
-            => battleView.Begin(PartyUnits(), EnemyCatalog.CreateGroup(_run.CurrentEnemies), OnBattleEnded,
+        {
+            _battleRoom = _run.Current;
+            battleView.Begin(PartyUnits(), EnemyCatalog.CreateGroup(_run.CurrentEnemies), OnBattleEnded,
                 () => StartCoroutine(FadeThrough(LeaveBattle)));
+        }
 
         /// <summary>치트로 보스전을 시작할 수 있는지. 스테이지를 고르는 화면이나 전투가 없는 방에서, 파티가 있을 때만 된다.</summary>
         public bool CanStartBoss
             => _isReady && !_isFading && !expeditionResult.IsOpen && Expedition.CanStart(GameSession.State)
-               && (_run == null || _run.State == DungeonRunState.Exploring);
+               && (_run == null || _run.IsPeaceful);
 
         /// <summary>치트: 보스전으로 바로 들어간다. 탐험 중이 아니면 새 지도로 탐험을 시작한다.</summary>
         public void StartBoss()
@@ -149,14 +171,16 @@ namespace NotMyCompanion.UI
             }));
         }
 
-        private void ShowCurrentRoom()
+        /// <param name="start">걷기 시작하는 곳. BattleView의 RoomStart, EncounterPosition, NearDoor.</param>
+        private void ShowCurrentRoom(float start = BattleView.RoomStart)
         {
             var (title, message) = DescribeRoom(_run.Current);
-            battleView.ShowRoom(PartyUnits(), title, message);
+            battleView.ShowRoom(PartyUnits(), title, message, start, _run.Current.HasEnemies, OnRoomWalked);
         }
 
         private static (string title, string message) DescribeRoom(DungeonRoom room)
         {
+            if (!room.IsVisited) return (GameText.Get("dungeon.room.unknown.title"), ""); // 적이 있는지 미리 알려 주지 않는다.
             switch (room.Type)
             {
                 case RoomType.Entrance: return (GameText.Get("dungeon.room.entrance.title"), "");
@@ -169,7 +193,7 @@ namespace NotMyCompanion.UI
 
         private void OnLeaveClicked()
         {
-            if (_isFading || _run.State != DungeonRunState.Exploring) return;
+            if (_isFading || !_run.IsPeaceful) return;
             StartCoroutine(FadeThrough(() => ExitDungeon(null)));
         }
 
@@ -201,7 +225,7 @@ namespace NotMyCompanion.UI
             return results;
         }
 
-        /// <summary>결과 창을 닫은 뒤. 도망쳤으면 직전 방이 보인다.</summary>
+        /// <summary>결과 창을 닫은 뒤. 이겼으면 싸운 자리에서 이어 걷고, 도망쳤으면 직전 방의 나가는 문 앞에 선다.</summary>
         private void LeaveBattle()
         {
             switch (_run.State)
@@ -213,7 +237,8 @@ namespace NotMyCompanion.UI
                     ExitDungeon("dungeon.failed");
                     break;
                 default:
-                    ShowCurrentRoom();
+                    ShowCurrentRoom(_run.Current.HasEnemies ? BattleView.RoomStart
+                        : _run.Current == _battleRoom ? BattleView.EncounterPosition : BattleView.NearDoor);
                     mapView.Refresh();
                     break;
             }
@@ -247,7 +272,8 @@ namespace NotMyCompanion.UI
             var onStages = !_isFading && !battleView.IsOpen;
             firstStageButton.interactable = onStages;
             campButton.interactable = onStages;
-            mapView.SetInput(!_isFading && _run != null && _run.State == DungeonRunState.Exploring);
+            mapView.SetInput(!_isFading && _run != null && _run.IsPeaceful); // 방은 문을 지난 뒤에만 눌린다 (DungeonRun.CanMoveTo).
+            battleView.CanWalk = !_isFading;
         }
     }
 }
