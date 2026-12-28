@@ -48,7 +48,7 @@ namespace NotMyCompanion.UI
         private const float BadgeSpacing = 27f;
 
         /// <summary>전신 그림의 키(발바닥~머리 끝). 직업과 관계없이 같고, 큰 적만 배율(FullBodyEntry.scale)을 곱한다. 가장 긴 창 끝이 칸 위쪽을 넘지 않는 크기다.</summary>
-        private const float BodyHeight = 225f;
+        public const float BodyHeight = 225f;
         private const float GroundY = -80f;
 
         private static readonly Color BackColor = new Color(0.09f, 0.07f, 0.11f, 0.75f);
@@ -87,6 +87,7 @@ namespace NotMyCompanion.UI
         private SpriteRenderer _pickFrame; // 치트로 죽일 대상을 고를 때만 보인다.
         private SpriteRenderer _outline;
         private SpriteRenderer _body; // 전신 그림이 없으면 null
+        private BodyAnimator _animator; // 움직이는 그림이 없으면 null
         private Transform _healthFill;
         private Action<BattleUnitView> _onClick;
         private TMP_Text _healthText;
@@ -130,6 +131,8 @@ namespace NotMyCompanion.UI
             if (body != null)
             {
                 (view._body, view._outline) = AddBody(root, body); // 전신 그림은 판 없이 바닥에 바로 세운다.
+                var motion = unit.Enemy.HasValue ? null : artSet.Motion(job);
+                if (motion != null) view._animator = Animate(root, motion, view._body, view._outline);
             }
             else
             {
@@ -189,6 +192,31 @@ namespace NotMyCompanion.UI
             }
 
             return (WorldSprite.Create("Body", root, body.sprite, center, size, Color.white, BodyOrder), outline);
+        }
+
+        /// <summary>정지 그림 대신 움직이는 그림을 보인다. 장면마다 발바닥이 기준점이라 바닥 선에 그대로 놓는다.</summary>
+        private static BodyAnimator Animate(Transform root, PortraitArtSet.MotionEntry motion, SpriteRenderer body, SpriteRenderer outline)
+        {
+            foreach (var part in new[] { body, outline })
+            {
+                part.transform.localPosition = new Vector3(0f, GroundY / BattleStage.PixelsPerUnit, 0f);
+                part.transform.localScale = Vector3.one;
+            }
+
+            var animator = root.gameObject.AddComponent<BodyAnimator>();
+            animator.Show(motion, body, outline);
+            return animator;
+        }
+
+        /// <summary>자리를 옮기는 동안 걷는다. 멈추면 Stand를 부른다.</summary>
+        public void Walk(bool toRight)
+        {
+            if (_animator != null) _animator.Walk(toRight); // 용병 그림은 오른쪽을 본다.
+        }
+
+        public void Stand()
+        {
+            if (_animator != null) _animator.Stand();
         }
 
         /// <summary>전신 그림이 없는 적과 직업은 상반신 그림을 그린다.</summary>
@@ -435,7 +463,12 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>그림과 글자를 모두 서서히 지운다.</summary>
-        public IEnumerator FadeOut(float duration)
+        public IEnumerator FadeOut(float duration) => Fade(1f, 0f, duration);
+
+        /// <summary>보이지 않는 상태에서 서서히 나타난다.</summary>
+        public IEnumerator FadeIn(float duration) => Fade(0f, 1f, duration);
+
+        private IEnumerator Fade(float from, float to, float duration)
         {
             var sprites = GetComponentsInChildren<SpriteRenderer>();
             var texts = GetComponentsInChildren<TMP_Text>();
@@ -443,11 +476,11 @@ namespace NotMyCompanion.UI
             var textAlphas = Array.ConvertAll(texts, text => text.alpha);
             for (var t = 0f; t < duration; t += Time.deltaTime)
             {
-                Apply(1f - t / duration);
+                Apply(Mathf.Lerp(from, to, t / duration));
                 yield return null;
             }
 
-            Apply(0f);
+            Apply(to);
 
             void Apply(float alpha)
             {

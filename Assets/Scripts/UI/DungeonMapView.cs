@@ -75,7 +75,7 @@ namespace NotMyCompanion.UI
             leaveButton.interactable = enabled;
         }
 
-        /// <summary>방의 상태를 다시 그린다. 나가기 버튼은 탐험 중에만 보인다.</summary>
+        /// <summary>방의 상태를 다시 그린다. 나가기 버튼은 전투 중이 아닐 때만 보인다.</summary>
         public void Refresh()
         {
             for (var i = 0; i < roomButtons.Length; i++)
@@ -89,7 +89,7 @@ namespace NotMyCompanion.UI
             }
 
             ShowLabels();
-            leaveButton.gameObject.SetActive(_run.State == DungeonRunState.Exploring);
+            leaveButton.gameObject.SetActive(_run.IsPeaceful);
         }
 
         private void ShowLabels()

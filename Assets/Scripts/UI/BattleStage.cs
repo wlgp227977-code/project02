@@ -12,7 +12,15 @@ namespace NotMyCompanion.UI
         /// <summary>월드 1 단위에 해당하는 캔버스의 길이.</summary>
         public const float PixelsPerUnit = 100f;
 
-        private const float GroundTop = 0.42f; // 화면 아래에서 바닥 끝까지, 화면 높이에 대한 비율
+        /// <summary>방이 화면을 지나 왼쪽으로 흐르는 길이. 나가는 문은 다 흐른 뒤에 화면에 선다.</summary>
+        public const float ScrollLength = 12f;
+
+        /// <summary>다 흐른 뒤 화면에서 나가는 문의 가로 위치.</summary>
+        public const float DoorX = 6f;
+
+        private const float EntranceX = -9.6f;
+        private const float GroundTop = 0.2f; // 바닥 끝의 높이. 유닛의 발이 바닥 위에 오게 한다.
+        private const int RoomOrder = -98;
         private const int BackdropOrder = -100;
 
         [SerializeField] private Camera view;
@@ -23,6 +31,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private Transform units;
 
         private Vector2 _fittedSize;
+        private Transform _room;
 
         public Transform Units => units;
 
@@ -33,7 +42,11 @@ namespace NotMyCompanion.UI
             ground.sprite = PlaceholderSprites.Square;
             backdrop.sortingOrder = BackdropOrder;
             ground.sortingOrder = BackdropOrder + 1;
+            _room = RoomArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder);
         }
+
+        /// <summary>방을 distance만큼 왼쪽으로 흘려, 파티가 그만큼 오른쪽으로 걸어온 것처럼 보이게 한다. 유닛은 움직이지 않는다.</summary>
+        public void ScrollTo(float distance) => _room.localPosition = new Vector3(-distance, 0f, 0f);
 
         private void OnEnable() => Fit();
 
@@ -50,15 +63,15 @@ namespace NotMyCompanion.UI
             if (size.y <= 0f) return;
 
             view.orthographicSize = size.y * 0.5f;
-            Cover(backdrop.transform, size, 0f, 1f);
-            Cover(ground.transform, size, 0f, GroundTop);
+            Cover(backdrop.transform, size.x, -size.y * 0.5f, size.y * 0.5f);
+            Cover(ground.transform, size.x, -size.y * 0.5f, GroundTop);
         }
 
-        /// <summary>화면 폭 전체와, 화면 높이의 bottom~top(0~1)을 덮는다.</summary>
-        private static void Cover(Transform target, Vector2 screen, float bottom, float top)
+        /// <summary>화면 폭 전체와, bottom에서 top까지의 높이를 덮는다.</summary>
+        private static void Cover(Transform target, float width, float bottom, float top)
         {
-            target.localPosition = new Vector3(0f, ((bottom + top) * 0.5f - 0.5f) * screen.y, 0f);
-            target.localScale = new Vector3(screen.x, (top - bottom) * screen.y, 1f);
+            target.localPosition = new Vector3(0f, (bottom + top) * 0.5f, 0f);
+            target.localScale = new Vector3(width, top - bottom, 1f);
         }
     }
 }

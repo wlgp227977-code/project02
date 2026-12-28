@@ -59,6 +59,36 @@ namespace NotMyCompanion.UI
             public Sprite outline;
         }
 
+        /// <summary>움직임 하나의 장면 시트. 모든 칸의 크기가 같고 pivot이 발바닥이라, 장면을 바꿔도 발이 바닥에 붙어 있다.</summary>
+        [Serializable]
+        public class MotionSheet
+        {
+            public const int Columns = 4;
+            public const int Rows = 2;
+            public const int FrameCount = Columns * Rows;
+
+            public Sprite sheet;
+
+            /// <summary>칸 안에서 발바닥이 놓이는 곳 (0~1).</summary>
+            public Vector2 pivot;
+
+            /// <summary>월드의 1 단위에 들어가는 픽셀 수. 직업과 관계없이 같은 키로 보이게 하는 값이다.</summary>
+            public float pixelsPerUnit;
+
+            public Sprite outline;
+            public Vector2 outlinePivot;
+            public float outlinePixelsPerUnit;
+        }
+
+        [Serializable]
+        public class MotionEntry
+        {
+            /// <summary>직업 이름 (JobCatalog). 예: Shieldbearer</summary>
+            public string job;
+            public MotionSheet idle;
+            public MotionSheet walk;
+        }
+
         [Serializable]
         public class BuildEntry
         {
@@ -88,6 +118,9 @@ namespace NotMyCompanion.UI
         /// <summary>던전에 서는 직업별 전신 그림. 오른쪽을 본다. 발바닥에서 머리 끝까지가 같은 키로 보이게 그린다.</summary>
         public List<FullBodyEntry> fullBodies = new List<FullBodyEntry>();
 
+        /// <summary>직업별 idle·walk. 없는 직업은 fullBodies의 정지 그림으로 선다.</summary>
+        public List<MotionEntry> motions = new List<MotionEntry>();
+
         /// <summary>적의 전신 그림. 왼쪽을 본다. 없는 적은 임시 도형으로 그린다.</summary>
         public List<FullBodyEntry> enemyBodies = new List<FullBodyEntry>();
 
@@ -96,6 +129,7 @@ namespace NotMyCompanion.UI
         public Sprite Mark(DistinctMark mark) => marks.Find(e => e.mark == mark)?.sprite;
         public Sprite Armor(string job) => armors.Find(e => e.job == job)?.sprite;
         public FullBodyEntry FullBody(string job) => fullBodies.Find(e => e.job == job && e.sprite != null);
+        public MotionEntry Motion(string job) => motions.Find(e => e.job == job && e.idle.sheet != null && e.walk.sheet != null);
         public FullBodyEntry EnemyBody(EnemyKind kind) => enemyBodies.Find(e => e.job == kind.ToString() && e.sprite != null);
     }
 }

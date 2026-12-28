@@ -63,6 +63,7 @@ namespace NotMyCompanion.EditorTools
             {
                 artSet.fullBodies.Add(ImportBody(job, ArtFolder + file, headTop, 1f));
             }
+            artSet.motions = CharacterMotionBaker.Bake();
 
             EditorUtility.SetDirty(artSet);
             AssetDatabase.SaveAssetIfDirty(artSet);

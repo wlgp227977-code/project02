@@ -49,6 +49,20 @@ namespace NotMyCompanion.UI
         private const float EnemyRemoveTime = 0.5f;
         private const float DeathTime = 0.5f;
         private const float LungeDistance = 0.45f;
+        /// <summary>방의 왼쪽 끝.</summary>
+        public const float RoomStart = 0f;
+
+        /// <summary>적을 만나는 곳.</summary>
+        public const float EncounterPosition = 7f;
+
+        /// <summary>나가는 문이 화면에 다 들어온 곳.</summary>
+        public const float NearDoor = BattleStage.ScrollLength;
+
+        internal const float WalkSpeed = 3.2f; // 1초에 걷는 거리
+        private const float DoorFadeTime = 0.25f;
+        private const float AppearTime = 0.6f;
+        private const float AppearDistance = 2.5f;
+        private const float AppearPause = 0.5f;
         private const float HitShake = 0.08f;
         private const float CriticalShake = 0.16f;
 
@@ -112,6 +126,10 @@ namespace NotMyCompanion.UI
         private CombatUnit _picked;
         private CombatUnit _killRequested;
         private bool _halveRequested; // 치트로 보스의 체력을 깎는다.
+
+        private WalkInput _walkInput;
+        private float _roomPosition; // 방의 왼쪽 끝에서 걸어온 거리
+        private bool _isWalking; // 아직 나가는 문을 지나지 않았다.
 
         private IReadOnlyList<BattleEvent> _pending;
         private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
@@ -200,6 +218,9 @@ namespace NotMyCompanion.UI
             foreach (var unit in _battle.Allies) AddUnit(unit, true);
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
+            _isWalking = false;
+            _roomPosition = EncounterPosition;
+            stage.ScrollTo(_roomPosition);
 
             resultPanel.Hide();
             ShowRound(_battle.Round);
@@ -302,8 +323,15 @@ namespace NotMyCompanion.UI
         private BattleUnitView CreateView(CombatUnit unit, bool isAlly)
             => BattleUnitView.Create(stage.Units, unit, isAlly, _allies.Count + _enemies.Count, OnUnitClicked);
 
-        /// <summary>전투가 없는 방에 파티만 세운다. 조작 버튼은 감추고 다음 방은 지도에서 고르게 한다.</summary>
-        public void ShowRoom(IEnumerable<CombatUnit> party, string title, string message)
+        /// <summary>화면이 바뀌는 동안에는 걷지 못하게 끈다.</summary>
+        public bool CanWalk { get; set; }
+
+        /// <summary>
+        /// 방에 파티만 세우고 오른쪽으로 걷게 한다. 조작 버튼은 감춘다.
+        /// 적이 있으면 만나는 곳에서, 없으면 모두 나가는 문을 지난 뒤에 onArrived를 부른다.
+        /// </summary>
+        /// <param name="start">걷기 시작하는 곳: RoomStart, EncounterPosition, NearDoor.</param>
+        public void ShowRoom(IEnumerable<CombatUnit> party, string title, string message, float start, bool hasEnemies, Action onArrived)
         {
             Open();
             ClearUnits();
@@ -317,7 +345,84 @@ namespace NotMyCompanion.UI
             commands.alpha = 0f;
             commands.interactable = false; // 보이지 않는 버튼에 키보드로 닿지 않게 한다.
             SetRoomText(title, message);
+            _isWalking = true;
+            _roomPosition = start;
+            PlaceParty();
             ShowRoomGuide();
+            StartCoroutine(WalkRoom(hasEnemies, onArrived));
+        }
+
+        private IEnumerator WalkRoom(bool hasEnemies, Action onArrived)
+        {
+            _walkInput ??= new WalkInput();
+            var goal = hasEnemies ? EncounterPosition : BattleStage.ScrollLength + BattleStage.DoorX + FirstRankX; // 1열이 문에 닿는 곳
+            while (_roomPosition < goal)
+            {
+                var direction = CanWalk ? _walkInput.Read() : 0;
+                var next = Mathf.Clamp(_roomPosition + direction * WalkSpeed * Time.deltaTime, RoomStart, goal);
+                foreach (var view in _allies)
+                {
+                    if (Mathf.Approximately(next, _roomPosition)) view.Stand();
+                    else view.Walk(next > _roomPosition);
+                }
+
+                _roomPosition = next;
+                PlaceParty();
+                yield return null;
+            }
+
+            if (!hasEnemies) yield return PassDoor();
+            while (!CanWalk) yield return null; // 화면이 바뀌는 중이면 전투를 시작하지 않는다. 방을 나가면 여기서 멈춘다.
+            _isWalking = false;
+            ShowRoomGuide();
+            onArrived();
+        }
+
+        /// <summary>대열을 지키며 앞사람부터 차례로 문 안으로 사라진다.</summary>
+        private IEnumerator PassDoor()
+        {
+            var passed = 0;
+            foreach (var view in _allies) view.Walk(true);
+            while (passed < _allies.Count)
+            {
+                _roomPosition += WalkSpeed * Time.deltaTime;
+                PlaceParty();
+                while (passed < _allies.Count && _allies[passed].transform.localPosition.x >= BattleStage.DoorX)
+                    StartCoroutine(_allies[passed++].FadeOut(DoorFadeTime));
+                yield return null;
+            }
+
+            yield return new WaitForSeconds(DoorFadeTime + 0.1f);
+            foreach (var view in _allies) view.gameObject.SetActive(false);
+        }
+
+        /// <summary>방이 다 흐를 때까지는 방을 움직이고, 그 뒤에는 파티가 화면의 문으로 다가간다. 문을 지난 사람은 문에 머문다.</summary>
+        private void PlaceParty()
+        {
+            stage.ScrollTo(Mathf.Min(_roomPosition, BattleStage.ScrollLength));
+            var offset = Mathf.Max(0f, _roomPosition - BattleStage.ScrollLength);
+            foreach (var view in _allies)
+            {
+                var position = HomeOf(view);
+                position.x = Mathf.Min(position.x + offset, BattleStage.DoorX);
+                view.transform.localPosition = position;
+            }
+        }
+
+        /// <summary>적이 오른쪽에서 다가오며 나타난다.</summary>
+        private IEnumerator Appear()
+        {
+            messageText.text = GameText.Get("battle.enemies_appear");
+            foreach (var view in _enemies)
+            {
+                var home = HomeOf(view);
+                view.transform.localPosition = home + Vector3.right * AppearDistance;
+                StartCoroutine(view.FadeIn(AppearTime));
+                StartCoroutine(WorldTween.Move(view.transform, home, AppearTime));
+            }
+
+            yield return new WaitForSeconds(AppearTime + AppearPause);
+            messageText.text = "";
         }
 
         public void SetRoomText(string title, string message)
@@ -328,8 +433,8 @@ namespace NotMyCompanion.UI
 
         private void ShowRoomGuide()
         {
-            actorText.text = GameText.Get("battle.room.choose_next");
-            hintText.text = GameText.Get("battle.room.choose_next_hint");
+            actorText.text = GameText.Get(_isWalking ? "battle.room.walk" : "battle.room.choose_next");
+            hintText.text = GameText.Get(_isWalking ? "battle.room.walk_hint" : "battle.room.choose_next_hint");
         }
 
         public void Close()
@@ -343,6 +448,7 @@ namespace NotMyCompanion.UI
 
         private IEnumerator Run()
         {
+            yield return Appear();
             IReadOnlyList<BattleMemberResult> results = null;
             while (_battle.Outcome == BattleOutcome.Ongoing)
             {
@@ -984,7 +1090,13 @@ namespace NotMyCompanion.UI
         private IEnumerator SlideUnits()
         {
             foreach (var view in AllViews())
-                StartCoroutine(WorldTween.Move(view.transform, HomeOf(view), SlideTime));
+            {
+                var home = HomeOf(view);
+                var distance = home.x - view.transform.localPosition.x;
+                if (Mathf.Abs(distance) > 0.01f) view.Walk(distance > 0f);
+                StartCoroutine(WorldTween.Move(view.transform, home, SlideTime));
+            }
+
             // 이동이 모두 끝나기 전에 다음 연출이 위치를 바꾸지 않도록 조금 더 기다린다.
             yield return new WaitForSeconds(SlideTime + 0.1f);
             PlaceUnits();
@@ -995,6 +1107,7 @@ namespace NotMyCompanion.UI
             foreach (var view in AllViews())
             {
                 view.transform.localPosition = HomeOf(view);
+                view.Stand();
                 view.SetRank(FirstRankOf(view));
             }
         }

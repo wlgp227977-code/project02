@@ -497,6 +497,10 @@ MonoBehaviour:
   - rid: 4297332979195183224
   - rid: 4297332979195183225
   - rid: 4297332979195183226
+  - rid: 4297332979195183234
+  - rid: 4297332979195183235
+  - rid: 4297332979195183236
+  - rid: 4297332979195183237
   references:
     version: 2
     RefIds:
@@ -3908,3 +3912,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Raise the stress of all enemies. Deals no damage.
+    - rid: 4297332979195183234
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1760306154168320
+        m_Metadata:
+          m_Items: []
+        m_Value: Enemies appear!
+    - rid: 4297332979195183235
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1760306154168321
+        m_Metadata:
+          m_Items: []
+        m_Value: Move on
+    - rid: 4297332979195183236
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1760306154168322
+        m_Metadata:
+          m_Items: []
+        m_Value: Hold D or the right arrow key to walk right. You can also press and hold on the room.
+    - rid: 4297332979195183237
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1760306154168323
+        m_Metadata:
+          m_Items: []
+        m_Value: Dark Room

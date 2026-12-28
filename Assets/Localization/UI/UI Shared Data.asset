@@ -2417,6 +2417,26 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1760306154168320
+    m_Key: battle.enemies_appear
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1760306154168321
+    m_Key: battle.room.walk
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1760306154168322
+    m_Key: battle.room.walk_hint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1760306154168323
+    m_Key: dungeon.room.unknown.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:
