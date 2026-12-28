@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
+using NotMyCompanion.Data;
 using NotMyCompanion.Dungeon;
 using TMPro;
 using UnityEngine;
@@ -63,6 +64,7 @@ namespace NotMyCompanion.UI
         private const float CurioPosition = EncounterPosition - BattleStage.CurioX; // 물건 앞에 멈추는 곳. 걷는 길의 가운데쯤이다.
 
         private const float TrapPause = 0.7f; // 함정을 밟고 멈칫하는 시간
+        private const float TalkTime = 1.6f; // 말풍선 하나를 보여 주는 시간
         private const float ResultTime = 1.6f; // 물건이나 함정의 결과를 읽을 시간. 그 전에는 전투를 시작하지 않는다.
 
         internal const float WalkSpeed = 3.2f; // 1초에 걷는 거리
@@ -148,6 +150,8 @@ namespace NotMyCompanion.UI
         private Trap _trap; // 지금 방에서 아직 작동하는 함정. 없으면 null
         private Func<IReadOnlyList<MemberChange>> _onTrapSprung;
         private Action _onTrapDisarmed;
+        private Coroutine _talk; // 지금 나누는 대화. 없으면 null
+        private SpeechBubble _bubble;
         private float _resultUntil; // 이때까지 방에서 일어난 일을 보여 준다 (Time.time).
 
         private IReadOnlyList<BattleEvent> _pending;
@@ -432,6 +436,34 @@ namespace NotMyCompanion.UI
             stage.ShowTrap(_trap, DisarmTrap);
         }
 
+        /// <summary>방을 걷는 동안 파티가 차례로 말한다. 나누던 대화가 있으면 끊는다. 전투가 시작되거나 방을 나가면 멈춘다.</summary>
+        /// <param name="delay">첫마디까지 기다리는 시간.</param>
+        public void Say(IReadOnlyList<TalkLine> lines, float delay)
+        {
+            if (lines.Count == 0) return;
+            if (_talk != null) StopCoroutine(_talk);
+            if (_bubble != null) Destroy(_bubble.gameObject);
+            _talk = StartCoroutine(Talk(lines, delay));
+        }
+
+        private IEnumerator Talk(IReadOnlyList<TalkLine> lines, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            foreach (var line in lines)
+            {
+                var speaker = ViewOf(line.Speaker);
+                if (speaker == null || !speaker.gameObject.activeSelf) break; // 이미 문을 지났다.
+                _bubble = SpeechBubble.Create(speaker.transform, () => line.Listener == null
+                    ? GameText.Get(line.Key)
+                    : GameText.Get(line.Key, ("name", ViewOf(line.Listener).Unit.Name)), TalkTime);
+                while (_bubble != null) yield return null;
+            }
+
+            _talk = null;
+        }
+
+        private BattleUnitView ViewOf(AdventurerData adventurer) => _allies.Find(each => each.Unit.Adventurer == adventurer);
+
         /// <summary>물건 앞에 멈춰 조사할지 묻는다. 고를 때까지 걷지 못한다.</summary>
         private void AskCurio()
         {
@@ -483,7 +515,7 @@ namespace NotMyCompanion.UI
         {
             foreach (var change in changes)
             {
-                var view = _allies.Find(each => each.Unit.Adventurer == change.Adventurer);
+                var view = ViewOf(change.Adventurer);
                 view.SetHealth(change.Adventurer.health);
                 view.SetStress(change.Adventurer.stress);
                 if (change.Health != 0) view.ShowFloat(change.Health.ToString("+0;-0"), change.Health > 0 ? HealText : DamageText, 40f, FloatTime);

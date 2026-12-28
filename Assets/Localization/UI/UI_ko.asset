@@ -521,6 +521,72 @@ MonoBehaviour:
   - rid: 4297332979195183290
   - rid: 4297332979195183310
   - rid: 4297332979195183311
+  - rid: 4297332979195183378
+  - rid: 4297332979195183379
+  - rid: 4297332979195183380
+  - rid: 4297332979195183381
+  - rid: 4297332979195183382
+  - rid: 4297332979195183383
+  - rid: 4297332979195183384
+  - rid: 4297332979195183385
+  - rid: 4297332979195183386
+  - rid: 4297332979195183387
+  - rid: 4297332979195183388
+  - rid: 4297332979195183389
+  - rid: 4297332979195183390
+  - rid: 4297332979195183391
+  - rid: 4297332979195183392
+  - rid: 4297332979195183393
+  - rid: 4297332979195183394
+  - rid: 4297332979195183395
+  - rid: 4297332979195183396
+  - rid: 4297332979195183397
+  - rid: 4297332979195183398
+  - rid: 4297332979195183399
+  - rid: 4297332979195183400
+  - rid: 4297332979195183401
+  - rid: 4297332979195183402
+  - rid: 4297332979195183403
+  - rid: 4297332979195183404
+  - rid: 4297332979195183405
+  - rid: 4297332979195183406
+  - rid: 4297332979195183407
+  - rid: 4297332979195183408
+  - rid: 4297332979195183409
+  - rid: 4297332979195183410
+  - rid: 4297332979195183411
+  - rid: 4297332979195183412
+  - rid: 4297332979195183413
+  - rid: 4297332979195183414
+  - rid: 4297332979195183415
+  - rid: 4297332979195183416
+  - rid: 4297332979195183417
+  - rid: 4297332979195183418
+  - rid: 4297332979195183419
+  - rid: 4297332979195183420
+  - rid: 4297332979195183421
+  - rid: 4297332979195183422
+  - rid: 4297332979195183423
+  - rid: 4297332979195183424
+  - rid: 4297332979195183425
+  - rid: 4297332979195183426
+  - rid: 4297332979195183427
+  - rid: 4297332979195183428
+  - rid: 4297332979195183429
+  - rid: 4297332979195183430
+  - rid: 4297332979195183431
+  - rid: 4297332979195183432
+  - rid: 4297332979195183433
+  - rid: 4297332979195183434
+  - rid: 4297332979195183435
+  - rid: 4297332979195183436
+  - rid: 4297332979195183437
+  - rid: 4297332979195183438
+  - rid: 4297332979195183439
+  - rid: 4297332979195183440
+  - rid: 4297332979195183441
+  - rid: 4297332979195183442
+  - rid: 4297332979195183443
   references:
     version: 2
     RefIds:
@@ -4054,3 +4120,465 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "\uBC14\uB2E5\uC5D0\uC11C \uAC00\uC2DC\uAC00 \uC19F\uC558\uB2E4! \uB9E8 \uC55E \uC6A9\uBCD1\uC774 \uB2E4\uCCE4\uB2E4."
+    - rid: 4297332979195183378
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174200664064
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBC1C\uC18C\uB9AC\uAC00 \uB108\uBB34 \uD06C\uAC8C \uC6B8\uB9B0\uB2E4."
+    - rid: 4297332979195183379
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635584
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uD683\uBD88\uC740 \uB300\uCCB4 \uB204\uAC00 \uCF1C \uB450\uB294 \uAC70\uC9C0?"
+    - rid: 4297332979195183380
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635585
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB4F1 \uB4A4\uAC00 \uC11C\uB298\uD55C\uB370."
+    - rid: 4297332979195183381
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635586
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC2DC\uB044\uB7EC\uC6B4 \uAC83\uBCF4\uB2E4 \uC870\uC6A9\uD55C \uAC8C \uB354 \uBB34\uC12D\uB2E4."
+    - rid: 4297332979195183382
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635587
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBCBD\uC5D0 \uAE01\uD78C \uC790\uAD6D\uC774 \uC788\uC5B4."
+    - rid: 4297332979195183383
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635588
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC774 \uB0C4\uC0C8, \uBCC4\uB85C \uC88B\uC9C0 \uC54A\uC740\uB370."
+    - rid: 4297332979195183384
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635589
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB3CC\uC544\uAC00\uBA74 \uD479 \uC790\uACE0 \uC2F6\uB2E4."
+    - rid: 4297332979195183385
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635590
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB2E4\uB4E4 \uB5A8\uC5B4\uC9C0\uC9C0 \uB9C8."
+    - rid: 4297332979195183386
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635591
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBC29\uAE08 \uBB34\uC2A8 \uC18C\uB9AC \uBABB \uB4E4\uC5C8\uC5B4?"
+    - rid: 4297332979195183387
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635592
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB124 \uBC1C\uC18C\uB9AC\uACA0\uC9C0."
+    - rid: 4297332979195183388
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635593
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBCF4\uC218 \uBC1B\uC73C\uBA74 \uBB50 \uD560 \uAC70\uC57C?"
+    - rid: 4297332979195183389
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635594
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC77C\uB2E8 \uB530\uB73B\uD55C \uBC25\uBD80\uD130."
+    - rid: 4297332979195183390
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635595
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5EC\uAE30 \uB300\uCCB4 \uC5B4\uB514\uAE4C\uC9C0 \uC774\uC5B4\uC9C4 \uAC70\uC57C?"
+    - rid: 4297332979195183391
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635596
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC54C\uACE0 \uC2F6\uC9C0 \uC54A\uC740\uB370."
+    - rid: 4297332979195183392
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635597
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC694\uC998 \uC6A9\uBCD1\uB2E8\uC5D0 \uAC00\uC9DC\uAC00 \uC11E\uC778\uB2E4\uB358\uB370."
+    - rid: 4297332979195183393
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635598
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5EC\uAE30\uC11C \uADF8\uB7F0 \uB18D\uB2F4\uC740 \uD558\uC9C0 \uB9C8."
+    - rid: 4297332979195183394
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635599
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBB34\uC11C\uC6CC?"
+    - rid: 4297332979195183395
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635600
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC548 \uBB34\uC11C\uC6B0\uBA74 \uADF8\uAC8C \uBC14\uBCF4\uC9C0."
+    - rid: 4297332979195183396
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024192
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBA39\uC744 \uAC83 \uC880 \uC788\uC5B4?"
+    - rid: 4297332979195183397
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024193
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uCD9C\uBC1C \uC804\uC5D0 \uBA39\uC5C8\uC796\uC544."
+    - rid: 4297332979195183398
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024194
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5EC\uAE30 \uC544\uAE4C \uC9C0\uB098\uC628 \uB370 \uC544\uB0D0?"
+    - rid: 4297332979195183399
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024195
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBCBD\uC774 \uB2E4 \uB611\uAC19\uC774 \uC0DD\uACA8\uC11C \uADF8\uB798."
+    - rid: 4297332979195183400
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024196
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBC14\uB2E5 \uC870\uC2EC\uD574."
+    - rid: 4297332979195183401
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024197
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB0B4\uAC00 \uD558\uB824\uB358 \uB9D0\uC774\uC57C."
+    - rid: 4297332979195183402
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024198
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB4E4\uC5B4\uAC00\uC790. \uC7A5\uBE44 \uD655\uC778\uD574."
+    - rid: 4297332979195183403
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024199
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB2E4 \uAC19\uC774 \uAC78\uC5B4\uC11C \uB098\uAC00\uC790."
+    - rid: 4297332979195183404
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024200
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC548\uCABD\uC740 \uACF5\uAE30\uBD80\uD130 \uB2E4\uB974\uB124."
+    - rid: 4297332979195183405
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024201
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5EC\uAE30\uAC00 \uB05D\uC774\uC57C. \uB2E4\uB4E4 \uC900\uBE44\uD574."
+    - rid: 4297332979195183406
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024202
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5EC\uAE30, \uBB54\uAC00 \uD070 \uAC8C \uC788\uC5B4."
+    - rid: 4297332979195183407
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024203
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC774\uBC88\uB9CC \uB118\uAE30\uBA74 \uB3CC\uC544\uAC04\uB2E4."
+    - rid: 4297332979195183408
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024204
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB300\uC5F4\uC5D0 \uBE48\uC790\uB9AC\uAC00 \uC0DD\uACBC\uB124."
+    - rid: 4297332979195183409
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024205
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB3CC\uC544\uBCF4\uC9C0 \uB9C8. \uACC4\uC18D \uAC78\uC5B4."
+    - rid: 4297332979195183410
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024206
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB354\uB294 \uC544\uBB34\uB3C4 \uC783\uC9C0 \uC54A\uC744 \uAC70\uC57C."
+    - rid: 4297332979195183411
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024207
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC544\uC9C1 \uAC78\uC744 \uC218 \uC788\uC5B4. \uC2E0\uACBD \uC4F0\uC9C0 \uB9C8."
+    - rid: 4297332979195183412
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024208
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uD53C\uAC00 \uBA48\uCD94\uC9C8 \uC54A\uB124."
+    - rid: 4297332979195183413
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024209
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uD55C \uB300\uB9CC \uB354 \uB9DE\uC73C\uBA74 \uB05D\uC774\uC57C."
+    - rid: 4297332979195183414
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024210
+        m_Metadata:
+          m_Items: []
+        m_Value: "{name}, \uB354 \uAC08 \uC218 \uC788\uACA0\uC5B4?"
+    - rid: 4297332979195183415
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024211
+        m_Metadata:
+          m_Items: []
+        m_Value: "{name}, \uB0B4 \uB4A4\uC5D0 \uBD99\uC5B4 \uC788\uC5B4."
+    - rid: 4297332979195183416
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024212
+        m_Metadata:
+          m_Items: []
+        m_Value: "{name}, \uC548\uC0C9\uC774 \uC548 \uC88B\uC544."
+    - rid: 4297332979195183417
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024213
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5EC\uAE30\uC11C \uB098\uAC00\uACE0 \uC2F6\uC5B4."
+    - rid: 4297332979195183418
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024214
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC190\uC774 \uACC4\uC18D \uB5A8\uB824."
+    - rid: 4297332979195183419
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024215
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC800 \uADF8\uB9BC\uC790, \uBC29\uAE08 \uC6C0\uC9C1\uC774\uC9C0 \uC54A\uC558\uC5B4?"
+    - rid: 4297332979195183420
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024216
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC73D, \uB2E4\uB9AC\uAC00!"
+    - rid: 4297332979195183421
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024217
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBC14\uB2E5\uC744 \uBD24\uC5B4\uC57C \uD588\uB294\uB370!"
+    - rid: 4297332979195183422
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024218
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB204\uAC00 \uAE38\uC5D0 \uAC00\uC2DC\uB97C \uAE54\uC544 \uB194!"
+    - rid: 4297332979195183423
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024219
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC774\uB798\uC57C \uAC78\uC5B4\uC628 \uBCF4\uB78C\uC774 \uC788\uC9C0."
+    - rid: 4297332979195183424
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024220
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB611\uAC19\uC774 \uB098\uB204\uB294 \uAC70\uC9C0?"
+    - rid: 4297332979195183425
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024221
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5BC\uB978 \uCC59\uACA8\uC11C \uAC00\uC790."
+    - rid: 4297332979195183426
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024222
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC55E\uC740 \uB0B4\uAC00 \uB9C9\uC744\uAC8C."
+    - rid: 4297332979195183427
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024223
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBC29\uD328\uAC00 \uB0A0\uB9C8\uB2E4 \uBB34\uAC70\uC6CC\uC9C0\uB294 \uAC83 \uAC19\uC544."
+    - rid: 4297332979195183428
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024224
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uCC9C\uC7A5\uC774 \uB0AE\uC544\uC11C \uCC3D \uC4F0\uAE30 \uB098\uC058\uB124."
+    - rid: 4297332979195183429
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024225
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uCC3D\uB05D \uC548\uC73C\uB85C\uB294 \uBABB \uB4E4\uC5B4\uC624\uAC8C \uD560\uAC8C."
+    - rid: 4297332979195183430
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024226
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC544\uCE68\uC5D0 \uCE7C\uC744 \uAC08\uC544 \uB450\uAE38 \uC798\uD588\uC5B4."
+    - rid: 4297332979195183431
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024227
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uD55C \uBC88\uB9CC \uC81C\uB300\uB85C \uBCA0\uBA74 \uB3FC."
+    - rid: 4297332979195183432
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024228
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBB38\uC774\uB4E0 \uBF08\uB4E0 \uCABC\uAC1C\uC9C0\uB294 \uAC74 \uB611\uAC19\uC544."
+    - rid: 4297332979195183433
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024229
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB0B4\uAC00 \uD718\uB450\uB97C \uB550 \uC880 \uBE44\uCF1C \uC918."
+    - rid: 4297332979195183434
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024230
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5B4\uB450\uC6CC\uC11C \uBA40\uB9AC\uB294 \uBABB \uB178\uB9AC\uACA0\uC5B4."
+    - rid: 4297332979195183435
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024231
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB098\uC911\uC5D0 \uD654\uC0B4\uC744 \uC8FC\uC6CC \uAC00\uC57C \uD574."
+    - rid: 4297332979195183436
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024232
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC7A5\uC804\uD574 \uB480\uC73C\uB2C8\uAE4C \uAC74\uB4DC\uB9AC\uC9C0 \uB9C8."
+    - rid: 4297332979195183437
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024233
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC2B5\uD574\uC11C \uC2DC\uC704\uAC00 \uC0C1\uD558\uACA0\uC5B4."
+    - rid: 4297332979195183438
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024234
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC0C8 \uBC1C\uC790\uAD6D\uC774\uC57C. \uC6B0\uB9AC \uAC74 \uC544\uB2C8\uACE0."
+    - rid: 4297332979195183439
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024235
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC55E\uC740 \uB0B4\uAC00 \uBA3C\uC800 \uBCFC\uAC8C."
+    - rid: 4297332979195183440
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024236
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uAC70\uAE30 \uC774\uB07C\uB294 \uB9CC\uC9C0\uC9C0 \uB9C8."
+    - rid: 4297332979195183441
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024237
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uBD95\uB300\uB97C \uB109\uB109\uD788 \uCC59\uACBC\uC5B4\uC57C \uD558\uB294\uB370."
+    - rid: 4297332979195183442
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024238
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5EC\uAE30 \uB0A8\uC740 \uC774\uB4E4\uC744 \uC704\uD574 \uAE30\uB3C4\uD560\uAC8C."
+    - rid: 4297332979195183443
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024239
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uCC9C\uCC9C\uD788 \uC228 \uC26C\uC5B4. \uB3C4\uC6C0\uC774 \uB3FC."

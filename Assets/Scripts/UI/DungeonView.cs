@@ -22,6 +22,8 @@ namespace NotMyCompanion.UI
     {
         private const float FadeInDuration = 0.8f;
         private const float ScreenFadeDuration = 0.35f;
+        private const float RoomTalkDelay = 0.6f; // 화면이 밝아진 다음에 말한다.
+        private const float ReactionDelay = 0.3f;
 
         [Tooltip("스테이지 선택 화면 전체. 전투와 방은 UI 뒤의 월드에 그려지므로 탐험하는 동안 끈다")]
         [SerializeField] private GameObject stageSelect;
@@ -43,6 +45,7 @@ namespace NotMyCompanion.UI
 
         /// <summary>진행 중인 탐험. 저장하지 않으므로 게임을 끄거나 나가면 사라진다.</summary>
         private DungeonRun _run;
+        private PartyTalk _partyTalk;
         private DungeonRoom _battleRoom; // 마지막으로 싸운 방
 
         /// <summary>탐험하지 않고 스테이지를 고르는 화면에 있는지.</summary>
@@ -110,7 +113,8 @@ namespace NotMyCompanion.UI
             ShowNotice(null);
             stageSelect.SetActive(false);
             _run = new DungeonRun(DungeonMap.Create(new System.Random()));
-            ShowCurrentRoom();
+            _partyTalk = new PartyTalk(new System.Random());
+            ShowCurrentRoom(isStart: true);
             mapView.Show(_run, OnRoomChosen, OnLeaveClicked);
         }
 
@@ -173,10 +177,12 @@ namespace NotMyCompanion.UI
         }
 
         /// <param name="start">걷기 시작하는 곳. BattleView의 RoomStart, EncounterPosition, NearDoor.</param>
-        private void ShowCurrentRoom(float start = BattleView.RoomStart)
+        /// <param name="isStart">탐험을 막 시작했는지.</param>
+        private void ShowCurrentRoom(float start = BattleView.RoomStart, bool isStart = false)
         {
             var (title, message) = DescribeRoom(_run.Current);
             battleView.ShowRoom(PartyUnits(), title, message, start, _run.Current, InspectCurio, SpringTrap, DisarmTrap, OnRoomWalked);
+            battleView.Say(_partyTalk.EnterRoom(_run.Current, GameSession.State.Party.ToList(), isStart), RoomTalkDelay);
         }
 
         /// <summary>방에 놓인 물건을 조사하고 무슨 일이 있었는지 알린다. 체력과 스트레스는 바로 저장한다.</summary>
@@ -188,15 +194,18 @@ namespace NotMyCompanion.UI
             var (title, _) = DescribeRoom(_run.Current);
             var curio = _run.Current.Curio;
             battleView.SetRoomText(title, GameText.Get($"curio.{curio.Kind}.{curio.Effect}", ("amount", curio.Amount)));
+            if (curio.Effect == CurioEffect.Gold) battleView.Say(_partyTalk.FindGold(GameSession.State.Party.ToList()), ReactionDelay);
             return changes;
         }
 
         /// <summary>함정을 밟고 무슨 일이 있었는지 알린다. 체력과 스트레스는 바로 저장한다.</summary>
         private IReadOnlyList<MemberChange> SpringTrap()
         {
-            var changes = _run.SpringTrap(GameSession.State.Party.ToList());
+            var party = GameSession.State.Party.ToList();
+            var changes = _run.SpringTrap(party);
             GameSession.Commit();
             battleView.SetRoomText(DescribeRoom(_run.Current).title, GameText.Get("trap.stepped"));
+            battleView.Say(_partyTalk.StepOnTrap(party), ReactionDelay);
             return changes;
         }
 

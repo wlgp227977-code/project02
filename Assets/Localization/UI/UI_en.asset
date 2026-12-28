@@ -521,6 +521,72 @@ MonoBehaviour:
   - rid: 4297332979195183272
   - rid: 4297332979195183308
   - rid: 4297332979195183309
+  - rid: 4297332979195183312
+  - rid: 4297332979195183313
+  - rid: 4297332979195183314
+  - rid: 4297332979195183315
+  - rid: 4297332979195183316
+  - rid: 4297332979195183317
+  - rid: 4297332979195183318
+  - rid: 4297332979195183319
+  - rid: 4297332979195183320
+  - rid: 4297332979195183321
+  - rid: 4297332979195183322
+  - rid: 4297332979195183323
+  - rid: 4297332979195183324
+  - rid: 4297332979195183325
+  - rid: 4297332979195183326
+  - rid: 4297332979195183327
+  - rid: 4297332979195183328
+  - rid: 4297332979195183329
+  - rid: 4297332979195183330
+  - rid: 4297332979195183331
+  - rid: 4297332979195183332
+  - rid: 4297332979195183333
+  - rid: 4297332979195183334
+  - rid: 4297332979195183335
+  - rid: 4297332979195183336
+  - rid: 4297332979195183337
+  - rid: 4297332979195183338
+  - rid: 4297332979195183339
+  - rid: 4297332979195183340
+  - rid: 4297332979195183341
+  - rid: 4297332979195183342
+  - rid: 4297332979195183343
+  - rid: 4297332979195183344
+  - rid: 4297332979195183345
+  - rid: 4297332979195183346
+  - rid: 4297332979195183347
+  - rid: 4297332979195183348
+  - rid: 4297332979195183349
+  - rid: 4297332979195183350
+  - rid: 4297332979195183351
+  - rid: 4297332979195183352
+  - rid: 4297332979195183353
+  - rid: 4297332979195183354
+  - rid: 4297332979195183355
+  - rid: 4297332979195183356
+  - rid: 4297332979195183357
+  - rid: 4297332979195183358
+  - rid: 4297332979195183359
+  - rid: 4297332979195183360
+  - rid: 4297332979195183361
+  - rid: 4297332979195183362
+  - rid: 4297332979195183363
+  - rid: 4297332979195183364
+  - rid: 4297332979195183365
+  - rid: 4297332979195183366
+  - rid: 4297332979195183367
+  - rid: 4297332979195183368
+  - rid: 4297332979195183369
+  - rid: 4297332979195183370
+  - rid: 4297332979195183371
+  - rid: 4297332979195183372
+  - rid: 4297332979195183373
+  - rid: 4297332979195183374
+  - rid: 4297332979195183375
+  - rid: 4297332979195183376
+  - rid: 4297332979195183377
   references:
     version: 2
     RefIds:
@@ -4100,3 +4166,465 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Spikes shot up from the floor! The front member is hurt.
+    - rid: 4297332979195183312
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174200664064
+        m_Metadata:
+          m_Items: []
+        m_Value: Our footsteps echo too much.
+    - rid: 4297332979195183313
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635584
+        m_Metadata:
+          m_Items: []
+        m_Value: Who keeps these torches lit?
+    - rid: 4297332979195183314
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635585
+        m_Metadata:
+          m_Items: []
+        m_Value: I feel a chill down my back.
+    - rid: 4297332979195183315
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635586
+        m_Metadata:
+          m_Items: []
+        m_Value: The quiet is worse than the noise.
+    - rid: 4297332979195183316
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635587
+        m_Metadata:
+          m_Items: []
+        m_Value: There are scratches on the wall.
+    - rid: 4297332979195183317
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635588
+        m_Metadata:
+          m_Items: []
+        m_Value: I do not like that smell.
+    - rid: 4297332979195183318
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635589
+        m_Metadata:
+          m_Items: []
+        m_Value: I want a long sleep when we get back.
+    - rid: 4297332979195183319
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635590
+        m_Metadata:
+          m_Items: []
+        m_Value: Stay close, everyone.
+    - rid: 4297332979195183320
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635591
+        m_Metadata:
+          m_Items: []
+        m_Value: Did you hear something?
+    - rid: 4297332979195183321
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635592
+        m_Metadata:
+          m_Items: []
+        m_Value: Just your own footsteps.
+    - rid: 4297332979195183322
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635593
+        m_Metadata:
+          m_Items: []
+        m_Value: What will you do with your pay?
+    - rid: 4297332979195183323
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635594
+        m_Metadata:
+          m_Items: []
+        m_Value: First, a hot meal.
+    - rid: 4297332979195183324
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635595
+        m_Metadata:
+          m_Items: []
+        m_Value: How far does this place go?
+    - rid: 4297332979195183325
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635596
+        m_Metadata:
+          m_Items: []
+        m_Value: I would rather not find out.
+    - rid: 4297332979195183326
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635597
+        m_Metadata:
+          m_Items: []
+        m_Value: I hear impostors join companies like ours.
+    - rid: 4297332979195183327
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635598
+        m_Metadata:
+          m_Items: []
+        m_Value: Do not joke about that down here.
+    - rid: 4297332979195183328
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635599
+        m_Metadata:
+          m_Items: []
+        m_Value: Are you scared?
+    - rid: 4297332979195183329
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174221635600
+        m_Metadata:
+          m_Items: []
+        m_Value: Anyone who is not is a fool.
+    - rid: 4297332979195183330
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024192
+        m_Metadata:
+          m_Items: []
+        m_Value: Got anything to eat?
+    - rid: 4297332979195183331
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024193
+        m_Metadata:
+          m_Items: []
+        m_Value: You ate before we left.
+    - rid: 4297332979195183332
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024194
+        m_Metadata:
+          m_Items: []
+        m_Value: Have we been here before?
+    - rid: 4297332979195183333
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024195
+        m_Metadata:
+          m_Items: []
+        m_Value: Every wall here looks the same.
+    - rid: 4297332979195183334
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024196
+        m_Metadata:
+          m_Items: []
+        m_Value: Watch the floor.
+    - rid: 4297332979195183335
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024197
+        m_Metadata:
+          m_Items: []
+        m_Value: I was about to say that.
+    - rid: 4297332979195183336
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024198
+        m_Metadata:
+          m_Items: []
+        m_Value: Here we go. Check your gear.
+    - rid: 4297332979195183337
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024199
+        m_Metadata:
+          m_Items: []
+        m_Value: Let us all walk out of here together.
+    - rid: 4297332979195183338
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024200
+        m_Metadata:
+          m_Items: []
+        m_Value: The air is different in here.
+    - rid: 4297332979195183339
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024201
+        m_Metadata:
+          m_Items: []
+        m_Value: This is it. Ready yourselves.
+    - rid: 4297332979195183340
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024202
+        m_Metadata:
+          m_Items: []
+        m_Value: Something big is in here.
+    - rid: 4297332979195183341
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024203
+        m_Metadata:
+          m_Items: []
+        m_Value: One last fight, then home.
+    - rid: 4297332979195183342
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024204
+        m_Metadata:
+          m_Items: []
+        m_Value: We have an empty place in the line.
+    - rid: 4297332979195183343
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024205
+        m_Metadata:
+          m_Items: []
+        m_Value: Do not look back. Keep walking.
+    - rid: 4297332979195183344
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024206
+        m_Metadata:
+          m_Items: []
+        m_Value: I am not losing anyone else.
+    - rid: 4297332979195183345
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024207
+        m_Metadata:
+          m_Items: []
+        m_Value: I can still walk. Do not mind me.
+    - rid: 4297332979195183346
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024208
+        m_Metadata:
+          m_Items: []
+        m_Value: The bleeding will not stop.
+    - rid: 4297332979195183347
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024209
+        m_Metadata:
+          m_Items: []
+        m_Value: One more hit and I am done.
+    - rid: 4297332979195183348
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024210
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name}, can you keep going?'
+    - rid: 4297332979195183349
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024211
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name}, stay behind me.'
+    - rid: 4297332979195183350
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024212
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name}, you look pale.'
+    - rid: 4297332979195183351
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024213
+        m_Metadata:
+          m_Items: []
+        m_Value: I want to get out of here.
+    - rid: 4297332979195183352
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024214
+        m_Metadata:
+          m_Items: []
+        m_Value: My hands will not stop shaking.
+    - rid: 4297332979195183353
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024215
+        m_Metadata:
+          m_Items: []
+        m_Value: Did that shadow just move?
+    - rid: 4297332979195183354
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024216
+        m_Metadata:
+          m_Items: []
+        m_Value: Argh, my leg!
+    - rid: 4297332979195183355
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024217
+        m_Metadata:
+          m_Items: []
+        m_Value: I should have looked down!
+    - rid: 4297332979195183356
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024218
+        m_Metadata:
+          m_Items: []
+        m_Value: Who puts spikes in a hallway?!
+    - rid: 4297332979195183357
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024219
+        m_Metadata:
+          m_Items: []
+        m_Value: Now that is worth the walk.
+    - rid: 4297332979195183358
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024220
+        m_Metadata:
+          m_Items: []
+        m_Value: We split it evenly, right?
+    - rid: 4297332979195183359
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024221
+        m_Metadata:
+          m_Items: []
+        m_Value: Take it quickly and let us go.
+    - rid: 4297332979195183360
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024222
+        m_Metadata:
+          m_Items: []
+        m_Value: I will take the front.
+    - rid: 4297332979195183361
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024223
+        m_Metadata:
+          m_Items: []
+        m_Value: This shield gets heavier every day.
+    - rid: 4297332979195183362
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024224
+        m_Metadata:
+          m_Items: []
+        m_Value: The ceiling is low. Bad for a spear.
+    - rid: 4297332979195183363
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024225
+        m_Metadata:
+          m_Items: []
+        m_Value: Keep them at the tip of my spear.
+    - rid: 4297332979195183364
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024226
+        m_Metadata:
+          m_Items: []
+        m_Value: I sharpened my blade this morning.
+    - rid: 4297332979195183365
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024227
+        m_Metadata:
+          m_Items: []
+        m_Value: One clean cut is enough.
+    - rid: 4297332979195183366
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024228
+        m_Metadata:
+          m_Items: []
+        m_Value: Doors, bones, it all splits the same.
+    - rid: 4297332979195183367
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024229
+        m_Metadata:
+          m_Items: []
+        m_Value: Give me room when I swing.
+    - rid: 4297332979195183368
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024230
+        m_Metadata:
+          m_Items: []
+        m_Value: It is too dark to aim far.
+    - rid: 4297332979195183369
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024231
+        m_Metadata:
+          m_Items: []
+        m_Value: I need to collect my arrows later.
+    - rid: 4297332979195183370
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024232
+        m_Metadata:
+          m_Items: []
+        m_Value: It is loaded. Do not bump me.
+    - rid: 4297332979195183371
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024233
+        m_Metadata:
+          m_Items: []
+        m_Value: The damp is bad for the string.
+    - rid: 4297332979195183372
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024234
+        m_Metadata:
+          m_Items: []
+        m_Value: Fresh tracks. Not ours.
+    - rid: 4297332979195183373
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024235
+        m_Metadata:
+          m_Items: []
+        m_Value: Let me look ahead first.
+    - rid: 4297332979195183374
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024236
+        m_Metadata:
+          m_Items: []
+        m_Value: Do not touch that moss.
+    - rid: 4297332979195183375
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024237
+        m_Metadata:
+          m_Items: []
+        m_Value: I packed enough bandages, I hope.
+    - rid: 4297332979195183376
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024238
+        m_Metadata:
+          m_Items: []
+        m_Value: I will pray for those left here.
+    - rid: 4297332979195183377
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024239
+        m_Metadata:
+          m_Items: []
+        m_Value: Breathe slowly. It helps.

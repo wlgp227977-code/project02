@@ -2537,6 +2537,336 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1819174200664064
+    m_Key: talk.idle.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635584
+    m_Key: talk.idle.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635585
+    m_Key: talk.idle.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635586
+    m_Key: talk.idle.4
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635587
+    m_Key: talk.idle.5
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635588
+    m_Key: talk.idle.6
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635589
+    m_Key: talk.idle.7
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635590
+    m_Key: talk.idle.8
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635591
+    m_Key: talk.pair.1.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635592
+    m_Key: talk.pair.1.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635593
+    m_Key: talk.pair.2.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635594
+    m_Key: talk.pair.2.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635595
+    m_Key: talk.pair.3.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635596
+    m_Key: talk.pair.3.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635597
+    m_Key: talk.pair.4.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635598
+    m_Key: talk.pair.4.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635599
+    m_Key: talk.pair.5.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174221635600
+    m_Key: talk.pair.5.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024192
+    m_Key: talk.pair.6.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024193
+    m_Key: talk.pair.6.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024194
+    m_Key: talk.pair.7.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024195
+    m_Key: talk.pair.7.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024196
+    m_Key: talk.pair.8.a
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024197
+    m_Key: talk.pair.8.b
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024198
+    m_Key: talk.entrance.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024199
+    m_Key: talk.entrance.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024200
+    m_Key: talk.entrance.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024201
+    m_Key: talk.final.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024202
+    m_Key: talk.final.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024203
+    m_Key: talk.final.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024204
+    m_Key: talk.loss.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024205
+    m_Key: talk.loss.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024206
+    m_Key: talk.loss.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024207
+    m_Key: talk.hurt.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024208
+    m_Key: talk.hurt.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024209
+    m_Key: talk.hurt.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024210
+    m_Key: talk.worry.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024211
+    m_Key: talk.worry.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024212
+    m_Key: talk.worry.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024213
+    m_Key: talk.stress.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024214
+    m_Key: talk.stress.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024215
+    m_Key: talk.stress.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024216
+    m_Key: talk.trap.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024217
+    m_Key: talk.trap.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024218
+    m_Key: talk.trap.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024219
+    m_Key: talk.gold.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024220
+    m_Key: talk.gold.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024221
+    m_Key: talk.gold.3
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024222
+    m_Key: talk.job.Shieldbearer.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024223
+    m_Key: talk.job.Shieldbearer.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024224
+    m_Key: talk.job.Spearman.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024225
+    m_Key: talk.job.Spearman.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024226
+    m_Key: talk.job.Swordsman.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024227
+    m_Key: talk.job.Swordsman.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024228
+    m_Key: talk.job.Axeman.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024229
+    m_Key: talk.job.Axeman.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024230
+    m_Key: talk.job.Archer.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024231
+    m_Key: talk.job.Archer.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024232
+    m_Key: talk.job.Crossbowman.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024233
+    m_Key: talk.job.Crossbowman.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024234
+    m_Key: talk.job.Scout.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024235
+    m_Key: talk.job.Scout.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024236
+    m_Key: talk.job.Herbalist.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024237
+    m_Key: talk.job.Herbalist.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024238
+    m_Key: talk.job.Monk.1
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1819174230024239
+    m_Key: talk.job.Monk.2
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:
