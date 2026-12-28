@@ -35,9 +35,12 @@ namespace NotMyCompanion.Core
         }
     }
 
-    /// <summary>탐험 1회의 결과. 결과 화면에 보여 준다.</summary>
+    /// <summary>하루(탐험 1회나 캠프에서 보낸 하룻밤)의 결과. 결과 화면에 보여 준다.</summary>
     public sealed class ExpeditionReport
     {
+        /// <summary>탐험을 가지 않고 캠프에서 하룻밤을 보냈는지. 골드를 얻지 않는다.</summary>
+        public bool isNight;
+
         public int goldBefore;
         public int goldLost;
         public int goldEarned;
@@ -55,10 +58,10 @@ namespace NotMyCompanion.Core
         /// <summary>피해 용병이 사망했는지.</summary>
         public bool victimDied;
 
-        /// <summary>탐험하는 동안 치료소에서 회복한 용병.</summary>
+        /// <summary>그동안 치료소에서 회복한 용병.</summary>
         public List<InfirmaryHealing> healed = new List<InfirmaryHealing>();
 
-        /// <summary>탐험하는 동안 캠프에서 쉬어 스트레스가 줄어든 용병.</summary>
+        /// <summary>그동안 캠프에서 쉬어 스트레스가 줄어든 용병.</summary>
         public List<CampRest> rested = new List<CampRest>();
 
         public int applicantsAdded;
@@ -70,8 +73,8 @@ namespace NotMyCompanion.Core
     }
 
     /// <summary>
-    /// 던전 탐험 1회를 마치고 돌아온 결과 (기획서 4.2 A, 4.3).
-    /// 탐험하는 동안 캠프에 남은 도플갱어가 습격하고, 치료소의 용병이 회복하고, 캠프에 남은 용병의 스트레스가 줄고, 골드를 얻고, 새 지원자가 온다.
+    /// 하루가 지난 결과 (기획서 4.2 A, 4.3). 던전 탐험을 한 번 다녀오거나 캠프에서 하룻밤을 보내면 하루가 지난다.
+    /// 그동안 캠프에 있던 도플갱어가 습격하고, 치료소의 용병이 회복하고, 캠프에 있던 용병의 스트레스가 줄고, 새 지원자가 온다. 골드는 탐험에서만 얻는다.
     /// </summary>
     public static class Expedition
     {
@@ -82,31 +85,51 @@ namespace NotMyCompanion.Core
         public static ExpeditionReport Complete(GameState state, Random rng, int foundGold = 0)
         {
             var report = new ExpeditionReport { goldBefore = state.gold, partyReturned = state.Party.Any() };
+            StayAtCamp(state, state.CampMembers.ToList(), rng, report);
 
-            // 1. 탐험하는 동안 캠프 습격. 이미 공개되고 아직 처리되지 않은 범인도 다시 습격한다.
-            var raiders = state.CampMembers.Where(a => a.IsDoppelganger).ToList();
-            if (raiders.Count > 0)
-                Raid(state, raiders, rng, report);
-
-            // 2. 치료소의 용병이 회복한다. 습격으로 다친 용병도 살아 있으면 회복한다.
-            report.healed = state.HealInfirmaryPatients();
-
-            // 3. 캠프에 남은 용병이 쉬며 스트레스를 덜어 낸다. 습격에서 살아남은 용병도 같다.
-            report.rested = state.RestCampMembers();
-
-            // 4. 보상을 받는다. 살아남은 파티의 편성은 그대로다.
+            // 보상을 받는다. 살아남은 파티의 편성은 그대로다.
             state.expeditionCount++;
             report.goldEarned = GameRules.ExpeditionReward + (report.partyReturned ? foundGold : 0);
             state.AddGold(report.goldEarned);
 
-            // 5. 새 지원자가 온다.
-            report.applicantsAdded = state.AddNewApplicants(rng);
-
-            report.goldAfter = state.gold;
+            StartNextDay(state, rng, report);
             return report;
         }
 
-        private static void Raid(GameState state, List<AdventurerData> raiders, Random rng, ExpeditionReport report)
+        /// <summary>탐험을 가지 않고 캠프에서 하룻밤을 보낸다. 파티에 편성한 용병도 캠프에 있으므로 함께 습격하거나 당하고, 쉰다.</summary>
+        public static ExpeditionReport PassNight(GameState state, Random rng)
+        {
+            var report = new ExpeditionReport { goldBefore = state.gold, isNight = true };
+            StayAtCamp(state, state.adventurers.ToList(), rng, report);
+            StartNextDay(state, rng, report);
+            return report;
+        }
+
+        /// <param name="members">그동안 캠프에 있던 용병.</param>
+        private static void StayAtCamp(GameState state, List<AdventurerData> members, Random rng, ExpeditionReport report)
+        {
+            // 1. 캠프 습격. 이미 공개되고 아직 처리되지 않은 범인도 다시 습격한다.
+            var raiders = members.Where(a => a.IsDoppelganger).ToList();
+            if (raiders.Count > 0)
+                Raid(state, members, raiders, rng, report);
+            if (report.victimDied) members.Remove(report.victim);
+
+            // 2. 치료소의 용병이 회복한다. 습격으로 다친 용병도 살아 있으면 회복한다.
+            report.healed = state.HealInfirmaryPatients();
+
+            // 3. 캠프에 있던 용병이 쉬며 스트레스를 덜어 낸다. 습격에서 살아남은 용병도 같다.
+            report.rested = GameState.Rest(members);
+        }
+
+        /// <summary>날짜가 바뀌고 새 지원자가 온다.</summary>
+        private static void StartNextDay(GameState state, Random rng, ExpeditionReport report)
+        {
+            state.day++;
+            report.applicantsAdded = state.AddNewApplicants(rng);
+            report.goldAfter = state.gold;
+        }
+
+        private static void Raid(GameState state, List<AdventurerData> members, List<AdventurerData> raiders, Random rng, ExpeditionReport report)
         {
             report.raiders.AddRange(raiders);
             foreach (var raider in raiders)
@@ -115,8 +138,8 @@ namespace NotMyCompanion.Core
                 raider.isExposed = true; // 습격 후 범인을 바로 공개한다.
             }
 
-            // 피해 용병: 캠프에 남은 사람 용병 중 무작위. 없으면 골드만 잃는다.
-            var humans = state.CampMembers.Where(a => !a.IsDoppelganger).ToList();
+            // 피해 용병: 캠프에 있던 사람 용병 중 무작위. 없으면 골드만 잃는다.
+            var humans = members.Where(a => !a.IsDoppelganger).ToList();
             if (humans.Count > 0)
             {
                 var victim = humans[rng.Next(humans.Count)];

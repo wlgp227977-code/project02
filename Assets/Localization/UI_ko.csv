@@ -142,6 +142,7 @@
 "battle.unit.hungry","Hungry","배고픔"
 "battle.unit.phase_two","Frenzied","광란"
 "battle.unit.stress","Stress {stress}/{max}","스트레스 {stress}/{max}"
+"camp.day","Day {day}","{day}일차"
 "camp.detail.dismiss","Dismiss","해고"
 "camp.detail.dismiss_confirm","Really dismiss?","정말 해고?"
 "camp.detail.health","Health","체력"
@@ -155,7 +156,7 @@
 "camp.drop_to_camp","Drop here to return to camp","여기에 놓으면 캠프로 돌아간다"
 "camp.infirmary.empty","Empty","비어 있음"
 "camp.infirmary.fully_upgraded","Fully Upgraded","최대 단계"
-"camp.infirmary.heal_after_trip","+{amount} after trip","탐험 후 +{amount}"
+"camp.infirmary.heal_after_trip","+{amount} per day","하루 뒤 +{amount}"
 "camp.infirmary.locked","Locked","잠김"
 "camp.infirmary.open_beds","Open Beds  <b>{open}/{max}</b>","열린 침대  <b>{open}/{max}</b>"
 "camp.infirmary.remove","Remove","빼기"
@@ -166,6 +167,7 @@
 "camp.party.empty","Empty","비어 있음"
 "camp.party.out_of_range","Out of range","범위 밖"
 "camp.party_count","Party {count}/{max}","파티 {count}/{max}"
+"camp.pass_night","Pass the Night","하룻밤 보내기"
 "camp.recruitment_tent","Recruitment Tent","모집 천막"
 "camp.roster_empty","No mercenaries hired yet.
 Inspect applicants at the recruitment tent.","아직 고용한 용병이 없다.
@@ -173,7 +175,7 @@ Inspect applicants at the recruitment tent.","아직 고용한 용병이 없다.
 "camp.skills.none","This job has no skills yet.","이 직업은 아직 스킬이 없다."
 "camp.skills.select","Select a skill to see what it does.","스킬을 고르면 설명이 나온다."
 "camp.skills.title","Skills","스킬"
-"camp.title","Camp","캠프"
+"camp.title","Camp · Day {day}","캠프 · {day}일차"
 "cheat.applicants","Add Applicants","지원자 추가"
 "cheat.awaken","Awaken","각성시키기"
 "cheat.boss","Boss Battle","보스전"
@@ -349,6 +351,9 @@ In good faith, {name}","단장님께,
 던전에서 돌아오는 이는 드물다고들 합니다. 그래도 가겠습니다. {origin}에서 자라 {company}에서 단련한, 노련한 {job}입니다. 발목을 잡는 일은 없을 겁니다.
 
 믿음을 담아, {name}"
+"night.raid","During the night, {count:plural:a doppelganger|{count} doppelgangers} raided the camp.","밤사이 도플갱어 {count}명이 캠프를 습격했다."
+"night.title","The Night Has Passed","하룻밤이 지났다"
+"night.title_raided","A Night Raid on the Camp!","한밤의 캠프 습격!"
 "origin.BorderVillage","Border Village","국경 마을"
 "origin.ForestVillage","Forest Village","숲 마을"
 "origin.MarshVillage","Marsh Village","늪지 마을"
@@ -359,9 +364,9 @@ In good faith, {name}","단장님께,
 "origin.SouthernMonastery","Southern Monastery","남부 수도원"
 "pause.resume","Resume","계속하기"
 "recruit.finished","You have inspected every waiting applicant.
-New applicants will come after an expedition.
+New applicants will come the next day.
 Mercenaries: {count}","기다리는 지원자를 모두 심사했다.
-탐험을 다녀오면 새 지원자가 온다.
+하루가 지나면 새 지원자가 온다.
 보유 용병: {count}"
 "recruit.hire","HIRE","고용"
 "recruit.reject","REJECT","거절"

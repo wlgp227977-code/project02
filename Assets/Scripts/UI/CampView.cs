@@ -11,16 +11,20 @@ namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 치료소·던전·상점 등),
-    /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·모집).
+    /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·하룻밤 보내기), 왼쪽 위의 날짜.
     /// 치료소를 누르면 9칸짜리 창이 열린다. 용병을 끌어 칸에 놓아 넣고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 칸을 누르면 칸 가운데에 빼기 버튼이 나온다.
     /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다. 파티는 거기서 편성한다 (PartySetupView).
     /// </summary>
     public class CampView : MonoBehaviour, IMercenaryDragOwner
     {
+        [SerializeField] private TMP_Text dayText;
+
         [Header("Bottom Bar")]
         [SerializeField] private TMP_Text goldText;
         [SerializeField] private Button recruitButton;
         [SerializeField] private ExpeditionResultView expeditionResult;
+        [SerializeField] private Button nightButton;
+        [SerializeField] private NightCurtain nightCurtain;
 
         [Header("Roster")]
         [SerializeField] private TMP_Text rosterHeader;
@@ -60,6 +64,7 @@ namespace NotMyCompanion.UI
             detail.Close();
             rosterDropHighlight.SetActive(false);
 
+            nightButton.onClick.AddListener(OnNightClicked);
             dungeonButton.onClick.AddListener(OnDungeonClicked);
             infirmaryButton.onClick.AddListener(OnInfirmaryClicked);
             infirmary.CloseButton.onClick.AddListener(() => infirmary.SetOpen(false));
@@ -97,6 +102,22 @@ namespace NotMyCompanion.UI
             dungeonEntrance.Enter(SceneFlow.GoToDungeon);
         }
 
+        /// <summary>탐험을 가지 않고 하룻밤을 보낸다. 화면이 어두운 동안 처리하고, 밝아지면서 결과를 보여 준다.</summary>
+        private void OnNightClicked()
+        {
+            if (expeditionResult.IsOpen || dungeonEntrance.IsEntering || nightCurtain.IsPlaying) return;
+            CloseDetail();
+            infirmary.SetOpen(false);
+
+            ExpeditionReport report = null;
+            nightCurtain.Play(() =>
+            {
+                report = Expedition.PassNight(GameSession.State, new System.Random());
+                GameSession.Commit();
+                return GameText.Get("camp.day", ("day", GameSession.State.day));
+            }, () => expeditionResult.Show(report));
+        }
+
         private void OnInfirmaryClicked() => SetInfirmaryOpen(!infirmary.IsOpen);
 
         private void SetInfirmaryOpen(bool open)
@@ -132,6 +153,7 @@ namespace NotMyCompanion.UI
         {
             CancelDrag(); // 목록을 다시 만들면 끌던 줄이 사라져 끌기를 이어 갈 수 없다.
             var state = GameSession.State;
+            dayText.text = GameText.Get("camp.title", ("day", state.day));
             goldText.text = GameText.Get("common.gold", ("gold", state.gold));
             rosterHeader.text = GameText.Get("common.roster_count", ("count", state.adventurers.Count), ("max", GameRules.MaxRoster));
             RebuildRows(state.adventurers);
