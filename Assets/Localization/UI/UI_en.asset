@@ -1420,7 +1420,7 @@ MonoBehaviour:
         m_KeyId: 1771716206621
         m_Metadata:
           m_Items: []
-        m_Value: +{amount} after trip
+        m_Value: +{amount} per day
     - rid: 4297332867044999306
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1527,7 +1527,7 @@ MonoBehaviour:
           m_Items: []
         m_Value: 'You have inspected every waiting applicant.
 
-          New applicants will come after an expedition.
+          New applicants will come the next day.
 
           Mercenaries: {count}'
     - rid: 4297332867044999321

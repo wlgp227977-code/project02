@@ -156,7 +156,7 @@
 "camp.drop_to_camp","Drop here to return to camp","여기에 놓으면 캠프로 돌아간다"
 "camp.infirmary.empty","Empty","비어 있음"
 "camp.infirmary.fully_upgraded","Fully Upgraded","최대 단계"
-"camp.infirmary.heal_after_trip","+{amount} after trip","탐험 후 +{amount}"
+"camp.infirmary.heal_after_trip","+{amount} per day","하루 뒤 +{amount}"
 "camp.infirmary.locked","Locked","잠김"
 "camp.infirmary.open_beds","Open Beds  <b>{open}/{max}</b>","열린 침대  <b>{open}/{max}</b>"
 "camp.infirmary.remove","Remove","빼기"
@@ -364,9 +364,9 @@ In good faith, {name}","단장님께,
 "origin.SouthernMonastery","Southern Monastery","남부 수도원"
 "pause.resume","Resume","계속하기"
 "recruit.finished","You have inspected every waiting applicant.
-New applicants will come after an expedition.
+New applicants will come the next day.
 Mercenaries: {count}","기다리는 지원자를 모두 심사했다.
-탐험을 다녀오면 새 지원자가 온다.
+하루가 지나면 새 지원자가 온다.
 보유 용병: {count}"
 "recruit.hire","HIRE","고용"
 "recruit.reject","REJECT","거절"

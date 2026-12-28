@@ -1590,7 +1590,7 @@ MonoBehaviour:
         m_KeyId: 1771716206621
         m_Metadata:
           m_Items: []
-        m_Value: "\uD0D0\uD5D8 \uD6C4 +{amount}"
+        m_Value: "\uD558\uB8E8 \uB4A4 +{amount}"
     - rid: 2474949580760285329
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -2472,7 +2472,7 @@ MonoBehaviour:
         m_KeyId: 2711982694413
         m_Metadata:
           m_Items: []
-        m_Value: "\uAE30\uB2E4\uB9AC\uB294 \uC9C0\uC6D0\uC790\uB97C \uBAA8\uB450 \uC2EC\uC0AC\uD588\uB2E4.\n\uD0D0\uD5D8\uC744 \uB2E4\uB140\uC624\uBA74 \uC0C8 \uC9C0\uC6D0\uC790\uAC00 \uC628\uB2E4.\n\uBCF4\uC720 \uC6A9\uBCD1: {count}"
+        m_Value: "\uAE30\uB2E4\uB9AC\uB294 \uC9C0\uC6D0\uC790\uB97C \uBAA8\uB450 \uC2EC\uC0AC\uD588\uB2E4.\n\uD558\uB8E8\uAC00 \uC9C0\uB098\uBA74 \uC0C8 \uC9C0\uC6D0\uC790\uAC00 \uC628\uB2E4.\n\uBCF4\uC720 \uC6A9\uBCD1: {count}"
     - rid: 2474949580760285455
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
