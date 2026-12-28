@@ -133,6 +133,8 @@ MonoBehaviour:
   motions:
   - job: Shieldbearer
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 2f54f95ac21258c43b31450ac62a37ec, type: 3}
       pivot: {x: 0.49275362, y: 0.009803922}
       pixelsPerUnit: 173.33333
@@ -140,6 +142,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.49516997, y: 0.103793465}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 0f08d15bd0eb8dd45b5df61bdb5beb80, type: 3}
       pivot: {x: 0.5, y: 0.009009009}
       pixelsPerUnit: 190.66666
@@ -148,6 +152,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Swordsman
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: c7a28c461c1949849a5dca046f8594f7, type: 3}
       pivot: {x: 0.51086956, y: 0.008403362}
       pixelsPerUnit: 180.88889
@@ -155,6 +161,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.5081458, y: 0.094706275}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 45f51c30efce64a40b5710e489cb5b9b, type: 3}
       pivot: {x: 0.49253732, y: 0.008928572}
       pixelsPerUnit: 176
@@ -163,6 +171,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Spearman
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: c9db351c095bb614ab2f43a3eb7b67ff, type: 3}
       pivot: {x: 0.5127119, y: 0.011235955}
       pixelsPerUnit: 133.77777
@@ -170,6 +180,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.509456, y: 0.09624234}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 07f04bf579bb32f4789359747812c69c, type: 3}
       pivot: {x: 0.5, y: 0.011627907}
       pixelsPerUnit: 135.55556
@@ -178,6 +190,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Axeman
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: bdafe89f6aa7d064f85533d2147b8daf, type: 3}
       pivot: {x: 0.50357145, y: 0.010752688}
       pixelsPerUnit: 149.77779
@@ -185,6 +199,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.50263155, y: 0.10055942}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: dc96cf99cde1a6e42ba7070eb22bd294, type: 3}
       pivot: {x: 0.49295774, y: 0.011235955}
       pixelsPerUnit: 152
@@ -193,6 +209,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Archer
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: eb583fcd652acaa409bb9cdd7f6d6498, type: 3}
       pivot: {x: 0.5, y: 0.00862069}
       pixelsPerUnit: 199.55556
@@ -200,6 +218,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.49952117, y: 0.10382164}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: db4bf38b66ec56d488de84726315f901, type: 3}
       pivot: {x: 0.49253732, y: 0.009090909}
       pixelsPerUnit: 188.44444
@@ -208,6 +228,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Crossbowman
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: eb06eb43c9cad2a4483a44e1b95b190a, type: 3}
       pivot: {x: 0.48958334, y: 0.009009009}
       pixelsPerUnit: 186.22221
@@ -215,6 +237,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.49271256, y: 0.102196515}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: fdaba2647eabb294a9c13f2422298058, type: 3}
       pivot: {x: 0.49642858, y: 0.009803922}
       pixelsPerUnit: 175.11111
@@ -223,6 +247,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Scout
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: d25433e077fa9c745bed2231f94fd3b5, type: 3}
       pivot: {x: 0.4965278, y: 0.008403362}
       pixelsPerUnit: 197.77777
@@ -230,6 +256,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.49778348, y: 0.10108577}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 35b0dc4fff652194ebef1e66390bc4c6, type: 3}
       pivot: {x: 0.5, y: 0.00862069}
       pixelsPerUnit: 200.44444
@@ -238,6 +266,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Herbalist
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 828d9814e14dbb648a7824387bca3f9f, type: 3}
       pivot: {x: 0.50714284, y: 0.00862069}
       pixelsPerUnit: 190.66666
@@ -245,6 +275,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.5048055, y: 0.10032634}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: a616fb61c787c304f9f3b32ddb8e9744, type: 3}
       pivot: {x: 0.49626866, y: 0.009090909}
       pixelsPerUnit: 189.33333
@@ -253,6 +285,8 @@ MonoBehaviour:
       outlinePixelsPerUnit: 200
   - job: Monk
     idle:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 4a771a8adcf04c446a0f97f02af3d280, type: 3}
       pivot: {x: 0.48550725, y: 0.00877193}
       pixelsPerUnit: 184
@@ -260,6 +294,8 @@ MonoBehaviour:
       outlinePivot: {x: 0.48944703, y: 0.09925629}
       outlinePixelsPerUnit: 200
     walk:
+      columns: 4
+      rows: 2
       sheet: {fileID: 21300000, guid: 1e379df76261d284684d435265283667, type: 3}
       pivot: {x: 0.5072464, y: 0.00862069}
       pixelsPerUnit: 183.55556
@@ -297,3 +333,80 @@ MonoBehaviour:
     headTop: 0.9669852
     scale: 1.35
     outline: {fileID: 21300000, guid: f4a4f35cb2300e74ab42623ab0befd7d, type: 3}
+  enemyMotions:
+  - job: SkeletonSoldier
+    idle:
+      columns: 3
+      rows: 2
+      sheet: {fileID: 21300000, guid: d013e1b6c72374d4e9a4201e2ea26aef, type: 3}
+      pivot: {x: 0.49759614, y: 0.00877193}
+      pixelsPerUnit: 195.11111
+      outline: {fileID: 21300000, guid: b9d3a265833be5a4695ad965cb6ed6c4, type: 3}
+      outlinePivot: {x: 0.4966422, y: 0.10362108}
+      outlinePixelsPerUnit: 200
+    walk:
+      columns: 0
+      rows: 0
+      sheet: {fileID: 0}
+      pivot: {x: 0, y: 0}
+      pixelsPerUnit: 0
+      outline: {fileID: 0}
+      outlinePivot: {x: 0, y: 0}
+      outlinePixelsPerUnit: 0
+  - job: CoffinBearer
+    idle:
+      columns: 3
+      rows: 2
+      sheet: {fileID: 21300000, guid: e4df4528be91b6e4faae9a6185e15f4b, type: 3}
+      pivot: {x: 0.4966216, y: 0.008547009}
+      pixelsPerUnit: 199.55556
+      outline: {fileID: 21300000, guid: ae26044a90e28524aa964046df943204, type: 3}
+      outlinePivot: {x: 0.49351308, y: 0.10310809}
+      outlinePixelsPerUnit: 200
+    walk:
+      columns: 0
+      rows: 0
+      sheet: {fileID: 0}
+      pivot: {x: 0, y: 0}
+      pixelsPerUnit: 0
+      outline: {fileID: 0}
+      outlinePivot: {x: 0, y: 0}
+      outlinePixelsPerUnit: 0
+  - job: SkeletonArcher
+    idle:
+      columns: 3
+      rows: 2
+      sheet: {fileID: 21300000, guid: 953443d3a0ccc1d4586c310fc84002df, type: 3}
+      pivot: {x: 0.49731183, y: 0.008547009}
+      pixelsPerUnit: 198.66667
+      outline: {fileID: 21300000, guid: b45c655cc91834b46833a9806e369154, type: 3}
+      outlinePivot: {x: 0.49639675, y: 0.10278569}
+      outlinePixelsPerUnit: 200
+    walk:
+      columns: 0
+      rows: 0
+      sheet: {fileID: 0}
+      pivot: {x: 0, y: 0}
+      pixelsPerUnit: 0
+      outline: {fileID: 0}
+      outlinePivot: {x: 0, y: 0}
+      outlinePixelsPerUnit: 0
+  - job: Gravedigger
+    idle:
+      columns: 3
+      rows: 2
+      sheet: {fileID: 21300000, guid: ff9544d83035e0247a72a2ffacc5f6c0, type: 3}
+      pivot: {x: 0.4979339, y: 0.008474576}
+      pixelsPerUnit: 144.85596
+      outline: {fileID: 21300000, guid: 68014169a21fcc044b1b5acfc55d6507, type: 3}
+      outlinePivot: {x: 0.49839017, y: 0.08052713}
+      outlinePixelsPerUnit: 200
+    walk:
+      columns: 0
+      rows: 0
+      sheet: {fileID: 0}
+      pivot: {x: 0, y: 0}
+      pixelsPerUnit: 0
+      outline: {fileID: 0}
+      outlinePivot: {x: 0, y: 0}
+      outlinePixelsPerUnit: 0

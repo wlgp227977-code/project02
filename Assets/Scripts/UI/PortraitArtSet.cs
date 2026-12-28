@@ -63,9 +63,9 @@ namespace NotMyCompanion.UI
         [Serializable]
         public class MotionSheet
         {
-            public const int Columns = 4;
-            public const int Rows = 2;
-            public const int FrameCount = Columns * Rows;
+            /// <summary>시트의 칸 수. 장면은 왼쪽 위부터 오른쪽으로, 줄마다 이어진다.</summary>
+            public int columns;
+            public int rows;
 
             public Sprite sheet;
 
@@ -83,9 +83,11 @@ namespace NotMyCompanion.UI
         [Serializable]
         public class MotionEntry
         {
-            /// <summary>직업 이름 (JobCatalog). 예: Shieldbearer</summary>
+            /// <summary>직업 이름 (JobCatalog)이나 적의 종류 (EnemyKind). 예: Shieldbearer, SkeletonSoldier</summary>
             public string job;
             public MotionSheet idle;
+
+            /// <summary>적은 걷지 않으므로 비어 있다.</summary>
             public MotionSheet walk;
         }
 
@@ -124,6 +126,9 @@ namespace NotMyCompanion.UI
         /// <summary>적의 전신 그림. 왼쪽을 본다. 없는 적은 임시 도형으로 그린다.</summary>
         public List<FullBodyEntry> enemyBodies = new List<FullBodyEntry>();
 
+        /// <summary>적의 idle. 없는 적은 enemyBodies의 정지 그림으로 선다.</summary>
+        public List<MotionEntry> enemyMotions = new List<MotionEntry>();
+
         public Sprite Body(BodyBuild build) => bodies.Find(e => e.build == build)?.sprite;
         public Sprite Hair(HairStyle style) => hairs.Find(e => e.style == style)?.sprite;
         public Sprite Mark(DistinctMark mark) => marks.Find(e => e.mark == mark)?.sprite;
@@ -131,5 +136,6 @@ namespace NotMyCompanion.UI
         public FullBodyEntry FullBody(string job) => fullBodies.Find(e => e.job == job && e.sprite != null);
         public MotionEntry Motion(string job) => motions.Find(e => e.job == job && e.idle.sheet != null && e.walk.sheet != null);
         public FullBodyEntry EnemyBody(EnemyKind kind) => enemyBodies.Find(e => e.job == kind.ToString() && e.sprite != null);
+        public MotionEntry EnemyMotion(EnemyKind kind) => enemyMotions.Find(e => e.job == kind.ToString() && e.idle.sheet != null);
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using NotMyCompanion.Combat;
 using NotMyCompanion.UI;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -9,20 +10,20 @@ using Object = UnityEngine.Object;
 namespace NotMyCompanion.EditorTools
 {
     /// <summary>
-    /// 직업별 idle·walk 원본 시트에서 장면을 하나씩 떼어, 발바닥과 칸 크기를 맞춘 시트와 외곽선 시트를 만든다. 원본은 고치지 않는다.
+    /// 직업별 idle·walk와 적의 idle 원본 시트에서 장면을 하나씩 떼어, 발바닥과 칸 크기를 맞춘 시트와 외곽선 시트를 만든다. 원본은 고치지 않는다.
     /// 원본은 옆 장면과 칸이 겹치기도 해서 일정한 간격으로 자르면 이웃의 일부가 딸려 온다. 그래서 이어진 픽셀 덩어리로 나눈다.
     /// </summary>
     public static class CharacterMotionBaker
     {
         private const string SourceFolder = "Assets/Imported/character movement/";
+        private const string EnemySourceFolder = "Assets/Imported/Enemy movement/";
         private const string SheetFolder = "Assets/Imported/Characters/Movement/";
         private const byte SolidAlpha = 40;
         private const int MinBlobPixels = 300;
         private const int EdgePixels = 2; // 덩어리 둘레의 옅은 픽셀도 옮긴다.
         private const int Padding = 4;
-        private const int Frames = PortraitArtSet.MotionSheet.FrameCount;
-        private const int Columns = PortraitArtSet.MotionSheet.Columns;
-        private const int Rows = PortraitArtSet.MotionSheet.Rows;
+        private const int SheetRows = 2; // 구운 시트의 줄 수
+        private const int MaxSheetSize = 4096;
 
         /// <summary>
         /// 직업, 시트 파일, 시트 안의 줄(0이 위)과 줄 수, 첫 장면의 머리 끝 높이(위쪽에서 잰 픽셀).
@@ -42,6 +43,15 @@ namespace NotMyCompanion.EditorTools
             ("Monk", new Source("수도사 idle.png", 163, delay: 1), new Source("수도사 walk 수정.png", 71)),
         };
 
+        /// <summary>적, 시트 파일, 첫 장면의 머리 끝 높이, 용병의 키에 대한 배율 (CharacterArtImporter와 같다). 시트는 3칸씩 두 줄이다. 망령은 아직 시트가 없다.</summary>
+        private static readonly (EnemyKind kind, Source idle, float scale)[] EnemyMotions =
+        {
+            (EnemyKind.SkeletonSoldier, new Source("해골병사 idle.png", 14, columns: 3, rows: 2), 1f),
+            (EnemyKind.CoffinBearer, new Source("관짝해골 idle.png", 17, columns: 3, rows: 2), 1f),
+            (EnemyKind.SkeletonArcher, new Source("해골궁수 idle.png", 21, columns: 3, rows: 2), 1f),
+            (EnemyKind.Gravedigger, new Source("묘지기보스 idle.png", 34, columns: 3, rows: 2), 1.35f), // 비석이 아니라 두건 끝
+        };
+
         private sealed class Source
         {
             public readonly string File;
@@ -52,13 +62,21 @@ namespace NotMyCompanion.EditorTools
             /// <summary>장면을 뒤로 미루는 수. 숨을 들이쉬는 장면이 다른 직업보다 빠른 시트의 박자를 맞춘다.</summary>
             public readonly int Delay;
 
-            public Source(string file, int headTop, int row = 0, int rowCount = 1, int delay = 0)
+            /// <summary>장면이 놓인 칸 수. 구운 시트에서는 언제나 두 줄로 나눈다.</summary>
+            public readonly int Columns;
+            public readonly int Rows;
+
+            public int Frames => Columns * Rows;
+
+            public Source(string file, int headTop, int row = 0, int rowCount = 1, int delay = 0, int columns = 8, int rows = 1)
             {
                 File = file;
                 HeadTop = headTop;
                 Row = row;
                 RowCount = rowCount;
                 Delay = delay;
+                Columns = columns;
+                Rows = rows;
             }
         }
 
@@ -73,22 +91,39 @@ namespace NotMyCompanion.EditorTools
 
         public static List<PortraitArtSet.MotionEntry> Bake()
         {
-            foreach (var file in Motions.SelectMany(m => new[] { m.idle.File, m.walk.File }))
-            {
-                if (!File.Exists(SourceFolder + file))
-                    throw new InvalidOperationException($"움직임 시트가 없습니다: {SourceFolder + file}. Assets/Imported 저장소를 먼저 받으세요.");
-            }
-
-            Directory.CreateDirectory(SheetFolder);
+            CheckFiles(Motions.SelectMany(m => new[] { m.idle, m.walk }), SourceFolder);
             return Motions.Select(motion => new PortraitArtSet.MotionEntry
             {
                 job = motion.job,
-                idle = BakeSheet(motion.idle, motion.job + "Idle"),
-                walk = BakeSheet(motion.walk, motion.job + "Walk"),
+                idle = BakeSheet(SourceFolder, motion.idle, motion.job + "Idle", 1f),
+                walk = BakeSheet(SourceFolder, motion.walk, motion.job + "Walk", 1f),
             }).ToList();
         }
 
-        private static PortraitArtSet.MotionSheet BakeSheet(Source source, string name)
+        public static List<PortraitArtSet.MotionEntry> BakeEnemies()
+        {
+            CheckFiles(EnemyMotions.Select(m => m.idle), EnemySourceFolder);
+            return EnemyMotions.Select(motion => new PortraitArtSet.MotionEntry
+            {
+                job = motion.kind.ToString(),
+                idle = BakeSheet(EnemySourceFolder, motion.idle, motion.kind + "Idle", motion.scale),
+                walk = new PortraitArtSet.MotionSheet(),
+            }).ToList();
+        }
+
+        private static void CheckFiles(IEnumerable<Source> sources, string folder)
+        {
+            foreach (var source in sources)
+            {
+                if (!File.Exists(folder + source.File))
+                    throw new InvalidOperationException($"움직임 시트가 없습니다: {folder + source.File}. Assets/Imported 저장소를 먼저 받으세요.");
+            }
+
+            Directory.CreateDirectory(SheetFolder);
+        }
+
+        /// <param name="scale">용병의 키에 대한 배율.</param>
+        private static PortraitArtSet.MotionSheet BakeSheet(string folder, Source source, string name, float scale)
         {
             var art = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             Texture2D sheet = null;
@@ -97,25 +132,25 @@ namespace NotMyCompanion.EditorTools
             var outlines = new List<Texture2D>();
             try
             {
-                art.LoadImage(File.ReadAllBytes(SourceFolder + source.File));
+                art.LoadImage(File.ReadAllBytes(folder + source.File));
                 var pixels = art.GetPixels32();
                 int width = art.width, height = art.height;
                 var owners = new int[pixels.Length]; // 0은 빈 곳, 덩어리는 1부터
                 var blobs = FindFrames(pixels, width, height, owners, source);
 
                 // 원본의 장면 간격은 일정하므로 그 간격을 기준으로 좌우 위치를 지킨다.
-                var pitch = width / (float)Frames;
-                var origins = Enumerable.Range(0, Frames).Select(i => Mathf.RoundToInt(i * pitch)).ToArray();
+                var pitch = width / (float)source.Columns;
+                var origins = Enumerable.Range(0, source.Frames).Select(i => Mathf.RoundToInt(i % source.Columns * pitch)).ToArray();
                 var anchor = Mathf.RoundToInt((float)blobs.Select((b, i) => (b.Left + b.Right) * 0.5f - origins[i]).Average());
                 var left = blobs.Select((b, i) => origins[i] + anchor - b.Left).Max() + Padding;
                 var right = blobs.Select((b, i) => b.Right - origins[i] - anchor).Max() + 1 + Padding;
                 var cellWidth = RoundUp(left + right, 4);
                 var cellHeight = RoundUp(blobs.Max(b => b.Top - b.Bottom) + 1 + Padding * 2, 4);
 
-                // 첫 장면의 발바닥에서 머리 끝까지가 BodyHeight가 되는 배율.
-                var pixelsPerDisplay = (height - source.HeadTop - blobs[0].Bottom) / BattleUnitView.BodyHeight;
+                // 첫 장면의 발바닥에서 머리 끝까지가 BodyHeight에 scale을 곱한 키가 되는 배율.
+                var pixelsPerDisplay = (height - source.HeadTop - blobs[0].Bottom) / (BattleUnitView.BodyHeight * scale);
                 var display = new Vector2(cellWidth, cellHeight) / pixelsPerDisplay;
-                for (var i = 0; i < Frames; i++)
+                for (var i = 0; i < source.Frames; i++)
                 {
                     var cell = CopyFrame(pixels, owners, width, height, blobs[i], i, origins[i] + anchor - left, blobs[i].Bottom - Padding,
                         cellWidth, cellHeight);
@@ -123,6 +158,7 @@ namespace NotMyCompanion.EditorTools
                     outlines.Add(BuildingOutlineBaker.Trace(cell, display));
                 }
 
+                var columns = source.Frames / SheetRows;
                 sheet = Arrange(cells, source.Delay);
                 outlineSheet = Arrange(outlines, source.Delay);
                 var sheetPath = $"{SheetFolder}{name}.png";
@@ -134,13 +170,15 @@ namespace NotMyCompanion.EditorTools
                 var margin = BuildingHoverGlow.OutlineMargin;
                 return new PortraitArtSet.MotionSheet
                 {
-                    sheet = BuildingOutlineBaker.ImportSprite(sheetPath, false),
-                    outline = BuildingOutlineBaker.ImportSprite(outlinePath, false),
+                    columns = columns,
+                    rows = SheetRows,
+                    sheet = BuildingOutlineBaker.ImportSprite(sheetPath, false, ImportSize(sheet)),
+                    outline = BuildingOutlineBaker.ImportSprite(outlinePath, false, ImportSize(outlineSheet)),
                     pivot = pivot,
                     pixelsPerUnit = pixelsPerDisplay * BattleStage.PixelsPerUnit,
                     outlinePivot = new Vector2(
-                        (margin + pivot.x * display.x) * BuildingOutlineBaker.PixelsPerUnit / (outlineSheet.width / Columns),
-                        (margin + pivot.y * display.y) * BuildingOutlineBaker.PixelsPerUnit / (outlineSheet.height / Rows)),
+                        (margin + pivot.x * display.x) * BuildingOutlineBaker.PixelsPerUnit / (outlineSheet.width / columns),
+                        (margin + pivot.y * display.y) * BuildingOutlineBaker.PixelsPerUnit / (outlineSheet.height / SheetRows)),
                     outlinePixelsPerUnit = BuildingOutlineBaker.PixelsPerUnit * BattleStage.PixelsPerUnit,
                 };
             }
@@ -153,7 +191,7 @@ namespace NotMyCompanion.EditorTools
             }
         }
 
-        /// <summary>source의 줄에 있는 장면을 왼쪽부터 찾는다. owners에는 픽셀마다 장면 번호 + 1을, 다른 줄의 덩어리는 -1을 적는다.</summary>
+        /// <summary>source의 줄에 있는 장면을 왼쪽부터 찾는다. 장면이 여러 줄이면 위 줄부터 센다. owners에는 픽셀마다 장면 번호 + 1을, 다른 줄의 덩어리는 -1을 적는다.</summary>
         private static List<Blob> FindFrames(Color32[] pixels, int width, int height, int[] owners, Source source)
         {
             var blobs = new List<Blob>();
@@ -187,9 +225,9 @@ namespace NotMyCompanion.EditorTools
                 if (blob.Pixels.Count >= MinBlobPixels && centerFromTop * source.RowCount / height == source.Row) blobs.Add(blob);
             }
 
-            if (blobs.Count != Frames)
-                throw new InvalidOperationException($"{source.File}의 장면이 {Frames}개가 아니라 {blobs.Count}개입니다.");
-            blobs.Sort((a, b) => a.Left.CompareTo(b.Left));
+            if (blobs.Count != source.Frames)
+                throw new InvalidOperationException($"{source.File}의 장면이 {source.Frames}개가 아니라 {blobs.Count}개입니다.");
+            blobs = blobs.OrderBy(b => (height - (b.Bottom + b.Top) / 2) * source.Rows / height).ThenBy(b => b.Left).ToList(); // 위 줄부터
             for (var i = 0; i < blobs.Count; i++)
                 foreach (var pixel in blobs[i].Pixels) owners[pixel] = i + 1;
             return blobs;
@@ -218,24 +256,27 @@ namespace NotMyCompanion.EditorTools
             return texture;
         }
 
-        /// <summary>장면을 왼쪽 위부터 오른쪽으로, 줄마다 늘어놓는다. 칸 높이가 홀수면 위에 한 줄을 비워 압축할 수 있는 크기로 만든다.</summary>
+        /// <summary>장면을 왼쪽 위부터 오른쪽으로, 줄마다 늘어놓는다. 칸의 오른쪽과 위를 조금 비워 압축할 수 있는 크기(4의 배수)로 만든다.</summary>
         private static Texture2D Arrange(List<Texture2D> frames, int delay)
         {
-            var width = frames[0].width;
+            var columns = frames.Count / SheetRows;
+            var width = RoundUp(frames[0].width, columns % 4 == 0 ? 1 : 4);
             var height = RoundUp(frames[0].height, 2);
-            if (width * Columns > 2048 || height * Rows > 2048)
-                throw new InvalidOperationException($"시트가 너무 큽니다: {width * Columns}x{height * Rows}");
+            if (width * columns > MaxSheetSize || height * SheetRows > MaxSheetSize)
+                throw new InvalidOperationException($"시트가 너무 큽니다: {width * columns}x{height * SheetRows}");
 
-            var sheet = new Texture2D(width * Columns, height * Rows, TextureFormat.RGBA32, false);
+            var sheet = new Texture2D(width * columns, height * SheetRows, TextureFormat.RGBA32, false);
             sheet.SetPixels32(new Color32[sheet.width * sheet.height]);
             for (var i = 0; i < frames.Count; i++)
             {
                 var slot = (i + delay) % frames.Count;
-                sheet.SetPixels32(slot % Columns * width, (Rows - 1 - slot / Columns) * height, width, frames[i].height, frames[i].GetPixels32());
+                sheet.SetPixels32(slot % columns * width, (SheetRows - 1 - slot / columns) * height, frames[i].width, frames[i].height, frames[i].GetPixels32());
             }
 
             return sheet;
         }
+
+        private static int ImportSize(Texture2D texture) => Mathf.Max(texture.width, texture.height) > 2048 ? MaxSheetSize : 2048;
 
         private static int RoundUp(int value, int multiple) => (value + multiple - 1) / multiple * multiple;
     }
