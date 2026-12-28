@@ -482,6 +482,10 @@ MonoBehaviour:
   - rid: 4297332979195183197
   - rid: 4297332979195183200
   - rid: 4297332979195183201
+  - rid: 4297332979195183204
+  - rid: 4297332979195183205
+  - rid: 4297332979195183206
+  - rid: 4297332979195183207
   references:
     version: 2
     RefIds:
@@ -3788,3 +3792,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Break
+    - rid: 4297332979195183204
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1742013062176768
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress
+    - rid: 4297332979195183205
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1742013066371072
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} rested at camp. Stress <color=#9ED18C>-{amount}</color>'
+    - rid: 4297332979195183206
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1742013066371073
+        m_Metadata:
+          m_Items: []
+        m_Value: '{count} mercenaries rested at camp. Stress up to <color=#9ED18C>-{amount}</color>'
+    - rid: 4297332979195183207
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1742013066371074
+        m_Metadata:
+          m_Items: []
+        m_Value: '{names} recovered from their breakdown.'

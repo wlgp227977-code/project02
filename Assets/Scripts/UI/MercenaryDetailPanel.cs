@@ -111,6 +111,7 @@ namespace NotMyCompanion.UI
                 InfoLine("identity.affiliation", identity.AffiliationText) +
                 InfoLine("identity.origin", identity.OriginText) +
                 InfoLine("camp.detail.health", RosterRow.HealthText(_shown)) +
+                InfoLine("camp.detail.stress", RosterRow.StressText(_shown)) +
                 InfoLine("camp.detail.location", RosterRow.PlaceText(_shown)).TrimEnd();
         }
 

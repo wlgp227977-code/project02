@@ -130,6 +130,19 @@ namespace NotMyCompanion.Core
             adventurer.infirmarySlot = slot;
         }
 
+        /// <summary>탐험 1회가 끝났을 때 캠프에 남은 용병(치료소 포함)의 스트레스를 덜어 낸다. 실제로 줄어든 용병과 양을 돌려준다.</summary>
+        public List<CampRest> RestCampMembers()
+        {
+            var rested = new List<CampRest>();
+            foreach (var member in CampMembers)
+            {
+                var wasCollapsed = member.isCollapsed;
+                var amount = member.RelieveStress(GameRules.CampStressRelief);
+                if (amount > 0) rested.Add(new CampRest(member, amount, wasCollapsed && !member.isCollapsed));
+            }
+            return rested;
+        }
+
         /// <summary>탐험 1회가 끝났을 때 치료소의 용병을 회복시킨다. 실제로 회복한 용병과 회복량을 돌려준다.</summary>
         public List<InfirmaryHealing> HealInfirmaryPatients()
         {

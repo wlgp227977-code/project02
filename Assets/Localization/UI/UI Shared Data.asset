@@ -2342,6 +2342,26 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1742013062176768
+    m_Key: camp.detail.stress
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1742013066371072
+    m_Key: expedition.rested_one
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1742013066371073
+    m_Key: expedition.rested_many
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1742013066371074
+    m_Key: expedition.calmed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:
