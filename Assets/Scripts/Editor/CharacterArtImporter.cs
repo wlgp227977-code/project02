@@ -15,6 +15,7 @@ namespace NotMyCompanion.EditorTools
         private const string ArtFolder = "Assets/Imported/Characters/";
         private const string EnemyFolder = "Assets/Imported/Enemies/";
         private const string EnemyPoseFolder = "Assets/Imported/Enemy movement/";
+        private const string PoseFolder = "Assets/Imported/character movement/";
         private const string OutlineFolder = ArtFolder + "Outlines/";
         private const string ArtSetPath = "Assets/Resources/" + PortraitArtSet.ResourcePath + ".asset";
         private const byte SolidAlpha = 40;
@@ -54,6 +55,18 @@ namespace NotMyCompanion.EditorTools
             (EnemyKind.Wraith, "망령 피격.png"),
         };
 
+        /// <summary>
+        /// 직업, 스킬 ID, 공격 그림 파일, 바닥에서 발까지 떠 있는 높이(그림의 픽셀). 그림이 없는 스킬은 평소 그림을 보여 준다.
+        /// 평소 그림과 같은 크기로 그린 그림이어야 한다.
+        /// </summary>
+        private static readonly (string job, string skill, string file, int lift)[] AttackPoses =
+        {
+            ("Archer", "ArrowStab", "궁수 화살찌르기.png", 0),
+            ("Archer", "ShootArrow", "궁수 활쏘기.png", 0),
+            ("Archer", "FallBack", "궁수 백스텝.png", 90), // 뒤로 뛰어오른 자세
+            ("Axeman", "AxeThrow", "도끼병 도끼던지기.png", 0),
+        };
+
         [MenuItem("Tools/Not my Companion/5. Import Character Art")]
         public static string Import()
         {
@@ -77,7 +90,30 @@ namespace NotMyCompanion.EditorTools
 
             EditorUtility.SetDirty(artSet);
             AssetDatabase.SaveAssetIfDirty(artSet);
-            return $"Imported {Characters.Length} characters.";
+            return $"Imported {Characters.Length} characters. {ImportAttackPoses()}"; // 공격 그림의 크기는 평소 그림에 맞추므로 함께 다시 넣는다.
+        }
+
+        /// <summary>용병의 공격 그림만 넣는다. 평소 그림을 먼저 넣어야 한다.</summary>
+        [MenuItem("Tools/Not my Companion/11. Import Attack Poses")]
+        public static string ImportAttackPoses()
+        {
+            var artSet = AssetDatabase.LoadAssetAtPath<PortraitArtSet>(ArtSetPath);
+            if (artSet == null) throw new InvalidOperationException($"그림 묶음이 없습니다: {ArtSetPath}");
+            var poses = new List<PortraitArtSet.PoseEntry>();
+            foreach (var (job, skill, file, lift) in AttackPoses)
+            {
+                if (!File.Exists(PoseFolder + file))
+                    throw new InvalidOperationException($"공격 그림이 없습니다: {PoseFolder + file}. Assets/Imported 저장소를 먼저 받으세요.");
+                var body = artSet.FullBody(job);
+                if (body == null) throw new InvalidOperationException($"평소 그림을 먼저 넣으세요: {job}");
+                poses.Add(ImportPose(body, PoseFolder + file, skill, lift));
+            }
+
+            artSet.attackPoses.RemoveAll(pose => !Enum.TryParse<EnemyKind>(pose.job, out _)); // 적의 공격 그림은 남긴다.
+            artSet.attackPoses.AddRange(poses);
+            EditorUtility.SetDirty(artSet);
+            AssetDatabase.SaveAssetIfDirty(artSet);
+            return $"Imported {poses.Count} attack poses.";
         }
 
         /// <summary>적의 전신 그림만 넣는다. 용병의 그림은 건드리지 않는다.</summary>
@@ -130,14 +166,16 @@ namespace NotMyCompanion.EditorTools
         /// 자세가 달라지면 머리의 높이도 달라지므로 키를 재지 않는다.
         /// 평소 그림과 같은 배율(픽셀당 크기)로 그려 몸집이 그대로 보이게 한다.
         /// </summary>
-        private static PortraitArtSet.PoseEntry ImportPose(PortraitArtSet.FullBodyEntry body, string path)
+        /// <param name="lift">뛰어오른 자세처럼 발이 바닥에서 떠 있는 높이(그림의 픽셀).</param>
+        private static PortraitArtSet.PoseEntry ImportPose(PortraitArtSet.FullBodyEntry body, string path, string skill = "", int lift = 0)
         {
             var (feet, height) = MeasureFeet(path);
+            feet -= lift;
             var bodyPixels = (body.headTop - body.feet) * body.sprite.rect.height;
             return new PortraitArtSet.PoseEntry
             {
                 job = body.job,
-                skill = "",
+                skill = skill,
                 sprite = BuildingOutlineBaker.ImportSprite(path, false),
                 feet = feet / (float)height,
                 headTop = (feet + bodyPixels) / height,

@@ -429,7 +429,35 @@ MonoBehaviour:
       outline: {fileID: 0}
       outlinePivot: {x: 0, y: 0}
       outlinePixelsPerUnit: 0
-  attackPoses: []
+  attackPoses:
+  - job: Archer
+    sprite: {fileID: 21300000, guid: 75ccbf39ffd9fb14cb30a6a651335db9, type: 3}
+    feet: 0.041490264
+    headTop: 0.9940728
+    scale: 1
+    outline: {fileID: 0}
+    skill: ArrowStab
+  - job: Archer
+    sprite: {fileID: 21300000, guid: 0fad2728ecd7c73418bf603c205269d8, type: 3}
+    feet: 0.026248941
+    headTop: 0.97883147
+    scale: 1
+    outline: {fileID: 0}
+    skill: ShootArrow
+  - job: Archer
+    sprite: {fileID: 21300000, guid: 2349d3d3b3927ae45bf6a4978b418abc, type: 3}
+    feet: 0.035413153
+    headTop: 0.98397976
+    scale: 1
+    outline: {fileID: 0}
+    skill: FallBack
+  - job: Axeman
+    sprite: {fileID: 21300000, guid: 6557bdc6052129845aad23cbc518ee61, type: 3}
+    feet: 0.03979678
+    headTop: 1.0939882
+    scale: 1
+    outline: {fileID: 0}
+    skill: AxeThrow
   hitPoses:
   - job: SkeletonSoldier
     sprite: {fileID: 21300000, guid: 4c4dcbed77be2074fb8efb773f1cda17, type: 3}
