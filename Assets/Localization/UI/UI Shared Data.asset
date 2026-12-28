@@ -2322,6 +2322,16 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
+  - m_Id: 1737169752547328
+    m_Key: cheat.stress
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737169756741632
+    m_Key: cheat.stress_pick
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

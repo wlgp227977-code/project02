@@ -307,6 +307,15 @@ namespace NotMyCompanion.Combat
             return FinishAction();
         }
 
+        /// <summary>치트: 누구 차례든 서 있는 아군 한 명의 스트레스를 올린다. 최대가 되면 평소처럼 붕괴하거나 각성한다. 차례는 그대로고, 도플갱어는 받지 않는다.</summary>
+        public IReadOnlyList<BattleEvent> AddStressNow(CombatUnit unit, int amount)
+        {
+            RequireTurn();
+            if (!IsAlly(unit) || RankOf(unit) == 0) throw new ArgumentException("파티의 열에 서 있지 않은 대상입니다.", nameof(unit));
+            ChangeStress(unit, amount);
+            return FinishAction();
+        }
+
         /// <summary>치트: 보스의 남은 체력을 절반 깎는다. 차례는 그대로다. 기준 이하가 되면 평소처럼 페이즈 2가 되고, 이것으로 죽지는 않는다.</summary>
         public IReadOnlyList<BattleEvent> HalveBossHealth()
         {

@@ -95,8 +95,11 @@ namespace NotMyCompanion.UI
         private bool _awaitingInput;
         private bool _winRequested;
 
-        // 치트로 죽일 대상 고르기
+        // 치트로 죽이거나 스트레스를 올릴 대상 고르기
+        private const int CheatStress = 100;
         private bool _isPicking;
+        private bool _picksStress;
+        private readonly Queue<CombatUnit> _stressRequests = new Queue<CombatUnit>();
         private bool _picksAlly;
         private CombatUnit _picked;
         private CombatUnit _killRequested;
@@ -184,7 +187,8 @@ namespace NotMyCompanion.UI
             _winRequested = false;
             _killRequested = null;
             _halveRequested = false;
-            CancelKill();
+            _stressRequests.Clear();
+            CancelPick();
             foreach (var unit in _battle.Allies) AddUnit(unit, true);
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
@@ -216,7 +220,7 @@ namespace NotMyCompanion.UI
         public bool CanKill(bool ally)
             => CanWinNow && _killRequested == null && (ally ? _battle.Allies : _battle.Enemies).Count > 0;
 
-        public bool IsPickingKill(bool ally) => _isPicking && _picksAlly == ally;
+        public bool IsPickingKill(bool ally) => _isPicking && !_picksStress && _picksAlly == ally;
         public bool HasKillPick => _isPicking && _picked != null;
 
         /// <summary>
@@ -229,6 +233,7 @@ namespace NotMyCompanion.UI
             if (!IsPickingKill(ally))
             {
                 _isPicking = true;
+                _picksStress = false;
                 _picksAlly = ally;
                 _picked = null;
                 RedrawPicks();
@@ -236,10 +241,28 @@ namespace NotMyCompanion.UI
             }
 
             _killRequested = _picked;
-            CancelKill();
+            CancelPick();
         }
 
-        public void CancelKill()
+        public bool CanAddStress => CanWinNow && _battle.Allies.Count > 0;
+        public bool IsPickingStress => _isPicking && _picksStress;
+
+        /// <summary>치트 버튼을 누를 때마다 켜고 끈다. 켜져 있는 동안 아군을 누를 때마다 진행 중인 연출이 끝나는 대로 스트레스가 오른다.</summary>
+        public void ToggleStress()
+        {
+            if (!CanAddStress) return;
+            if (IsPickingStress)
+            {
+                CancelPick();
+                return;
+            }
+
+            _isPicking = _picksStress = _picksAlly = true;
+            _picked = null;
+            RedrawPicks();
+        }
+
+        public void CancelPick()
         {
             if (!_isPicking) return;
             _isPicking = false;
@@ -341,6 +364,16 @@ namespace NotMyCompanion.UI
                     continue;
                 }
 
+                if (_stressRequests.Count > 0)
+                {
+                    var target = _stressRequests.Dequeue();
+                    if (_battle.RankOf(target) == 0) continue;
+                    _pending = _battle.AddStressNow(target, CheatStress);
+                    yield return PlayAll(_pending);
+                    messageText.text = "";
+                    continue;
+                }
+
                 if (_halveRequested)
                 {
                     _halveRequested = false;
@@ -362,7 +395,7 @@ namespace NotMyCompanion.UI
                 if (_battle.IsControllable(unit))
                 {
                     OpenCommands(unit);
-                    while (_pending == null && !_winRequested && _killRequested == null && !_halveRequested) yield return null;
+                    while (_pending == null && !_winRequested && _killRequested == null && !_halveRequested && _stressRequests.Count == 0) yield return null;
                     CloseCommands();
                     if (_pending == null) continue;
                 }
@@ -382,7 +415,7 @@ namespace NotMyCompanion.UI
                 messageText.text = "";
             }
 
-            CancelKill();
+            CancelPick();
             foreach (var view in AllViews()) view.SetCurrent(false);
             ClearTurnOrder();
             resultPanel.Show(_battle.Outcome, _battle.Enemies.Count == 0, results, _onClosed);
@@ -430,6 +463,12 @@ namespace NotMyCompanion.UI
             if (_isPicking)
             {
                 if (view.IsAlly != _picksAlly || _battle.RankOf(view.Unit) == 0) return;
+                if (_picksStress)
+                {
+                    _stressRequests.Enqueue(view.Unit);
+                    return;
+                }
+
                 _picked = _picked == view.Unit ? null : view.Unit; // 다시 누르면 취소
                 RedrawPicks();
                 return;

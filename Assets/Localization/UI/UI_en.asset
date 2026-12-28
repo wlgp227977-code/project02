@@ -478,6 +478,8 @@ MonoBehaviour:
   - rid: 4297332979195183185
   - rid: 4297332979195183186
   - rid: 4297332979195183187
+  - rid: 4297332979195183196
+  - rid: 4297332979195183197
   references:
     version: 2
     RefIds:
@@ -3756,3 +3758,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: '{name} accuses {ally} of being a doppelganger!'
+    - rid: 4297332979195183196
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1737169752547328
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress +100
+    - rid: 4297332979195183197
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1737169756741632
+        m_Metadata:
+          m_Items: []
+        m_Value: Click Allies

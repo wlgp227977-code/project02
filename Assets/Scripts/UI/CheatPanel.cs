@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 보스전 시작, 보스 체력 절반, 전투 승리, 고른 아군이나 적 죽이기.
+    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 보스전 시작, 보스 체력 절반, 전투 승리, 누른 아군의 스트레스 올리기, 고른 아군이나 적 죽이기.
     /// Esc 창의 톱니바퀴 버튼으로 켜고 끈다. Esc 창을 닫아도 남아 있어 게임을 하면서 쓸 수 있다.
     /// 지금 쓸 수 없는 버튼은 흐려진다.
     /// 마우스로 끌어 화면 안의 원하는 곳에 둘 수 있고, 게임을 끌 때까지 그 자리에 남는다.
@@ -30,6 +30,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button bossButton;
         [SerializeField] private Button halveBossButton;
         [SerializeField] private Button winButton;
+        [SerializeField] private Button stressButton;
+        [SerializeField] private TMP_Text stressLabel;
         [SerializeField] private Button killAllyButton;
         [SerializeField] private TMP_Text killAllyLabel;
         [SerializeField] private Button killEnemyButton;
@@ -57,6 +59,7 @@ namespace NotMyCompanion.UI
             AddCheat(bossButton, StartBoss);
             AddCheat(halveBossButton, HalveBossHealth);
             AddCheat(winButton, WinBattle);
+            AddCheat(stressButton, AddStress);
             AddCheat(killAllyButton, () => KillUnit(true));
             AddCheat(killEnemyButton, () => KillUnit(false));
         }
@@ -78,7 +81,7 @@ namespace NotMyCompanion.UI
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
-            if (_battle != null) _battle.CancelKill(); // 버튼이 없으면 고르기를 끝낼 수 없다.
+            if (_battle != null) _battle.CancelPick(); // 버튼이 없으면 고르기를 끝낼 수 없다.
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => FindViews();
@@ -119,6 +122,8 @@ namespace NotMyCompanion.UI
             bossButton.interactable = CanStartBoss;
             halveBossButton.interactable = _battle != null && _battle.CanHalveBossHealth;
             winButton.interactable = _battle != null && _battle.CanWinNow;
+            stressButton.interactable = _battle != null && _battle.CanAddStress;
+            stressLabel.text = GameText.Get(stressButton.interactable && _battle.IsPickingStress ? "cheat.stress_pick" : "cheat.stress");
             RefreshKill(killAllyButton, killAllyLabel, true);
             RefreshKill(killEnemyButton, killEnemyLabel, false);
         }
@@ -216,6 +221,14 @@ namespace NotMyCompanion.UI
             if (_battle == null || !_battle.CanWinNow) return;
             pauseMenu.Resume();
             _battle.WinNow();
+        }
+
+        /// <summary>누르면 전투 화면에서 아군을 누를 때마다 스트레스가 오르고, 다시 누르면 끝난다.</summary>
+        private void AddStress()
+        {
+            if (_battle == null || !_battle.CanAddStress) return;
+            pauseMenu.Resume(); // Esc 창이 전투 화면을 가려 대상을 누를 수 없다.
+            _battle.ToggleStress();
         }
 
         /// <summary>처음 누르면 전투 화면에서 대상을 고르게 하고, 고른 뒤 다시 누르면 죽인다.</summary>

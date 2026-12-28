@@ -181,6 +181,8 @@ Inspect applicants at the recruitment tent.","아직 고용한 용병이 없다.
 "cheat.kill_confirm","Kill Selected","선택 대상 처치"
 "cheat.kill_enemy","Kill Enemy","적 처치"
 "cheat.kill_pick","Pick a Target","대상 선택"
+"cheat.stress","Stress +100","스트레스 +100"
+"cheat.stress_pick","Click Allies","용병 누르기"
 "cheat.title","Cheats","치트"
 "cheat.win","Win Battle","전투 승리"
 "common.back_to_camp","Back to Camp","캠프로 돌아가기"
