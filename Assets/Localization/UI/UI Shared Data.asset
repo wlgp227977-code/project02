@@ -1454,7 +1454,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13536143335424
     m_Key: expedition.no_return
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 15205153366016
@@ -2439,17 +2439,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1798187736358912
     m_Key: curio.Altar.Calm
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1798187744747520
     m_Key: curio.Altar.Frighten
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1798187744747521
     m_Key: curio.Altar.Heal
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1798187744747522
@@ -2464,7 +2464,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1798187744747524
     m_Key: curio.Chest.Gold
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1798187744747525
@@ -2489,12 +2489,12 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1798187744747529
     m_Key: curio.Corpse.Frighten
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1798187744747530
     m_Key: curio.Corpse.Gold
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1798187744747531
@@ -2719,17 +2719,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1819174230024210
     m_Key: talk.worry.1
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1819174230024211
     m_Key: talk.worry.2
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1819174230024212
     m_Key: talk.worry.3
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 1819174230024213
