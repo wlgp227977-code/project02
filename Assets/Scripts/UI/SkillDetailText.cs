@@ -1,0 +1,99 @@
+using System;
+using System.Text;
+using NotMyCompanion.Combat;
+using NotMyCompanion.Core;
+
+namespace NotMyCompanion.UI
+{
+    /// <summary>
+    /// 스킬 설명 아래에 붙는 자세한 수치. 전투에서 쓰는 값(CombatSkill, CombatStats, CombatRules)으로 만들어서 에셋을 고치면 글도 따라 바뀐다.
+    /// 글자는 스트링 테이블의 skill.detail.*에 있다.
+    /// </summary>
+    public static class SkillDetailText
+    {
+        private const string LabelColor = "#C9A46A";
+        private const string LabelIndent = "4.6em";
+
+        /// <param name="damageMultiplier">시전자에게 걸린 버프와 디버프로 주는 피해가 바뀐 배율.</param>
+        public static string Build(CombatSkill skill, CombatStats stats, decimal damageMultiplier = 1m)
+        {
+            var text = new StringBuilder();
+            text.Append(skill.Info.Description);
+            if (!skill.HasEffect) return text.ToString();
+
+            Line(text, "use_from", Ranks(skill.FirstUseRank, skill.LastUseRank));
+            Line(text, "target", Target(skill));
+            if (skill.TargetsEnemies) Line(text, "accuracy", Get("accuracy_value", ("chance", skill.Accuracy)));
+            if (skill.DamagePercent > 0)
+            {
+                int Damage(decimal attack) => Battle.DamageOf(skill, attack, damageMultiplier);
+                Line(text, "damage", Get(skill.Hits > 1 ? "damage_hits" : "damage_value",
+                    ("range", Range(Damage(stats.MinAttack), Damage(stats.MaxAttack))), ("hits", skill.Hits)));
+                Line(text, "critical", Get("critical_value", ("chance", stats.Critical),
+                    ("damage", Damage(stats.MaxAttack * CombatRules.CriticalMultiplier))));
+            }
+
+            if (skill.MaxHeal > 0) Line(text, "heal", Get("heal_value", ("range", Range(skill.MinHeal, skill.MaxHeal))));
+            if (skill.Stress != 0) Line(text, "stress", Signed(skill.Stress));
+            if (skill.CuresStatus) Line(text, "effect", Get("cure"));
+            foreach (var effect in skill.Effects) Line(text, "effect", Effect(skill, effect));
+            if (skill.PushesTarget) Line(text, "effect", Get("push"));
+            if (skill.RetreatsAfterUse) Line(text, "effect", Get("retreat"));
+            return text.ToString();
+        }
+
+        private static string Target(CombatSkill skill)
+        {
+            var ranks = ("ranks", (object)Ranks(skill.FirstTargetRank, skill.LastTargetRank));
+            switch (skill.Target)
+            {
+                case SkillTarget.Self: return Get("target_self");
+                case SkillTarget.OneAlly: return Get(skill.Applies(StatusKind.Covered) ? "target_other_ally" : "target_one_ally");
+                case SkillTarget.AllAllies: return Get("target_all_allies");
+                case SkillTarget.OneEnemy: return Get("target_one_enemy", ranks);
+                case SkillTarget.AllEnemies: return Get("target_all_enemies", ranks);
+                case SkillTarget.RandomEnemy: return Get("target_random_enemy", ranks);
+                default: throw new ArgumentOutOfRangeException(nameof(skill));
+            }
+        }
+
+        private static string Effect(CombatSkill skill, SkillEffect effect)
+        {
+            var turns = ("turns", (object)CombatRules.StatusTurns);
+            switch (effect.Kind)
+            {
+                case StatusKind.Stun:
+                    return Get("stun", ("chance", effect.Chance), ("bonus", CombatRules.CriticalStunBonus));
+                case StatusKind.Bleeding:
+                case StatusKind.Poison:
+                    return Get("damage_over_time", ("effect", GameText.Get($"effect.{effect.Kind}")), ("chance", effect.Chance), turns,
+                        ("damage", CombatRules.DamageOverTime), ("total", CombatRules.DamageOverTime * CombatRules.StatusTurns));
+            }
+
+            string text;
+            switch (effect.Kind)
+            {
+                case StatusKind.DamageDealt: text = Get("damage_dealt", ("power", Signed(effect.Power)), turns); break;
+                case StatusKind.DamageTaken: text = Get("damage_taken", ("power", Signed(effect.Power)), turns); break;
+                case StatusKind.Taunt: text = Get("taunt", turns); break;
+                case StatusKind.Covered: text = Get("covered"); break;
+                case StatusKind.Stealth: text = Get("stealth"); break;
+                default: throw new ArgumentOutOfRangeException(nameof(effect));
+            }
+
+            return effect.Chance < 100 ? Get("with_chance", ("effect", text), ("chance", effect.Chance)) : text;
+        }
+
+        private static string Ranks(int first, int last)
+            => first == last ? Get("rank", ("rank", first)) : Get("ranks", ("first", first), ("last", last));
+
+        private static string Range(int min, int max) => min == max ? min.ToString() : Get("range", ("min", min), ("max", max));
+
+        private static string Signed(int value) => value > 0 ? $"+{value}" : value.ToString();
+
+        private static void Line(StringBuilder text, string label, string value)
+            => text.Append($"\n<color={LabelColor}>{Get(label)}</color><indent={LabelIndent}>{value}</indent>");
+
+        private static string Get(string key, params (string name, object value)[] values) => GameText.Get($"skill.detail.{key}", values);
+    }
+}

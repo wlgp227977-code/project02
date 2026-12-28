@@ -88,6 +88,7 @@ namespace NotMyCompanion.UI
         [Tooltip("왼쪽부터 순서대로")]
         [SerializeField] private Button[] skillButtons = new Button[0];
         [SerializeField] private TMP_Text[] skillLabels = new TMP_Text[0];
+        [SerializeField] private SkillTooltip skillTooltip;
         [SerializeField] private Button forwardButton;
         [SerializeField] private Button backButton;
         [SerializeField] private Button fleeButton;
@@ -129,6 +130,7 @@ namespace NotMyCompanion.UI
         private System.Random _rng;
         private Battle _battle;
         private CombatSkill _selected;
+        private int _hoveredSkill = -1; // 가리키고 있는 스킬 칸. 없으면 -1
         private bool _awaitingInput;
         private bool _winRequested;
 
@@ -166,6 +168,12 @@ namespace NotMyCompanion.UI
             {
                 var index = i;
                 skillButtons[i].onClick.AddListener(() => OnSkillClicked(index));
+                skillButtons[i].gameObject.AddComponent<PointerHover>().Changed += isOver =>
+                {
+                    if (isOver) _hoveredSkill = index;
+                    else if (_hoveredSkill == index) _hoveredSkill = -1;
+                    RedrawTooltip();
+                };
             }
 
             forwardButton.onClick.AddListener(() => Act(() => _battle.Move(-1)));
@@ -720,6 +728,8 @@ namespace NotMyCompanion.UI
             commands.alpha = 0.35f;
             commands.blocksRaycasts = false;
             hintText.text = "";
+            _hoveredSkill = -1;
+            RedrawTooltip();
             foreach (var view in AllViews()) view.ClearTarget();
         }
 
@@ -780,6 +790,7 @@ namespace NotMyCompanion.UI
                 skillLabels[i].color = usable ? LightText : UnusableText;
             }
 
+            RedrawTooltip();
             foreach (var view in AllViews()) view.ClearTarget();
             if (_selected == null)
             {
@@ -797,6 +808,20 @@ namespace NotMyCompanion.UI
             hintText.text = $"{_selected.Info.Description}\n{Guide(unit, _selected)}";
             foreach (var target in _battle.GetTargets(unit, _selected))
                 ViewOf(target).MarkTarget(_selected.TargetsEnemies ? Battle.HitChance(_selected, target) : (int?)null);
+        }
+
+        /// <summary>조작할 수 있는 동안 가리킨 스킬의 수치를 보여 준다. 피해에는 지금 걸린 버프와 디버프가 들어간다.</summary>
+        private void RedrawTooltip()
+        {
+            var unit = _awaitingInput ? _battle.Current : null;
+            if (unit == null || _hoveredSkill < 0 || _hoveredSkill >= unit.Skills.Count)
+            {
+                skillTooltip.Hide();
+                return;
+            }
+
+            var skill = unit.Skills[_hoveredSkill];
+            skillTooltip.Show(skill.Info.Name, SkillDetailText.Build(skill, unit.Stats, unit.DamageMultiplier(StatusKind.DamageDealt)));
         }
 
         /// <summary>쓰는 방법 또는 지금 쓸 수 없는 이유.</summary>

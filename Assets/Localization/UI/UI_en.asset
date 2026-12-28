@@ -607,6 +607,40 @@ MonoBehaviour:
   - rid: 4297332979195183483
   - rid: 4297332979195183484
   - rid: 4297332979195183485
+  - rid: 2474949645265535045
+  - rid: 2474949645265535046
+  - rid: 2474949645265535047
+  - rid: 2474949645265535048
+  - rid: 2474949645265535049
+  - rid: 2474949645265535050
+  - rid: 2474949645265535051
+  - rid: 2474949645265535052
+  - rid: 2474949645265535053
+  - rid: 2474949645265535054
+  - rid: 2474949645265535055
+  - rid: 2474949645265535056
+  - rid: 2474949645265535057
+  - rid: 2474949645265535058
+  - rid: 2474949645265535059
+  - rid: 2474949645265535060
+  - rid: 2474949645265535061
+  - rid: 2474949645265535062
+  - rid: 2474949645265535063
+  - rid: 2474949645265535064
+  - rid: 2474949645265535065
+  - rid: 2474949645265535066
+  - rid: 2474949645265535067
+  - rid: 2474949645265535068
+  - rid: 2474949645265535069
+  - rid: 2474949645265535070
+  - rid: 2474949645265535071
+  - rid: 2474949645265535072
+  - rid: 2474949645265535073
+  - rid: 2474949645265535074
+  - rid: 2474949645265535075
+  - rid: 2474949645265535076
+  - rid: 2474949645265535077
+  - rid: 2474949645265535078
   references:
     version: 2
     RefIds:
@@ -1009,6 +1043,244 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Hern
+    - rid: 2474949645265535045
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328637878272
+        m_Metadata:
+          m_Items: []
+        m_Value: Accuracy
+    - rid: 2474949645265535046
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266880
+        m_Metadata:
+          m_Items: []
+        m_Value: '{chance}% (minus the target''s dodge)'
+    - rid: 2474949645265535047
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266881
+        m_Metadata:
+          m_Items: []
+        m_Value: Takes the next attack in the target's place
+    - rid: 2474949645265535048
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266882
+        m_Metadata:
+          m_Items: []
+        m_Value: Critical
+    - rid: 2474949645265535049
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266883
+        m_Metadata:
+          m_Items: []
+        m_Value: '{chance}% ({damage} damage)'
+    - rid: 2474949645265535050
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266884
+        m_Metadata:
+          m_Items: []
+        m_Value: Removes stun, bleeding, poison and debuffs
+    - rid: 2474949645265535051
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266885
+        m_Metadata:
+          m_Items: []
+        m_Value: Damage
+    - rid: 2474949645265535052
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266886
+        m_Metadata:
+          m_Items: []
+        m_Value: Damage dealt {power}% for {turns} turns
+    - rid: 2474949645265535053
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266887
+        m_Metadata:
+          m_Items: []
+        m_Value: "{range} \xD7 {hits} hits (minus the target's protection)"
+    - rid: 2474949645265535054
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266888
+        m_Metadata:
+          m_Items: []
+        m_Value: '{effect} {chance}%: {damage} damage per turn for {turns} turns ({total} total)'
+    - rid: 2474949645265535055
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266889
+        m_Metadata:
+          m_Items: []
+        m_Value: Damage taken {power}% for {turns} turns
+    - rid: 2474949645265535056
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266890
+        m_Metadata:
+          m_Items: []
+        m_Value: '{range} (minus the target''s protection)'
+    - rid: 2474949645265535057
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266891
+        m_Metadata:
+          m_Items: []
+        m_Value: Effect
+    - rid: 2474949645265535058
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266892
+        m_Metadata:
+          m_Items: []
+        m_Value: Healing
+    - rid: 2474949645265535059
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266893
+        m_Metadata:
+          m_Items: []
+        m_Value: '{range} health'
+    - rid: 2474949645265535060
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266894
+        m_Metadata:
+          m_Items: []
+        m_Value: Pushes the target back one rank
+    - rid: 2474949645265535061
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266895
+        m_Metadata:
+          m_Items: []
+        m_Value: '{min}-{max}'
+    - rid: 2474949645265535062
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266896
+        m_Metadata:
+          m_Items: []
+        m_Value: rank {rank}
+    - rid: 2474949645265535063
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266897
+        m_Metadata:
+          m_Items: []
+        m_Value: ranks {first}-{last}
+    - rid: 2474949645265535064
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266898
+        m_Metadata:
+          m_Items: []
+        m_Value: The user moves back one rank
+    - rid: 2474949645265535065
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266899
+        m_Metadata:
+          m_Items: []
+        m_Value: Cannot be singled out by enemies. Attacks that hit everyone still land.
+    - rid: 2474949645265535066
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266900
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress
+    - rid: 2474949645265535067
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266901
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Stun {chance}% (+{bonus}% on a critical hit, minus the target''s resistance): skips 1 turn'
+    - rid: 2474949645265535068
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266902
+        m_Metadata:
+          m_Items: []
+        m_Value: Target
+    - rid: 2474949645265535069
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266903
+        m_Metadata:
+          m_Items: []
+        m_Value: All allies, including the user
+    - rid: 2474949645265535070
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266904
+        m_Metadata:
+          m_Items: []
+        m_Value: All enemies in {ranks}
+    - rid: 2474949645265535071
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266905
+        m_Metadata:
+          m_Items: []
+        m_Value: One ally or the user
+    - rid: 2474949645265535072
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266906
+        m_Metadata:
+          m_Items: []
+        m_Value: One enemy in {ranks}
+    - rid: 2474949645265535073
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266907
+        m_Metadata:
+          m_Items: []
+        m_Value: One ally other than the user
+    - rid: 2474949645265535074
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266908
+        m_Metadata:
+          m_Items: []
+        m_Value: One random enemy in {ranks}
+    - rid: 2474949645265535075
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266909
+        m_Metadata:
+          m_Items: []
+        m_Value: Self
+    - rid: 2474949645265535076
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266910
+        m_Metadata:
+          m_Items: []
+        m_Value: Draws single-target attacks for {turns} turns
+    - rid: 2474949645265535077
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266911
+        m_Metadata:
+          m_Items: []
+        m_Value: Use from
+    - rid: 2474949645265535078
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1958328646266912
+        m_Metadata:
+          m_Items: []
+        m_Value: '{effect} ({chance}% chance)'
     - rid: 4297332867044999245
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

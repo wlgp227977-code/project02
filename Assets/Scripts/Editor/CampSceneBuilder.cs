@@ -596,11 +596,20 @@ namespace NotMyCompanion.EditorTools
             skillName.margin = new Vector4(16f, 0f, 16f, 0f);
             skillName.fontStyle = FontStyles.Bold;
             var description = B.Text("Description", box, 28, B.LightText, TextAlignmentOptions.TopLeft, 24f);
-            description.rectTransform.offsetMax = new Vector2(-24f, -84f);
+            description.rectTransform.offsetMax = new Vector2(-24f, -76f);
+            FitSkillDescription(description);
             so.FindProperty("nameText").objectReferenceValue = skillName;
             so.FindProperty("descriptionText").objectReferenceValue = description;
             so.ApplyModifiedPropertiesWithoutUndo();
             return panel;
+        }
+
+        /// <summary>수치가 많은 스킬도 상자 안에 들어가게 글자를 줄인다.</summary>
+        internal static void FitSkillDescription(TMP_Text description)
+        {
+            description.enableAutoSizing = true;
+            description.fontSizeMin = 18f;
+            description.fontSizeMax = 26f;
         }
 
         /// <summary>치료소 한 칸. 끌어 놓기 대상이자 끌기 시작점이고, 누르면 칸 가운데에 빼기 버튼이 나온다.</summary>

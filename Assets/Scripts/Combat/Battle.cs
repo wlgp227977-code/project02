@@ -547,10 +547,13 @@ namespace NotMyCompanion.Combat
             var attack = critical
                 ? user.Stats.MaxAttack * CombatRules.CriticalMultiplier
                 : _rng.Next(user.Stats.MinAttack, user.Stats.MaxAttack + 1);
-            var damage = attack * skill.DamagePercent * (100 - target.Stats.Protection) / 10000m
-                * user.DamageMultiplier(StatusKind.DamageDealt) * target.DamageMultiplier(StatusKind.DamageTaken);
-            return Math.Max(CombatRules.MinDamage, (int)Math.Round(damage, MidpointRounding.AwayFromZero));
+            return DamageOf(skill, attack, (100 - target.Stats.Protection) / 100m
+                * user.DamageMultiplier(StatusKind.DamageDealt) * target.DamageMultiplier(StatusKind.DamageTaken));
         }
+
+        /// <summary>공격력이 attack으로 정해졌을 때 한 발의 피해. 스킬 설명에 보이는 피해도 이것으로 계산한다.</summary>
+        internal static int DamageOf(CombatSkill skill, decimal attack, decimal multiplier)
+            => Math.Max(CombatRules.MinDamage, (int)Math.Round(attack * skill.DamagePercent / 100m * multiplier, MidpointRounding.AwayFromZero));
 
         /// <summary>체력이 기준 이하인 보스를 페이즈 2로 바꾼다. 차례는 쓰지 않는다. 바뀌었으면 true.</summary>
         private bool ChangePhase(CombatUnit unit)
