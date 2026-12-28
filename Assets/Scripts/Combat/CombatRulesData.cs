@@ -45,6 +45,24 @@ namespace NotMyCompanion.Combat
         [Tooltip("피해 (자기 공격력 대비 %)")]
         [SerializeField, Min(1)] private int doppelgangerDamagePercent = 100;
 
+        [Header("스트레스")]
+        [Tooltip("적에게 치명타를 맞은 용병이 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromCritical = 15;
+        [Tooltip("동료가 죽었을 때 남은 용병이 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromAllyDeath = 25;
+        [Tooltip("동료가 도플갱어로 드러났을 때 남은 용병이 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromReveal = 30;
+        [Tooltip("산 채로 묻힌 용병이 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromBurial = 30;
+        [Tooltip("동료가 묻혔을 때 남은 용병이 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromAllyBurial = 10;
+        [Tooltip("도망에 성공했을 때 파티 전체가 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromFleeing = 10;
+        [Tooltip("치명타를 낸 용병에게서 줄어드는 스트레스")]
+        [SerializeField, Min(0)] private int stressReliefFromCritical = 5;
+        [Tooltip("적을 쓰러뜨린 용병에게서 줄어드는 스트레스")]
+        [SerializeField, Min(0)] private int stressReliefFromKill = 5;
+
         public int InitiativeDie => initiativeDie;
         public int MinHitChance => minHitChance;
         public int MaxHitChance => Mathf.Max(minHitChance, maxHitChance);
@@ -57,5 +75,13 @@ namespace NotMyCompanion.Combat
         public int CriticalStunBonus => criticalStunBonus;
         public int DoppelgangerAccuracy => doppelgangerAccuracy;
         public int DoppelgangerDamagePercent => doppelgangerDamagePercent;
+        public int StressFromCritical => stressFromCritical;
+        public int StressFromAllyDeath => stressFromAllyDeath;
+        public int StressFromReveal => stressFromReveal;
+        public int StressFromBurial => stressFromBurial;
+        public int StressFromAllyBurial => stressFromAllyBurial;
+        public int StressFromFleeing => stressFromFleeing;
+        public int StressReliefFromCritical => stressReliefFromCritical;
+        public int StressReliefFromKill => stressReliefFromKill;
     }
 }

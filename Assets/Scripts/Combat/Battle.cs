@@ -176,6 +176,7 @@ namespace NotMyCompanion.Combat
             if (Roll(FleeChance))
             {
                 Emit(new BattleEvent(BattleEventType.Fled, unit));
+                StressParty(CombatRules.StressFromFleeing);
                 Outcome = BattleOutcome.Escaped;
             }
             else
@@ -211,6 +212,7 @@ namespace NotMyCompanion.Combat
                 unit.Remove(StatusKind.Covered);
                 StopCovering(unit);
                 Emit(new BattleEvent(BattleEventType.Revealed, unit));
+                StressParty(CombatRules.StressFromReveal);
             }
 
             var prey = FindPrey();
@@ -312,11 +314,15 @@ namespace NotMyCompanion.Combat
                 var damage = RollDamage(user, skill, target, critical);
                 target.TakeDamage(damage);
                 Emit(new BattleEvent(BattleEventType.Damaged, target) { Skill = skill, Amount = damage, IsCritical = critical });
+                if (!critical) continue;
+                ChangeStress(target, CombatRules.StressFromCritical);
+                ChangeStress(user, -CombatRules.StressReliefFromCritical);
             }
 
             if (!target.IsAlive)
             {
                 Kill(target);
+                if (!target.IsGrave) ChangeStress(user, -CombatRules.StressReliefFromKill);
             }
             else if (wasHit)
             {
@@ -405,6 +411,19 @@ namespace NotMyCompanion.Combat
             .OrderBy(unit => (double)unit.Health / unit.MaxHealth)
             .FirstOrDefault();
 
+        /// <summary>스트레스를 바꾸는 일은 모두 여기를 거친다. 실제로 바뀌었을 때만 알린다.</summary>
+        private void ChangeStress(CombatUnit unit, int amount)
+        {
+            var changed = unit.ChangeStress(amount);
+            if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
+        }
+
+        /// <summary>지금 파티의 열에 서 있는 용병 모두의 스트레스를 올린다. 묻힌 용병은 빠진다.</summary>
+        private void StressParty(int amount)
+        {
+            foreach (var unit in _allies) ChangeStress(unit, amount);
+        }
+
         private int RollDamage(CombatUnit user, CombatSkill skill, CombatUnit target, bool critical)
         {
             // 0.5 근처의 반올림이 어긋나지 않도록 십진수로 계산한다.
@@ -437,7 +456,9 @@ namespace NotMyCompanion.Combat
 
             var grave = EnemyCatalog.CreateGrave(unit, boss.BurialDamagePercent, Round);
             _enemies.Insert(0, grave);
-            Emit(new BattleEvent(BattleEventType.Buried, unit) { Other = grave });
+            var stress = unit.ChangeStress(CombatRules.StressFromBurial);
+            Emit(new BattleEvent(BattleEventType.Buried, unit) { Other = grave, Amount = stress });
+            StressParty(CombatRules.StressFromAllyBurial);
             EndFullStealth();
         }
 
@@ -456,6 +477,7 @@ namespace NotMyCompanion.Combat
 
                 _enemies[i] = EnemyCatalog.CreateRisen(unit);
                 Emit(new BattleEvent(BattleEventType.Risen, grave) { Other = _enemies[i] });
+                StressParty(CombatRules.StressFromAllyDeath);
             }
         }
 
@@ -471,6 +493,7 @@ namespace NotMyCompanion.Combat
             StopCovering(unit);
             SideOf(unit).Remove(unit);
             _turnOrder.Remove(unit);
+            if (IsAlly(unit) && !unit.IsRevealed) StressParty(CombatRules.StressFromAllyDeath);
 
             if (unit.IsGrave)
             {
@@ -570,7 +593,9 @@ namespace NotMyCompanion.Combat
             foreach (var grave in _enemies.Where(unit => unit.IsGrave))
             {
                 grave.Buried.TakeDamage(grave.Buried.Health);
-                if (Outcome == BattleOutcome.Escaped) Emit(new BattleEvent(BattleEventType.LeftBehind, grave.Buried) { Other = grave });
+                if (Outcome != BattleOutcome.Escaped) continue;
+                Emit(new BattleEvent(BattleEventType.LeftBehind, grave.Buried) { Other = grave });
+                StressParty(CombatRules.StressFromAllyDeath);
             }
         }
 

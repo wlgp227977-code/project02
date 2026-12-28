@@ -26,6 +26,7 @@ namespace NotMyCompanion.UI
         private const float EnemySkillNameTime = 0.8f; // 누구를 노리는지 알아볼 시간을 준다.
         private const float HitTime = 0.35f;
         private const float StatusTime = 0.4f;
+        private const float StressTime = 0.6f;
         private const float SkipTime = 0.9f;
         private const float CoverTime = 0.7f;
         private const float HungerTime = 1f;
@@ -74,6 +75,7 @@ namespace NotMyCompanion.UI
         private static readonly Color DamageText = new Color(0.95f, 0.36f, 0.26f);
         private static readonly Color CriticalText = new Color(1f, 0.74f, 0.26f);
         private static readonly Color HealText = new Color(0.56f, 0.86f, 0.50f);
+        private static readonly Color StressText = new Color(0.80f, 0.66f, 1f);
 
         // 화면에 서 있는 순서. 연출을 하나씩 보여 주는 동안에는 Battle의 대열보다 늦게 바뀐다.
         private readonly List<BattleUnitView> _allies = new List<BattleUnitView>();
@@ -509,28 +511,62 @@ namespace NotMyCompanion.UI
         {
             for (var i = 0; i < events.Count;)
             {
+                if (events[i].Type == BattleEventType.StressChanged)
+                {
+                    var changes = events.Skip(i).TakeWhile(each => each.Type == BattleEventType.StressChanged).ToList();
+                    i += changes.Count;
+                    yield return PlayStress(changes);
+                    continue;
+                }
+
                 if (!IsSkillResult(events[i].Type))
                 {
                     yield return Play(events[i++]);
                     continue;
                 }
 
-                // 죽음과 배고픔은 대상의 결과 사이에 끼어 있으므로 함께 모았다가 뒤에 보여 준다.
+                // 죽음, 스트레스, 배고픔은 대상의 결과 사이에 끼어 있으므로 함께 모았다가 뒤에 보여 준다.
                 var results = new List<BattleEvent>();
                 var deaths = new List<BattleEvent>();
+                var stresses = new List<BattleEvent>();
                 var hungers = new List<BattleEvent>();
                 for (; i < events.Count; i++)
                 {
                     if (IsSkillResult(events[i].Type)) results.Add(events[i]);
                     else if (events[i].Type == BattleEventType.Died) deaths.Add(events[i]);
+                    else if (events[i].Type == BattleEventType.StressChanged) stresses.Add(events[i]);
                     else if (events[i].Type == BattleEventType.Hungered) hungers.Add(events[i]);
                     else break;
                 }
 
                 yield return PlayTogether(results.GroupBy(result => result.Unit).Select(PlayInOrder));
                 if (deaths.Count > 0) yield return PlayDeaths(deaths);
+                if (stresses.Count > 0) yield return PlayStress(stresses);
                 yield return PlayInOrder(hungers);
             }
+        }
+
+        /// <summary>여러 용병의 스트레스 변화를 한꺼번에 보여 준다. 한 명에게 여러 번 일어났으면 합쳐서 보여 준다.</summary>
+        private IEnumerator PlayStress(List<BattleEvent> changes)
+        {
+            var isShown = false;
+            foreach (var group in changes.GroupBy(change => change.Unit))
+            {
+                var view = ViewOf(group.Key);
+                if (view == null) continue; // 스트레스를 받은 뒤 같은 공격에 죽었다.
+                view.SetStress(group.Last().StressAfter);
+                isShown |= FloatStress(view, group.Sum(change => change.Amount));
+            }
+
+            if (isShown) yield return new WaitForSeconds(StressTime);
+        }
+
+        /// <summary>스트레스가 바뀐 양을 떠오르는 글자로 보여 준다. 바뀌지 않았으면 false.</summary>
+        private static bool FloatStress(BattleUnitView view, int amount)
+        {
+            if (amount == 0) return false;
+            view.ShowFloat(GameText.Get("battle.float.stress", ("amount", amount.ToString("+0;-0"))), amount > 0 ? StressText : HealText, 32f, FloatTime);
+            return true;
         }
 
         /// <summary>스킬이 대상 한 명에게 일으킨 일인지.</summary>
@@ -683,6 +719,8 @@ namespace NotMyCompanion.UI
                 case BattleEventType.Buried:
                     messageText.text = GameText.Get("battle.log.buried", ("name", battleEvent.Unit.Name));
                     view.ShowAttacked();
+                    view.SetStress(battleEvent.StressAfter);
+                    FloatStress(view, battleEvent.Amount);
                     yield return new WaitForSeconds(BurialTime);
                     yield return Leave(new List<BattleUnitView> { view }, DeathTime);
                     var grave = CreateView(battleEvent.Other, false);
@@ -713,6 +751,7 @@ namespace NotMyCompanion.UI
                     messageText.text = GameText.Get("battle.log.unburied", ("name", battleEvent.Unit.Name));
                     var freed = CreateView(battleEvent.Unit, true);
                     freed.SetHealth(battleEvent.HealthAfter);
+                    freed.SetStress(battleEvent.StressAfter);
                     freed.SetStatuses(battleEvent.StatusesAfter);
                     if (battleEvent.Unit.IsHungry) freed.ShowHungry();
                     yield return Enter(freed, _allies.Count);

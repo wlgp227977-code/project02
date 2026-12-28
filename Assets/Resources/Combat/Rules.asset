@@ -24,3 +24,11 @@ MonoBehaviour:
   criticalStunBonus: 20
   doppelgangerAccuracy: 90
   doppelgangerDamagePercent: 100
+  stressFromCritical: 15
+  stressFromAllyDeath: 25
+  stressFromReveal: 30
+  stressFromBurial: 30
+  stressFromAllyBurial: 10
+  stressFromFleeing: 10
+  stressReliefFromCritical: 5
+  stressReliefFromKill: 5

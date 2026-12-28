@@ -468,6 +468,8 @@ MonoBehaviour:
   - rid: 2474949580760285757
   - rid: 2474949580760285759
   - rid: 2474949580760285761
+  - rid: 4297332979195183178
+  - rid: 4297332979195183179
   references:
     version: 2
     RefIds:
@@ -3630,3 +3632,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "\uD5E4\uB978"
+    - rid: 4297332979195183178
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1731275664908288
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC2A4\uD2B8\uB808\uC2A4 {amount}"
+    - rid: 4297332979195183179
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1731275681685504
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC2A4\uD2B8\uB808\uC2A4 {stress}/{max}"

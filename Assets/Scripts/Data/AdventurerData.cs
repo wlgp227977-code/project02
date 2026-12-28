@@ -32,6 +32,9 @@ namespace NotMyCompanion.Data
         /// <summary>플레이어에게 보이는 직업 기준의 최대 체력.</summary>
         public int MaxHealth => JobCombatCatalog.GetHealthCells(displayIdentity?.job) * GameRules.HealthPerCell;
 
+        /// <summary>쌓인 스트레스 (0~GameRules.MaxStress). 전투가 끝나도 남는다. 도플갱어는 항상 0이다.</summary>
+        public int stress;
+
         /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
         public int partyRank;
 
