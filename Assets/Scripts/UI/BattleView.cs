@@ -979,6 +979,7 @@ namespace NotMyCompanion.UI
                 case BattleEventType.Frightened:
                 case BattleEventType.StatusApplied:
                 case BattleEventType.StunResisted:
+                case BattleEventType.Immune:
                 case BattleEventType.Cured:
                     return true;
                 default:
@@ -1071,6 +1072,11 @@ namespace NotMyCompanion.UI
 
                 case BattleEventType.StunResisted:
                     view.ShowFloat(GameText.Get("battle.float.resisted"), LightText, 32f, FloatTime);
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
+                case BattleEventType.Immune:
+                    view.ShowFloat(GameText.Get("battle.float.immune"), LightText, 32f, FloatTime);
                     yield return new WaitForSeconds(StatusTime);
                     break;
 

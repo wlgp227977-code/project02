@@ -448,6 +448,12 @@ namespace NotMyCompanion.Combat
             {
                 var isStun = effect.Kind == StatusKind.Stun;
                 if (isStun && target.IsStunned) continue; // 이미 기절했으면 한 번만 쉰다.
+                if (effect.Kind == StatusKind.Bleeding && target.Stats.IsBleedingImmune)
+                {
+                    // 확률을 굴리지 않고 언제나 알려서, 운이 나빠 안 걸린 것으로 보이지 않게 한다.
+                    Emit(new BattleEvent(BattleEventType.Immune, target) { Skill = skill });
+                    continue;
+                }
 
                 var chance = effect.Chance;
                 if (isStun)

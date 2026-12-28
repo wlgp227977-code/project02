@@ -22,6 +22,7 @@ MonoBehaviour:
     critical: 5
     protection: 0
     stunResistance: 20
+    isBleedingImmune: 1
   skills:
   - id: BoneArrow
     target: 3
