@@ -501,6 +501,24 @@ MonoBehaviour:
   - rid: 4297332979195183235
   - rid: 4297332979195183236
   - rid: 4297332979195183237
+  - rid: 4297332979195183255
+  - rid: 4297332979195183256
+  - rid: 4297332979195183257
+  - rid: 4297332979195183258
+  - rid: 4297332979195183259
+  - rid: 4297332979195183260
+  - rid: 4297332979195183261
+  - rid: 4297332979195183262
+  - rid: 4297332979195183263
+  - rid: 4297332979195183264
+  - rid: 4297332979195183265
+  - rid: 4297332979195183266
+  - rid: 4297332979195183267
+  - rid: 4297332979195183268
+  - rid: 4297332979195183269
+  - rid: 4297332979195183270
+  - rid: 4297332979195183271
+  - rid: 4297332979195183272
   references:
     version: 2
     RefIds:
@@ -3940,3 +3958,129 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Dark Room
+    - rid: 4297332979195183255
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187736358912
+        m_Metadata:
+          m_Items: []
+        m_Value: A gentle warmth settles over the party. Stress -{amount}
+    - rid: 4297332979195183256
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747520
+        m_Metadata:
+          m_Items: []
+        m_Value: A voice that belongs to no one whispers. Stress +{amount}
+    - rid: 4297332979195183257
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747521
+        m_Metadata:
+          m_Items: []
+        m_Value: The light closes the party's wounds. Health +{amount}
+    - rid: 4297332979195183258
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747522
+        m_Metadata:
+          m_Items: []
+        m_Value: A faint light hangs over the stone. It may heal, or it may be a curse.
+    - rid: 4297332979195183259
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747523
+        m_Metadata:
+          m_Items: []
+        m_Value: Old Altar
+    - rid: 4297332979195183260
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747524
+        m_Metadata:
+          m_Items: []
+        m_Value: There are coins inside! Found {amount} gold.
+    - rid: 4297332979195183261
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747525
+        m_Metadata:
+          m_Items: []
+        m_Value: A blade springs out! One of the party is hurt.
+    - rid: 4297332979195183262
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747526
+        m_Metadata:
+          m_Items: []
+        m_Value: Someone has already emptied it.
+    - rid: 4297332979195183263
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747527
+        m_Metadata:
+          m_Items: []
+        m_Value: It is not locked. There may be gold inside, or a trap.
+    - rid: 4297332979195183264
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747528
+        m_Metadata:
+          m_Items: []
+        m_Value: Old Chest
+    - rid: 4297332979195183265
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747529
+        m_Metadata:
+          m_Items: []
+        m_Value: The dead face looks like one of us. Stress +{amount}
+    - rid: 4297332979195183266
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747530
+        m_Metadata:
+          m_Items: []
+        m_Value: There are coins in the bag. Found {amount} gold.
+    - rid: 4297332979195183267
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747531
+        m_Metadata:
+          m_Items: []
+        m_Value: The bag is empty.
+    - rid: 4297332979195183268
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747532
+        m_Metadata:
+          m_Items: []
+        m_Value: A mercenary who never made it back. The bag is still closed.
+    - rid: 4297332979195183269
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747533
+        m_Metadata:
+          m_Items: []
+        m_Value: Fallen Mercenary
+    - rid: 4297332979195183270
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747534
+        m_Metadata:
+          m_Items: []
+        m_Value: Inspect
+    - rid: 4297332979195183271
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747535
+        m_Metadata:
+          m_Items: []
+        m_Value: Pass By
+    - rid: 4297332979195183272
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1798187744747536
+        m_Metadata:
+          m_Items: []
+        m_Value: You left without a fight, so the gold you found was left behind.

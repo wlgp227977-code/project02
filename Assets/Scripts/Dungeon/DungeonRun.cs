@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NotMyCompanion.Combat;
+using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Dungeon
 {
@@ -37,6 +38,9 @@ namespace NotMyCompanion.Dungeon
         /// <summary>전투를 한 번이라도 끝까지 치렀는지 (승패와 도망을 가리지 않는다). 그래야 탐험 1회로 친다.</summary>
         public bool HasFought { get; private set; }
 
+        /// <summary>탐험하면서 주운 골드. 전투를 치르고 살아 돌아와야 받는다. 그러지 않으면 들어갔다 나오기만 되풀이해 골드를 모을 수 있다.</summary>
+        public int FoundGold { get; private set; }
+
         public DungeonRun(DungeonMap map)
         {
             Map = map ?? throw new ArgumentNullException(nameof(map));
@@ -64,6 +68,15 @@ namespace NotMyCompanion.Dungeon
             if (State != DungeonRunState.Walking || !Current.HasEnemies) throw new InvalidOperationException("만날 적이 없습니다.");
             Current.IsVisited = true;
             State = DungeonRunState.InBattle;
+        }
+
+        /// <summary>걷다가 지금 방에 놓인 물건을 조사한다. 체력이나 스트레스가 바뀐 용병을 돌려준다.</summary>
+        public IReadOnlyList<CurioChange> InspectCurio(IReadOnlyList<AdventurerData> party, Random rng)
+        {
+            if (State != DungeonRunState.Walking || Current.Curio == null) throw new InvalidOperationException("조사할 물건이 없습니다.");
+            var changes = Current.Curio.Inspect(party, rng);
+            if (Current.Curio.Effect == CurioEffect.Gold) FoundGold += Current.Curio.Amount;
+            return changes;
         }
 
         /// <summary>적이 없는 방을 끝까지 걸어 나가는 문을 지난다. 이제 옆방을 고를 수 있다.</summary>
