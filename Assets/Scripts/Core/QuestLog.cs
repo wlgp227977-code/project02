@@ -40,16 +40,18 @@ namespace NotMyCompanion.Core
             var quests = new List<Quest>();
             var owned = state.adventurers.Count;
             var inParty = state.Party.Count();
+            // 치료소에 있는 용병은 던전 화면에서 파티에 넣을 수 없다.
+            var available = state.adventurers.Count(a => !a.IsInInfirmary);
 
             if (state.waitingApplicants.Count > 0)
                 quests.Add(new Quest("quest.inspect", state.waitingApplicants.Count));
-            else if (owned < GameRules.PartySize)
+            else if (owned < GameRules.PartySize || available == 0)
                 quests.Add(new Quest("quest.wait"));
 
             if (owned < GameRules.PartySize)
                 quests.Add(new Quest("quest.hire", GameRules.PartySize, owned, GameRules.PartySize));
 
-            var partyGoal = Math.Min(GameRules.PartySize, owned);
+            var partyGoal = Math.Min(GameRules.PartySize, available);
             if (inParty < partyGoal)
                 quests.Add(new Quest("quest.party", partyGoal, inParty, partyGoal));
             if (inParty > 0)
