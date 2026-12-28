@@ -580,8 +580,13 @@ namespace NotMyCompanion.EditorTools
         private static void Campfire(Transform parent, Vector2 position)
         {
             var group = Group("Campfire", parent, position);
-            var sprite = BuildingOutlineBaker.ImportSprite(BuildingArtFolder + "campfire.png", true); // 그림자를 만들 때 픽셀을 읽는다
-            Picture("Art", group, sprite, new Vector2(25f, 0f), new Vector2(279f, 186f), NextBuildingOrder(group), false);
+            var frames = CampfireBaker.Bake();
+            var art = Picture("Art", group, frames[0], new Vector2(25f, 11f), (Vector2)CampfireBaker.FrameSize * 0.66f, NextBuildingOrder(group), false);
+            var loop = new SerializedObject(art.gameObject.AddComponent<SpriteLoop>());
+            var list = loop.FindProperty("frames");
+            list.arraySize = frames.Length;
+            for (var i = 0; i < frames.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = frames[i];
+            loop.ApplyModifiedPropertiesWithoutUndo();
             Camp2DLighting.Point("FireLight2D", group, FireLight, 7f, 5.94f);
         }
 
