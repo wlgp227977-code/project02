@@ -686,6 +686,7 @@ namespace NotMyCompanion.UI
                 case BattleEventType.Missed:
                 case BattleEventType.Damaged:
                 case BattleEventType.Healed:
+                case BattleEventType.Frightened:
                 case BattleEventType.StatusApplied:
                 case BattleEventType.StunResisted:
                 case BattleEventType.Cured:
@@ -747,6 +748,10 @@ namespace NotMyCompanion.UI
                     view.ShowHealed();
                     view.ShowFloat($"+{battleEvent.Amount}", HealText, 40f, FloatTime);
                     yield return new WaitForSeconds(HealTime);
+                    break;
+
+                case BattleEventType.Frightened:
+                    yield return WorldTween.Shake(view.transform, HitShake, HitTime);
                     break;
 
                 case BattleEventType.Died:
@@ -947,10 +952,13 @@ namespace NotMyCompanion.UI
         {
             foreach (var battleEvent in _pending)
             {
-                if (battleEvent.Type == BattleEventType.Damaged || battleEvent.Type == BattleEventType.Missed)
-                    ViewOf(battleEvent.Unit).ShowAttacked();
+                if (IsAttackResult(battleEvent.Type)) ViewOf(battleEvent.Unit).ShowAttacked();
             }
         }
+
+        /// <summary>공격이 맞거나 빗나간 것인지. 누구를 노렸는지 알 수 있다.</summary>
+        private static bool IsAttackResult(BattleEventType type)
+            => type == BattleEventType.Damaged || type == BattleEventType.Missed || type == BattleEventType.Frightened;
 
         private IEnumerator Lunge(BattleUnitView view)
         {
@@ -966,7 +974,7 @@ namespace NotMyCompanion.UI
         {
             foreach (var battleEvent in _pending)
             {
-                if (battleEvent.Type == BattleEventType.Damaged || battleEvent.Type == BattleEventType.Missed)
+                if (IsAttackResult(battleEvent.Type))
                     return ViewOf(battleEvent.Unit).transform.localPosition.x > view.transform.localPosition.x;
             }
 

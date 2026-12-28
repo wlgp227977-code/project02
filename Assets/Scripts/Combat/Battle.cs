@@ -147,13 +147,18 @@ namespace NotMyCompanion.Combat
 
             user.Remove(StatusKind.Stealth);
             Emit(new BattleEvent(BattleEventType.SkillUsed, user) { Skill = skill });
+            var reached = new List<CombatUnit>();
             foreach (var each in targets)
             {
                 if (!each.IsAlive) continue; // 보스가 먼저 죽어 함께 무너진 무덤
-                if (skill.TargetsEnemies) Attack(user, skill, skill.Target == SkillTarget.AllEnemies ? each : TakeCover(each));
-                else Support(user, skill, each);
+                var receiver = skill.Target == SkillTarget.OneEnemy || skill.Target == SkillTarget.RandomEnemy ? TakeCover(each) : each;
+                var isReached = true;
+                if (skill.TargetsEnemies) isReached = Attack(user, skill, receiver);
+                else Support(user, skill, receiver);
+                if (isReached && receiver.IsAlive) reached.Add(receiver);
             }
 
+            if (skill.Stress != 0) ChangeStress(reached, skill.Stress); // 여러 명이면 모두 바꾼 뒤에 붕괴와 각성을 판정한다.
             if (skill.RetreatsAfterUse) Swap(user, 1);
             foreach (var enemy in _enemies) ChangePhase(enemy); // 연속 공격과 전체 공격이 다 끝난 뒤에 바뀐다.
             return EndTurn();
@@ -361,7 +366,8 @@ namespace NotMyCompanion.Combat
         // 계산
         // ------------------------------------------------------------------
 
-        private void Attack(CombatUnit user, CombatSkill skill, CombatUnit target)
+        /// <returns>한 발이라도 맞았는지.</returns>
+        private bool Attack(CombatUnit user, CombatSkill skill, CombatUnit target)
         {
             var wasHit = false;
             var wasCritical = false;
@@ -374,7 +380,11 @@ namespace NotMyCompanion.Combat
                 }
 
                 wasHit = true;
-                if (skill.DamagePercent == 0) continue; // 표식 찍기처럼 효과만 거는 스킬
+                if (skill.DamagePercent == 0) // 표식 찍기처럼 효과만 걸거나 스트레스만 주는 스킬
+                {
+                    if (skill.Stress > 0) Emit(new BattleEvent(BattleEventType.Frightened, target) { Skill = skill });
+                    continue;
+                }
 
                 var critical = Roll(user.Stats.Critical);
                 wasCritical |= critical;
@@ -398,6 +408,7 @@ namespace NotMyCompanion.Combat
             }
 
             if (wasHit && skill.DamagePercent > 0) WakeHunger(target);
+            return wasHit;
         }
 
         /// <summary>아군이나 자신에게 쓰는 스킬: 회복하고, 상태 이상을 없애고, 효과를 건다.</summary>

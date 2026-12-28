@@ -2362,6 +2362,26 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
+  - m_Id: 1743661629169664
+    m_Key: skill.BoneRattle.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1743661650141184
+    m_Key: skill.BoneRattle.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1743661650141185
+    m_Key: skill.Dirge.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1743661650141186
+    m_Key: skill.Dirge.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:
