@@ -59,6 +59,14 @@ namespace NotMyCompanion.UI
             public Sprite outline;
         }
 
+        /// <summary>공격하거나 맞을 때 확대해서 보여 주는 그림 한 장. 크기와 발바닥을 맞추는 값은 전신 그림과 같다.</summary>
+        [Serializable]
+        public class PoseEntry : FullBodyEntry
+        {
+            /// <summary>이 그림을 쓰는 스킬 ID. 비어 있으면 그림이 따로 없는 모든 공격에 쓴다. 피격 그림에서는 쓰지 않는다.</summary>
+            public string skill;
+        }
+
         /// <summary>움직임 하나의 장면 시트. 모든 칸의 크기가 같고 pivot이 발바닥이라, 장면을 바꿔도 발이 바닥에 붙어 있다.</summary>
         [Serializable]
         public class MotionSheet
@@ -129,12 +137,26 @@ namespace NotMyCompanion.UI
         /// <summary>적의 idle. 없는 적은 enemyBodies의 정지 그림으로 선다.</summary>
         public List<MotionEntry> enemyMotions = new List<MotionEntry>();
 
+        /// <summary>용병과 적의 공격 그림. 용병은 오른쪽, 적은 왼쪽을 본다. 없으면 평소 그림을 확대한다.</summary>
+        public List<PoseEntry> attackPoses = new List<PoseEntry>();
+
+        /// <summary>용병과 적의 피격 그림. 없으면 평소 그림을 확대한다.</summary>
+        public List<PoseEntry> hitPoses = new List<PoseEntry>();
+
         public Sprite Body(BodyBuild build) => bodies.Find(e => e.build == build)?.sprite;
         public Sprite Hair(HairStyle style) => hairs.Find(e => e.style == style)?.sprite;
         public Sprite Mark(DistinctMark mark) => marks.Find(e => e.mark == mark)?.sprite;
         public Sprite Armor(string job) => armors.Find(e => e.job == job)?.sprite;
         public FullBodyEntry FullBody(string job) => fullBodies.Find(e => e.job == job && e.sprite != null);
         public MotionEntry Motion(string job) => motions.Find(e => e.job == job && e.idle.sheet != null && e.walk.sheet != null);
+
+        /// <param name="job">직업 이름이나 적의 종류.</param>
+        public PoseEntry AttackPose(string job, string skill)
+            => attackPoses.Find(e => e.job == job && e.sprite != null && e.skill == skill)
+               ?? attackPoses.Find(e => e.job == job && e.sprite != null && string.IsNullOrEmpty(e.skill));
+
+        public PoseEntry HitPose(string job) => hitPoses.Find(e => e.job == job && e.sprite != null);
+
         public FullBodyEntry EnemyBody(EnemyKind kind) => enemyBodies.Find(e => e.job == kind.ToString() && e.sprite != null);
         public MotionEntry EnemyMotion(EnemyKind kind) => enemyMotions.Find(e => e.job == kind.ToString() && e.idle.sheet != null);
     }

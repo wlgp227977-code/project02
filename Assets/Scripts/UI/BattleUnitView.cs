@@ -51,6 +51,9 @@ namespace NotMyCompanion.UI
         public const float BodyHeight = 225f;
         private const float GroundY = -80f;
 
+        /// <summary>유닛의 가운데에서 발바닥까지의 높이 (월드 단위).</summary>
+        public const float FeetY = GroundY / BattleStage.PixelsPerUnit;
+
         private static readonly Color BackColor = new Color(0.09f, 0.07f, 0.11f, 0.75f);
         private static readonly Color CurrentColor = new Color(0.95f, 0.88f, 0.70f);
         private static readonly Color EnemyTargetColor = new Color(0.86f, 0.24f, 0.18f);
@@ -109,27 +112,44 @@ namespace NotMyCompanion.UI
 
         private bool _isCurrent;
 
+        // 공격 연출에서 확대하는 동안에는 그림과 떠오르는 글자만 남긴다.
+        private Transform _details; // 이름, 막대, 효과처럼 그림이 아닌 것
+        private SortingGroup _sorting;
+        private int _sortingOrder;
+        private PortraitArtSet _artSet;
+        private SpriteRenderer _pose; // 공격·피격 그림. 보이지 않을 때는 null
+
         public CombatUnit Unit { get; private set; }
         public bool IsAlly { get; private set; }
+
+        /// <summary>용병의 키에 대한 전신 그림의 배율.</summary>
+        public float BodyScale { get; private set; } = 1f;
 
         /// <param name="sortingOrder">유닛끼리 겹칠 때 클수록 앞에 보인다.</param>
         public static BattleUnitView Create(Transform parent, CombatUnit unit, bool isAlly, int sortingOrder, Action<BattleUnitView> onClick)
         {
             var root = new GameObject("Unit_" + unit.Name).transform;
             root.SetParent(parent, false);
-            root.gameObject.AddComponent<SortingGroup>().sortingOrder = sortingOrder;
+            var sorting = root.gameObject.AddComponent<SortingGroup>();
+            sorting.sortingOrder = sortingOrder;
             var width = WidthOf(unit);
             root.gameObject.AddComponent<BoxCollider2D>().size = new Vector2(width, Height) / BattleStage.PixelsPerUnit;
             var view = root.gameObject.AddComponent<BattleUnitView>();
             view.Unit = unit;
             view.IsAlly = isAlly;
             view._onClick = onClick;
+            view._sorting = sorting;
+            view._sortingOrder = sortingOrder;
+            var details = view._details = new GameObject("Details").transform;
+            details.SetParent(root, false);
 
             var job = unit.Adventurer?.displayIdentity?.job;
             var artSet = Resources.Load<PortraitArtSet>(PortraitArtSet.ResourcePath);
             var body = artSet == null ? null : unit.Enemy.HasValue ? artSet.EnemyBody(unit.Enemy.Value) : artSet.FullBody(job);
+            view._artSet = artSet;
             if (body != null)
             {
+                view.BodyScale = body.scale;
                 (view._body, view._outline) = AddBody(root, body); // 전신 그림은 판 없이 바닥에 바로 세운다.
                 var motion = unit.Enemy.HasValue ? artSet.EnemyMotion(unit.Enemy.Value) : artSet.Motion(job);
                 if (motion != null) view._animator = Animate(root, motion, view._body, view._outline);
@@ -140,23 +160,23 @@ namespace NotMyCompanion.UI
                 AddPortrait(root, unit, job);
             }
 
-            view._hitText = Label("HitChance", root, width, 172f, 34f, 26f, LightText);
-            view._statusText = Label("Status", root, width, 142f, 30f, 24f, HungryColor);
-            view._nameText = Label("Name", root, width, -102f, 36f, 26f, LightText);
+            view._hitText = Label("HitChance", details, width, 172f, 34f, 26f, LightText);
+            view._statusText = Label("Status", details, width, 142f, 30f, 24f, HungryColor);
+            view._nameText = Label("Name", details, width, -102f, 36f, 26f, LightText);
             view._nameText.text = unit.Name;
 
-            view._healthFill = AddBar("HealthBar", root, width, BarY, 26f, HealthColor);
-            view._healthText = Label("HealthText", root, width, BarY, 26f, 20f, LightText);
+            view._healthFill = AddBar("HealthBar", details, width, BarY, 26f, HealthColor);
+            view._healthText = Label("HealthText", details, width, BarY, 26f, 20f, LightText);
 
             if (unit.Adventurer != null)
             {
-                view._stressFill = AddBar("StressBar", root, width, StressBarY, StressBarHeight, StressColor);
-                view._stressText = Label("StressText", root, width, StressBarY, StressBarHeight, 16f, LightText);
+                view._stressFill = AddBar("StressBar", details, width, StressBarY, StressBarHeight, StressColor);
+                view._stressText = Label("StressText", details, width, StressBarY, StressBarHeight, 16f, LightText);
             }
 
-            view._rankText = Label("Rank", root, width, -184f, 26f, 20f, DimText);
-            view._frame = AddPanel("Frame", root, width, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
-            view._pickFrame = AddPanel("PickFrame", root, width, PlaceholderSprites.RoundedFrame, Color.clear, PickOrder);
+            view._rankText = Label("Rank", details, width, -184f, 26f, 20f, DimText);
+            view._frame = AddPanel("Frame", details, width, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
+            view._pickFrame = AddPanel("PickFrame", details, width, PlaceholderSprites.RoundedFrame, Color.clear, PickOrder);
 
             view.SetHealth(unit.Health);
             view.SetStress(unit.Stress);
@@ -219,6 +239,57 @@ namespace NotMyCompanion.UI
             if (_animator != null) _animator.Stand();
         }
 
+        // ------------------------------------------------------------------
+        // 공격 연출 (AttackCloseup)
+        // ------------------------------------------------------------------
+
+        /// <summary>확대해서 보여 주는 동안 그림만 남기고, 흐린 배경보다 앞에 세운다. 자리와 크기는 부르는 쪽에서 바꾼다.</summary>
+        /// <param name="toRight">상대가 오른쪽에 있는지. 같은 편을 공격할 때는 그림을 뒤집어 마주 보게 한다.</param>
+        public void EnterCloseup(int sortingOrder, bool toRight)
+        {
+            _sorting.sortingOrder = sortingOrder;
+            _details.gameObject.SetActive(false);
+            if (_outline != null) _outline.forceRenderingOff = true;
+            if (_body != null) _body.flipX = toRight != IsAlly; // 용병 그림은 오른쪽, 적 그림은 왼쪽을 본다.
+        }
+
+        public void LeaveCloseup()
+        {
+            ClearPose();
+            _sorting.sortingOrder = _sortingOrder;
+            _details.gameObject.SetActive(true);
+            if (_outline != null) _outline.forceRenderingOff = false;
+            if (_body != null) _body.flipX = false;
+        }
+
+        /// <summary>공격하는 그림으로 바꾼다. 그림이 없으면 평소 그림을 그대로 둔다.</summary>
+        public void ShowAttackPose(CombatSkill skill) => ShowPose(_artSet == null ? null : _artSet.AttackPose(ArtKey, skill.Info.Id));
+
+        /// <summary>맞는 그림으로 바꾼다. 그림이 없으면 평소 그림을 그대로 둔다.</summary>
+        public void ShowHitPose() => ShowPose(_artSet == null ? null : _artSet.HitPose(ArtKey));
+
+        /// <summary>평소 그림으로 되돌린다.</summary>
+        public void ClearPose()
+        {
+            if (_pose == null) return;
+            Destroy(_pose.gameObject);
+            _pose = null;
+            _body.enabled = true;
+        }
+
+        private void ShowPose(PortraitArtSet.PoseEntry pose)
+        {
+            if (pose == null || _body == null) return;
+            ClearPose();
+            (_pose, _) = AddBody(transform, pose);
+            _pose.color = _body.color;
+            _pose.flipX = _body.flipX;
+            _body.enabled = false;
+        }
+
+        /// <summary>그림 묶음에서 이 유닛을 찾는 이름: 직업이나 적의 종류.</summary>
+        private string ArtKey => Unit.Enemy.HasValue ? Unit.Enemy.Value.ToString() : Unit.Adventurer?.displayIdentity?.job;
+
         /// <summary>전신 그림이 없는 적과 직업은 상반신 그림을 그린다.</summary>
         private static void AddPortrait(Transform root, CombatUnit unit, string job)
         {
@@ -275,7 +346,7 @@ namespace NotMyCompanion.UI
 
             // 사라지는 연출(FadeOut)이 쓰고 있을 수 있으므로 새로 만들지 않고 글자만 바꾼다.
             for (var i = 0; i < _badges.Count; i++)
-                _badges[i].GetComponentInChildren<TMP_Text>().text = BadgeText(_shownStatuses[i]);
+                _badges[i].GetComponentInChildren<TMP_Text>(true).text = BadgeText(_shownStatuses[i]);
             _badgeText = string.Join("\n", _shownStatuses.Select(BadgeText));
         }
 
@@ -383,7 +454,7 @@ namespace NotMyCompanion.UI
             for (var i = 0; i < texts.Length; i++)
             {
                 var badge = new GameObject("Status");
-                badge.transform.SetParent(transform, false);
+                badge.transform.SetParent(_details, false);
                 badge.transform.localPosition = new Vector3(BadgeInset - WidthOf(Unit) * 0.5f, BadgeTop - BadgeSpacing * i, 0f) / BattleStage.PixelsPerUnit;
                 WorldSprite.Create("Back", badge.transform, PlaceholderSprites.Square, Vector2.zero, BadgeSize, BadgeColor, BarOrder);
                 var label = Label("Text", badge.transform, BadgeSize.x, 0f, BadgeSize.y, 19f, ColorOf(statuses[i]));

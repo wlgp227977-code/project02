@@ -50,7 +50,7 @@ namespace NotMyCompanion.UI
         private const float SlideTime = 0.25f;
         private const float EnemyRemoveTime = 0.5f;
         private const float DeathTime = 0.5f;
-        private const float LungeDistance = 0.45f;
+
         /// <summary>방의 왼쪽 끝.</summary>
         public const float RoomStart = 0f;
 
@@ -153,6 +153,8 @@ namespace NotMyCompanion.UI
         private Coroutine _talk; // 지금 나누는 대화. 없으면 null
         private SpeechBubble _bubble;
         private float _resultUntil; // 이때까지 방에서 일어난 일을 보여 준다 (Time.time).
+
+        private BattleEvent _attack; // 지금 보여 주는 행동이 상대를 노린 스킬이면 그 SkillUsed. 아니면 null
 
         private IReadOnlyList<BattleEvent> _pending;
         private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
@@ -336,6 +338,7 @@ namespace NotMyCompanion.UI
             gameObject.SetActive(true);
             stage.gameObject.SetActive(true);
             StopAllCoroutines();
+            stage.HideBlur(); // 공격 연출 도중에 치트로 다른 방에 갔을 수 있다.
             curioChoice.SetActive(false); // 고르는 도중에 치트로 전투를 시작했을 수 있다.
         }
 
@@ -592,6 +595,7 @@ namespace NotMyCompanion.UI
         public void Close()
         {
             StopAllCoroutines();
+            stage.HideBlur();
             ClearUnits();
             curioChoice.SetActive(false);
             _battle = null;
@@ -820,6 +824,7 @@ namespace NotMyCompanion.UI
         /// <summary>일어난 순서대로 보여 준다. 한 스킬이 여러 명에게 닿은 결과는 모두에게 한꺼번에 보여 준다.</summary>
         private IEnumerator PlayAll(IReadOnlyList<BattleEvent> events)
         {
+            _attack = null;
             for (var i = 0; i < events.Count;)
             {
                 if (IsStress(events[i].Type))
@@ -850,11 +855,37 @@ namespace NotMyCompanion.UI
                     else break;
                 }
 
-                yield return PlayTogether(results.GroupBy(result => result.Unit).Select(PlayInOrder));
+                yield return PlayResults(results);
                 if (deaths.Count > 0) yield return PlayDeaths(deaths);
                 if (stresses.Count > 0) yield return PlayStress(stresses);
                 yield return PlayInOrder(hungers);
             }
+        }
+
+        /// <summary>스킬의 결과를 대상 모두에게 한꺼번에 보여 준다. 상대를 노린 스킬이면 확대해서 보여 준다.</summary>
+        private IEnumerator PlayResults(List<BattleEvent> results)
+        {
+            var closeup = CreateCloseup(results);
+            if (closeup != null)
+            {
+                yield return closeup.Open();
+                yield return closeup.Strike(results.Where(result => result.Type != BattleEventType.Missed).Select(result => ViewOf(result.Unit)).ToHashSet());
+            }
+
+            yield return PlayTogether(results.GroupBy(result => result.Unit).Select(PlayInOrder));
+            if (closeup != null) yield return closeup.Close();
+        }
+
+        private AttackCloseup CreateCloseup(List<BattleEvent> results)
+        {
+            var attacker = _attack == null ? null : ViewOf(_attack.Unit);
+            if (attacker == null) return null;
+            var others = results.Where(result => result.Unit != _attack.Unit).GroupBy(result => ViewOf(result.Unit)).ToList();
+            // 공격이 맞거나 빗나갔거나, 상대편에게 효과가 걸렸으면 노린 대상이다. 나머지는 함께 도움을 받은 같은 편이다.
+            var struck = others.Where(group => group.Key.IsAlly != attacker.IsAlly || group.Any(result => IsAttackResult(result.Type)))
+                .Select(group => group.Key).ToList();
+            if (struck.Count == 0) return null;
+            return new AttackCloseup(stage, attacker, struck, others.Select(group => group.Key).Except(struck), _attack.Skill, HomeOf);
         }
 
         /// <summary>스트레스의 변화이거나 그 때문에 이어진 일인지.</summary>
@@ -985,7 +1016,7 @@ namespace NotMyCompanion.UI
                     var controlled = _battle.IsAlly(battleEvent.Unit) && !battleEvent.Unit.IsRevealed;
                     if (!controlled && battleEvent.Skill.TargetsEnemies) MarkAttacked();
                     yield return new WaitForSeconds(controlled ? SkillNameTime : EnemySkillNameTime);
-                    if (battleEvent.Skill.TargetsEnemies) yield return Lunge(view);
+                    _attack = battleEvent.Skill.TargetsEnemies ? battleEvent : null;
                     break;
 
                 case BattleEventType.Missed:
@@ -1218,27 +1249,6 @@ namespace NotMyCompanion.UI
         /// <summary>공격이 맞거나 빗나간 것인지. 누구를 노렸는지 알 수 있다.</summary>
         private static bool IsAttackResult(BattleEventType type)
             => type == BattleEventType.Damaged || type == BattleEventType.Missed || type == BattleEventType.Frightened;
-
-        private IEnumerator Lunge(BattleUnitView view)
-        {
-            var home = view.transform.localPosition;
-            var toRight = IsTargetOnRight(view);
-            var forward = new Vector3(toRight ? LungeDistance : -LungeDistance, 0f, 0f);
-            yield return WorldTween.Move(view.transform, home + forward, 0.1f);
-            yield return WorldTween.Move(view.transform, home, 0.12f);
-        }
-
-        /// <summary>노린 대상이 있는 쪽. 도플갱어가 정체를 드러내면 같은 편끼리도 공격한다.</summary>
-        private bool IsTargetOnRight(BattleUnitView view)
-        {
-            foreach (var battleEvent in _pending)
-            {
-                if (IsAttackResult(battleEvent.Type))
-                    return ViewOf(battleEvent.Unit).transform.localPosition.x > view.transform.localPosition.x;
-            }
-
-            return view.IsAlly;
-        }
 
         private IEnumerator SlideUnits()
         {

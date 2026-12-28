@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using NotMyCompanion.Dungeon;
 using UnityEngine;
 
@@ -34,6 +35,9 @@ namespace NotMyCompanion.UI
         private const float FadeDelay = 0.5f;
         private const float FadeTime = 0.9f;
 
+        private const int BlurOrder = 250; // 모든 유닛과 말풍선보다 앞. 확대한 유닛(AttackCloseup)만 이보다 앞에 선다.
+        private static readonly Color BlurTint = new Color(0.72f, 0.68f, 0.72f); // 확대한 유닛이 돋보이게 어둡게 한다.
+
         [SerializeField] private Camera view;
         [SerializeField] private RectTransform canvas;
         [SerializeField] private SpriteRenderer backdrop;
@@ -45,6 +49,11 @@ namespace NotMyCompanion.UI
         private Transform _room;
         private GameObject _curio;
         private GameObject _trap;
+        private SpriteRenderer _blur; // 흐린 배경. 가리지 않을 때는 null
+        private bool _hasPicture; // 흐린 그림을 찍었는지. 찍지 못했으면 단색이다.
+
+        /// <summary>화면 가운데에서 좌우 끝까지의 거리 (월드 단위).</summary>
+        public float HalfWidth => _fittedSize.x * 0.5f / PixelsPerUnit;
 
         public Transform Units => units;
 
@@ -89,6 +98,52 @@ namespace NotMyCompanion.UI
             _trap.transform.localPosition += Vector3.back;
             _trap.AddComponent<TrapView>().Listen(TrapArt.PressArea, onPress);
         }
+
+        /// <summary>지금 화면을 흐린 그림으로 찍어 덮는다. SetBlur로 서서히 나타나게 한다.</summary>
+        /// <param name="except">흐린 그림에 찍히지 않을 유닛. 그 앞에 따로 보인다.</param>
+        public void ShowBlur(IReadOnlyList<BattleUnitView> except)
+        {
+            HideBlur();
+            // 끄면 떠오르는 글자의 연출이 끊기므로, 찍는 동안만 화면 밖으로 옮긴다.
+            var away = Vector3.right * 1000f;
+            foreach (var unit in except) unit.transform.localPosition += away;
+            var size = _fittedSize / PixelsPerUnit;
+            var picture = BackdropBlur.Capture(view, size.x / size.y);
+            foreach (var unit in except) unit.transform.localPosition -= away;
+
+            var go = new GameObject("Blur");
+            go.transform.SetParent(transform, false);
+            _blur = go.AddComponent<SpriteRenderer>();
+            // 찍지 못했으면 어두운 색으로만 덮는다.
+            _blur.sprite = picture == null ? PlaceholderSprites.Square
+                : Sprite.Create(picture, new Rect(0f, 0f, picture.width, picture.height), Vector2.one * 0.5f, picture.height / size.y, 0, SpriteMeshType.FullRect);
+            if (picture == null) go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            _blur.sortingOrder = BlurOrder;
+            _hasPicture = picture != null;
+            SetBlur(0f);
+        }
+
+        /// <param name="amount">0이면 보이지 않고, 1이면 배경을 다 덮는다.</param>
+        public void SetBlur(float amount)
+        {
+            var tint = _hasPicture ? BlurTint : Color.black;
+            _blur.color = new Color(tint.r, tint.g, tint.b, _hasPicture ? amount : amount * 0.7f);
+        }
+
+        public void HideBlur()
+        {
+            if (_blur == null) return;
+            if (_hasPicture)
+            {
+                Destroy(_blur.sprite.texture);
+                Destroy(_blur.sprite);
+            }
+
+            Destroy(_blur.gameObject);
+            _blur = null;
+        }
+
+        private void OnDestroy() => HideBlur();
 
         private static IEnumerator FadeOut(GameObject target)
         {
