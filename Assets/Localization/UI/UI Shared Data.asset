@@ -2382,6 +2382,41 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1746797404086272
+    m_Key: enemy.Wraith
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746797420863488
+    m_Key: skill.ColdTouch.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746797420863489
+    m_Key: skill.ColdTouch.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746797420863490
+    m_Key: skill.GraveWhisper.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746797420863491
+    m_Key: skill.GraveWhisper.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746797420863492
+    m_Key: skill.Wail.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1746797420863493
+    m_Key: skill.Wail.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

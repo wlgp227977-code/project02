@@ -18,6 +18,9 @@ namespace NotMyCompanion.Combat
 
         /// <summary>용병이 산 채로 묻힌 무덤. 행동하지 않는다. 무리에 직접 넣지 않는다.</summary>
         Grave,
+
+        /// <summary>피해는 약하지만 스트레스를 올리는 망령.</summary>
+        Wraith,
     }
 
     /// <summary>적을 만든다 (docs/combat-rules.md 7장). 체력·능력치·스킬은 EnemyCombatData, 무리 구성은 EnemyGroupData 에셋에 있다.</summary>
