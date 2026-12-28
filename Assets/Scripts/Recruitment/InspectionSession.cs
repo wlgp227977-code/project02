@@ -60,20 +60,18 @@ namespace NotMyCompanion.Recruitment
 
         /// <summary>
         /// 서류와 명부의 같은 항목을 짚어 물었을 때의 글.
-        /// 명부와 맞으면 맞다고만 알려 주고, 다르면 지원자가 대답한다 (기획서 3.3).
+        /// 다르면 지원자가 해명하고, 명부와 맞으면 무슨 문제가 있냐고 되묻는다 (기획서 3.3).
         /// 생김새는 서류가 명부와 같아도 지원자 본인의 모습이 명부와 다르면 그것을 묻는다.
         /// </summary>
-        /// <param name="answered">지원자가 대답했으면 true, 명부와 맞아 물을 것이 없으면 false.</param>
-        public string Confront(InspectionTarget paper, EntryKey entry, out bool answered)
+        public string Confront(InspectionTarget paper, EntryKey entry)
         {
-            answered = true;
             if (entry.IsAppearance && Applicant.visibleAppearance.HasJumbledFace)
                 return Exchange(GameText.Get("ask.face"), Testimony.AbsurdAnswer(Applicant, "face"));
 
             if (!MatchesRoster(paper, entry)) return Question(paper, entry);
             if (entry.IsAppearance && !MatchesRoster(InspectionTarget.Appearance, entry)) return Question(InspectionTarget.Appearance, entry);
-            answered = false;
-            return GameText.Get("ask.match", ("entry", entry.Label), ("value", ValueIn(InspectionTarget.Roster, entry)));
+            return Exchange(GameText.Get("ask.match", ("entry", entry.Label), ("value", ValueIn(InspectionTarget.Roster, entry))),
+                Testimony.NoProblemAnswer(Applicant, entry));
         }
 
         private bool MatchesRoster(InspectionTarget source, EntryKey entry)
