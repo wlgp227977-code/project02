@@ -457,11 +457,18 @@ namespace NotMyCompanion.Combat
             .FirstOrDefault();
 
         /// <summary>스트레스를 바꾸는 일은 모두 여기를 거친다. 실제로 바뀌었을 때만 알린다.</summary>
-        private void ChangeStress(CombatUnit unit, int amount)
+        private void ChangeStress(CombatUnit unit, int amount) => ChangeStress(new[] { unit }, amount);
+
+        /// <summary>모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있다.</summary>
+        private void ChangeStress(IReadOnlyList<CombatUnit> units, int amount)
         {
-            var changed = unit.ChangeStress(amount);
-            if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
-            TestResolve(unit, amount);
+            foreach (var unit in units)
+            {
+                var changed = unit.ChangeStress(amount);
+                if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
+            }
+
+            foreach (var unit in units) TestResolve(unit, amount);
         }
 
         /// <summary>스트레스를 받아 최대가 됐으면 붕괴하거나 각성하고, 충분히 내려갔으면 붕괴가 풀린다. 이미 붕괴했으면 다시 판정하지 않는다.</summary>
@@ -481,14 +488,14 @@ namespace NotMyCompanion.Combat
                 if (awakens) unit.Awaken();
                 else unit.Collapse();
                 Emit(new BattleEvent(awakens ? BattleEventType.Awakened : BattleEventType.Collapsed, unit));
+                // 묻힌 채로 각성하면 동료가 볼 수 없다.
+                if (awakens && RankOf(unit) > 0)
+                    ChangeStress(_allies.Where(ally => ally != unit).ToArray(), -CombatRules.StressReliefFromAwakening);
             }
         }
 
         /// <summary>지금 파티의 열에 서 있는 용병 모두의 스트레스를 올린다. 묻힌 용병은 빠진다.</summary>
-        private void StressParty(int amount)
-        {
-            foreach (var unit in _allies) ChangeStress(unit, amount);
-        }
+        private void StressParty(int amount) => ChangeStress(_allies, amount);
 
         private int RollDamage(CombatUnit user, CombatSkill skill, CombatUnit target, bool critical)
         {

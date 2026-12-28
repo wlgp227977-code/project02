@@ -593,10 +593,25 @@ namespace NotMyCompanion.UI
                || type == BattleEventType.Awakened || type == BattleEventType.Calmed;
 
         /// <summary>
+        /// 스트레스의 변화와 그 때문에 이어진 일을 보여 준다.
+        /// 각성은 동료의 스트레스를 내리므로, 각성할 때마다 끊어서 각성을 본 뒤에 동료의 변화가 나오게 한다.
+        /// </summary>
+        private IEnumerator PlayStress(List<BattleEvent> changes)
+        {
+            for (var start = 0; start < changes.Count;)
+            {
+                var awakening = changes.FindIndex(start, change => change.Type == BattleEventType.Awakened);
+                var end = awakening < 0 ? changes.Count : awakening + 1;
+                yield return PlayStressTogether(changes.GetRange(start, end - start));
+                start = end;
+            }
+        }
+
+        /// <summary>
         /// 여러 용병의 스트레스 변화를 한꺼번에 보여 주고, 이어서 붕괴하거나 각성한 용병을 한 명씩 보여 준다.
         /// 한 명에게 여러 번 일어난 변화는 합쳐서 보여 준다.
         /// </summary>
-        private IEnumerator PlayStress(List<BattleEvent> changes)
+        private IEnumerator PlayStressTogether(List<BattleEvent> changes)
         {
             var isShown = false;
             foreach (var group in changes.GroupBy(change => change.Unit))
