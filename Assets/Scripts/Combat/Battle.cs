@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Combat
 {
@@ -51,6 +52,7 @@ namespace NotMyCompanion.Combat
             if (_allies.Count == 0 || _enemies.Count == 0)
                 throw new ArgumentException("양쪽에 1명 이상 있어야 전투할 수 있습니다.");
             StartRound();
+            DecideActingOut(_turnOrder[0]);
         }
 
         // ------------------------------------------------------------------
@@ -60,8 +62,8 @@ namespace NotMyCompanion.Combat
         /// <summary>파티의 열에 서는지. 정체를 드러낸 도플갱어도 포함한다.</summary>
         public bool IsAlly(CombatUnit unit) => _party.Contains(unit);
 
-        /// <summary>플레이어가 행동을 고르는 용병인지. 배고파하는 도플갱어는 차례가 오면 스스로 정체를 드러낸다.</summary>
-        public bool IsControllable(CombatUnit unit) => IsAlly(unit) && !unit.IsHungry && !unit.IsRevealed;
+        /// <summary>플레이어가 행동을 고르는 용병인지. 배고파하는 도플갱어는 차례가 오면 스스로 정체를 드러내고, 붕괴한 용병은 말을 듣지 않을 때가 있다.</summary>
+        public bool IsControllable(CombatUnit unit) => IsAlly(unit) && !unit.IsHungry && !unit.IsRevealed && !unit.IsActingOut;
 
         /// <summary>서 있는 열 (1부터). 여러 열을 차지하면 맨 앞 열이다. 죽었으면 0.</summary>
         public int RankOf(CombatUnit unit)
@@ -201,7 +203,7 @@ namespace NotMyCompanion.Combat
         public IReadOnlyList<BattleEvent> TakeDoppelgangerTurn()
         {
             var unit = RequireTurn();
-            if (!IsAlly(unit) || IsControllable(unit)) throw new InvalidOperationException("정체를 드러낼 도플갱어의 차례가 아닙니다.");
+            if (!unit.IsHungry && !unit.IsRevealed) throw new InvalidOperationException("정체를 드러낼 도플갱어의 차례가 아닙니다.");
 
             if (!unit.IsRevealed)
             {
@@ -221,6 +223,40 @@ namespace NotMyCompanion.Combat
             Attack(unit, _doppelgangerAttack, TakeCover(prey));
             return EndTurn();
         }
+
+        /// <summary>
+        /// 붕괴해서 말을 듣지 않는 용병의 차례를 진행한다 (docs/combat-rules.md 4.5).
+        /// 행동을 거부하거나, 옆 열로 멋대로 옮기거나, 동료를 도플갱어라고 몰아세운다. 할 수 없는 것이 나오면 거부한다.
+        /// </summary>
+        public IReadOnlyList<BattleEvent> TakeCollapsedTurn()
+        {
+            var unit = RequireTurn();
+            if (!unit.IsActingOut) throw new InvalidOperationException("붕괴해서 말을 듣지 않는 용병의 차례가 아닙니다.");
+
+            var directions = new[] { -1, 1 }.Where(direction => CanMove(unit, direction)).ToArray();
+            var others = _allies.Where(ally => ally != unit && !ally.IsRevealed).ToArray();
+            var choice = _rng.Next(3);
+            if (choice == 1 && directions.Length > 0)
+            {
+                Emit(new BattleEvent(BattleEventType.Wandered, unit));
+                Swap(unit, directions[_rng.Next(directions.Length)]);
+            }
+            else if (choice == 2 && others.Length > 0)
+            {
+                var accused = others[_rng.Next(others.Length)];
+                Emit(new BattleEvent(BattleEventType.Accused, unit) { Other = accused });
+                ChangeStress(accused, CombatRules.StressFromAccusation);
+            }
+            else
+            {
+                Emit(new BattleEvent(BattleEventType.Refused, unit));
+            }
+
+            return EndTurn();
+        }
+
+        /// <summary>붕괴한 용병이 이번 차례에 말을 들을지 정한다.</summary>
+        private void DecideActingOut(CombatUnit unit) => unit.IsActingOut = unit.IsCollapsed && Roll(CombatRules.ActOutChance);
 
         /// <summary>지금 용병을 묻을 수 있는 보스인지. 페이즈 2에서 한 번만 묻고, 묻고도 파티에 한 명은 남아야 한다. 숨지 않은 용병이 있어야 한다.</summary>
         public bool CanBury(CombatUnit unit)
@@ -269,6 +305,37 @@ namespace NotMyCompanion.Combat
             CheckOutcome();
             if (unit == current) StartNextTurn();
             return FinishAction();
+        }
+
+        /// <summary>치트: 누구 차례든 서 있는 아군 한 명의 스트레스를 올린다. 최대가 되면 평소처럼 붕괴하거나 각성한다. 차례는 그대로고, 도플갱어는 받지 않는다.</summary>
+        public IReadOnlyList<BattleEvent> AddStressNow(CombatUnit unit, int amount)
+        {
+            RequireStandingAlly(unit);
+            ChangeStress(unit, amount);
+            return FinishAction();
+        }
+
+        /// <summary>
+        /// 치트: 누구 차례든 서 있는 아군 한 명의 스트레스를 최대로 올리고, 확률과 상관없이 각성시키거나 붕괴시킨다.
+        /// 이미 붕괴했거나 각성했어도 바뀐다. 차례는 그대로고, 도플갱어에게는 아무 일도 없다.
+        /// </summary>
+        public IReadOnlyList<BattleEvent> ResolveNow(CombatUnit unit, bool awakens)
+        {
+            RequireStandingAlly(unit);
+            if (unit.FeelsStress)
+            {
+                var changed = unit.ChangeStress(GameRules.MaxStress);
+                if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
+                Resolve(unit, awakens);
+            }
+
+            return FinishAction();
+        }
+
+        private void RequireStandingAlly(CombatUnit unit)
+        {
+            RequireTurn();
+            if (!IsAlly(unit) || RankOf(unit) == 0) throw new ArgumentException("파티의 열에 서 있지 않은 대상입니다.", nameof(unit));
         }
 
         /// <summary>치트: 보스의 남은 체력을 절반 깎는다. 차례는 그대로다. 기준 이하가 되면 평소처럼 페이즈 2가 되고, 이것으로 죽지는 않는다.</summary>
@@ -412,17 +479,50 @@ namespace NotMyCompanion.Combat
             .FirstOrDefault();
 
         /// <summary>스트레스를 바꾸는 일은 모두 여기를 거친다. 실제로 바뀌었을 때만 알린다.</summary>
-        private void ChangeStress(CombatUnit unit, int amount)
+        private void ChangeStress(CombatUnit unit, int amount) => ChangeStress(new[] { unit }, amount);
+
+        /// <summary>모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있고, 붕괴하면 뒷사람도 이어서 200이 될 수 있다.</summary>
+        private void ChangeStress(IReadOnlyList<CombatUnit> units, int amount)
         {
-            var changed = unit.ChangeStress(amount);
-            if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
+            foreach (var unit in units)
+            {
+                var changed = unit.ChangeStress(amount);
+                if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
+            }
+
+            foreach (var unit in units) TestResolve(unit, amount);
+        }
+
+        /// <summary>스트레스를 받아 최대가 됐으면 붕괴하거나 각성하고, 충분히 내려갔으면 붕괴가 풀린다. 이미 붕괴했으면 다시 판정하지 않는다.</summary>
+        /// <param name="amount">방금 바꾸려던 양. 이미 최대여서 실제로는 오르지 않았어도 판정한다.</param>
+        private void TestResolve(CombatUnit unit, int amount)
+        {
+            if (!unit.FeelsStress || !unit.IsAlive) return;
+            if (unit.IsCollapsed)
+            {
+                if (unit.Stress > GameRules.CalmStress) return;
+                unit.CalmDown();
+                Emit(new BattleEvent(BattleEventType.Calmed, unit));
+            }
+            else if (amount > 0 && unit.Stress >= GameRules.MaxStress)
+            {
+                Resolve(unit, Roll(CombatRules.AwakenChance));
+            }
+        }
+
+        /// <summary>각성하거나 붕괴한다. 각성하면 다른 용병의 스트레스가 줄고, 붕괴하면 오른다. 이미 붕괴한 용병은 다시 판정하지 않으므로 이어지는 붕괴는 끝이 있다.</summary>
+        private void Resolve(CombatUnit unit, bool awakens)
+        {
+            if (awakens) unit.Awaken();
+            else unit.Collapse();
+            Emit(new BattleEvent(awakens ? BattleEventType.Awakened : BattleEventType.Collapsed, unit));
+            if (RankOf(unit) == 0) return; // 묻힌 용병은 동료가 볼 수 없다.
+            ChangeStress(_allies.Where(ally => ally != unit).ToArray(),
+                awakens ? -CombatRules.StressReliefFromAwakening : CombatRules.StressFromCollapse);
         }
 
         /// <summary>지금 파티의 열에 서 있는 용병 모두의 스트레스를 올린다. 묻힌 용병은 빠진다.</summary>
-        private void StressParty(int amount)
-        {
-            foreach (var unit in _allies) ChangeStress(unit, amount);
-        }
+        private void StressParty(int amount) => ChangeStress(_allies, amount);
 
         private int RollDamage(CombatUnit user, CombatSkill skill, CombatUnit target, bool critical)
         {
@@ -458,6 +558,7 @@ namespace NotMyCompanion.Combat
             _enemies.Insert(0, grave);
             var stress = unit.ChangeStress(CombatRules.StressFromBurial);
             Emit(new BattleEvent(BattleEventType.Buried, unit) { Other = grave, Amount = stress });
+            TestResolve(unit, CombatRules.StressFromBurial);
             StressParty(CombatRules.StressFromAllyBurial);
             EndFullStealth();
         }
@@ -558,6 +659,7 @@ namespace NotMyCompanion.Combat
         private IReadOnlyList<BattleEvent> EndTurn()
         {
             _turnOrder[0].PassTurn(status => status.EndsWithTurns);
+            _turnOrder[0].IsActingOut = false;
             _turnOrder.RemoveAt(0);
             CheckOutcome();
             StartNextTurn();
@@ -635,7 +737,12 @@ namespace NotMyCompanion.Combat
                 if (ChangePhase(unit)) break; // 남은 출혈과 독도 함께 사라졌다.
             }
 
-            if (!unit.IsStunned) return true;
+            if (!unit.IsStunned)
+            {
+                DecideActingOut(unit);
+                return true;
+            }
+
             unit.Remove(StatusKind.Stun);
             unit.PassTurn(status => status.EndsWithTurns);
             Emit(new BattleEvent(BattleEventType.TurnSkipped, unit));

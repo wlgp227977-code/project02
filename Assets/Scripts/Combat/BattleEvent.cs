@@ -71,6 +71,24 @@ namespace NotMyCompanion.Combat
 
         /// <summary>Unit의 스트레스가 Amount만큼 바뀌었다. 줄었으면 음수다.</summary>
         StressChanged,
+
+        /// <summary>스트레스가 최대가 된 Unit이 붕괴했다.</summary>
+        Collapsed,
+
+        /// <summary>스트레스가 최대가 된 Unit이 각성했다. 스트레스는 이미 내려간 값이다.</summary>
+        Awakened,
+
+        /// <summary>스트레스가 충분히 내려가 Unit의 붕괴가 풀렸다.</summary>
+        Calmed,
+
+        /// <summary>붕괴한 Unit이 행동을 거부하고 차례를 넘겼다.</summary>
+        Refused,
+
+        /// <summary>붕괴한 Unit이 멋대로 자리를 옮긴다. 이어서 Swapped가 온다.</summary>
+        Wandered,
+
+        /// <summary>붕괴한 Unit이 동료 Other를 도플갱어라고 몰아세웠다.</summary>
+        Accused,
         Passed,
         FleeFailed,
         Fled,

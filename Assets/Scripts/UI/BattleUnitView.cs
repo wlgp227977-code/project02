@@ -69,6 +69,8 @@ namespace NotMyCompanion.UI
         private static readonly Color HungryColor = new Color(1f, 0.66f, 0.24f);
         private static readonly Color RevealedColor = new Color(0.95f, 0.36f, 0.26f);
         private static readonly Color RevealedBodyTint = new Color(0.72f, 0.48f, 0.66f);
+        private static readonly Color CollapsedColor = new Color(0.80f, 0.55f, 1f);
+        private static readonly Color AwakenedColor = new Color(1f, 0.90f, 0.45f);
         private static readonly Color PhaseTwoColor = new Color(0.55f, 0.95f, 0.45f);
         private static readonly Color PhaseTwoBodyTint = new Color(0.72f, 0.95f, 0.70f);
         private static readonly Color BadgeColor = new Color(0.07f, 0.05f, 0.08f, 0.85f);
@@ -155,6 +157,8 @@ namespace NotMyCompanion.UI
 
             view.SetHealth(unit.Health);
             view.SetStress(unit.Stress);
+            if (unit.IsCollapsed) view.ShowCollapsed();
+            else if (unit.IsAwakened) view.ShowAwakened();
             view.ClearTarget();
             return view;
         }
@@ -276,7 +280,10 @@ namespace NotMyCompanion.UI
 
         /// <summary>치트로 죽일 대상 표시. 차례·스킬 표시와 따로 그려서 서로 지우지 않는다.</summary>
         public void ShowPick(bool isPickable, bool isPicked)
-            => _pickFrame.color = isPicked ? PickedColor : isPickable ? PickableColor : Color.clear;
+        {
+            if (_pickFrame == null) return; // 고르는 중에 씬이 닫히면 치트 창보다 먼저 지워져 있을 수 있다.
+            _pickFrame.color = isPicked ? PickedColor : isPickable ? PickableColor : Color.clear;
+        }
 
         /// <summary>적의 공격을 받는 동안 그림 윤곽을 붉은 외곽선으로 감싼다. ClearTarget으로 지운다.</summary>
         public void ShowAttacked() => Highlight(AttackedTint, EnemyTargetColor);
@@ -292,6 +299,19 @@ namespace NotMyCompanion.UI
         {
             ShowStatus("battle.unit.doppelganger", RevealedColor);
             if (_body != null) _body.color = RevealedBodyTint;
+        }
+
+        /// <summary>붕괴한 용병 표시. 붕괴가 풀릴 때까지 머리 위에 남는다.</summary>
+        public void ShowCollapsed() => ShowStatus("battle.unit.collapsed", CollapsedColor);
+
+        /// <summary>각성한 용병 표시. 전투가 끝날 때까지 머리 위에 남는다.</summary>
+        public void ShowAwakened() => ShowStatus("battle.unit.awakened", AwakenedColor);
+
+        /// <summary>머리 위의 표시를 지운다.</summary>
+        public void ClearStatus()
+        {
+            _status = null;
+            _statusText.text = "";
         }
 
         /// <summary>무덤 위에 묻힌 용병의 이름과 남은 체력을 보여 준다.</summary>

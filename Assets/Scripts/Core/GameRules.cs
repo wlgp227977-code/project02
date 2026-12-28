@@ -35,6 +35,9 @@ namespace NotMyCompanion.Core
         /// <summary>스트레스의 최댓값. 용병은 0에서 시작한다.</summary>
         public const int MaxStress = 200;
 
+        /// <summary>스트레스가 이 값 이하로 내려가면 붕괴가 풀린다. 각성한 용병의 스트레스도 이 값이 된다.</summary>
+        public const int CalmStress = 100;
+
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;
 

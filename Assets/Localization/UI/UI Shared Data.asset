@@ -2282,6 +2282,66 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
+  - m_Id: 1735845426225152
+    m_Key: battle.unit.collapsed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735845438808064
+    m_Key: battle.unit.awakened
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735845438808065
+    m_Key: battle.log.collapsed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735845438808066
+    m_Key: battle.log.awakened
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735845438808067
+    m_Key: battle.log.calmed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735845438808068
+    m_Key: battle.log.refuses
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735845438808069
+    m_Key: battle.log.wanders
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735845438808070
+    m_Key: battle.log.accuses
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737169752547328
+    m_Key: cheat.stress
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1737169756741632
+    m_Key: cheat.stress_pick
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1739780350271488
+    m_Key: cheat.awaken
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1739780358660096
+    m_Key: cheat.collapse
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

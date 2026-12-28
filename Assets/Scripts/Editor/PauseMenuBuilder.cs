@@ -102,23 +102,30 @@ namespace NotMyCompanion.EditorTools
             SceneText.Set(title, "cheat.title");
 
             var close = CheatButton("CloseButton", box.rectTransform, new Vector2(140f, 355f), new Vector2(44f, 44f), "X");
-            var buttonSize = new Vector2(300f, 58f);
+            var buttonSize = new Vector2(300f, 49f);
             var gold = CheatButton("GoldButton", box.rectTransform, new Vector2(0f, 287f), buttonSize, "cheat.gold");
-            var expedition = CheatButton("ExpeditionButton", box.rectTransform, new Vector2(0f, 219f), buttonSize, "cheat.expedition");
-            var applicants = CheatButton("ApplicantsButton", box.rectTransform, new Vector2(0f, 151f), buttonSize, "cheat.applicants");
-            var doppelganger = CheatButton("DoppelgangerButton", box.rectTransform, new Vector2(0f, 83f), buttonSize, "cheat.doppelganger");
-            var jumbledFace = CheatButton("JumbledFaceButton", box.rectTransform, new Vector2(0f, 15f), buttonSize, "cheat.jumbled_face");
-            var boss = CheatButton("BossButton", box.rectTransform, new Vector2(0f, -53f), buttonSize, "cheat.boss");
-            var halveBoss = CheatButton("HalveBossButton", box.rectTransform, new Vector2(0f, -121f), buttonSize, "cheat.halve_boss");
-            var win = CheatButton("WinButton", box.rectTransform, new Vector2(0f, -189f), buttonSize, "cheat.win");
+            var expedition = CheatButton("ExpeditionButton", box.rectTransform, new Vector2(0f, 231f), buttonSize, "cheat.expedition");
+            var applicants = CheatButton("ApplicantsButton", box.rectTransform, new Vector2(0f, 175f), buttonSize, "cheat.applicants");
+            var doppelganger = CheatButton("DoppelgangerButton", box.rectTransform, new Vector2(0f, 119f), buttonSize, "cheat.doppelganger");
+            var jumbledFace = CheatButton("JumbledFaceButton", box.rectTransform, new Vector2(0f, 63f), buttonSize, "cheat.jumbled_face");
+            var boss = CheatButton("BossButton", box.rectTransform, new Vector2(0f, 7f), buttonSize, "cheat.boss");
+            var halveBoss = CheatButton("HalveBossButton", box.rectTransform, new Vector2(0f, -49f), buttonSize, "cheat.halve_boss");
+            var win = CheatButton("WinButton", box.rectTransform, new Vector2(0f, -105f), buttonSize, "cheat.win");
             // 글자는 고르는 단계에 따라 CheatPanel이 바꾼다.
-            var killAlly = CheatButton("KillAllyButton", box.rectTransform, new Vector2(0f, -257f), buttonSize, "");
-            var killEnemy = CheatButton("KillEnemyButton", box.rectTransform, new Vector2(0f, -325f), buttonSize, "");
+            var stress = CheatButton("StressButton", box.rectTransform, new Vector2(0f, -161f), buttonSize, "");
+            var halfSize = new Vector2(146f, buttonSize.y);
+            var awaken = CheatButton("AwakenButton", box.rectTransform, new Vector2(-77f, -217f), halfSize, "");
+            var collapse = CheatButton("CollapseButton", box.rectTransform, new Vector2(77f, -217f), halfSize, "");
+            var killAlly = CheatButton("KillAllyButton", box.rectTransform, new Vector2(0f, -273f), buttonSize, "");
+            var killEnemy = CheatButton("KillEnemyButton", box.rectTransform, new Vector2(0f, -329f), buttonSize, "");
 
             var panel = box.gameObject.AddComponent<CheatPanel>();
             B.SetRefs(panel, ("pauseMenu", pauseMenu), ("closeButton", close), ("goldButton", gold),
                 ("expeditionButton", expedition), ("applicantsButton", applicants),
                 ("doppelgangerButton", doppelganger), ("jumbledFaceButton", jumbledFace), ("bossButton", boss), ("halveBossButton", halveBoss), ("winButton", win),
+                ("stressButton", stress), ("stressLabel", stress.GetComponentInChildren<TMP_Text>()),
+                ("awakenButton", awaken), ("awakenLabel", awaken.GetComponentInChildren<TMP_Text>()),
+                ("collapseButton", collapse), ("collapseLabel", collapse.GetComponentInChildren<TMP_Text>()),
                 ("killAllyButton", killAlly), ("killAllyLabel", killAlly.GetComponentInChildren<TMP_Text>()),
                 ("killEnemyButton", killEnemy), ("killEnemyLabel", killEnemy.GetComponentInChildren<TMP_Text>()));
             box.gameObject.SetActive(false);

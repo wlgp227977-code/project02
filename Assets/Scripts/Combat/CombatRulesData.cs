@@ -63,6 +63,22 @@ namespace NotMyCompanion.Combat
         [Tooltip("적을 쓰러뜨린 용병에게서 줄어드는 스트레스")]
         [SerializeField, Min(0)] private int stressReliefFromKill = 5;
 
+        [Header("붕괴와 각성")]
+        [Tooltip("스트레스가 최대가 됐을 때 붕괴하지 않고 각성할 확률 (%)")]
+        [SerializeField, Range(0, 100)] private int awakenChance = 25;
+        [Tooltip("각성한 용병이 주는 피해가 늘어나는 정도 (%)")]
+        [SerializeField, Min(0)] private int awakenedDamageBonus = 25;
+        [Tooltip("각성한 용병이 받는 피해가 줄어드는 정도 (%)")]
+        [SerializeField, Range(0, 100)] private int awakenedDamageReduction = 25;
+        [Tooltip("한 명이 붕괴했을 때 다른 용병이 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromCollapse = 15;
+        [Tooltip("한 명이 각성했을 때 다른 용병에게서 줄어드는 스트레스")]
+        [SerializeField, Min(0)] private int stressReliefFromAwakening = 30;
+        [Tooltip("붕괴한 용병이 자기 차례에 말을 듣지 않을 확률 (%)")]
+        [SerializeField, Range(0, 100)] private int actOutChance = 40;
+        [Tooltip("붕괴한 용병이 몰아세운 동료가 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromAccusation = 10;
+
         public int InitiativeDie => initiativeDie;
         public int MinHitChance => minHitChance;
         public int MaxHitChance => Mathf.Max(minHitChance, maxHitChance);
@@ -83,5 +99,12 @@ namespace NotMyCompanion.Combat
         public int StressFromFleeing => stressFromFleeing;
         public int StressReliefFromCritical => stressReliefFromCritical;
         public int StressReliefFromKill => stressReliefFromKill;
+        public int AwakenChance => awakenChance;
+        public int AwakenedDamageBonus => awakenedDamageBonus;
+        public int AwakenedDamageReduction => awakenedDamageReduction;
+        public int StressFromCollapse => stressFromCollapse;
+        public int StressReliefFromAwakening => stressReliefFromAwakening;
+        public int ActOutChance => actOutChance;
+        public int StressFromAccusation => stressFromAccusation;
     }
 }

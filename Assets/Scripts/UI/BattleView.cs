@@ -10,6 +10,14 @@ using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
+    /// <summary>전투에서 누른 용병에게 쓰는 스트레스 치트.</summary>
+    public enum StressCheat
+    {
+        Add,
+        Awaken,
+        Collapse,
+    }
+
     /// <summary>
     /// 탐험 화면. 위쪽에 지금 있는 방을 보여 주고, 적이 있으면 그 자리에서 전투한다. 규칙은 Battle이 계산하고, 여기서는 플레이어의 조작을 받아 넘기고 결과를 순서대로 보여 준다.
     /// 스킬을 누르면 설명과 닿는 대상이 표시되고, 표시된 대상을 누르면 실행한다.
@@ -27,6 +35,7 @@ namespace NotMyCompanion.UI
         private const float HitTime = 0.35f;
         private const float StatusTime = 0.4f;
         private const float StressTime = 0.6f;
+        private const float ResolveTime = 1.4f;
         private const float SkipTime = 0.9f;
         private const float CoverTime = 0.7f;
         private const float HungerTime = 1f;
@@ -94,8 +103,11 @@ namespace NotMyCompanion.UI
         private bool _awaitingInput;
         private bool _winRequested;
 
-        // 치트로 죽일 대상 고르기
+        // 치트로 죽이거나 스트레스를 올릴 대상 고르기
+        private const int CheatStress = 100;
         private bool _isPicking;
+        private StressCheat? _stressCheat; // 죽일 대상을 고를 때는 null
+        private readonly Queue<(CombatUnit unit, StressCheat cheat)> _stressRequests = new Queue<(CombatUnit unit, StressCheat cheat)>();
         private bool _picksAlly;
         private CombatUnit _picked;
         private CombatUnit _killRequested;
@@ -183,7 +195,8 @@ namespace NotMyCompanion.UI
             _winRequested = false;
             _killRequested = null;
             _halveRequested = false;
-            CancelKill();
+            _stressRequests.Clear();
+            CancelPick();
             foreach (var unit in _battle.Allies) AddUnit(unit, true);
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
@@ -215,7 +228,7 @@ namespace NotMyCompanion.UI
         public bool CanKill(bool ally)
             => CanWinNow && _killRequested == null && (ally ? _battle.Allies : _battle.Enemies).Count > 0;
 
-        public bool IsPickingKill(bool ally) => _isPicking && _picksAlly == ally;
+        public bool IsPickingKill(bool ally) => _isPicking && _stressCheat == null && _picksAlly == ally;
         public bool HasKillPick => _isPicking && _picked != null;
 
         /// <summary>
@@ -228,6 +241,7 @@ namespace NotMyCompanion.UI
             if (!IsPickingKill(ally))
             {
                 _isPicking = true;
+                _stressCheat = null;
                 _picksAlly = ally;
                 _picked = null;
                 RedrawPicks();
@@ -235,10 +249,29 @@ namespace NotMyCompanion.UI
             }
 
             _killRequested = _picked;
-            CancelKill();
+            CancelPick();
         }
 
-        public void CancelKill()
+        public bool CanAddStress => CanWinNow && _battle.Allies.Count > 0;
+        public bool IsPickingStress(StressCheat cheat) => _isPicking && _stressCheat == cheat;
+
+        /// <summary>치트 버튼을 누를 때마다 켜고 끈다. 켜져 있는 동안 아군을 누를 때마다 진행 중인 연출이 끝나는 대로 스트레스가 오르거나 각성하거나 붕괴한다.</summary>
+        public void ToggleStress(StressCheat cheat)
+        {
+            if (!CanAddStress) return;
+            if (IsPickingStress(cheat))
+            {
+                CancelPick();
+                return;
+            }
+
+            _isPicking = _picksAlly = true;
+            _stressCheat = cheat;
+            _picked = null;
+            RedrawPicks();
+        }
+
+        public void CancelPick()
         {
             if (!_isPicking) return;
             _isPicking = false;
@@ -340,6 +373,18 @@ namespace NotMyCompanion.UI
                     continue;
                 }
 
+                if (_stressRequests.Count > 0)
+                {
+                    var (target, cheat) = _stressRequests.Dequeue();
+                    if (_battle.RankOf(target) == 0) continue;
+                    _pending = cheat == StressCheat.Add
+                        ? _battle.AddStressNow(target, CheatStress)
+                        : _battle.ResolveNow(target, cheat == StressCheat.Awaken);
+                    yield return PlayAll(_pending);
+                    messageText.text = "";
+                    continue;
+                }
+
                 if (_halveRequested)
                 {
                     _halveRequested = false;
@@ -361,7 +406,7 @@ namespace NotMyCompanion.UI
                 if (_battle.IsControllable(unit))
                 {
                     OpenCommands(unit);
-                    while (_pending == null && !_winRequested && _killRequested == null && !_halveRequested) yield return null;
+                    while (_pending == null && !_winRequested && _killRequested == null && !_halveRequested && _stressRequests.Count == 0) yield return null;
                     CloseCommands();
                     if (_pending == null) continue;
                 }
@@ -369,7 +414,8 @@ namespace NotMyCompanion.UI
                 {
                     ShowActor(unit);
                     yield return new WaitForSeconds(EnemyThinkTime);
-                    _pending = _battle.IsAlly(unit) ? _battle.TakeDoppelgangerTurn() : EnemyBrain.TakeTurn(_battle, _rng);
+                    _pending = unit.IsActingOut ? _battle.TakeCollapsedTurn()
+                        : _battle.IsAlly(unit) ? _battle.TakeDoppelgangerTurn() : EnemyBrain.TakeTurn(_battle, _rng);
                 }
 
                 // 마지막 연출을 보는 동안 게임을 꺼도 결과가 남도록 먼저 넘긴다.
@@ -380,7 +426,7 @@ namespace NotMyCompanion.UI
                 messageText.text = "";
             }
 
-            CancelKill();
+            CancelPick();
             foreach (var view in AllViews()) view.SetCurrent(false);
             ClearTurnOrder();
             resultPanel.Show(_battle.Outcome, _battle.Enemies.Count == 0, results, _onClosed);
@@ -428,6 +474,12 @@ namespace NotMyCompanion.UI
             if (_isPicking)
             {
                 if (view.IsAlly != _picksAlly || _battle.RankOf(view.Unit) == 0) return;
+                if (_stressCheat.HasValue)
+                {
+                    _stressRequests.Enqueue((view.Unit, _stressCheat.Value));
+                    return;
+                }
+
                 _picked = _picked == view.Unit ? null : view.Unit; // 다시 누르면 취소
                 RedrawPicks();
                 return;
@@ -511,9 +563,9 @@ namespace NotMyCompanion.UI
         {
             for (var i = 0; i < events.Count;)
             {
-                if (events[i].Type == BattleEventType.StressChanged)
+                if (IsStress(events[i].Type))
                 {
-                    var changes = events.Skip(i).TakeWhile(each => each.Type == BattleEventType.StressChanged).ToList();
+                    var changes = events.Skip(i).TakeWhile(each => IsStress(each.Type)).ToList();
                     i += changes.Count;
                     yield return PlayStress(changes);
                     continue;
@@ -534,7 +586,7 @@ namespace NotMyCompanion.UI
                 {
                     if (IsSkillResult(events[i].Type)) results.Add(events[i]);
                     else if (events[i].Type == BattleEventType.Died) deaths.Add(events[i]);
-                    else if (events[i].Type == BattleEventType.StressChanged) stresses.Add(events[i]);
+                    else if (IsStress(events[i].Type)) stresses.Add(events[i]);
                     else if (events[i].Type == BattleEventType.Hungered) hungers.Add(events[i]);
                     else break;
                 }
@@ -546,19 +598,76 @@ namespace NotMyCompanion.UI
             }
         }
 
-        /// <summary>여러 용병의 스트레스 변화를 한꺼번에 보여 준다. 한 명에게 여러 번 일어났으면 합쳐서 보여 준다.</summary>
+        /// <summary>스트레스의 변화이거나 그 때문에 이어진 일인지.</summary>
+        private static bool IsStress(BattleEventType type)
+            => type == BattleEventType.StressChanged || type == BattleEventType.Collapsed
+               || type == BattleEventType.Awakened || type == BattleEventType.Calmed;
+
+        /// <summary>
+        /// 스트레스의 변화와 그 때문에 이어진 일을 보여 준다.
+        /// 각성과 붕괴는 동료의 스트레스도 바꾸므로, 그때마다 끊어서 그 용병을 본 뒤에 동료의 변화가 나오게 한다.
+        /// </summary>
         private IEnumerator PlayStress(List<BattleEvent> changes)
+        {
+            for (var start = 0; start < changes.Count;)
+            {
+                var resolve = changes.FindIndex(start, change => change.Type == BattleEventType.Awakened || change.Type == BattleEventType.Collapsed);
+                var end = resolve < 0 ? changes.Count : resolve + 1;
+                yield return PlayStressTogether(changes.GetRange(start, end - start));
+                start = end;
+            }
+        }
+
+        /// <summary>
+        /// 여러 용병의 스트레스 변화를 한꺼번에 보여 주고, 이어서 붕괴하거나 각성한 용병을 한 명씩 보여 준다.
+        /// 한 명에게 여러 번 일어난 변화는 합쳐서 보여 준다.
+        /// </summary>
+        private IEnumerator PlayStressTogether(List<BattleEvent> changes)
         {
             var isShown = false;
             foreach (var group in changes.GroupBy(change => change.Unit))
             {
                 var view = ViewOf(group.Key);
-                if (view == null) continue; // 스트레스를 받은 뒤 같은 공격에 죽었다.
-                view.SetStress(group.Last().StressAfter);
+                if (view == null) continue; // 스트레스를 받은 뒤 같은 공격에 죽었거나 묻혔다.
+                // 각성하면 스트레스가 내려가므로, 그 전에 가득 찬 막대를 먼저 보여 준다.
+                view.SetStress(group.Any(change => change.Type == BattleEventType.Awakened) ? GameRules.MaxStress : group.Last().StressAfter);
                 isShown |= FloatStress(view, group.Sum(change => change.Amount));
             }
 
             if (isShown) yield return new WaitForSeconds(StressTime);
+
+            foreach (var change in changes)
+            {
+                var view = ViewOf(change.Unit);
+                if (view == null || change.Type == BattleEventType.StressChanged) continue;
+                view.SetStress(changes.Last(each => each.Unit == change.Unit).StressAfter);
+                yield return PlayResolve(change, view);
+            }
+        }
+
+        /// <summary>붕괴, 각성, 붕괴가 풀린 것을 보여 준다.</summary>
+        private IEnumerator PlayResolve(BattleEvent change, BattleUnitView view)
+        {
+            switch (change.Type)
+            {
+                case BattleEventType.Collapsed:
+                    messageText.text = GameText.Get("battle.log.collapsed", ("name", change.Unit.Name));
+                    view.ShowCollapsed();
+                    yield return WorldTween.Shake(view.transform, CriticalShake, HitTime);
+                    break;
+                case BattleEventType.Awakened:
+                    messageText.text = GameText.Get("battle.log.awakened", ("name", change.Unit.Name));
+                    view.ShowAwakened();
+                    yield return new WaitForSeconds(HitTime);
+                    break;
+                case BattleEventType.Calmed:
+                    messageText.text = GameText.Get("battle.log.calmed", ("name", change.Unit.Name));
+                    view.ClearStatus();
+                    yield return new WaitForSeconds(HitTime);
+                    break;
+            }
+
+            yield return new WaitForSeconds(ResolveTime - HitTime);
         }
 
         /// <summary>스트레스가 바뀐 양을 떠오르는 글자로 보여 준다. 바뀌지 않았으면 false.</summary>
@@ -613,7 +722,7 @@ namespace NotMyCompanion.UI
             {
                 case BattleEventType.SkillUsed:
                     messageText.text = GameText.Get("battle.log.skill", ("name", battleEvent.Unit.Name), ("skill", battleEvent.Skill.Info.Name));
-                    var controlled = _battle.IsControllable(battleEvent.Unit);
+                    var controlled = _battle.IsAlly(battleEvent.Unit) && !battleEvent.Unit.IsRevealed;
                     if (!controlled && battleEvent.Skill.TargetsEnemies) MarkAttacked();
                     yield return new WaitForSeconds(controlled ? SkillNameTime : EnemySkillNameTime);
                     if (battleEvent.Skill.TargetsEnemies) yield return Lunge(view);
@@ -694,6 +803,21 @@ namespace NotMyCompanion.UI
                 case BattleEventType.TurnSkipped:
                     messageText.text = GameText.Get("battle.log.stunned", ("name", battleEvent.Unit.Name));
                     yield return new WaitForSeconds(SkipTime);
+                    break;
+
+                case BattleEventType.Refused:
+                    messageText.text = GameText.Get("battle.log.refuses", ("name", battleEvent.Unit.Name));
+                    yield return new WaitForSeconds(SkipTime);
+                    break;
+
+                case BattleEventType.Wandered:
+                    messageText.text = GameText.Get("battle.log.wanders", ("name", battleEvent.Unit.Name));
+                    yield return new WaitForSeconds(SkipTime);
+                    break;
+
+                case BattleEventType.Accused:
+                    messageText.text = GameText.Get("battle.log.accuses", ("name", battleEvent.Unit.Name), ("ally", battleEvent.Other.Name));
+                    yield return new WaitForSeconds(ResolveTime);
                     break;
 
                 case BattleEventType.Hungered:
