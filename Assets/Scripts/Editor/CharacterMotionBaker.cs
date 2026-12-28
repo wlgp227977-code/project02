@@ -43,12 +43,13 @@ namespace NotMyCompanion.EditorTools
             ("Monk", new Source("수도사 idle.png", 163, delay: 1), new Source("수도사 walk 수정.png", 71)),
         };
 
-        /// <summary>적, 시트 파일, 첫 장면의 머리 끝 높이, 용병의 키에 대한 배율 (CharacterArtImporter와 같다). 시트는 3칸씩 두 줄이다. 망령은 아직 시트가 없다.</summary>
+        /// <summary>적, 시트 파일, 첫 장면의 머리 끝 높이, 용병의 키에 대한 배율 (CharacterArtImporter와 같다). 시트는 3칸씩 두 줄이다.</summary>
         private static readonly (EnemyKind kind, Source idle, float scale)[] EnemyMotions =
         {
             (EnemyKind.SkeletonSoldier, new Source("해골병사 idle.png", 14, columns: 3, rows: 2), 1f),
             (EnemyKind.CoffinBearer, new Source("관짝해골 idle.png", 17, columns: 3, rows: 2), 1f),
             (EnemyKind.SkeletonArcher, new Source("해골궁수 idle.png", 21, columns: 3, rows: 2), 1f),
+            (EnemyKind.Wraith, new Source("망령 idle.png", 22, columns: 3, rows: 2, floats: true), 1f),
             (EnemyKind.Gravedigger, new Source("묘지기보스 idle.png", 34, columns: 3, rows: 2), 1.35f), // 비석이 아니라 두건 끝
         };
 
@@ -66,9 +67,12 @@ namespace NotMyCompanion.EditorTools
             public readonly int Columns;
             public readonly int Rows;
 
+            /// <summary>떠 있는 인물인지. 발바닥을 맞추지 않고 원본에서 위아래로 움직인 높이를 지킨다.</summary>
+            public readonly bool Floats;
+
             public int Frames => Columns * Rows;
 
-            public Source(string file, int headTop, int row = 0, int rowCount = 1, int delay = 0, int columns = 8, int rows = 1)
+            public Source(string file, int headTop, int row = 0, int rowCount = 1, int delay = 0, int columns = 8, int rows = 1, bool floats = false)
             {
                 File = file;
                 HeadTop = headTop;
@@ -77,6 +81,7 @@ namespace NotMyCompanion.EditorTools
                 Delay = delay;
                 Columns = columns;
                 Rows = rows;
+                Floats = floats;
             }
         }
 
@@ -145,14 +150,19 @@ namespace NotMyCompanion.EditorTools
                 var left = blobs.Select((b, i) => origins[i] + anchor - b.Left).Max() + Padding;
                 var right = blobs.Select((b, i) => b.Right - origins[i] - anchor).Max() + 1 + Padding;
                 var cellWidth = RoundUp(left + right, 4);
-                var cellHeight = RoundUp(blobs.Max(b => b.Top - b.Bottom) + 1 + Padding * 2, 4);
+
+                // 장면마다 바닥 선이 되는 높이. 서 있으면 저마다의 발바닥, 떠 있으면 가장 낮게 내려온 장면의 아래 끝이다.
+                var rowBottoms = Enumerable.Range(0, source.Frames).Select(i => (source.Rows - 1 - i / source.Columns) * height / source.Rows).ToArray();
+                var lowest = blobs.Select((b, i) => b.Bottom - rowBottoms[i]).Min();
+                var grounds = blobs.Select((b, i) => source.Floats ? rowBottoms[i] + lowest : b.Bottom).ToArray();
+                var cellHeight = RoundUp(blobs.Select((b, i) => b.Top - grounds[i]).Max() + 1 + Padding * 2, 4);
 
                 // 첫 장면의 발바닥에서 머리 끝까지가 BodyHeight에 scale을 곱한 키가 되는 배율.
                 var pixelsPerDisplay = (height - source.HeadTop - blobs[0].Bottom) / (BattleUnitView.BodyHeight * scale);
                 var display = new Vector2(cellWidth, cellHeight) / pixelsPerDisplay;
                 for (var i = 0; i < source.Frames; i++)
                 {
-                    var cell = CopyFrame(pixels, owners, width, height, blobs[i], i, origins[i] + anchor - left, blobs[i].Bottom - Padding,
+                    var cell = CopyFrame(pixels, owners, width, height, blobs[i], i, origins[i] + anchor - left, grounds[i] - Padding,
                         cellWidth, cellHeight);
                     cells.Add(cell);
                     outlines.Add(BuildingOutlineBaker.Trace(cell, display));

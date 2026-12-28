@@ -391,6 +391,25 @@ MonoBehaviour:
       outline: {fileID: 0}
       outlinePivot: {x: 0, y: 0}
       outlinePixelsPerUnit: 0
+  - job: Wraith
+    idle:
+      columns: 3
+      rows: 2
+      sheet: {fileID: 21300000, guid: 2602dee3bf63df84c9dced2e9defe093, type: 3}
+      pivot: {x: 0.4918478, y: 0.008196721}
+      pixelsPerUnit: 204.88889
+      outline: {fileID: 21300000, guid: 0f1229e39532f2f4e813dec318b2804c, type: 3}
+      outlinePivot: {x: 0.49296847, y: 0.101878494}
+      outlinePixelsPerUnit: 200
+    walk:
+      columns: 0
+      rows: 0
+      sheet: {fileID: 0}
+      pivot: {x: 0, y: 0}
+      pixelsPerUnit: 0
+      outline: {fileID: 0}
+      outlinePivot: {x: 0, y: 0}
+      outlinePixelsPerUnit: 0
   - job: Gravedigger
     idle:
       columns: 3
