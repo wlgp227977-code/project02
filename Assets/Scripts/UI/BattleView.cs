@@ -53,14 +53,16 @@ namespace NotMyCompanion.UI
         /// <summary>방의 왼쪽 끝.</summary>
         public const float RoomStart = 0f;
 
-        /// <summary>적을 만나는 곳.</summary>
-        public const float EncounterPosition = 7f;
+        /// <summary>적을 만나는 곳. 조사할 물건을 막 지나, 물건이 아군과 적 사이의 빈 곳에 온다.</summary>
+        public const float EncounterPosition = 11f;
 
-        /// <summary>나가는 문이 화면에 다 들어온 곳.</summary>
-        public const float NearDoor = BattleStage.ScrollLength;
+        /// <summary>나가는 문 앞. 방에 놓인 물건과 함정을 모두 지난 곳이다.</summary>
+        public const float NearDoor = 14f;
 
         private const float DoorPosition = BattleStage.ScrollLength + BattleStage.DoorX + FirstRankX; // 1열이 나가는 문에 닿는 곳
-        private const float CurioPosition = DoorPosition * 0.5f; // 물건 앞에 멈추는 곳. 걷는 길의 한가운데다.
+        private const float CurioPosition = EncounterPosition - BattleStage.CurioX; // 물건 앞에 멈추는 곳. 걷는 길의 가운데쯤이다.
+
+        private const float TrapPause = 0.7f; // 함정을 밟고 멈칫하는 시간
 
         internal const float WalkSpeed = 3.2f; // 1초에 걷는 거리
         private const float DoorFadeTime = 0.25f;
@@ -141,7 +143,10 @@ namespace NotMyCompanion.UI
         private float _roomPosition; // 방의 왼쪽 끝에서 걸어온 거리
         private bool _isWalking; // 아직 나가는 문을 지나지 않았다.
         private Curio _curio; // 지금 방에 놓인 물건. 없으면 null
-        private Func<IReadOnlyList<CurioChange>> _onInspect;
+        private Func<IReadOnlyList<MemberChange>> _onInspect;
+        private Trap _trap; // 지금 방에서 아직 작동하는 함정. 없으면 null
+        private Func<IReadOnlyList<MemberChange>> _onTrapSprung;
+        private Action _onTrapDisarmed;
 
         private IReadOnlyList<BattleEvent> _pending;
         private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
@@ -346,10 +351,11 @@ namespace NotMyCompanion.UI
         /// 적이 있으면 만나는 곳에서, 없으면 모두 나가는 문을 지난 뒤에 onArrived를 부른다.
         /// </summary>
         /// <param name="start">걷기 시작하는 곳: RoomStart, EncounterPosition, NearDoor.</param>
-        /// <param name="curio">방에 놓인 물건. 없으면 null. 조사하지 않은 물건 앞에 닿으면 멈춰서 조사할지 묻는다.</param>
+        /// <param name="room">조사하지 않은 물건 앞에 닿으면 멈춰서 조사할지 묻는다. 함정은 닿기 전에 누르면 해제되고, 아니면 밟는다.</param>
         /// <param name="onInspect">조사하기로 했을 때 부른다. 체력이나 스트레스가 바뀐 용병을 돌려받는다.</param>
-        public void ShowRoom(IEnumerable<CombatUnit> party, string title, string message, float start, bool hasEnemies,
-            Curio curio, Func<IReadOnlyList<CurioChange>> onInspect, Action onArrived)
+        /// <param name="onTrapSprung">함정을 밟았을 때 부른다. 체력이나 스트레스가 바뀐 용병을 돌려받는다.</param>
+        public void ShowRoom(IEnumerable<CombatUnit> party, string title, string message, float start, DungeonRoom room,
+            Func<IReadOnlyList<MemberChange>> onInspect, Func<IReadOnlyList<MemberChange>> onTrapSprung, Action onTrapDisarmed, Action onArrived)
         {
             Open();
             ClearUnits();
@@ -363,13 +369,15 @@ namespace NotMyCompanion.UI
             commands.alpha = 0f;
             commands.interactable = false; // 보이지 않는 버튼에 키보드로 닿지 않게 한다.
             SetRoomText(title, message);
-            ShowCurio(curio);
+            ShowRoomObjects(room);
             _onInspect = onInspect;
+            _onTrapSprung = onTrapSprung;
+            _onTrapDisarmed = onTrapDisarmed;
             _isWalking = true;
             _roomPosition = start;
             PlaceParty();
             ShowRoomGuide();
-            StartCoroutine(WalkRoom(hasEnemies, onArrived));
+            StartCoroutine(WalkRoom(room.HasEnemies, onArrived));
         }
 
         private IEnumerator WalkRoom(bool hasEnemies, Action onArrived)
@@ -386,12 +394,18 @@ namespace NotMyCompanion.UI
                     else view.Walk(next > _roomPosition);
                 }
 
-                var meetsCurio = _curio != null && _roomPosition < CurioPosition && next >= CurioPosition;
-                _roomPosition = meetsCurio ? CurioPosition : next;
+                var meetsCurio = _curio != null && Reaches(CurioPosition);
+                var stepsOnTrap = _trap != null && Reaches(_trap.Position + FirstRankX);
+                if (meetsCurio) next = CurioPosition;
+                else if (stepsOnTrap) next = _trap.Position + FirstRankX;
+                _roomPosition = next;
                 PlaceParty();
                 if (meetsCurio) AskCurio();
+                else if (stepsOnTrap) yield return StepOnTrap();
                 yield return null;
                 while (curioChoice.activeSelf) yield return null;
+
+                bool Reaches(float position) => _roomPosition < position && next >= position;
             }
 
             if (!hasEnemies) yield return PassDoor();
@@ -401,11 +415,13 @@ namespace NotMyCompanion.UI
             onArrived();
         }
 
-        /// <summary>방에 놓인 물건을 보여 준다. 없으면 null. 이미 조사한 물건은 사라졌으므로 보이지 않는다.</summary>
-        public void ShowCurio(Curio curio)
+        /// <summary>방에 놓인 물건과 함정을 보여 준다. 조사한 물건과 끝난 함정은 사라졌으므로 보이지 않는다.</summary>
+        public void ShowRoomObjects(DungeonRoom room)
         {
-            _curio = curio == null || curio.IsUsed ? null : curio;
+            _curio = room.Curio == null || room.Curio.IsUsed ? null : room.Curio;
+            _trap = room.Trap == null || room.Trap.State != TrapState.Armed ? null : room.Trap;
             stage.ShowCurio(_curio, CurioPosition);
+            stage.ShowTrap(_trap, DisarmTrap);
         }
 
         /// <summary>물건 앞에 멈춰 조사할지 묻는다. 고를 때까지 걷지 못한다.</summary>
@@ -424,7 +440,38 @@ namespace NotMyCompanion.UI
             ShowRoomGuide();
             if (!inspects) return;
 
-            foreach (var change in _onInspect())
+            ShowChanges(_onInspect());
+            stage.ShowCurio(_curio, CurioPosition); // 조사한 뒤의 모습으로 바꾼 다음 사라지게 한다.
+            stage.FadeCurio();
+            _curio = null;
+        }
+
+        /// <summary>밟기 전에 함정을 눌렀다.</summary>
+        private void DisarmTrap()
+        {
+            if (!CanWalk || !_isWalking || _trap == null) return; // 화면이 바뀌는 중이거나 이미 끝난 함정이다.
+            _onTrapDisarmed();
+            FinishTrap();
+        }
+
+        private IEnumerator StepOnTrap()
+        {
+            foreach (var view in _allies) view.Stand();
+            ShowChanges(_onTrapSprung());
+            FinishTrap();
+            yield return new WaitForSeconds(TrapPause);
+        }
+
+        /// <summary>끝난 모습으로 바꾼 다음 사라지게 한다.</summary>
+        private void FinishTrap()
+        {
+            stage.ShowTrap(_trap, null);
+            _trap = null;
+        }
+
+        private void ShowChanges(IEnumerable<MemberChange> changes)
+        {
+            foreach (var change in changes)
             {
                 var view = _allies.Find(each => each.Unit.Adventurer == change.Adventurer);
                 view.SetHealth(change.Adventurer.health);
@@ -432,10 +479,6 @@ namespace NotMyCompanion.UI
                 if (change.Health != 0) view.ShowFloat(change.Health.ToString("+0;-0"), change.Health > 0 ? HealText : DamageText, 40f, FloatTime);
                 FloatStress(view, change.Stress);
             }
-
-            stage.ShowCurio(_curio, CurioPosition); // 조사한 뒤의 모습으로 바꾼 다음 사라지게 한다.
-            stage.FadeCurio();
-            _curio = null;
         }
 
         /// <summary>대열을 지키며 앞사람부터 차례로 문 안으로 사라진다.</summary>

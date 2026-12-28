@@ -9,6 +9,11 @@ namespace NotMyCompanion.UI
     {
         private const float Outline = 0.05f;
 
+        // 전투 중에 아군과 적의 1열 사이(폭 약 1.2)에 들어가는 크기로 줄인다.
+        private const float Scale = 0.85f;
+        private const float CorpseScale = 0.68f;
+        private const float CorpseCenter = 0.155f; // 시체 그림의 가운데
+
         private static readonly Color OutlineColor = new Color(0.01f, 0.006f, 0.015f);
         private static readonly Color WoodColor = new Color(0.36f, 0.22f, 0.13f);
         private static readonly Color MetalColor = new Color(0.62f, 0.47f, 0.22f);
@@ -27,7 +32,10 @@ namespace NotMyCompanion.UI
         {
             var root = new GameObject("Curio").transform;
             root.SetParent(parent, false);
-            root.localPosition = new Vector3(x, floorY, 0f);
+            var isCorpse = curio.Kind == CurioKind.Corpse;
+            var scale = isCorpse ? CorpseScale : Scale;
+            root.localPosition = new Vector3(isCorpse ? x - CorpseCenter * scale : x, floorY, 0f);
+            root.localScale = new Vector3(scale, scale, 1f);
             switch (curio.Kind)
             {
                 case CurioKind.Chest:

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Dungeon
@@ -31,21 +30,6 @@ namespace NotMyCompanion.Dungeon
 
         /// <summary>파티 모두가 스트레스를 받는다.</summary>
         Frighten,
-    }
-
-    /// <summary>물건을 조사해 용병 한 명의 체력이나 스트레스가 바뀐 양.</summary>
-    public readonly struct CurioChange
-    {
-        public readonly AdventurerData Adventurer;
-        public readonly int Health;
-        public readonly int Stress;
-
-        public CurioChange(AdventurerData adventurer, int health, int stress)
-        {
-            Adventurer = adventurer;
-            Health = health;
-            Stress = stress;
-        }
     }
 
     /// <summary>방의 길 한가운데에 놓인 조사할 물건 (docs/dungeon-structure.md 5장). 무엇이 들어 있는지는 놓일 때 정해지고, 한 번만 조사할 수 있다.</summary>
@@ -100,7 +84,7 @@ namespace NotMyCompanion.Dungeon
         }
 
         /// <summary>파티가 조사한다. 체력과 스트레스를 바로 바꾸고, 바뀐 용병만 돌려준다.</summary>
-        internal IReadOnlyList<CurioChange> Inspect(IReadOnlyList<AdventurerData> party, Random rng)
+        internal IReadOnlyList<MemberChange> Inspect(IReadOnlyList<AdventurerData> party, Random rng)
         {
             if (IsUsed) throw new InvalidOperationException("이미 조사한 물건입니다.");
             IsUsed = true;
@@ -111,19 +95,19 @@ namespace NotMyCompanion.Dungeon
                 case CurioEffect.Calm:
                     return Changes(party, member => (0, -member.RelieveStress(Amount)));
                 case CurioEffect.Hurt:
-                    return Changes(new[] { party[rng.Next(party.Count)] }, member => (-Hurt(member, Amount), 0));
+                    return Changes(new[] { party[rng.Next(party.Count)] }, member => (-MemberChange.Hurt(member, Amount), 0));
                 case CurioEffect.Frighten:
-                    return Changes(party, member => (0, Frighten(member, Amount)));
+                    return Changes(party, member => (0, MemberChange.Frighten(member, Amount)));
                 default:
-                    return Array.Empty<CurioChange>();
+                    return Array.Empty<MemberChange>();
             }
         }
 
-        private static IReadOnlyList<CurioChange> Changes(IEnumerable<AdventurerData> members, Func<AdventurerData, (int health, int stress)> apply)
+        private static IReadOnlyList<MemberChange> Changes(IEnumerable<AdventurerData> members, Func<AdventurerData, (int health, int stress)> apply)
             => members.Select(member =>
                 {
                     var (health, stress) = apply(member);
-                    return new CurioChange(member, health, stress);
+                    return new MemberChange(member, health, stress);
                 })
                 .Where(change => change.Health != 0 || change.Stress != 0)
                 .ToList();
@@ -132,22 +116,6 @@ namespace NotMyCompanion.Dungeon
         {
             var gained = Math.Max(0, Math.Min(amount, member.MaxHealth - member.health));
             member.health += gained;
-            return gained;
-        }
-
-        private static int Hurt(AdventurerData member, int amount)
-        {
-            var lost = Math.Min(amount, member.health - 1);
-            member.health -= lost;
-            return lost;
-        }
-
-        /// <summary>붕괴와 각성은 전투에서만 정해지므로, 스트레스는 한계 바로 아래까지만 오른다. 도플갱어는 스트레스를 받지 않는다.</summary>
-        private static int Frighten(AdventurerData member, int amount)
-        {
-            if (member.IsDoppelganger) return 0;
-            var gained = Math.Max(0, Math.Min(amount, GameRules.MaxStress - 1 - member.stress));
-            member.stress += gained;
             return gained;
         }
     }

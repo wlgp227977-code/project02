@@ -519,6 +519,8 @@ MonoBehaviour:
   - rid: 4297332979195183270
   - rid: 4297332979195183271
   - rid: 4297332979195183272
+  - rid: 4297332979195183308
+  - rid: 4297332979195183309
   references:
     version: 2
     RefIds:
@@ -3950,7 +3952,7 @@ MonoBehaviour:
         m_KeyId: 1760306154168322
         m_Metadata:
           m_Items: []
-        m_Value: Hold D or the right arrow key to walk right. You can also press and hold on the room.
+        m_Value: Hold D or the right arrow key to walk right. You can also press and hold on the room. Click a trap on the floor before you step on it to disarm it.
     - rid: 4297332979195183237
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -4084,3 +4086,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: You left without a fight, so the gold you found was left behind.
+    - rid: 4297332979195183308
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1814704318308352
+        m_Metadata:
+          m_Items: []
+        m_Value: The trap has been disarmed.
+    - rid: 4297332979195183309
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1814704335085568
+        m_Metadata:
+          m_Items: []
+        m_Value: Spikes shot up from the floor! The front member is hurt.

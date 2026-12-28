@@ -100,10 +100,14 @@ namespace NotMyCompanion.Dungeon
 
             if (CanReachFinalWithoutBattle()) return false;
 
-            // 입구에는 언제나 상자가 있다. 마지막 전투는 이기면 바로 끝나 물건에 닿지 못하므로 놓지 않는다.
+            // 입구에는 언제나 상자가 있다. 마지막 전투 방에는 놓지 않는다.
             Entrance.Curio = Curio.Create(CurioKind.Chest, rng);
             foreach (var room in _rooms.Where(room => room != Entrance && room != FinalRoom))
                 if (rng.NextDouble() < (room.Type == RoomType.Empty ? Curio.EmptyRoomChance : Curio.BattleRoomChance)) room.Curio = Curio.Create(rng);
+
+            // 함정으로 방의 종류를 짐작할 수 없게 모든 방의 확률이 같다.
+            foreach (var room in _rooms)
+                if (rng.NextDouble() < Trap.RoomChance) room.Trap = Trap.Create(rng);
 
             return true;
         }

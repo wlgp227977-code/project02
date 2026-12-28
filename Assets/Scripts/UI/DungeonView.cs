@@ -151,7 +151,7 @@ namespace NotMyCompanion.UI
             _battleRoom = _run.Current;
             battleView.Begin(PartyUnits(), EnemyCatalog.CreateGroup(_run.CurrentEnemies), OnBattleEnded,
                 () => StartCoroutine(FadeThrough(LeaveBattle)));
-            battleView.ShowCurio(_run.Current.Curio);
+            battleView.ShowRoomObjects(_run.Current);
         }
 
         /// <summary>치트로 보스전을 시작할 수 있는지. 스테이지를 고르는 화면이나 전투가 없는 방에서, 파티가 있을 때만 된다.</summary>
@@ -176,12 +176,11 @@ namespace NotMyCompanion.UI
         private void ShowCurrentRoom(float start = BattleView.RoomStart)
         {
             var (title, message) = DescribeRoom(_run.Current);
-            battleView.ShowRoom(PartyUnits(), title, message, start, _run.Current.HasEnemies,
-                _run.Current.Curio, InspectCurio, OnRoomWalked);
+            battleView.ShowRoom(PartyUnits(), title, message, start, _run.Current, InspectCurio, SpringTrap, DisarmTrap, OnRoomWalked);
         }
 
         /// <summary>방에 놓인 물건을 조사하고 무슨 일이 있었는지 알린다. 체력과 스트레스는 바로 저장한다.</summary>
-        private IReadOnlyList<CurioChange> InspectCurio()
+        private IReadOnlyList<MemberChange> InspectCurio()
         {
             var changes = _run.InspectCurio(GameSession.State.Party.ToList(), new System.Random());
             GameSession.Commit();
@@ -190,6 +189,21 @@ namespace NotMyCompanion.UI
             var curio = _run.Current.Curio;
             battleView.SetRoomText(title, GameText.Get($"curio.{curio.Kind}.{curio.Effect}", ("amount", curio.Amount)));
             return changes;
+        }
+
+        /// <summary>함정을 밟고 무슨 일이 있었는지 알린다. 체력과 스트레스는 바로 저장한다.</summary>
+        private IReadOnlyList<MemberChange> SpringTrap()
+        {
+            var changes = _run.SpringTrap(GameSession.State.Party.ToList());
+            GameSession.Commit();
+            battleView.SetRoomText(DescribeRoom(_run.Current).title, GameText.Get("trap.stepped"));
+            return changes;
+        }
+
+        private void DisarmTrap()
+        {
+            _run.DisarmTrap();
+            battleView.SetRoomText(DescribeRoom(_run.Current).title, GameText.Get("trap.disarmed"));
         }
 
         private static (string title, string message) DescribeRoom(DungeonRoom room)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using NotMyCompanion.Dungeon;
 using UnityEngine;
@@ -23,13 +24,15 @@ namespace NotMyCompanion.UI
         private const float EntranceX = -9.6f;
         private const float GroundTop = 0.2f; // 바닥 끝의 높이. 유닛의 발이 바닥 위에 오게 한다.
         private const int RoomOrder = -98;
-        private const int CurioOrder = -90;
+        private const int CurioOrder = -80;
+        private const int TrapOrder = -90;
         private const int BackdropOrder = -100;
 
-        private const float CurioX = 0.3f; // 파티가 물건 앞에 멈췄을 때 화면에서 물건이 놓인 가로 위치. 1열의 바로 앞이다.
+        internal const float CurioX = 0.6f; // 파티가 물건 앞에 멈췄을 때 화면에서 물건이 놓인 가로 위치. 1열의 조금 앞이다.
         private const float CurioY = -1.3f; // 물건의 밑면. 화면에 보이는 바닥의 위아래 한가운데에 놓이게 한다.
-        private const float CurioFadeDelay = 0.5f;
-        private const float CurioFadeTime = 0.9f;
+        private const float TrapY = 0f; // 함정의 안쪽 끝. 파티의 발밑을 지나 화면 앞쪽으로 깔린다.
+        private const float FadeDelay = 0.5f;
+        private const float FadeTime = 0.9f;
 
         [SerializeField] private Camera view;
         [SerializeField] private RectTransform canvas;
@@ -41,6 +44,7 @@ namespace NotMyCompanion.UI
         private Vector2 _fittedSize;
         private Transform _room;
         private GameObject _curio;
+        private GameObject _trap;
 
         public Transform Units => units;
 
@@ -68,21 +72,32 @@ namespace NotMyCompanion.UI
         /// <summary>물건을 잠시 보여 준 뒤 서서히 지운다.</summary>
         public void FadeCurio() => StartCoroutine(FadeOut(_curio));
 
-        private static IEnumerator FadeOut(GameObject curio)
+        /// <summary>방에 놓인 함정을 다시 그린다. null이면 치운다. 함정은 방과 함께 흐른다. 끝난 함정은 잠시 보여 준 뒤 서서히 지운다.</summary>
+        /// <param name="onPress">작동하는 함정을 누르면 부른다.</param>
+        public void ShowTrap(Trap trap, Action onPress)
         {
-            yield return new WaitForSeconds(CurioFadeDelay);
-            if (curio == null) yield break; // 그사이 다른 방으로 옮겼다.
+            if (_trap != null) Destroy(_trap);
+            _trap = trap == null ? null : TrapArt.Create(_room, trap.State, trap.Position, TrapY, TrapOrder);
+            if (trap == null) return;
+            if (trap.State == TrapState.Armed) _trap.AddComponent<TrapView>().Listen(TrapArt.PressArea, onPress);
+            else StartCoroutine(FadeOut(_trap));
+        }
 
-            var parts = curio.GetComponentsInChildren<SpriteRenderer>();
-            var colors = System.Array.ConvertAll(parts, part => part.color);
-            for (var t = 0f; t < CurioFadeTime && curio != null; t += Time.deltaTime)
+        private static IEnumerator FadeOut(GameObject target)
+        {
+            yield return new WaitForSeconds(FadeDelay);
+            if (target == null) yield break; // 그사이 다른 방으로 옮겼다.
+
+            var parts = target.GetComponentsInChildren<SpriteRenderer>();
+            var colors = Array.ConvertAll(parts, part => part.color);
+            for (var t = 0f; t < FadeTime && target != null; t += Time.deltaTime)
             {
                 for (var i = 0; i < parts.Length; i++)
-                    parts[i].color = new Color(colors[i].r, colors[i].g, colors[i].b, colors[i].a * (1f - t / CurioFadeTime));
+                    parts[i].color = new Color(colors[i].r, colors[i].g, colors[i].b, colors[i].a * (1f - t / FadeTime));
                 yield return null;
             }
 
-            if (curio != null) Destroy(curio);
+            if (target != null) Destroy(target);
         }
 
         private void OnEnable() => Fit();
