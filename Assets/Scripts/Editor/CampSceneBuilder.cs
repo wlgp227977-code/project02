@@ -195,7 +195,7 @@ namespace NotMyCompanion.EditorTools
             detailName.fontStyle = FontStyles.Bold;
             var detailInfo = B.Text("Info", B.Box("InfoArea", detail.rectTransform, new Vector2(-346, -205), new Vector2(400, 310), Color.clear).rectTransform,
                 28, B.LightText, TextAlignmentOptions.TopLeft);
-            detailInfo.lineSpacing = 18f;
+            detailInfo.lineSpacing = 6f;
             var close = B.CloseArtButton(detail.rectTransform, new Vector2(1098, -40), 50f);
             var skills = SkillsUi(detail.rectTransform);
 
@@ -324,6 +324,9 @@ namespace NotMyCompanion.EditorTools
             body.rectTransform.offsetMin = new Vector2(60f, -480f);
             body.rectTransform.offsetMax = new Vector2(-60f, -110f);
             body.lineSpacing = 2f;
+            body.enableAutoSizing = true; // 습격이 있으면 줄이 많아 아래의 범인 칸과 겹칠 수 있다.
+            body.fontSizeMin = 20f;
+            body.fontSizeMax = 28f;
 
             var culprits = B.NewRect("Culprits", box.rectTransform);
             culprits.anchorMin = new Vector2(0f, 1f);

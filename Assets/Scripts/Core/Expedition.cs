@@ -18,6 +18,23 @@ namespace NotMyCompanion.Core
         }
     }
 
+    /// <summary>캠프에서 쉬어 스트레스가 줄어든 용병 한 명.</summary>
+    public readonly struct CampRest
+    {
+        public readonly AdventurerData Adventurer;
+        public readonly int Amount;
+
+        /// <summary>이번에 붕괴에서 벗어났는지.</summary>
+        public readonly bool HasCalmed;
+
+        public CampRest(AdventurerData adventurer, int amount, bool hasCalmed)
+        {
+            Adventurer = adventurer;
+            Amount = amount;
+            HasCalmed = hasCalmed;
+        }
+    }
+
     /// <summary>탐험 1회의 결과. 결과 화면에 보여 준다.</summary>
     public sealed class ExpeditionReport
     {
@@ -41,6 +58,9 @@ namespace NotMyCompanion.Core
         /// <summary>탐험하는 동안 치료소에서 회복한 용병.</summary>
         public List<InfirmaryHealing> healed = new List<InfirmaryHealing>();
 
+        /// <summary>탐험하는 동안 캠프에서 쉬어 스트레스가 줄어든 용병.</summary>
+        public List<CampRest> rested = new List<CampRest>();
+
         public int applicantsAdded;
 
         /// <summary>파티에서 한 명이라도 살아 돌아왔는지.</summary>
@@ -51,7 +71,7 @@ namespace NotMyCompanion.Core
 
     /// <summary>
     /// 던전 탐험 1회를 마치고 돌아온 결과 (기획서 4.2 A, 4.3).
-    /// 탐험하는 동안 캠프에 남은 도플갱어가 습격하고, 치료소의 용병이 회복하고, 골드를 얻고, 새 지원자가 온다.
+    /// 탐험하는 동안 캠프에 남은 도플갱어가 습격하고, 치료소의 용병이 회복하고, 캠프에 남은 용병의 스트레스가 줄고, 골드를 얻고, 새 지원자가 온다.
     /// </summary>
     public static class Expedition
     {
@@ -70,12 +90,15 @@ namespace NotMyCompanion.Core
             // 2. 치료소의 용병이 회복한다. 습격으로 다친 용병도 살아 있으면 회복한다.
             report.healed = state.HealInfirmaryPatients();
 
-            // 3. 보상을 받는다. 살아남은 파티의 편성은 그대로다.
+            // 3. 캠프에 남은 용병이 쉬며 스트레스를 덜어 낸다. 습격에서 살아남은 용병도 같다.
+            report.rested = state.RestCampMembers();
+
+            // 4. 보상을 받는다. 살아남은 파티의 편성은 그대로다.
             state.expeditionCount++;
             state.AddGold(GameRules.ExpeditionReward);
             report.goldEarned = GameRules.ExpeditionReward;
 
-            // 4. 새 지원자가 온다.
+            // 5. 새 지원자가 온다.
             report.applicantsAdded = state.AddNewApplicants(rng);
 
             report.goldAfter = state.gold;

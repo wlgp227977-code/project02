@@ -38,6 +38,15 @@ namespace NotMyCompanion.Data
         /// <summary>스트레스를 견디지 못하고 붕괴했는지. 스트레스가 GameRules.CalmStress 이하로 내려갈 때까지 이어진다.</summary>
         public bool isCollapsed;
 
+        /// <summary>스트레스를 덜어 내고 실제로 줄어든 양을 돌려준다. 충분히 내려가면 붕괴도 풀린다.</summary>
+        public int RelieveStress(int amount)
+        {
+            var relieved = Math.Min(amount, stress);
+            stress -= relieved;
+            isCollapsed &= stress > GameRules.CalmStress;
+            return relieved;
+        }
+
         /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
         public int partyRank;
 

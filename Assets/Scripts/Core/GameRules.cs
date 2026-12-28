@@ -38,6 +38,9 @@ namespace NotMyCompanion.Core
         /// <summary>스트레스가 이 값 이하로 내려가면 붕괴가 풀린다. 각성한 용병의 스트레스도 이 값이 된다.</summary>
         public const int CalmStress = 100;
 
+        /// <summary>파티에 들지 않고 캠프에서 쉰 용병이 탐험 1회마다 덜어 내는 스트레스 (임시값).</summary>
+        public const int CampStressRelief = 30;
+
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;
 

@@ -110,7 +110,7 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>
-        /// 탐험하는 동안의 습격 → 파티 귀환 보상 → 치료소 회복 → 새 지원자 순서로 적는다.
+        /// 탐험하는 동안의 습격 → 파티 귀환 보상 → 치료소 회복 → 캠프 휴식 → 새 지원자 순서로 적는다.
         /// 골드가 바뀌는 줄 바로 아래에는 보유 골드가 얼마에서 얼마가 됐는지 적는다.
         /// </summary>
         private static string Describe(ExpeditionReport report)
@@ -146,6 +146,15 @@ namespace NotMyCompanion.UI
             else if (report.healed.Count > 1)
                 sb.AppendLine(GameText.Get("expedition.healed_many",
                     ("count", report.healed.Count), ("amount", GameRules.InfirmaryHealPerExpedition)));
+
+            if (report.rested.Count == 1)
+                sb.AppendLine(GameText.Get("expedition.rested_one",
+                    ("name", report.rested[0].Adventurer.displayIdentity.NameText), ("amount", report.rested[0].Amount)));
+            else if (report.rested.Count > 1)
+                sb.AppendLine(GameText.Get("expedition.rested_many",
+                    ("count", report.rested.Count), ("amount", GameRules.CampStressRelief)));
+            var calmed = report.rested.Where(rest => rest.HasCalmed).Select(rest => rest.Adventurer).ToList();
+            if (calmed.Count > 0) sb.AppendLine(GameText.Get("expedition.calmed", ("names", Names(calmed))));
 
             sb.Append(report.applicantsAdded > 0
                 ? GameText.Get("expedition.applicants", ("count", report.applicantsAdded))
