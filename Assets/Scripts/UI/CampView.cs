@@ -11,7 +11,7 @@ namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 치료소·던전·상점 등),
-    /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·하룻밤 보내기), 왼쪽 위의 날짜.
+    /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·할 일·인벤토리·하룻밤 보내기), 왼쪽 위의 날짜.
     /// 치료소를 누르면 9칸짜리 창이 열린다. 용병을 끌어 칸에 놓아 넣고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 칸을 누르면 칸 가운데에 빼기 버튼이 나온다.
     /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다. 파티는 거기서 편성한다 (PartySetupView).
     /// </summary>
@@ -25,6 +25,10 @@ namespace NotMyCompanion.UI
         [SerializeField] private ExpeditionResultView expeditionResult;
         [SerializeField] private Button nightButton;
         [SerializeField] private NightCurtain nightCurtain;
+        [SerializeField] private Button inventoryButton;
+        [SerializeField] private CampWindow inventory;
+        [SerializeField] private Button questButton;
+        [SerializeField] private QuestWindow quests;
 
         [Header("Roster")]
         [SerializeField] private TMP_Text rosterHeader;
@@ -65,6 +69,11 @@ namespace NotMyCompanion.UI
             rosterDropHighlight.SetActive(false);
 
             nightButton.onClick.AddListener(OnNightClicked);
+            inventoryButton.onClick.AddListener(() => ToggleWindow(inventory));
+            inventory.CloseButton.onClick.AddListener(CloseWindows);
+            questButton.onClick.AddListener(() => ToggleWindow(quests));
+            quests.CloseButton.onClick.AddListener(CloseWindows);
+            CloseWindows();
             dungeonButton.onClick.AddListener(OnDungeonClicked);
             infirmaryButton.onClick.AddListener(OnInfirmaryClicked);
             infirmary.CloseButton.onClick.AddListener(() => infirmary.SetOpen(false));
@@ -98,6 +107,7 @@ namespace NotMyCompanion.UI
         {
             if (expeditionResult.IsOpen || dungeonEntrance.IsEntering) return;
             CloseDetail();
+            CloseWindows();
             infirmary.SetOpen(false);
             dungeonEntrance.Enter(SceneFlow.GoToDungeon);
         }
@@ -107,6 +117,7 @@ namespace NotMyCompanion.UI
         {
             if (expeditionResult.IsOpen || dungeonEntrance.IsEntering || nightCurtain.IsPlaying) return;
             CloseDetail();
+            CloseWindows();
             infirmary.SetOpen(false);
 
             ExpeditionReport report = null;
@@ -118,12 +129,36 @@ namespace NotMyCompanion.UI
             }, () => expeditionResult.Show(report));
         }
 
+        /// <summary>인벤토리나 할 일 창을 여닫는다. 캠프 가운데에는 창을 하나만 둔다.</summary>
+        private void ToggleWindow(CampWindow window)
+        {
+            if (expeditionResult.IsOpen || dungeonEntrance.IsEntering || nightCurtain.IsPlaying) return;
+            var open = !window.IsOpen;
+            CloseDetail();
+            CloseWindows();
+            infirmary.SetOpen(false);
+            window.SetOpen(open);
+            ShowQuests();
+        }
+
+        private void CloseWindows()
+        {
+            inventory.SetOpen(false);
+            quests.SetOpen(false);
+        }
+
+        private void ShowQuests()
+        {
+            if (quests.IsOpen) quests.Show(GameSession.State);
+        }
+
         private void OnInfirmaryClicked() => SetInfirmaryOpen(!infirmary.IsOpen);
 
         private void SetInfirmaryOpen(bool open)
         {
             if (expeditionResult.IsOpen) return;
             CloseDetail(); // 상세 창이 치료소 칸을 가리지 않게 한다.
+            CloseWindows();
             _removeId = null;
             infirmary.SetOpen(open);
             ShowInfirmary();
@@ -158,6 +193,7 @@ namespace NotMyCompanion.UI
             rosterHeader.text = GameText.Get("common.roster_count", ("count", state.adventurers.Count), ("max", GameRules.MaxRoster));
             RebuildRows(state.adventurers);
             ShowInfirmary();
+            ShowQuests();
 
             var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
             if (selected == null) CloseDetail();
@@ -199,6 +235,7 @@ namespace NotMyCompanion.UI
 
         private void ToggleDetail(string id)
         {
+            CloseWindows();
             _selectedId = _selectedId == id ? null : id;
             _removeId = null;
             Refresh();

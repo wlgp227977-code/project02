@@ -592,6 +592,16 @@ MonoBehaviour:
   - rid: 4297332979195183446
   - rid: 4297332979195183447
   - rid: 4297332979195183448
+  - rid: 4297332979195183456
+  - rid: 4297332979195183457
+  - rid: 4297332979195183458
+  - rid: 4297332979195183459
+  - rid: 4297332979195183460
+  - rid: 4297332979195183461
+  - rid: 4297332979195183462
+  - rid: 4297332979195183463
+  - rid: 4297332979195183464
+  - rid: 4297332979195183465
   references:
     version: 2
     RefIds:
@@ -4668,3 +4678,73 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: During the night, {count:plural:a doppelganger|{count} doppelgangers} raided the camp.
+    - rid: 4297332979195183456
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083849383936
+        m_Metadata:
+          m_Items: []
+        m_Value: Inventory
+    - rid: 4297332979195183457
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161152
+        m_Metadata:
+          m_Items: []
+        m_Value: You have no items yet.
+    - rid: 4297332979195183458
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161153
+        m_Metadata:
+          m_Items: []
+        m_Value: Quests
+    - rid: 4297332979195183459
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161154
+        m_Metadata:
+          m_Items: []
+        m_Value: Inspect {count:plural:the waiting applicant|the {count} waiting applicants}
+    - rid: 4297332979195183460
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161155
+        m_Metadata:
+          m_Items: []
+        m_Value: Pass the night and wait for new applicants
+    - rid: 4297332979195183461
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161156
+        m_Metadata:
+          m_Items: []
+        m_Value: Gather {count} mercenaries
+    - rid: 4297332979195183462
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161157
+        m_Metadata:
+          m_Items: []
+        m_Value: Form a party of {count} at the dungeon
+    - rid: 4297332979195183463
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161158
+        m_Metadata:
+          m_Items: []
+        m_Value: Go on an expedition
+    - rid: 4297332979195183464
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161159
+        m_Metadata:
+          m_Items: []
+        m_Value: Send {count:plural:a badly wounded mercenary|{count} badly wounded mercenaries} to the infirmary
+    - rid: 4297332979195183465
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1837083866161160
+        m_Metadata:
+          m_Items: []
+        m_Value: Upgrade the infirmary ({count} gold)
