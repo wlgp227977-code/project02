@@ -1,3 +1,5 @@
+using System.Collections;
+using NotMyCompanion.Dungeon;
 using UnityEngine;
 
 namespace NotMyCompanion.UI
@@ -21,7 +23,13 @@ namespace NotMyCompanion.UI
         private const float EntranceX = -9.6f;
         private const float GroundTop = 0.2f; // 바닥 끝의 높이. 유닛의 발이 바닥 위에 오게 한다.
         private const int RoomOrder = -98;
+        private const int CurioOrder = -90;
         private const int BackdropOrder = -100;
+
+        private const float CurioX = 0.3f; // 파티가 물건 앞에 멈췄을 때 화면에서 물건이 놓인 가로 위치. 1열의 바로 앞이다.
+        private const float CurioY = -1.3f; // 물건의 밑면. 화면에 보이는 바닥의 위아래 한가운데에 놓이게 한다.
+        private const float CurioFadeDelay = 0.5f;
+        private const float CurioFadeTime = 0.9f;
 
         [SerializeField] private Camera view;
         [SerializeField] private RectTransform canvas;
@@ -32,6 +40,7 @@ namespace NotMyCompanion.UI
 
         private Vector2 _fittedSize;
         private Transform _room;
+        private GameObject _curio;
 
         public Transform Units => units;
 
@@ -47,6 +56,34 @@ namespace NotMyCompanion.UI
 
         /// <summary>방을 distance만큼 왼쪽으로 흘려, 파티가 그만큼 오른쪽으로 걸어온 것처럼 보이게 한다. 유닛은 움직이지 않는다.</summary>
         public void ScrollTo(float distance) => _room.localPosition = new Vector3(-distance, 0f, 0f);
+
+        /// <summary>방에 놓인 물건을 다시 그린다. null이면 치운다. 물건은 방과 함께 흐른다.</summary>
+        /// <param name="position">파티가 물건 앞에 멈추는 곳. 방의 왼쪽 끝에서 걸은 거리다.</param>
+        public void ShowCurio(Curio curio, float position)
+        {
+            if (_curio != null) Destroy(_curio);
+            _curio = curio == null ? null : CurioArt.Create(_room, curio, position + CurioX, CurioY, CurioOrder);
+        }
+
+        /// <summary>물건을 잠시 보여 준 뒤 서서히 지운다.</summary>
+        public void FadeCurio() => StartCoroutine(FadeOut(_curio));
+
+        private static IEnumerator FadeOut(GameObject curio)
+        {
+            yield return new WaitForSeconds(CurioFadeDelay);
+            if (curio == null) yield break; // 그사이 다른 방으로 옮겼다.
+
+            var parts = curio.GetComponentsInChildren<SpriteRenderer>();
+            var colors = System.Array.ConvertAll(parts, part => part.color);
+            for (var t = 0f; t < CurioFadeTime && curio != null; t += Time.deltaTime)
+            {
+                for (var i = 0; i < parts.Length; i++)
+                    parts[i].color = new Color(colors[i].r, colors[i].g, colors[i].b, colors[i].a * (1f - t / CurioFadeTime));
+                yield return null;
+            }
+
+            if (curio != null) Destroy(curio);
+        }
 
         private void OnEnable() => Fit();
 

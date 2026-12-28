@@ -102,6 +102,12 @@ namespace NotMyCompanion.EditorTools
             var pass = B.Button("Pass", commandsRect, new Vector2(1118, -38), new Vector2(170, 60), B.ButtonColor, "battle.pass", B.LightText, 23);
             var flee = B.Button("Flee", commandsRect, new Vector2(1118, -106), new Vector2(170, 60), FleeColor, "Flee", B.LightText, 23);
 
+            // 방에서 물건을 만났을 때만 켜진다. 전투 버튼과 같은 자리를 쓴다.
+            var curioChoice = B.NewRect("CurioChoice", left);
+            var inspect = B.Button("Inspect", curioChoice, new Vector2(195, -72), new Vector2(270, 84), B.ButtonColor, "curio.inspect", B.LightText, 30);
+            var passBy = B.Button("PassBy", curioChoice, new Vector2(485, -72), new Vector2(270, 84), B.ButtonColor, "curio.pass_by", B.LightText, 30);
+            curioChoice.gameObject.SetActive(false);
+
             var map = DungeonMapUiBuilder.Build(panel, area);
 
             // 결과
@@ -124,6 +130,7 @@ namespace NotMyCompanion.EditorTools
                 ("commands", commands), ("actorText", actor), ("hintText", hint),
                 ("forwardButton", forward.button), ("backButton", back.button), ("passButton", pass.button),
                 ("fleeButton", flee.button), ("fleeLabel", flee.label),
+                ("curioChoice", curioChoice.gameObject), ("inspectButton", inspect.button), ("passByButton", passBy.button),
                 ("resultPanel", resultPanel));
             B.SetRefArray(view, "skillButtons", skillButtons);
             B.SetRefArray(view, "skillLabels", skillLabels);

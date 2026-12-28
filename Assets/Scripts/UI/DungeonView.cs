@@ -151,6 +151,7 @@ namespace NotMyCompanion.UI
             _battleRoom = _run.Current;
             battleView.Begin(PartyUnits(), EnemyCatalog.CreateGroup(_run.CurrentEnemies), OnBattleEnded,
                 () => StartCoroutine(FadeThrough(LeaveBattle)));
+            battleView.ShowCurio(_run.Current.Curio);
         }
 
         /// <summary>치트로 보스전을 시작할 수 있는지. 스테이지를 고르는 화면이나 전투가 없는 방에서, 파티가 있을 때만 된다.</summary>
@@ -175,7 +176,20 @@ namespace NotMyCompanion.UI
         private void ShowCurrentRoom(float start = BattleView.RoomStart)
         {
             var (title, message) = DescribeRoom(_run.Current);
-            battleView.ShowRoom(PartyUnits(), title, message, start, _run.Current.HasEnemies, OnRoomWalked);
+            battleView.ShowRoom(PartyUnits(), title, message, start, _run.Current.HasEnemies,
+                _run.Current.Curio, InspectCurio, OnRoomWalked);
+        }
+
+        /// <summary>방에 놓인 물건을 조사하고 무슨 일이 있었는지 알린다. 체력과 스트레스는 바로 저장한다.</summary>
+        private IReadOnlyList<CurioChange> InspectCurio()
+        {
+            var changes = _run.InspectCurio(GameSession.State.Party.ToList(), new System.Random());
+            GameSession.Commit();
+
+            var (title, _) = DescribeRoom(_run.Current);
+            var curio = _run.Current.Curio;
+            battleView.SetRoomText(title, GameText.Get($"curio.{curio.Kind}.{curio.Effect}", ("amount", curio.Amount)));
+            return changes;
         }
 
         private static (string title, string message) DescribeRoom(DungeonRoom room)
@@ -185,7 +199,7 @@ namespace NotMyCompanion.UI
             {
                 case RoomType.Entrance: return (GameText.Get("dungeon.room.entrance.title"), "");
                 case RoomType.Battle: return (GameText.Get("dungeon.room.cleared.title"), GameText.Get("dungeon.room.cleared.message"));
-                default: return (GameText.Get("dungeon.room.empty.title"), GameText.Get("dungeon.room.empty.message"));
+                default: return (GameText.Get("dungeon.room.empty.title"), room.Curio == null || room.Curio.IsUsed ? GameText.Get("dungeon.room.empty.message") : "");
             }
         }
 
@@ -204,10 +218,11 @@ namespace NotMyCompanion.UI
             stageSelect.SetActive(true);
             if (_run.HasFought)
             {
-                var report = Expedition.Complete(GameSession.State, new System.Random());
+                var report = Expedition.Complete(GameSession.State, new System.Random(), _run.FoundGold);
                 GameSession.Commit();
                 expeditionResult.Show(report);
             }
+            else if (_run.FoundGold > 0) noticeKey ??= "dungeon.found_gold_lost";
             _run = null;
             ShowNotice(noticeKey);
         }

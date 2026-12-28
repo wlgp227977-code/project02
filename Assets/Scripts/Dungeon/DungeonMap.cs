@@ -12,8 +12,8 @@ namespace NotMyCompanion.Dungeon
         public const int RoomCount = 6;
         public const int BattleCount = 2;
 
-        /// <summary>입구에서 마지막 전투까지 가장 짧은 길의 최소 이동 횟수.</summary>
-        public const int MinFinalDistance = 3;
+        /// <summary>입구에서 마지막 전투까지 가장 짧은 길의 최소 이동 횟수. 입구를 넣어 이만큼의 방을 지나야 마지막 전투에 닿는다.</summary>
+        public const int MinFinalDistance = 4;
 
         private readonly List<DungeonRoom> _rooms;
 
@@ -23,7 +23,7 @@ namespace NotMyCompanion.Dungeon
 
         private DungeonMap(List<DungeonRoom> rooms) => _rooms = rooms;
 
-        /// <summary>새 지도를 만든다. 마지막 전투가 너무 가까우면 처음부터 다시 만든다.</summary>
+        /// <summary>새 지도를 만든다. 마지막 전투가 너무 가깝거나 싸우지 않고 갈 수 있으면 처음부터 다시 만든다.</summary>
         public static DungeonMap Create(Random rng)
         {
             if (rng == null) throw new ArgumentNullException(nameof(rng));
@@ -98,7 +98,25 @@ namespace NotMyCompanion.Dungeon
                 rest.Remove(room);
             }
 
+            if (CanReachFinalWithoutBattle()) return false;
+
+            // 입구에는 언제나 상자가 있다. 마지막 전투는 이기면 바로 끝나 물건에 닿지 못하므로 놓지 않는다.
+            Entrance.Curio = Curio.Create(CurioKind.Chest, rng);
+            foreach (var room in _rooms.Where(room => room != Entrance && room != FinalRoom))
+                if (rng.NextDouble() < (room.Type == RoomType.Empty ? Curio.EmptyRoomChance : Curio.BattleRoomChance)) room.Curio = Curio.Create(rng);
+
             return true;
+        }
+
+        /// <summary>일반 전투를 한 번도 하지 않고 마지막 전투까지 가는 길이 있는지.</summary>
+        private bool CanReachFinalWithoutBattle()
+        {
+            var reached = new HashSet<DungeonRoom> { Entrance };
+            var queue = new Queue<DungeonRoom>(reached);
+            while (queue.Count > 0)
+                foreach (var next in NeighborsOf(queue.Dequeue()))
+                    if (next.Type != RoomType.Battle && reached.Add(next)) queue.Enqueue(next);
+            return reached.Contains(FinalRoom);
         }
 
         private static DungeonRoom Pick(List<DungeonRoom> rooms, Random rng) => rooms[rng.Next(rooms.Count)];
