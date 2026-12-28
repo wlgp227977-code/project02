@@ -13,11 +13,14 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 11;
+        public const int CurrentVersion = 12;
 
         public int version = CurrentVersion;
         public int gold;
         public int expeditionCount;
+
+        /// <summary>며칠째인지 (1부터). 탐험을 한 번 다녀오거나 캠프에서 하룻밤을 보내면 하루가 지난다.</summary>
+        public int day = 1;
 
         /// <summary>치료소를 업그레이드한 횟수.</summary>
         public int infirmaryUpgrades;
@@ -130,11 +133,11 @@ namespace NotMyCompanion.Core
             adventurer.infirmarySlot = slot;
         }
 
-        /// <summary>탐험 1회가 끝났을 때 캠프에 남은 용병(치료소 포함)의 스트레스를 덜어 낸다. 실제로 줄어든 용병과 양을 돌려준다.</summary>
-        public List<CampRest> RestCampMembers()
+        /// <summary>하루가 지났을 때 캠프에서 쉰 용병(치료소 포함)의 스트레스를 덜어 낸다. 실제로 줄어든 용병과 양을 돌려준다.</summary>
+        public static List<CampRest> Rest(IEnumerable<AdventurerData> members)
         {
             var rested = new List<CampRest>();
-            foreach (var member in CampMembers)
+            foreach (var member in members)
             {
                 var wasCollapsed = member.isCollapsed;
                 var amount = member.RelieveStress(GameRules.CampStressRelief);
@@ -143,7 +146,7 @@ namespace NotMyCompanion.Core
             return rested;
         }
 
-        /// <summary>탐험 1회가 끝났을 때 치료소의 용병을 회복시킨다. 실제로 회복한 용병과 회복량을 돌려준다.</summary>
+        /// <summary>하루가 지났을 때 치료소의 용병을 회복시킨다. 실제로 회복한 용병과 회복량을 돌려준다.</summary>
         public List<InfirmaryHealing> HealInfirmaryPatients()
         {
             var healed = new List<InfirmaryHealing>();
@@ -220,7 +223,7 @@ namespace NotMyCompanion.Core
         }
 
         /// <summary>
-        /// 탐험을 다녀온 뒤 새 지원자를 남은 대기 지원자 뒤에 더한다 (기획서 2.2).
+        /// 하루가 지나면 새 지원자를 남은 대기 지원자 뒤에 더한다 (기획서 2.2).
         /// 대기 지원자가 최대 인원을 넘지 않을 만큼만 더하고, 더한 인원을 돌려준다.
         /// </summary>
         public int AddNewApplicants(Random rng)
@@ -318,6 +321,9 @@ namespace NotMyCompanion.Core
             // 버전 10: 스트레스(stress) 추가. 이전 저장에는 없어 0으로 읽히므로 바꿀 것이 없다.
 
             // 버전 11: 붕괴(isCollapsed) 추가. 이전 저장에는 없어 false로 읽힌다. 스트레스가 이미 최대인 용병은 다음에 스트레스를 받을 때 판정한다.
+
+            // 버전 12: 날짜(day) 추가. 그때까지 다녀온 탐험의 횟수만큼 지난 것으로 친다.
+            if (savedVersion < 12) day = Math.Max(0, expeditionCount) + 1;
 
             version = CurrentVersion;
         }
@@ -422,6 +428,7 @@ namespace NotMyCompanion.Core
 
             if (gold < 0) gold = 0;
             if (expeditionCount < 0) expeditionCount = 0;
+            if (day < 1) day = 1;
         }
 
         /// <summary>열과 소속(캠프/파티)을 항상 함께 바꾼다. 도플갱어는 이 소속으로 습격형/잠입형이 갈린다 (기획서 4.2). 파티에 서면 치료소에서 나온다.</summary>

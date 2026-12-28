@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 탐험을 마치고 돌아온 결과 화면 (기획서 4.2 A).
+    /// 탐험을 마치고 돌아왔거나 캠프에서 하룻밤을 보낸 결과 화면 (기획서 4.2 A).
     /// 습격이 있었으면 범인 도플갱어를 바로 공개하고, [처리한다]를 눌러야만 닫을 수 있다 (처리를 미루는 선택지 없음).
     /// </summary>
     public class ExpeditionResultView : MonoBehaviour
@@ -46,7 +46,7 @@ namespace NotMyCompanion.UI
 
         private void OnDisable() => GameSettings.LanguageChanged -= ShowTexts;
 
-        /// <param name="report">방금 다녀온 탐험의 결과. 이어하기로 처리하지 않은 범인만 남았을 때는 null.</param>
+        /// <param name="report">방금 다녀온 탐험이나 하룻밤의 결과. 이어하기로 처리하지 않은 범인만 남았을 때는 null.</param>
         public void Show(ExpeditionReport report)
         {
             _report = report;
@@ -64,7 +64,7 @@ namespace NotMyCompanion.UI
 
         private void ShowTexts()
         {
-            titleText.text = GameText.Get(_report == null ? "expedition.title_culprits_left" : _report.HadRaid ? "expedition.title_raided" : "expedition.title");
+            titleText.text = GameText.Get(TitleKey(_report));
             bodyText.text = _report == null ? GameText.Get("expedition.culprits_left") : Describe(_report);
             if (!_isDisposed)
                 culpritText.text = GameText.Get("expedition.culprits", ("count", _culprits.Count), ("names", Names(_culprits)));
@@ -72,6 +72,13 @@ namespace NotMyCompanion.UI
                 culpritText.text = _culprits.Count > 0
                     ? GameText.Get("expedition.disposed", ("names", Names(_culprits)))
                     : GameText.Get("expedition.no_culprits");
+        }
+
+        private static string TitleKey(ExpeditionReport report)
+        {
+            if (report == null) return "expedition.title_culprits_left";
+            if (report.isNight) return report.HadRaid ? "night.title_raided" : "night.title";
+            return report.HadRaid ? "expedition.title_raided" : "expedition.title";
         }
 
         private void Dispose()
@@ -110,7 +117,7 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>
-        /// 탐험하는 동안의 습격 → 파티 귀환 보상 → 치료소 회복 → 캠프 휴식 → 새 지원자 순서로 적는다.
+        /// 그동안의 습격 → 파티 귀환 보상 (하룻밤을 보냈으면 없다) → 치료소 회복 → 캠프 휴식 → 새 지원자 순서로 적는다.
         /// 골드가 바뀌는 줄 바로 아래에는 보유 골드가 얼마에서 얼마가 됐는지 적는다.
         /// </summary>
         private static string Describe(ExpeditionReport report)
@@ -120,7 +127,7 @@ namespace NotMyCompanion.UI
 
             if (report.HadRaid)
             {
-                sb.AppendLine(GameText.Get("expedition.raid", ("count", report.raiders.Count)));
+                sb.AppendLine(GameText.Get(report.isNight ? "night.raid" : "expedition.raid", ("count", report.raiders.Count)));
                 if (report.victim == null)
                     sb.AppendLine($"· {GameText.Get("expedition.raid_no_victim")}");
                 else if (report.victimDied)
@@ -134,11 +141,14 @@ namespace NotMyCompanion.UI
                 sb.AppendLine();
             }
 
-            var beforeReward = gold;
-            gold += report.goldEarned;
-            sb.AppendLine(GameText.Get(report.partyReturned ? "expedition.returned" : "expedition.no_return", ("amount", report.goldEarned)));
-            sb.AppendLine(GoldTotal(beforeReward, gold));
-            sb.AppendLine();
+            if (!report.isNight)
+            {
+                var beforeReward = gold;
+                gold += report.goldEarned;
+                sb.AppendLine(GameText.Get(report.partyReturned ? "expedition.returned" : "expedition.no_return", ("amount", report.goldEarned)));
+                sb.AppendLine(GoldTotal(beforeReward, gold));
+                sb.AppendLine();
+            }
 
             if (report.healed.Count == 1)
                 sb.AppendLine(GameText.Get("expedition.healed_one",

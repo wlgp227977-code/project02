@@ -587,6 +587,11 @@ MonoBehaviour:
   - rid: 4297332979195183375
   - rid: 4297332979195183376
   - rid: 4297332979195183377
+  - rid: 4297332979195183444
+  - rid: 4297332979195183445
+  - rid: 4297332979195183446
+  - rid: 4297332979195183447
+  - rid: 4297332979195183448
   references:
     version: 2
     RefIds:
@@ -1836,7 +1841,7 @@ MonoBehaviour:
         m_KeyId: 3213709533187
         m_Metadata:
           m_Items: []
-        m_Value: Camp
+        m_Value: "Camp \xB7 Day {day}"
     - rid: 4297332867044999366
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -4628,3 +4633,38 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Breathe slowly. It helps.
+    - rid: 4297332979195183444
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1830997616484352
+        m_Metadata:
+          m_Items: []
+        m_Value: Day {day}
+    - rid: 4297332979195183445
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1830997616484353
+        m_Metadata:
+          m_Items: []
+        m_Value: Pass the Night
+    - rid: 4297332979195183446
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1830997616484354
+        m_Metadata:
+          m_Items: []
+        m_Value: The Night Has Passed
+    - rid: 4297332979195183447
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1830997616484355
+        m_Metadata:
+          m_Items: []
+        m_Value: A Night Raid on the Camp!
+    - rid: 4297332979195183448
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1830997616484356
+        m_Metadata:
+          m_Items: []
+        m_Value: During the night, {count:plural:a doppelganger|{count} doppelgangers} raided the camp.

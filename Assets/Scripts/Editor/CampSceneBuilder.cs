@@ -27,6 +27,10 @@ namespace NotMyCompanion.EditorTools
         private const float CampBarHeight = 140f;
         private const float BarArtMarginTop = 330f; // 바 그림(2172x724)에서 대리석 위아래의 투명한 여백
         private const float BarArtMarginBottom = 279f;
+        private const string NightIconPath = "Assets/UI/night_icon.png";
+        private const string NightIconOutlinePath = "Assets/UI/night_icon_outline.png";
+        private const float IconButtonSize = 84f;
+        private const float IconButtonSpacing = 116f; // 아래쪽 바의 오른쪽 끝부터 왼쪽으로 놓는다.
         private static readonly Vector2 BuildingsOrigin = new Vector2(0f, 90f); // 화면 아래 가운데에서. 배경 그림의 땅에 맞춘다
         private const string BuildingArtFolder = "Assets/Imported/Buildings/";
         private const string UiImageFolder = "Assets/Imported/UI Image/";
@@ -108,8 +112,7 @@ namespace NotMyCompanion.EditorTools
             var topLeft = B.AnchorPoint("TopLeftAnchor", root, new Vector2(0f, 1f));
             var plate = B.Box("CampPlate", topLeft, new Vector2(230, -56), new Vector2(400, 76), PlateColor);
             var title = B.Text("Title", plate.rectTransform, 38, B.LightText, TextAlignmentOptions.Center);
-            SceneText.Set(title, "camp.title");
-            title.fontStyle = FontStyles.Bold;
+            title.fontStyle = FontStyles.Bold; // 글자는 날짜와 함께 CampView가 쓴다.
 
             // --- 오른쪽 보유 용병 목록 ---
             var (roster, rosterHeader, content, empty) = B.RosterPanel(root, CampBarHeight, RosterBackColor,
@@ -124,7 +127,7 @@ namespace NotMyCompanion.EditorTools
             // --- 용병 상세 ---
             var detail = DetailUi(root, true);
 
-            // --- 아래쪽 바: 골드 ---
+            // --- 아래쪽 바: 왼쪽에 골드, 오른쪽에 아이콘 버튼 ---
             var bar = BottomBar(root, CampBarHeight, BottomBarArt());
             var barLeft = B.AnchorPoint("LeftAnchor", bar, new Vector2(0f, 0.5f));
             // 그림(1536x1024)에서 코인 더미는 폭 1132라 화면에서는 56이 된다. 왼쪽 여백 70, 글자와의 간격 16.
@@ -132,6 +135,9 @@ namespace NotMyCompanion.EditorTools
             coin.sprite = BuildingOutlineBaker.ImportSprite(UiImageFolder + "반짝이는 황금 코인 더미 아이콘.png", false);
             var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(272, 0), new Vector2(260, 70), Color.clear).rectTransform,
                 24, B.LightText, TextAlignmentOptions.Left);
+
+            // 오른쪽 끝에서 0번째. 앞으로 넣을 버튼은 1번째, 2번째 자리에 놓는다.
+            var nightButton = IconButtonUi(bar, "NightButton", 0, NightIconPath, NightIconOutlinePath, "camp.pass_night");
 
             // --- 탐험 결과 (맨 위에 그린다) ---
             var expeditionResult = ExpeditionResultUi(root);
@@ -142,7 +148,10 @@ namespace NotMyCompanion.EditorTools
             // --- View 연결 ---
             var view = canvasGo.AddComponent<CampView>();
             var so = new SerializedObject(view);
+            so.FindProperty("dayText").objectReferenceValue = title;
             so.FindProperty("goldText").objectReferenceValue = gold;
+            so.FindProperty("nightButton").objectReferenceValue = nightButton;
+            so.FindProperty("nightCurtain").objectReferenceValue = NightCurtainUi();
             so.FindProperty("recruitButton").objectReferenceValue = tent;
             so.FindProperty("rosterHeader").objectReferenceValue = rosterHeader;
             so.FindProperty("rosterContent").objectReferenceValue = content;
@@ -252,6 +261,53 @@ namespace NotMyCompanion.EditorTools
             edge.sizeDelta = new Vector2(0f, 6f);
             B.AddImage(edge.gameObject, BarEdge);
             return bar;
+        }
+
+        /// <summary>아래쪽 바에 놓는 글 없는 버튼. 가리키면 외곽선과 이름이 나타난다 (IconButton).</summary>
+        /// <param name="index">오른쪽 끝에서 몇 번째인지 (0부터).</param>
+        private static Button IconButtonUi(RectTransform bar, string name, int index, string iconPath, string outlinePath, string nameKey)
+        {
+            var size = Vector2.one * IconButtonSize;
+            var (icon, outline) = BuildingOutlineBaker.Bake(iconPath, outlinePath, size);
+            var anchor = B.AnchorPoint(name + "Anchor", bar, new Vector2(1f, 0.5f));
+            anchor.anchoredPosition = new Vector2(-76f - index * IconButtonSpacing, 0f);
+            var area = B.Box(name, anchor, Vector2.zero, size, Color.clear);
+            area.raycastTarget = true;
+
+            var highlight = B.StretchRect("Highlight", area.transform);
+            B.Box("Outline", highlight, Vector2.zero, size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f), Color.white).sprite = outline;
+            // 오른쪽 끝의 버튼에서도 이름이 화면 밖으로 나가지 않게 왼쪽으로 뻗는다.
+            var plate = B.Box("NamePlate", highlight, new Vector2(56f, 104f), new Vector2(230f, 52f), PlateColor);
+            plate.rectTransform.pivot = new Vector2(1f, 0.5f);
+            SceneText.Set(B.Text("Name", plate.rectTransform, 26, B.LightText, TextAlignmentOptions.Center), nameKey);
+            var group = highlight.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+
+            var art = B.Box("Icon", area.transform, Vector2.zero, size, Color.white);
+            art.sprite = icon;
+            var button = area.gameObject.AddComponent<Button>();
+            button.targetGraphic = art;
+            B.SetRefs(area.gameObject.AddComponent<IconButton>(), ("highlight", group));
+            return button;
+        }
+
+        /// <summary>하룻밤이 지나는 연출. 조작 UI를 모두 덮는다.</summary>
+        private static NightCurtain NightCurtainUi()
+        {
+            var canvas = NewCanvas("NightCanvas");
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var cover = B.Stretch("Curtain", canvas.transform, Color.black);
+            cover.raycastTarget = true;
+            var group = cover.gameObject.AddComponent<CanvasGroup>();
+            var day = B.Text("Day", cover.rectTransform, 72, B.LightText, TextAlignmentOptions.Center);
+            day.fontStyle = FontStyles.Bold;
+            cover.gameObject.SetActive(false); // 하룻밤을 보낼 때 NightCurtain이 켠다
+
+            var curtain = canvas.gameObject.AddComponent<NightCurtain>();
+            B.SetRefs(curtain, ("curtain", group), ("dayText", day));
+            return curtain;
         }
 
         /// <summary>검은 대리석 바 그림. 높이를 늘려도 테두리와 깎인 모서리가 늘어나지 않게 9-슬라이스로 자른다.</summary>

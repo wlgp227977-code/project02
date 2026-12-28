@@ -614,7 +614,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3213709533187
     m_Key: camp.title
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 3213709533188
@@ -2865,6 +2865,31 @@ MonoBehaviour:
   - m_Id: 1819174230024239
     m_Key: talk.job.Monk.2
     m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1830997616484352
+    m_Key: camp.day
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1830997616484353
+    m_Key: camp.pass_night
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1830997616484354
+    m_Key: night.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1830997616484355
+    m_Key: night.title_raided
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1830997616484356
+    m_Key: night.raid
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   m_Metadata:
