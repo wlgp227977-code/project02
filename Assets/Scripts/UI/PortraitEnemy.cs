@@ -17,6 +17,8 @@ namespace NotMyCompanion.UI
         private static readonly Color Shadow = new Color(0.06f, 0.05f, 0.05f);
         private static readonly Color EnemyCloth = new Color(0.24f, 0.17f, 0.30f);
         private static readonly Color EnemyClothDark = new Color(0.15f, 0.11f, 0.20f);
+        private static readonly Color Ghost = new Color(0.62f, 0.70f, 0.74f);
+        private static readonly Color GhostDark = new Color(0.34f, 0.38f, 0.46f);
         private static readonly Color EnemyEye = new Color(0.55f, 0.95f, 0.45f);
 
         public void ShowEnemy(EnemyKind kind)
@@ -27,6 +29,7 @@ namespace NotMyCompanion.UI
                 case EnemyKind.CoffinBearer: DrawCoffinBearer(); break;
                 case EnemyKind.Grave: DrawGrave(); break;
                 case EnemyKind.SkeletonArcher: DrawSkeletonArcher(); break;
+                case EnemyKind.Wraith: DrawWraith(); break;
                 default: DrawSkeletonSoldier(); break;
             }
         }
@@ -62,6 +65,25 @@ namespace NotMyCompanion.UI
             Rotated(Rounded("BowTop", -180, 330, 24, 220, BoneDark), -20f);
             Rotated(Rounded("BowBottom", -180, 140, 24, 220, BoneDark), 20f);
             Rounded("Arrow", -110, 235, 260, 12, Rust);
+        }
+
+        // 망령: 찢어진 수의를 두르고 울부짖는 유령. 다리 없이 떠 있다.
+        private void DrawWraith()
+        {
+            foreach (var x in new[] { -110f, 0f, 110f })
+                Rotated(Rounded("Tatter", x, 90, 80, 160, GhostDark), x * 0.12f);
+            Rounded("Shroud", 0, 230, 300, 240, GhostDark);
+            Rounded("ShroudFront", 0, 235, 180, 220, EnemyCloth);
+            foreach (var side in new[] { -1f, 1f })
+            {
+                Rotated(Rounded("Arm", side * 165, 290, 60, 190, GhostDark), side * 35f);
+                Circle("Hand", side * 215, 205, 64, 74, Ghost);
+            }
+
+            Circle("Hood", 0, 445, 280, 310, GhostDark);
+            Circle("Face", 0, 435, 200, 240, Ghost);
+            Eyes(0, 470, 200);
+            Circle("Wail", 0, 370, 70, 100, Shadow);
         }
 
         // 무덤: 흙더미에 꽂힌 금 간 묘비

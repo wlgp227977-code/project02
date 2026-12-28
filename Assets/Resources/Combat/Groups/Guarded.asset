@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56d958f4894a2024d93c66d3c5cee9d2, type: 3}
   m_Name: Guarded
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyGroupData
-  enemies: 010000000000000002000000i
+  enemies: 010000000000000005000000i

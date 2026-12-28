@@ -490,6 +490,13 @@ MonoBehaviour:
   - rid: 4297332979195183213
   - rid: 4297332979195183214
   - rid: 4297332979195183215
+  - rid: 4297332979195183220
+  - rid: 4297332979195183221
+  - rid: 4297332979195183222
+  - rid: 4297332979195183223
+  - rid: 4297332979195183224
+  - rid: 4297332979195183225
+  - rid: 4297332979195183226
   references:
     version: 2
     RefIds:
@@ -3849,6 +3856,55 @@ MonoBehaviour:
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_KeyId: 1743661650141186
+        m_Metadata:
+          m_Items: []
+        m_Value: Raise the stress of all enemies. Deals no damage.
+    - rid: 4297332979195183220
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1746797404086272
+        m_Metadata:
+          m_Items: []
+        m_Value: Wraith
+    - rid: 4297332979195183221
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1746797420863488
+        m_Metadata:
+          m_Items: []
+        m_Value: Cold Touch
+    - rid: 4297332979195183222
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1746797420863489
+        m_Metadata:
+          m_Items: []
+        m_Value: Deal light damage to one enemy and raise their stress.
+    - rid: 4297332979195183223
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1746797420863490
+        m_Metadata:
+          m_Items: []
+        m_Value: Grave Whisper
+    - rid: 4297332979195183224
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1746797420863491
+        m_Metadata:
+          m_Items: []
+        m_Value: Greatly raise the stress of one enemy. Deals no damage.
+    - rid: 4297332979195183225
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1746797420863492
+        m_Metadata:
+          m_Items: []
+        m_Value: Wail
+    - rid: 4297332979195183226
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1746797420863493
         m_Metadata:
           m_Items: []
         m_Value: Raise the stress of all enemies. Deals no damage.
