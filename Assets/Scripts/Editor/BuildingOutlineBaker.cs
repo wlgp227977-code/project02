@@ -112,7 +112,7 @@ namespace NotMyCompanion.EditorTools
             }
         }
 
-        internal static Sprite ImportSprite(string path, bool readable)
+        internal static Sprite ImportSprite(string path, bool readable, int maxSize = 2048)
         {
             AssetDatabase.ImportAsset(path);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -121,6 +121,7 @@ namespace NotMyCompanion.EditorTools
             importer.alphaIsTransparency = true;
             importer.mipmapEnabled = true; // 원본보다 작게 그려도 선이 자글거리지 않게 한다.
             importer.isReadable = readable;
+            importer.maxTextureSize = maxSize;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
 

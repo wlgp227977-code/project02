@@ -131,7 +131,7 @@ namespace NotMyCompanion.UI
             if (body != null)
             {
                 (view._body, view._outline) = AddBody(root, body); // 전신 그림은 판 없이 바닥에 바로 세운다.
-                var motion = unit.Enemy.HasValue ? null : artSet.Motion(job);
+                var motion = unit.Enemy.HasValue ? artSet.EnemyMotion(unit.Enemy.Value) : artSet.Motion(job);
                 if (motion != null) view._animator = Animate(root, motion, view._body, view._outline);
             }
             else

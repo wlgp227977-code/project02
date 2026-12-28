@@ -86,6 +86,7 @@ namespace NotMyCompanion.EditorTools
             artSet.enemyBodies.Clear();
             foreach (var (kind, file, headTop, scale) in Enemies)
                 artSet.enemyBodies.Add(ImportBody(kind.ToString(), EnemyFolder + file, headTop, scale));
+            artSet.enemyMotions = CharacterMotionBaker.BakeEnemies();
 
             EditorUtility.SetDirty(artSet);
             AssetDatabase.SaveAssetIfDirty(artSet);
