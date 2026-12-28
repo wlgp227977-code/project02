@@ -79,6 +79,7 @@
 "battle.float.covers","Covers","대신 맞기"
 "battle.float.critical","Crit! {amount}","치명타! {amount}"
 "battle.float.cured","Cured","회복"
+"battle.float.immune","Immune","면역"
 "battle.float.miss","Miss","빗나감"
 "battle.float.resisted","Resisted","저항"
 "battle.float.stress","Stress {amount}","스트레스 {amount}"

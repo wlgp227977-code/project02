@@ -21,6 +21,8 @@ namespace NotMyCompanion.Combat
         [SerializeField, Range(0, 100)] private int protection;
         [Tooltip("기절 저항 (%). 스킬의 기절 확률에서 이만큼 뺀다. 100이면 치명타여도 기절하지 않는다.")]
         [SerializeField, Range(0, 100)] private int stunResistance;
+        [Tooltip("출혈 면역. 켜면 출혈에 걸리지 않는다. 독은 걸린다.")]
+        [SerializeField] private bool isBleedingImmune;
 
         public int Speed => speed;
         public int MinAttack => minAttack;
@@ -29,5 +31,6 @@ namespace NotMyCompanion.Combat
         public int Critical => critical;
         public int Protection => protection;
         public int StunResistance => stunResistance;
+        public bool IsBleedingImmune => isBleedingImmune;
     }
 }

@@ -22,6 +22,7 @@ MonoBehaviour:
     critical: 5
     protection: 10
     stunResistance: 100
+    isBleedingImmune: 1
   skills:
   - id: ShovelSlam
     target: 3

@@ -42,6 +42,9 @@ namespace NotMyCompanion.Combat
         /// <summary>Unit이 기절을 버텨 냈다.</summary>
         StunResisted,
 
+        /// <summary>Unit이 면역이라 출혈에 걸리지 않았다.</summary>
+        Immune,
+
         /// <summary>출혈이나 독(Status)으로 Unit이 차례를 시작하며 피해를 받았다.</summary>
         StatusDamaged,
 

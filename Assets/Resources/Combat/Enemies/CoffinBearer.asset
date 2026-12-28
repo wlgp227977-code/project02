@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CoffinBearer
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
   health: 70
+  size: 1
   stats:
     speed: 2
     minAttack: 8
@@ -21,6 +22,7 @@ MonoBehaviour:
     critical: 5
     protection: 20
     stunResistance: 50
+    isBleedingImmune: 1
   skills:
   - id: LidSmash
     target: 3
@@ -35,6 +37,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 0
@@ -53,8 +56,12 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 3
       power: -25
       chance: 100
+  phaseTwoHealthPercent: 50
+  phaseTwoSkills: []
+  burialDamagePercent: 0
