@@ -486,6 +486,10 @@ MonoBehaviour:
   - rid: 4297332979195183205
   - rid: 4297332979195183206
   - rid: 4297332979195183207
+  - rid: 4297332979195183212
+  - rid: 4297332979195183213
+  - rid: 4297332979195183214
+  - rid: 4297332979195183215
   references:
     version: 2
     RefIds:
@@ -2276,7 +2280,7 @@ MonoBehaviour:
         m_KeyId: 4441017409570
         m_Metadata:
           m_Items: []
-        m_Value: Restore a little health to the whole party.
+        m_Value: Restore a little health to the whole party and slightly relieve their stress.
     - rid: 4297332867044999444
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -2332,7 +2336,7 @@ MonoBehaviour:
         m_KeyId: 4441017409578
         m_Metadata:
           m_Items: []
-        m_Value: Cure the status ailments of one ally.
+        m_Value: Cure the status ailments of one ally and relieve their stress.
     - rid: 4297332867044999452
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -3820,3 +3824,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: '{names} recovered from their breakdown.'
+    - rid: 4297332979195183212
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1743661629169664
+        m_Metadata:
+          m_Items: []
+        m_Value: Bone Rattle
+    - rid: 4297332979195183213
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1743661650141184
+        m_Metadata:
+          m_Items: []
+        m_Value: Raise the stress of one random enemy. Deals no damage.
+    - rid: 4297332979195183214
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1743661650141185
+        m_Metadata:
+          m_Items: []
+        m_Value: Dirge
+    - rid: 4297332979195183215
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1743661650141186
+        m_Metadata:
+          m_Items: []
+        m_Value: Raise the stress of all enemies. Deals no damage.

@@ -60,6 +60,10 @@ namespace NotMyCompanion.Combat
         [Tooltip("최대 회복량. 최소 회복량보다 작으면 최소 회복량과 같게 친다.")]
         [SerializeField, Min(0)] private int maxHeal;
 
+        [Header("스트레스")]
+        [Tooltip("대상의 스트레스를 이만큼 바꾼다. 적의 공격은 양수(맞으면 오른다), 아군에게 쓰는 스킬은 음수(내려간다)로 적는다.")]
+        [SerializeField, Range(-200, 200)] private int stress;
+
         [Header("상태 이상과 버프")]
         [Tooltip("대상의 기절, 출혈, 독, 디버프를 없앤다. 아래 효과를 걸기 전에 없앤다.")]
         [SerializeField] private bool curesStatus;
@@ -97,6 +101,9 @@ namespace NotMyCompanion.Combat
         public int MinHeal => minHeal;
         public int MaxHeal => Math.Max(minHeal, maxHeal);
 
+        /// <summary>대상의 스트레스가 바뀌는 양. 음수면 내려간다.</summary>
+        public int Stress => stress;
+
         /// <summary>쓴 뒤 시전자가 한 열 물러난다.</summary>
         public bool RetreatsAfterUse => retreatsAfterUse;
 
@@ -108,7 +115,7 @@ namespace NotMyCompanion.Combat
         public IReadOnlyList<SkillEffect> Effects => effects;
         public bool Applies(StatusKind kind) => Array.Exists(effects, effect => effect.Kind == kind);
 
-        public bool HasEffect => DamagePercent > 0 || MaxHeal > 0 || CuresStatus || Effects.Count > 0;
+        public bool HasEffect => DamagePercent > 0 || MaxHeal > 0 || Stress != 0 || CuresStatus || Effects.Count > 0;
 
         public bool TargetsEnemies =>
             Target == SkillTarget.OneEnemy || Target == SkillTarget.AllEnemies || Target == SkillTarget.RandomEnemy;

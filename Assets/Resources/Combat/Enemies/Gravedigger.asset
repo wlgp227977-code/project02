@@ -36,6 +36,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 0
@@ -54,6 +55,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: DragUnder
@@ -69,6 +71,7 @@ MonoBehaviour:
     pushesTarget: 1
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: RaiseLantern
@@ -84,11 +87,28 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 3
       power: 25
       chance: 100
+  - id: Dirge
+    target: 4
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 4
+    accuracy: 85
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 10
+    curesStatus: 0
+    effects: []
   phaseTwoHealthPercent: 60
   phaseTwoSkills:
   - id: ShovelFlurry
@@ -104,6 +124,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: GraveUpheaval
@@ -119,6 +140,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: DragUnder
@@ -134,6 +156,7 @@ MonoBehaviour:
     pushesTarget: 1
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: BoneClaws
@@ -149,6 +172,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 1

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SkeletonArcher
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
   health: 35
+  size: 1
   stats:
     speed: 6
     minAttack: 9
@@ -35,6 +36,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: BowStrike
@@ -50,5 +52,25 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
+  - id: BoneRattle
+    target: 5
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 4
+    accuracy: 85
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 15
+    curesStatus: 0
+    effects: []
+  phaseTwoHealthPercent: 50
+  phaseTwoSkills: []
+  burialDamagePercent: 0
