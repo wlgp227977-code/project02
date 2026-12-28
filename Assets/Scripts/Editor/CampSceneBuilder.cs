@@ -29,6 +29,8 @@ namespace NotMyCompanion.EditorTools
         private const float BarArtMarginBottom = 279f;
         private const string NightIconPath = "Assets/UI/night_icon.png";
         private const string NightIconOutlinePath = "Assets/UI/night_icon_outline.png";
+        private const string InventoryIconOutlinePath = "Assets/UI/inventory_icon_outline.png";
+        private const string QuestIconOutlinePath = "Assets/UI/quest_icon_outline.png";
         private const float IconButtonSize = 84f;
         private const float IconButtonSpacing = 116f; // 아래쪽 바의 오른쪽 끝부터 왼쪽으로 놓는다.
         private static readonly Vector2 BuildingsOrigin = new Vector2(0f, 90f); // 화면 아래 가운데에서. 배경 그림의 땅에 맞춘다
@@ -124,6 +126,10 @@ namespace NotMyCompanion.EditorTools
             // --- 치료소 창 (상세 창보다 뒤에 그린다) ---
             var infirmary = InfirmaryUi(root, BuildingsOrigin);
 
+            // --- 인벤토리와 할 일 ---
+            var inventory = InventoryUi(root, BuildingsOrigin);
+            var quests = QuestUi(root, BuildingsOrigin);
+
             // --- 용병 상세 ---
             var detail = DetailUi(root, true);
 
@@ -136,8 +142,10 @@ namespace NotMyCompanion.EditorTools
             var gold = B.Text("GoldText", B.Box("GoldArea", barLeft, new Vector2(272, 0), new Vector2(260, 70), Color.clear).rectTransform,
                 24, B.LightText, TextAlignmentOptions.Left);
 
-            // 오른쪽 끝에서 0번째. 앞으로 넣을 버튼은 1번째, 2번째 자리에 놓는다.
-            var nightButton = IconButtonUi(bar, "NightButton", 0, NightIconPath, NightIconOutlinePath, "camp.pass_night");
+            var nightButton = IconButtonUi(bar, "NightButton", 0, NightIconPath, NightIconOutlinePath, new Rect(0, 0, 256, 256), "camp.pass_night");
+            // 그림(1536x1024)에서 투명한 여백을 뺀, 물건이 그려진 자리.
+            var inventoryButton = IconButtonUi(bar, "InventoryButton", 1, UiImageFolder + "나무상자.png", InventoryIconOutlinePath, new Rect(414, 145, 719, 709), "camp.inventory.title");
+            var questButton = IconButtonUi(bar, "QuestButton", 2, UiImageFolder + "퀘스트아이콘.png", QuestIconOutlinePath, new Rect(476, 310, 593, 448), "camp.quests.title");
 
             // --- 탐험 결과 (맨 위에 그린다) ---
             var expeditionResult = ExpeditionResultUi(root);
@@ -152,6 +160,10 @@ namespace NotMyCompanion.EditorTools
             so.FindProperty("goldText").objectReferenceValue = gold;
             so.FindProperty("nightButton").objectReferenceValue = nightButton;
             so.FindProperty("nightCurtain").objectReferenceValue = NightCurtainUi();
+            so.FindProperty("inventoryButton").objectReferenceValue = inventoryButton;
+            so.FindProperty("inventory").objectReferenceValue = inventory;
+            so.FindProperty("questButton").objectReferenceValue = questButton;
+            so.FindProperty("quests").objectReferenceValue = quests;
             so.FindProperty("recruitButton").objectReferenceValue = tent;
             so.FindProperty("rosterHeader").objectReferenceValue = rosterHeader;
             so.FindProperty("rosterContent").objectReferenceValue = content;
@@ -265,17 +277,25 @@ namespace NotMyCompanion.EditorTools
 
         /// <summary>아래쪽 바에 놓는 글 없는 버튼. 가리키면 외곽선과 이름이 나타난다 (IconButton).</summary>
         /// <param name="index">오른쪽 끝에서 몇 번째인지 (0부터).</param>
-        private static Button IconButtonUi(RectTransform bar, string name, int index, string iconPath, string outlinePath, string nameKey)
+        /// <param name="content">그림에서 버튼에 꽉 차게 보일 부분 (픽셀, 왼쪽 아래부터).</param>
+        private static Button IconButtonUi(RectTransform bar, string name, int index, string iconPath, string outlinePath, Rect content, string nameKey)
         {
             var size = Vector2.one * IconButtonSize;
-            var (icon, outline) = BuildingOutlineBaker.Bake(iconPath, outlinePath, size);
+            var scale = IconButtonSize / Mathf.Max(content.width, content.height);
+            var source = new Texture2D(2, 2);
+            source.LoadImage(File.ReadAllBytes(iconPath));
+            var pixels = new Vector2(source.width, source.height);
+            UnityEngine.Object.DestroyImmediate(source);
+            var artSize = pixels * scale;
+            var artOffset = (pixels / 2f - content.center) * scale;
+            var (icon, outline) = BuildingOutlineBaker.Bake(iconPath, outlinePath, artSize);
             var anchor = B.AnchorPoint(name + "Anchor", bar, new Vector2(1f, 0.5f));
             anchor.anchoredPosition = new Vector2(-76f - index * IconButtonSpacing, 0f);
             var area = B.Box(name, anchor, Vector2.zero, size, Color.clear);
             area.raycastTarget = true;
 
             var highlight = B.StretchRect("Highlight", area.transform);
-            B.Box("Outline", highlight, Vector2.zero, size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f), Color.white).sprite = outline;
+            B.Box("Outline", highlight, artOffset, artSize + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f), Color.white).sprite = outline;
             // 오른쪽 끝의 버튼에서도 이름이 화면 밖으로 나가지 않게 왼쪽으로 뻗는다.
             var plate = B.Box("NamePlate", highlight, new Vector2(56f, 104f), new Vector2(230f, 52f), PlateColor);
             plate.rectTransform.pivot = new Vector2(1f, 0.5f);
@@ -284,12 +304,88 @@ namespace NotMyCompanion.EditorTools
             group.alpha = 0f;
             group.blocksRaycasts = false;
 
-            var art = B.Box("Icon", area.transform, Vector2.zero, size, Color.white);
+            var art = B.Box("Icon", area.transform, artOffset, artSize, Color.white);
             art.sprite = icon;
             var button = area.gameObject.AddComponent<Button>();
             button.targetGraphic = art;
             B.SetRefs(area.gameObject.AddComponent<IconButton>(), ("highlight", group));
             return button;
+        }
+
+        /// <summary>아이콘 버튼으로 여는 창의 틀: 배경, 제목, 닫기 버튼. 치료소 창과 같은 자리에 열린다.</summary>
+        private static T WindowUi<T>(RectTransform root, Vector2 anchorOffset, string name, Vector2 size, string titleKey) where T : CampWindow
+        {
+            var anchor = B.AnchorPoint(name + "Anchor", root, new Vector2(0.5f, 0f));
+            anchor.anchoredPosition = anchorOffset;
+            var box = B.Box(name, anchor, Vector2.zero, size, B.PanelColor);
+            box.rectTransform.pivot = new Vector2(0.5f, 0f); // 자리가 모자라면 아래쪽 가운데를 기준으로 줄어든다 (CampPanelFit)
+            box.rectTransform.anchoredPosition = new Vector2(-78f, 144f);
+            box.raycastTarget = true;
+            var outline = box.gameObject.AddComponent<Outline>();
+            outline.effectColor = BarEdge;
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
+            SceneText.Set(title, titleKey);
+            title.fontStyle = FontStyles.Bold;
+            var close = B.CloseArtButton(box.rectTransform, new Vector2(size.x - 42f, -37f), 50f);
+
+            var window = box.gameObject.AddComponent<T>();
+            B.SetRefs(window, ("closeButton", close));
+            box.gameObject.SetActive(false);
+            return window;
+        }
+
+        /// <summary>인벤토리 창. 아이템이 아직 없어 빈칸과 안내만 있다.</summary>
+        private static CampWindow InventoryUi(RectTransform root, Vector2 anchorOffset)
+        {
+            const int columns = 6;
+            const int rows = 4;
+            const float slotSize = 120f;
+            const float gap = 16f;
+            var window = WindowUi<CampWindow>(root, anchorOffset, "InventoryWindow", new Vector2(880f, 690f), "camp.inventory.title");
+            var box = (RectTransform)window.transform;
+            for (var i = 0; i < columns * rows; i++)
+            {
+                var position = new Vector2((i % columns - (columns - 1) / 2f) * (slotSize + gap), 195f - i / columns * (slotSize + gap));
+                var slot = B.Box($"Slot{i + 1}", box, position, Vector2.one * slotSize, new Color(0.13f, 0.10f, 0.09f));
+                var edge = slot.gameObject.AddComponent<Outline>();
+                edge.effectColor = BarEdge;
+                edge.effectDistance = new Vector2(2f, -2f);
+            }
+
+            var empty = B.Text("Empty", B.Box("EmptyArea", box, new Vector2(0f, -307f), new Vector2(800f, 44f), Color.clear).rectTransform,
+                26, B.LightText, TextAlignmentOptions.Center);
+            SceneText.Set(empty, "camp.inventory.empty");
+            return window;
+        }
+
+        private static QuestWindow QuestUi(RectTransform root, Vector2 anchorOffset)
+        {
+            const float rowHeight = 76f;
+            const float gap = 12f;
+            var window = WindowUi<QuestWindow>(root, anchorOffset, "QuestWindow", new Vector2(880f, 640f), "camp.quests.title");
+            var so = new SerializedObject(window);
+            var rows = so.FindProperty("rows");
+            var labels = so.FindProperty("labels");
+            var progress = so.FindProperty("progress");
+            rows.arraySize = labels.arraySize = progress.arraySize = QuestLog.MaxQuests;
+            for (var i = 0; i < QuestLog.MaxQuests; i++)
+            {
+                var row = B.Box($"Quest{i + 1}", window.transform, new Vector2(0f, 195f - i * (rowHeight + gap)), new Vector2(808f, rowHeight), new Color(0f, 0f, 0f, 0.35f));
+                var mark = B.Box("Mark", row.transform, new Vector2(-372f, 0f), new Vector2(14f, 14f), BarEdge);
+                mark.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+                var label = B.Text("Text", B.Box("Label", row.transform, new Vector2(-40f, 0f), new Vector2(616f, rowHeight), Color.clear).rectTransform,
+                    28, B.LightText, TextAlignmentOptions.Left);
+                var count = B.Text("Text", B.Box("Progress", row.transform, new Vector2(334f, 0f), new Vector2(108f, rowHeight), Color.clear).rectTransform,
+                    28, B.LightText, TextAlignmentOptions.Right);
+                rows.GetArrayElementAtIndex(i).objectReferenceValue = row.gameObject;
+                labels.GetArrayElementAtIndex(i).objectReferenceValue = label;
+                progress.GetArrayElementAtIndex(i).objectReferenceValue = count;
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return window;
         }
 
         /// <summary>하룻밤이 지나는 연출. 조작 UI를 모두 덮는다.</summary>

@@ -2892,6 +2892,56 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
+  - m_Id: 1837083849383936
+    m_Key: camp.inventory.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161152
+    m_Key: camp.inventory.empty
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161153
+    m_Key: camp.quests.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161154
+    m_Key: quest.inspect
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161155
+    m_Key: quest.wait
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161156
+    m_Key: quest.hire
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161157
+    m_Key: quest.party
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161158
+    m_Key: quest.expedition
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161159
+    m_Key: quest.heal
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837083866161160
+    m_Key: quest.upgrade
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:
