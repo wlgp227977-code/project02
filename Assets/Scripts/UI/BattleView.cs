@@ -372,6 +372,7 @@ namespace NotMyCompanion.UI
             }
 
             if (!hasEnemies) yield return PassDoor();
+            while (!CanWalk) yield return null; // 화면이 바뀌는 중이면 전투를 시작하지 않는다. 방을 나가면 여기서 멈춘다.
             _isWalking = false;
             ShowRoomGuide();
             onArrived();

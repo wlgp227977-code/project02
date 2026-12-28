@@ -180,7 +180,7 @@ namespace NotMyCompanion.UI
 
         private static (string title, string message) DescribeRoom(DungeonRoom room)
         {
-            if (!room.IsVisited) return (GameText.Get("dungeon.room.unknown.title"), ""); // 적이 있는지 미리 알려 주지 않는다.
+            if (!room.IsVisited || room.HasEnemies) return (GameText.Get("dungeon.room.unknown.title"), ""); // 적이 있는지 미리 알려 주지 않는다. 도망쳤던 방도 정리된 방이 아니다.
             switch (room.Type)
             {
                 case RoomType.Entrance: return (GameText.Get("dungeon.room.entrance.title"), "");
