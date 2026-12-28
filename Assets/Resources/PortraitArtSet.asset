@@ -149,6 +149,12 @@ MonoBehaviour:
     headTop: 0.92645943
     scale: 1
     outline: {fileID: 21300000, guid: 40e05ac683011e14e8b2ac7ed8c67adf, type: 3}
+  - job: Wraith
+    sprite: {fileID: 21300000, guid: da41b301735bc094f86fcc367cfa22c8, type: 3}
+    feet: 0.014404852
+    headTop: 0.939348
+    scale: 1
+    outline: {fileID: 21300000, guid: 7a2978a3ed1d9684d9ee27f56dfaa912, type: 3}
   - job: Gravedigger
     sprite: {fileID: 21300000, guid: 26bfb1387e863ab48a33ddee01876cac, type: 3}
     feet: 0.010425717
