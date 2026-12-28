@@ -40,6 +40,7 @@ namespace NotMyCompanion.EditorTools
             (EnemyKind.SkeletonSoldier, "해골병사.png", 80, 1f),
             (EnemyKind.CoffinBearer, "관짝망자.png", 97, 1f),
             (EnemyKind.SkeletonArcher, "해골궁수.png", 97, 1f),
+            (EnemyKind.Wraith, "망령.png", 80, 1f),
             (EnemyKind.Gravedigger, "1스테이지보스.png", 38, 1.35f),
         };
 
