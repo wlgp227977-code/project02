@@ -66,6 +66,9 @@ namespace NotMyCompanion.Combat
         public static int AwakenedDamageBonus => Data.AwakenedDamageBonus;
         public static int AwakenedDamageReduction => Data.AwakenedDamageReduction;
 
+        /// <summary>한 명이 붕괴했을 때 다른 용병이 받는 스트레스.</summary>
+        public static int StressFromCollapse => Data.StressFromCollapse;
+
         /// <summary>한 명이 각성했을 때 다른 용병에게서 줄어드는 스트레스.</summary>
         public static int StressReliefFromAwakening => Data.StressReliefFromAwakening;
 

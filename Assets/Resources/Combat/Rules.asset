@@ -35,6 +35,7 @@ MonoBehaviour:
   awakenChance: 25
   awakenedDamageBonus: 25
   awakenedDamageReduction: 25
+  stressFromCollapse: 15
   stressReliefFromAwakening: 30
   actOutChance: 40
   stressFromAccusation: 10

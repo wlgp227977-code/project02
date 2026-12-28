@@ -481,7 +481,7 @@ namespace NotMyCompanion.Combat
         /// <summary>스트레스를 바꾸는 일은 모두 여기를 거친다. 실제로 바뀌었을 때만 알린다.</summary>
         private void ChangeStress(CombatUnit unit, int amount) => ChangeStress(new[] { unit }, amount);
 
-        /// <summary>모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있다.</summary>
+        /// <summary>모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있고, 붕괴하면 뒷사람도 이어서 200이 될 수 있다.</summary>
         private void ChangeStress(IReadOnlyList<CombatUnit> units, int amount)
         {
             foreach (var unit in units)
@@ -510,15 +510,15 @@ namespace NotMyCompanion.Combat
             }
         }
 
-        /// <summary>각성하거나 붕괴한다. 각성하면 다른 용병의 스트레스가 줄어든다.</summary>
+        /// <summary>각성하거나 붕괴한다. 각성하면 다른 용병의 스트레스가 줄고, 붕괴하면 오른다. 이미 붕괴한 용병은 다시 판정하지 않으므로 이어지는 붕괴는 끝이 있다.</summary>
         private void Resolve(CombatUnit unit, bool awakens)
         {
             if (awakens) unit.Awaken();
             else unit.Collapse();
             Emit(new BattleEvent(awakens ? BattleEventType.Awakened : BattleEventType.Collapsed, unit));
-            // 묻힌 채로 각성하면 동료가 볼 수 없다.
-            if (awakens && RankOf(unit) > 0)
-                ChangeStress(_allies.Where(ally => ally != unit).ToArray(), -CombatRules.StressReliefFromAwakening);
+            if (RankOf(unit) == 0) return; // 묻힌 용병은 동료가 볼 수 없다.
+            ChangeStress(_allies.Where(ally => ally != unit).ToArray(),
+                awakens ? -CombatRules.StressReliefFromAwakening : CombatRules.StressFromCollapse);
         }
 
         /// <summary>지금 파티의 열에 서 있는 용병 모두의 스트레스를 올린다. 묻힌 용병은 빠진다.</summary>

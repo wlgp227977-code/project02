@@ -605,14 +605,14 @@ namespace NotMyCompanion.UI
 
         /// <summary>
         /// 스트레스의 변화와 그 때문에 이어진 일을 보여 준다.
-        /// 각성은 동료의 스트레스를 내리므로, 각성할 때마다 끊어서 각성을 본 뒤에 동료의 변화가 나오게 한다.
+        /// 각성과 붕괴는 동료의 스트레스도 바꾸므로, 그때마다 끊어서 그 용병을 본 뒤에 동료의 변화가 나오게 한다.
         /// </summary>
         private IEnumerator PlayStress(List<BattleEvent> changes)
         {
             for (var start = 0; start < changes.Count;)
             {
-                var awakening = changes.FindIndex(start, change => change.Type == BattleEventType.Awakened);
-                var end = awakening < 0 ? changes.Count : awakening + 1;
+                var resolve = changes.FindIndex(start, change => change.Type == BattleEventType.Awakened || change.Type == BattleEventType.Collapsed);
+                var end = resolve < 0 ? changes.Count : resolve + 1;
                 yield return PlayStressTogether(changes.GetRange(start, end - start));
                 start = end;
             }
