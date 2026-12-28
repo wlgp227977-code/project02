@@ -15,6 +15,7 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color BackColor = new Color(0.05f, 0.035f, 0.075f);
         private static readonly Color GroundColor = new Color(0.085f, 0.06f, 0.11f);
         private static readonly Color PanelColor = new Color(0.09f, 0.07f, 0.06f);
+        private static readonly Color TooltipColor = new Color(0.09f, 0.07f, 0.06f, 0.96f);
         private static readonly Color PanelEdge = new Color(0.35f, 0.24f, 0.15f);
         private static readonly Color FleeColor = new Color(0.45f, 0.13f, 0.11f);
         private static readonly Color MessageColor = new Color(0.98f, 0.84f, 0.56f);
@@ -109,6 +110,7 @@ namespace NotMyCompanion.EditorTools
             curioChoice.gameObject.SetActive(false);
 
             var map = DungeonMapUiBuilder.Build(panel, area);
+            var tooltip = BuildSkillTooltip(panel);
 
             // 결과
             var result = B.Stretch("Result", area, B.DimColor);
@@ -131,11 +133,37 @@ namespace NotMyCompanion.EditorTools
                 ("forwardButton", forward.button), ("backButton", back.button), ("passButton", pass.button),
                 ("fleeButton", flee.button), ("fleeLabel", flee.label),
                 ("curioChoice", curioChoice.gameObject), ("inspectButton", inspect.button), ("passByButton", passBy.button),
-                ("resultPanel", resultPanel));
+                ("resultPanel", resultPanel), ("skillTooltip", tooltip));
             B.SetRefArray(view, "skillButtons", skillButtons);
             B.SetRefArray(view, "skillLabels", skillLabels);
             area.gameObject.SetActive(false);
             return (view, map);
+        }
+
+        /// <summary>조작 칸 바로 위 왼쪽에 뜨는 스킬 설명. 높이는 글에 맞춰 늘어난다. 꺼진 채로 돌려준다.</summary>
+        internal static SkillTooltip BuildSkillTooltip(RectTransform panel)
+        {
+            var box = B.Box("SkillTooltip", panel, new Vector2(24f, 12f), new Vector2(760f, 0f), TooltipColor);
+            var rect = box.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+            rect.pivot = Vector2.zero;
+            var outline = box.gameObject.AddComponent<Outline>();
+            outline.effectColor = PanelEdge;
+            outline.effectDistance = new Vector2(2f, -2f);
+            var layout = box.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(24, 24, 16, 18);
+            layout.spacing = 4f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            box.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var title = B.Text("Name", rect, 30, B.LightText, TextAlignmentOptions.TopLeft);
+            title.fontStyle = FontStyles.Bold;
+            var detail = B.Text("Detail", rect, 24, B.LightText, TextAlignmentOptions.TopLeft);
+            var tooltip = box.gameObject.AddComponent<SkillTooltip>();
+            B.SetRefs(tooltip, ("nameText", title), ("detailText", detail));
+            box.gameObject.SetActive(false);
+            return tooltip;
         }
 
         /// <summary>한 줄 글자. 칸보다 길면 조금 작아진다.</summary>

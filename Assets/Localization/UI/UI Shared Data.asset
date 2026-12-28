@@ -2967,6 +2967,176 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1958328637878272
+    m_Key: skill.detail.accuracy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266880
+    m_Key: skill.detail.accuracy_value
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266881
+    m_Key: skill.detail.covered
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266882
+    m_Key: skill.detail.critical
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266883
+    m_Key: skill.detail.critical_value
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266884
+    m_Key: skill.detail.cure
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266885
+    m_Key: skill.detail.damage
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266886
+    m_Key: skill.detail.damage_dealt
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266887
+    m_Key: skill.detail.damage_hits
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266888
+    m_Key: skill.detail.damage_over_time
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266889
+    m_Key: skill.detail.damage_taken
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266890
+    m_Key: skill.detail.damage_value
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266891
+    m_Key: skill.detail.effect
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266892
+    m_Key: skill.detail.heal
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266893
+    m_Key: skill.detail.heal_value
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266894
+    m_Key: skill.detail.push
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266895
+    m_Key: skill.detail.range
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266896
+    m_Key: skill.detail.rank
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266897
+    m_Key: skill.detail.ranks
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266898
+    m_Key: skill.detail.retreat
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266899
+    m_Key: skill.detail.stealth
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266900
+    m_Key: skill.detail.stress
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266901
+    m_Key: skill.detail.stun
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266902
+    m_Key: skill.detail.target
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266903
+    m_Key: skill.detail.target_all_allies
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266904
+    m_Key: skill.detail.target_all_enemies
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266905
+    m_Key: skill.detail.target_one_ally
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266906
+    m_Key: skill.detail.target_one_enemy
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266907
+    m_Key: skill.detail.target_other_ally
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266908
+    m_Key: skill.detail.target_random_enemy
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266909
+    m_Key: skill.detail.target_self
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266910
+    m_Key: skill.detail.taunt
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266911
+    m_Key: skill.detail.use_from
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958328646266912
+    m_Key: skill.detail.with_chance
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

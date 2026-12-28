@@ -1,6 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
-using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Data
@@ -23,11 +20,5 @@ namespace NotMyCompanion.Data
     public static class SkillCatalog
     {
         public const int SkillsPerJob = 4;
-
-        /// <summary>직업의 스킬. 정해지지 않은 직업이면 빈 목록.</summary>
-        public static IReadOnlyList<SkillInfo> GetSkills(string job)
-        {
-            return JobCombatCatalog.GetSkills(job).Select(skill => skill.Info).ToArray();
-        }
     }
 }
