@@ -470,6 +470,14 @@ MonoBehaviour:
   - rid: 2474949580760285760
   - rid: 4297332979195183176
   - rid: 4297332979195183177
+  - rid: 4297332979195183180
+  - rid: 4297332979195183181
+  - rid: 4297332979195183182
+  - rid: 4297332979195183183
+  - rid: 4297332979195183184
+  - rid: 4297332979195183185
+  - rid: 4297332979195183186
+  - rid: 4297332979195183187
   references:
     version: 2
     RefIds:
@@ -3692,3 +3700,59 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Stress {stress}/{max}
+    - rid: 4297332979195183180
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845426225152
+        m_Metadata:
+          m_Items: []
+        m_Value: Broken
+    - rid: 4297332979195183181
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845438808064
+        m_Metadata:
+          m_Items: []
+        m_Value: Awakened
+    - rid: 4297332979195183182
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845438808065
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} breaks under the stress!'
+    - rid: 4297332979195183183
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845438808066
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} rises above the fear!'
+    - rid: 4297332979195183184
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845438808067
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} regains composure.'
+    - rid: 4297332979195183185
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845438808068
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} refuses to act.'
+    - rid: 4297332979195183186
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845438808069
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} breaks formation!'
+    - rid: 4297332979195183187
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1735845438808070
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} accuses {ally} of being a doppelganger!'

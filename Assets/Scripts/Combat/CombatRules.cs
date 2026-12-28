@@ -59,6 +59,19 @@ namespace NotMyCompanion.Combat
         /// <summary>적을 쓰러뜨린 용병에게서 줄어드는 스트레스.</summary>
         public static int StressReliefFromKill => Data.StressReliefFromKill;
 
+        /// <summary>스트레스가 최대가 됐을 때 붕괴하지 않고 각성할 확률.</summary>
+        public static int AwakenChance => Data.AwakenChance;
+
+        /// <summary>각성한 용병이 주는 피해가 늘고 받는 피해가 줄어드는 정도.</summary>
+        public static int AwakenedDamageBonus => Data.AwakenedDamageBonus;
+        public static int AwakenedDamageReduction => Data.AwakenedDamageReduction;
+
+        /// <summary>붕괴한 용병이 자기 차례에 말을 듣지 않을 확률.</summary>
+        public static int ActOutChance => Data.ActOutChance;
+
+        /// <summary>붕괴한 용병이 몰아세운 동료가 받는 스트레스.</summary>
+        public static int StressFromAccusation => Data.StressFromAccusation;
+
         private static CombatRulesData Data
         {
             get

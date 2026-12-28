@@ -63,6 +63,15 @@ namespace NotMyCompanion.Combat
         /// <summary>스트레스를 받는지. 사람 용병만 받는다.</summary>
         public bool FeelsStress => Adventurer != null && !IsDoppelganger;
 
+        /// <summary>붕괴한 용병. 자기 차례에 말을 듣지 않을 때가 있다. 전투가 끝나도 이어진다.</summary>
+        public bool IsCollapsed { get; private set; }
+
+        /// <summary>각성한 용병. 이번 전투 동안 주는 피해가 늘고 받는 피해가 줄어든다.</summary>
+        public bool IsAwakened { get; private set; }
+
+        /// <summary>붕괴해서 이번 차례에 말을 듣지 않는지. 차례가 시작될 때 정해진다.</summary>
+        public bool IsActingOut { get; internal set; }
+
         /// <summary>파티에 숨어든 도플갱어인지. 정체를 드러내기 전에는 화면에 보여 주지 않는다.</summary>
         public bool IsDoppelganger => Adventurer != null && Adventurer.IsDoppelganger;
 
@@ -98,7 +107,11 @@ namespace NotMyCompanion.Combat
             Size = size;
             Health = health;
             Adventurer = adventurer;
-            if (FeelsStress) Stress = Math.Max(0, Math.Min(adventurer.stress, GameRules.MaxStress));
+            if (FeelsStress)
+            {
+                Stress = Math.Max(0, Math.Min(adventurer.stress, GameRules.MaxStress));
+                IsCollapsed = adventurer.isCollapsed;
+            }
             Enemy = enemy;
             _phaseTwoHealthPercent = phaseTwoHealthPercent;
             _phaseTwoSkills = phaseTwoSkills ?? Array.Empty<CombatSkill>();
@@ -146,9 +159,13 @@ namespace NotMyCompanion.Combat
             _statuses.RemoveAll(status => status.Turns <= 0);
         }
 
-        /// <summary>주는 피해나 받는 피해에 곱하는 배율. 여러 개가 걸려 있으면 모두 곱한다.</summary>
+        /// <summary>주는 피해나 받는 피해에 곱하는 배율. 여러 개가 걸려 있으면 모두 곱하고, 각성했으면 그만큼 더 곱한다.</summary>
         internal decimal DamageMultiplier(StatusKind kind)
-            => _statuses.Where(status => status.Kind == kind).Aggregate(1m, (total, status) => total * (100 + status.Power) / 100m);
+        {
+            var awakened = !IsAwakened ? 0 : kind == StatusKind.DamageDealt ? CombatRules.AwakenedDamageBonus : -CombatRules.AwakenedDamageReduction;
+            return _statuses.Where(status => status.Kind == kind)
+                .Aggregate((100 + awakened) / 100m, (total, status) => total * (100 + status.Power) / 100m);
+        }
 
         /// <summary>체력을 깎고 실제로 잃은 양을 돌려준다.</summary>
         internal int TakeDamage(int amount)
@@ -174,5 +191,21 @@ namespace NotMyCompanion.Combat
             Stress = Math.Max(0, Math.Min(before + amount, GameRules.MaxStress));
             return Stress - before;
         }
+
+        /// <summary>붕괴한다. 각성해 있었으면 각성은 끝난다.</summary>
+        internal void Collapse()
+        {
+            IsCollapsed = true;
+            IsAwakened = false;
+        }
+
+        /// <summary>각성하고 스트레스가 내려간다.</summary>
+        internal void Awaken()
+        {
+            IsAwakened = true;
+            Stress = GameRules.CalmStress;
+        }
+
+        internal void CalmDown() => IsCollapsed = false;
     }
 }

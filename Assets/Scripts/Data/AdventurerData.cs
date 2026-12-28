@@ -35,6 +35,9 @@ namespace NotMyCompanion.Data
         /// <summary>쌓인 스트레스 (0~GameRules.MaxStress). 전투가 끝나도 남는다. 도플갱어는 항상 0이다.</summary>
         public int stress;
 
+        /// <summary>스트레스를 견디지 못하고 붕괴했는지. 스트레스가 GameRules.CalmStress 이하로 내려갈 때까지 이어진다.</summary>
+        public bool isCollapsed;
+
         /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
         public int partyRank;
 

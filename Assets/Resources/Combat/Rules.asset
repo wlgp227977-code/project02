@@ -32,3 +32,8 @@ MonoBehaviour:
   stressFromFleeing: 10
   stressReliefFromCritical: 5
   stressReliefFromKill: 5
+  awakenChance: 25
+  awakenedDamageBonus: 25
+  awakenedDamageReduction: 25
+  actOutChance: 40
+  stressFromAccusation: 10
