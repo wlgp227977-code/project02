@@ -71,13 +71,23 @@ namespace NotMyCompanion.Dungeon
         }
 
         /// <summary>걷다가 지금 방에 놓인 물건을 조사한다. 체력이나 스트레스가 바뀐 용병을 돌려준다.</summary>
-        public IReadOnlyList<CurioChange> InspectCurio(IReadOnlyList<AdventurerData> party, Random rng)
+        public IReadOnlyList<MemberChange> InspectCurio(IReadOnlyList<AdventurerData> party, Random rng)
         {
             if (State != DungeonRunState.Walking || Current.Curio == null) throw new InvalidOperationException("조사할 물건이 없습니다.");
             var changes = Current.Curio.Inspect(party, rng);
             if (Current.Curio.Effect == CurioEffect.Gold) FoundGold += Current.Curio.Amount;
             return changes;
         }
+
+        /// <summary>걷다가 해제하지 않은 함정을 밟는다. 체력이나 스트레스가 바뀐 용병을 돌려준다.</summary>
+        /// <param name="party">1열부터 순서대로.</param>
+        public IReadOnlyList<MemberChange> SpringTrap(IReadOnlyList<AdventurerData> party) => CurrentTrap().Spring(party);
+
+        /// <summary>밟기 전에 함정을 해제한다.</summary>
+        public void DisarmTrap() => CurrentTrap().Disarm();
+
+        private Trap CurrentTrap()
+            => State == DungeonRunState.Walking && Current.Trap != null ? Current.Trap : throw new InvalidOperationException("만날 함정이 없습니다.");
 
         /// <summary>적이 없는 방을 끝까지 걸어 나가는 문을 지난다. 이제 옆방을 고를 수 있다.</summary>
         public void ReachDoor()

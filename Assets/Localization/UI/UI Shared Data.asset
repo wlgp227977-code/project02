@@ -2527,6 +2527,16 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1814704318308352
+    m_Key: trap.disarmed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1814704335085568
+    m_Key: trap.stepped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

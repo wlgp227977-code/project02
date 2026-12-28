@@ -32,6 +32,9 @@ namespace NotMyCompanion.Dungeon
         /// <summary>길 한가운데에 놓인 조사할 물건. 없으면 null.</summary>
         public Curio Curio { get; internal set; }
 
+        /// <summary>길바닥에 놓인 함정. 없으면 null.</summary>
+        public Trap Trap { get; internal set; }
+
         public bool HasEnemies => !IsCleared && (Type == RoomType.Battle || Type == RoomType.FinalBattle);
 
         /// <summary>플레이어가 이 방의 내용을 아는지. 마지막 전투의 위치는 처음부터 보인다.</summary>
