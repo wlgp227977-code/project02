@@ -2332,6 +2332,16 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 1739780350271488
+    m_Key: cheat.awaken
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1739780358660096
+    m_Key: cheat.collapse
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

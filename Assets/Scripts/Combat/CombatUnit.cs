@@ -199,10 +199,11 @@ namespace NotMyCompanion.Combat
             IsAwakened = false;
         }
 
-        /// <summary>각성하고 스트레스가 내려간다.</summary>
+        /// <summary>각성하고 스트레스가 내려간다. 붕괴해 있었으면 붕괴는 풀린다.</summary>
         internal void Awaken()
         {
             IsAwakened = true;
+            IsCollapsed = false;
             Stress = GameRules.CalmStress;
         }
 

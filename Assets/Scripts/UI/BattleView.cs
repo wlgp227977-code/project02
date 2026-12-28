@@ -10,6 +10,14 @@ using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
+    /// <summary>전투에서 누른 용병에게 쓰는 스트레스 치트.</summary>
+    public enum StressCheat
+    {
+        Add,
+        Awaken,
+        Collapse,
+    }
+
     /// <summary>
     /// 탐험 화면. 위쪽에 지금 있는 방을 보여 주고, 적이 있으면 그 자리에서 전투한다. 규칙은 Battle이 계산하고, 여기서는 플레이어의 조작을 받아 넘기고 결과를 순서대로 보여 준다.
     /// 스킬을 누르면 설명과 닿는 대상이 표시되고, 표시된 대상을 누르면 실행한다.
@@ -98,8 +106,8 @@ namespace NotMyCompanion.UI
         // 치트로 죽이거나 스트레스를 올릴 대상 고르기
         private const int CheatStress = 100;
         private bool _isPicking;
-        private bool _picksStress;
-        private readonly Queue<CombatUnit> _stressRequests = new Queue<CombatUnit>();
+        private StressCheat? _stressCheat; // 죽일 대상을 고를 때는 null
+        private readonly Queue<(CombatUnit unit, StressCheat cheat)> _stressRequests = new Queue<(CombatUnit unit, StressCheat cheat)>();
         private bool _picksAlly;
         private CombatUnit _picked;
         private CombatUnit _killRequested;
@@ -220,7 +228,7 @@ namespace NotMyCompanion.UI
         public bool CanKill(bool ally)
             => CanWinNow && _killRequested == null && (ally ? _battle.Allies : _battle.Enemies).Count > 0;
 
-        public bool IsPickingKill(bool ally) => _isPicking && !_picksStress && _picksAlly == ally;
+        public bool IsPickingKill(bool ally) => _isPicking && _stressCheat == null && _picksAlly == ally;
         public bool HasKillPick => _isPicking && _picked != null;
 
         /// <summary>
@@ -233,7 +241,7 @@ namespace NotMyCompanion.UI
             if (!IsPickingKill(ally))
             {
                 _isPicking = true;
-                _picksStress = false;
+                _stressCheat = null;
                 _picksAlly = ally;
                 _picked = null;
                 RedrawPicks();
@@ -245,19 +253,20 @@ namespace NotMyCompanion.UI
         }
 
         public bool CanAddStress => CanWinNow && _battle.Allies.Count > 0;
-        public bool IsPickingStress => _isPicking && _picksStress;
+        public bool IsPickingStress(StressCheat cheat) => _isPicking && _stressCheat == cheat;
 
-        /// <summary>치트 버튼을 누를 때마다 켜고 끈다. 켜져 있는 동안 아군을 누를 때마다 진행 중인 연출이 끝나는 대로 스트레스가 오른다.</summary>
-        public void ToggleStress()
+        /// <summary>치트 버튼을 누를 때마다 켜고 끈다. 켜져 있는 동안 아군을 누를 때마다 진행 중인 연출이 끝나는 대로 스트레스가 오르거나 각성하거나 붕괴한다.</summary>
+        public void ToggleStress(StressCheat cheat)
         {
             if (!CanAddStress) return;
-            if (IsPickingStress)
+            if (IsPickingStress(cheat))
             {
                 CancelPick();
                 return;
             }
 
-            _isPicking = _picksStress = _picksAlly = true;
+            _isPicking = _picksAlly = true;
+            _stressCheat = cheat;
             _picked = null;
             RedrawPicks();
         }
@@ -366,9 +375,11 @@ namespace NotMyCompanion.UI
 
                 if (_stressRequests.Count > 0)
                 {
-                    var target = _stressRequests.Dequeue();
+                    var (target, cheat) = _stressRequests.Dequeue();
                     if (_battle.RankOf(target) == 0) continue;
-                    _pending = _battle.AddStressNow(target, CheatStress);
+                    _pending = cheat == StressCheat.Add
+                        ? _battle.AddStressNow(target, CheatStress)
+                        : _battle.ResolveNow(target, cheat == StressCheat.Awaken);
                     yield return PlayAll(_pending);
                     messageText.text = "";
                     continue;
@@ -463,9 +474,9 @@ namespace NotMyCompanion.UI
             if (_isPicking)
             {
                 if (view.IsAlly != _picksAlly || _battle.RankOf(view.Unit) == 0) return;
-                if (_picksStress)
+                if (_stressCheat.HasValue)
                 {
-                    _stressRequests.Enqueue(view.Unit);
+                    _stressRequests.Enqueue((view.Unit, _stressCheat.Value));
                     return;
                 }
 

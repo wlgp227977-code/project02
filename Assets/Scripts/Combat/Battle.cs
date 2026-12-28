@@ -310,10 +310,32 @@ namespace NotMyCompanion.Combat
         /// <summary>치트: 누구 차례든 서 있는 아군 한 명의 스트레스를 올린다. 최대가 되면 평소처럼 붕괴하거나 각성한다. 차례는 그대로고, 도플갱어는 받지 않는다.</summary>
         public IReadOnlyList<BattleEvent> AddStressNow(CombatUnit unit, int amount)
         {
-            RequireTurn();
-            if (!IsAlly(unit) || RankOf(unit) == 0) throw new ArgumentException("파티의 열에 서 있지 않은 대상입니다.", nameof(unit));
+            RequireStandingAlly(unit);
             ChangeStress(unit, amount);
             return FinishAction();
+        }
+
+        /// <summary>
+        /// 치트: 누구 차례든 서 있는 아군 한 명의 스트레스를 최대로 올리고, 확률과 상관없이 각성시키거나 붕괴시킨다.
+        /// 이미 붕괴했거나 각성했어도 바뀐다. 차례는 그대로고, 도플갱어에게는 아무 일도 없다.
+        /// </summary>
+        public IReadOnlyList<BattleEvent> ResolveNow(CombatUnit unit, bool awakens)
+        {
+            RequireStandingAlly(unit);
+            if (unit.FeelsStress)
+            {
+                var changed = unit.ChangeStress(GameRules.MaxStress);
+                if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
+                Resolve(unit, awakens);
+            }
+
+            return FinishAction();
+        }
+
+        private void RequireStandingAlly(CombatUnit unit)
+        {
+            RequireTurn();
+            if (!IsAlly(unit) || RankOf(unit) == 0) throw new ArgumentException("파티의 열에 서 있지 않은 대상입니다.", nameof(unit));
         }
 
         /// <summary>치트: 보스의 남은 체력을 절반 깎는다. 차례는 그대로다. 기준 이하가 되면 평소처럼 페이즈 2가 되고, 이것으로 죽지는 않는다.</summary>
@@ -484,14 +506,19 @@ namespace NotMyCompanion.Combat
             }
             else if (amount > 0 && unit.Stress >= GameRules.MaxStress)
             {
-                var awakens = Roll(CombatRules.AwakenChance);
-                if (awakens) unit.Awaken();
-                else unit.Collapse();
-                Emit(new BattleEvent(awakens ? BattleEventType.Awakened : BattleEventType.Collapsed, unit));
-                // 묻힌 채로 각성하면 동료가 볼 수 없다.
-                if (awakens && RankOf(unit) > 0)
-                    ChangeStress(_allies.Where(ally => ally != unit).ToArray(), -CombatRules.StressReliefFromAwakening);
+                Resolve(unit, Roll(CombatRules.AwakenChance));
             }
+        }
+
+        /// <summary>각성하거나 붕괴한다. 각성하면 다른 용병의 스트레스가 줄어든다.</summary>
+        private void Resolve(CombatUnit unit, bool awakens)
+        {
+            if (awakens) unit.Awaken();
+            else unit.Collapse();
+            Emit(new BattleEvent(awakens ? BattleEventType.Awakened : BattleEventType.Collapsed, unit));
+            // 묻힌 채로 각성하면 동료가 볼 수 없다.
+            if (awakens && RankOf(unit) > 0)
+                ChangeStress(_allies.Where(ally => ally != unit).ToArray(), -CombatRules.StressReliefFromAwakening);
         }
 
         /// <summary>지금 파티의 열에 서 있는 용병 모두의 스트레스를 올린다. 묻힌 용병은 빠진다.</summary>

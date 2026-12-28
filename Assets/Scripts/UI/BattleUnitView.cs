@@ -280,7 +280,10 @@ namespace NotMyCompanion.UI
 
         /// <summary>치트로 죽일 대상 표시. 차례·스킬 표시와 따로 그려서 서로 지우지 않는다.</summary>
         public void ShowPick(bool isPickable, bool isPicked)
-            => _pickFrame.color = isPicked ? PickedColor : isPickable ? PickableColor : Color.clear;
+        {
+            if (_pickFrame == null) return; // 고르는 중에 씬이 닫히면 치트 창보다 먼저 지워져 있을 수 있다.
+            _pickFrame.color = isPicked ? PickedColor : isPickable ? PickableColor : Color.clear;
+        }
 
         /// <summary>적의 공격을 받는 동안 그림 윤곽을 붉은 외곽선으로 감싼다. ClearTarget으로 지운다.</summary>
         public void ShowAttacked() => Highlight(AttackedTint, EnemyTargetColor);

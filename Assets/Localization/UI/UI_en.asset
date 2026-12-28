@@ -480,6 +480,8 @@ MonoBehaviour:
   - rid: 4297332979195183187
   - rid: 4297332979195183196
   - rid: 4297332979195183197
+  - rid: 4297332979195183200
+  - rid: 4297332979195183201
   references:
     version: 2
     RefIds:
@@ -3772,3 +3774,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Click Allies
+    - rid: 4297332979195183200
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1739780350271488
+        m_Metadata:
+          m_Items: []
+        m_Value: Awaken
+    - rid: 4297332979195183201
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1739780358660096
+        m_Metadata:
+          m_Items: []
+        m_Value: Break
