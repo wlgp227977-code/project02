@@ -603,6 +603,10 @@ MonoBehaviour:
   - rid: 4297332979195183464
   - rid: 4297332979195183465
   - rid: 4297332979195183480
+  - rid: 4297332979195183482
+  - rid: 4297332979195183483
+  - rid: 4297332979195183484
+  - rid: 4297332979195183485
   references:
     version: 2
     RefIds:
@@ -4756,3 +4760,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Immune
+    - rid: 4297332979195183482
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1855258045440000
+        m_Metadata:
+          m_Items: []
+        m_Value: Is there a problem with that?
+    - rid: 4297332979195183483
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1855258049634304
+        m_Metadata:
+          m_Items: []
+        m_Value: That is just how it should be. Does something seem wrong?
+    - rid: 4297332979195183484
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1855258049634305
+        m_Metadata:
+          m_Items: []
+        m_Value: That should be right. Why do you ask?
+    - rid: 4297332979195183485
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1855258049634306
+        m_Metadata:
+          m_Items: []
+        m_Value: That is all in order, is it not?

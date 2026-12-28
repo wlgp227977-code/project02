@@ -18,6 +18,7 @@ namespace NotMyCompanion.Recruitment
         // 글은 스트링 테이블의 ask.answer.{항목}.{single|moved}.{번호}에 있다. {current} 명부의 값, {previous} 예전 값.
         // 같은 글을 진짜 용병과 도플갱어가 함께 쓴다. 정체마다 글이 다르면 값을 대조하지 않고 글만 외워도 판별할 수 있다.
         internal const int VariantCount = 2;
+        private const int NoProblemVariantCount = 4;
 
         /// <summary>해명으로 판단하는 항목. 이름은 다르면 무조건 도플갱어라 여기에 없다.</summary>
         public static readonly IReadOnlyList<DocumentField> Fields =
@@ -78,6 +79,16 @@ namespace NotMyCompanion.Recruitment
         {
             var variant = (ApplicationLetter.StableHash($"{applicant.id}/{topic}") >> 12) % VariantCount + 1;
             return GameText.Get($"ask.absurd.{topic}.{variant}");
+        }
+
+        /// <summary>
+        /// 문제없는 항목을 짚었을 때 되묻는 말. 글은 스트링 테이블의 ask.no_problem.{번호}에 있다.
+        /// 진짜 용병과 도플갱어가 같은 글을 쓰므로 정체를 알 수 없다.
+        /// </summary>
+        public static string NoProblemAnswer(ApplicantDefinition applicant, EntryKey entry)
+        {
+            var variant = (ApplicationLetter.StableHash($"{applicant.id}/no_problem/{entry.Id}") >> 12) % NoProblemVariantCount + 1;
+            return GameText.Get($"ask.no_problem.{variant}");
         }
 
         public string AnswerText => GameText.Get($"ask.answer.{Key(Field)}.{(Previous == null ? "single" : "moved")}.{_variant}",

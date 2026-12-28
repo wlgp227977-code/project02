@@ -87,10 +87,8 @@ namespace NotMyCompanion.UI
         private (InspectionTarget target, EntryKey entry)? _firstPick;
         /// <summary>같은 항목을 짚은 다른 자료.</summary>
         private InspectionTarget? _secondPick;
-        /// <summary>짚어 물은 결과. 있으면 다음에 누를 때 처음부터 다시 고른다.</summary>
+        /// <summary>짚어 물었을 때 지원자의 대답. 있으면 다음에 누를 때 처음부터 다시 고른다.</summary>
         private string _answer;
-        /// <summary>결과가 지원자의 대답인지. 아니면 명부와 맞는다는 안내다.</summary>
-        private bool _applicantAnswered;
         private Coroutine _dialogueFade;
         private bool _executionShown;
         /// <summary>결과 창의 글과 확인 버튼 글자. 언어가 바뀌면 다시 읽는다.</summary>
@@ -168,9 +166,12 @@ namespace NotMyCompanion.UI
             foreach (var window in documentWindows)
                 if (window.IsOpen) window.SetText(InspectionSession.Label(window.Target), _session.GetRevealedText(window.Target));
 
-            if (_answer != null) Ask();
-            if (_applicantAnswered) dialogueText.text = _answer;
-            else hintText.text = _answer ?? Hint();
+            if (_answer != null)
+            {
+                Ask();
+                dialogueText.text = _answer;
+            }
+            else hintText.text = Hint();
         }
 
         // ------------------------------------------------------------------
@@ -304,7 +305,7 @@ namespace NotMyCompanion.UI
         {
             var (first, entry) = _firstPick.Value;
             var paper = first == InspectionTarget.Roster ? _secondPick.Value : first;
-            _answer = _session.Confront(paper, entry, out _applicantAnswered);
+            _answer = _session.Confront(paper, entry);
         }
 
         /// <summary>창을 닫으면 그 창에서 고른 항목도 취소한다. 이미 들은 대답은 남겨 둔다.</summary>
@@ -318,7 +319,6 @@ namespace NotMyCompanion.UI
             _firstPick = null;
             _secondPick = null;
             _answer = null;
-            _applicantAnswered = false;
             ShowPicks();
         }
 
@@ -331,7 +331,7 @@ namespace NotMyCompanion.UI
                 window.SetSelectedEntry(picked ? _firstPick?.entry : null);
             }
 
-            if (_applicantAnswered)
+            if (_answer != null)
             {
                 hintPanel.SetActive(false);
                 ShowDialogue(_answer);
@@ -341,7 +341,7 @@ namespace NotMyCompanion.UI
             // 지원자가 서류를 내기 전에는 쪽지도 보이지 않는다.
             if (dialogueGroup.gameObject.activeSelf) hintPanel.SetActive(true);
             HideDialogue();
-            hintText.text = _answer ?? Hint();
+            hintText.text = Hint();
         }
 
         private void ShowDialogue(string text)
