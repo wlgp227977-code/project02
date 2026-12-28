@@ -63,6 +63,7 @@ namespace NotMyCompanion.UI
         private const float CurioPosition = EncounterPosition - BattleStage.CurioX; // 물건 앞에 멈추는 곳. 걷는 길의 가운데쯤이다.
 
         private const float TrapPause = 0.7f; // 함정을 밟고 멈칫하는 시간
+        private const float ResultTime = 1.6f; // 물건이나 함정의 결과를 읽을 시간. 그 전에는 전투를 시작하지 않는다.
 
         internal const float WalkSpeed = 3.2f; // 1초에 걷는 거리
         private const float DoorFadeTime = 0.25f;
@@ -147,6 +148,7 @@ namespace NotMyCompanion.UI
         private Trap _trap; // 지금 방에서 아직 작동하는 함정. 없으면 null
         private Func<IReadOnlyList<MemberChange>> _onTrapSprung;
         private Action _onTrapDisarmed;
+        private float _resultUntil; // 이때까지 방에서 일어난 일을 보여 준다 (Time.time).
 
         private IReadOnlyList<BattleEvent> _pending;
         private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
@@ -409,6 +411,12 @@ namespace NotMyCompanion.UI
             }
 
             if (!hasEnemies) yield return PassDoor();
+            else if (Time.time < _resultUntil)
+            {
+                foreach (var view in _allies) view.Stand();
+                while (Time.time < _resultUntil) yield return null;
+            }
+
             while (!CanWalk) yield return null; // 화면이 바뀌는 중이면 전투를 시작하지 않는다. 방을 나가면 여기서 멈춘다.
             _isWalking = false;
             ShowRoomGuide();
@@ -444,6 +452,7 @@ namespace NotMyCompanion.UI
             stage.ShowCurio(_curio, CurioPosition); // 조사한 뒤의 모습으로 바꾼 다음 사라지게 한다.
             stage.FadeCurio();
             _curio = null;
+            _resultUntil = Time.time + ResultTime;
         }
 
         /// <summary>밟기 전에 함정을 눌렀다.</summary>
@@ -467,6 +476,7 @@ namespace NotMyCompanion.UI
         {
             stage.ShowTrap(_trap, null);
             _trap = null;
+            _resultUntil = Time.time + ResultTime;
         }
 
         private void ShowChanges(IEnumerable<MemberChange> changes)

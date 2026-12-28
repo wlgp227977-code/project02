@@ -79,8 +79,15 @@ namespace NotMyCompanion.UI
             if (_trap != null) Destroy(_trap);
             _trap = trap == null ? null : TrapArt.Create(_room, trap.State, trap.Position, TrapY, TrapOrder);
             if (trap == null) return;
-            if (trap.State == TrapState.Armed) _trap.AddComponent<TrapView>().Listen(TrapArt.PressArea, onPress);
-            else StartCoroutine(FadeOut(_trap));
+            if (trap.State != TrapState.Armed)
+            {
+                StartCoroutine(FadeOut(_trap));
+                return;
+            }
+
+            // 1열의 누르는 범위와 겹쳐도 함정이 먼저 눌리도록 카메라 쪽으로 당긴다. 그리는 순서는 sortingOrder로 정해져 바뀌지 않는다.
+            _trap.transform.localPosition += Vector3.back;
+            _trap.AddComponent<TrapView>().Listen(TrapArt.PressArea, onPress);
         }
 
         private static IEnumerator FadeOut(GameObject target)
