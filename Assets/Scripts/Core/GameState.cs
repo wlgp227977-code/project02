@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 15;
+        public const int CurrentVersion = 16;
 
         public int version = CurrentVersion;
         public int gold;
@@ -36,6 +36,9 @@ namespace NotMyCompanion.Core
 
         /// <summary>캠프 인벤토리의 장착 아이템. 얻은 순서다 (최대 GameRules.MaxEquipment).</summary>
         public List<EquipmentItem> equipment = new List<EquipmentItem>();
+
+        /// <summary>스테이지 1의 보스를 처음 쓰러뜨리고 유물을 받았는지. 한 번만 준다.</summary>
+        public bool isStageRewardTaken;
 
         /// <summary>상점에 진열된 물건. GameRules.ShopGoodsCount개다.</summary>
         public List<ShopGoods> shopGoods = new List<ShopGoods>();
@@ -311,6 +314,16 @@ namespace NotMyCompanion.Core
             return price;
         }
 
+        /// <summary>보스를 처음 쓰러뜨린 보상을 인벤토리에 넣는다. 이미 받았으면 null. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
+        public EquipmentItem AddBossReward()
+        {
+            if (isStageRewardTaken) return null;
+            isStageRewardTaken = true;
+            var item = EquipmentCatalog.StageReward;
+            equipment.Add(item);
+            return item;
+        }
+
         /// <summary>인벤토리의 아이템을 용병에게 장착한다.</summary>
         /// <param name="index">equipment에서의 번호.</param>
         /// <param name="replaced">자리를 내주고 인벤토리로 돌아올, 장착하고 있던 같은 종류의 아이템. 빈자리에 넣으면 null.</param>
@@ -477,6 +490,8 @@ namespace NotMyCompanion.Core
             // 버전 14: 장착 아이템(equipment)과 상점의 물건(shopGoods, shopStockDay) 추가. 이전 저장에는 물건이 없어 Normalize가 새로 진열한다.
 
             // 버전 15: 용병이 장착한 아이템(equipped) 추가. 이전 저장에는 없어 장착하지 않은 것으로 읽힌다.
+
+            // 버전 16: 스테이지의 유물을 받았는지(isStageRewardTaken) 추가. 이전 저장에는 없어 받지 않은 것으로 읽힌다.
 
             version = CurrentVersion;
         }

@@ -168,7 +168,7 @@ namespace NotMyCompanion.UI
         private BattleEvent _attack; // 지금 보여 주는 행동이 상대를 노린 스킬이면 그 SkillUsed. 아니면 null
 
         private IReadOnlyList<BattleEvent> _pending;
-        private Func<Battle, IReadOnlyList<BattleMemberResult>> _onEnded;
+        private Func<Battle, (IReadOnlyList<BattleMemberResult> members, EquipmentItem item)> _onEnded;
         private Action _onClosed;
 
         private void Awake()
@@ -252,7 +252,7 @@ namespace NotMyCompanion.UI
         /// 플레이어가 결과 창을 닫으면 onClosed를 부른다.
         /// </summary>
         public void Begin(IEnumerable<CombatUnit> allies, IEnumerable<CombatUnit> enemies,
-            Func<Battle, IReadOnlyList<BattleMemberResult>> onEnded, Action onClosed)
+            Func<Battle, (IReadOnlyList<BattleMemberResult> members, EquipmentItem item)> onEnded, Action onClosed)
         {
             Open();
             ClearUnits();
@@ -661,7 +661,7 @@ namespace NotMyCompanion.UI
         private IEnumerator Run()
         {
             yield return Appear();
-            IReadOnlyList<BattleMemberResult> results = null;
+            (IReadOnlyList<BattleMemberResult> members, EquipmentItem item) results = default;
             while (_battle.Outcome == BattleOutcome.Ongoing)
             {
                 if (_winRequested)
@@ -748,7 +748,7 @@ namespace NotMyCompanion.UI
             CancelPick();
             foreach (var view in AllViews()) view.SetCurrent(false);
             ClearTurnOrder();
-            resultPanel.Show(_battle.Outcome, _battle.EnemiesDefeated, _battle.EarnedGold, results, _onClosed);
+            resultPanel.Show(_battle.Outcome, _battle.EnemiesDefeated, _battle.EarnedGold, results.item, results.members, _onClosed);
         }
 
         // ------------------------------------------------------------------

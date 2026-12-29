@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 using UnityEngine;
 
@@ -12,6 +13,13 @@ namespace NotMyCompanion.UI
         private static readonly Color GripColor = new Color(0.45f, 0.29f, 0.17f);
         private static readonly Color GoldColor = new Color(0.86f, 0.66f, 0.28f);
         private static readonly Color HoleColor = new Color(0.13f, 0.10f, 0.09f);
+
+        /// <summary>등급의 색으로 칠한 "유물 뼈 장식" 같은 글.</summary>
+        public static string ColoredNameOf(EquipmentItem item)
+        {
+            var name = GameText.Get("battle.result.item", ("rarity", EquipmentCatalog.NameOf(item.rarity)), ("name", EquipmentCatalog.NameOf(item)));
+            return $"<color=#{ColorUtility.ToHtmlStringRGB(ColorOf(item.rarity))}>{name}</color>";
+        }
 
         public static Color ColorOf(EquipmentRarity rarity)
         {

@@ -80,6 +80,8 @@ namespace NotMyCompanion.EditorTools
                 number.fontStyle = FontStyles.Bold;
             }
 
+            var tooltip = BuildStageTooltip(stages);
+
             var topLeft = B.AnchorPoint("TopLeftAnchor", select, new Vector2(0f, 1f));
             var camp = B.Button("CampButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "common.back_to_camp", B.LightText, 30);
 
@@ -105,7 +107,7 @@ namespace NotMyCompanion.EditorTools
             var blackoutGroup = blackout.gameObject.AddComponent<CanvasGroup>();
 
             var view = canvas.gameObject.AddComponent<DungeonView>();
-            B.SetRefs(view, ("stageSelect", select.gameObject), ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
+            B.SetRefs(view, ("stageSelect", select.gameObject), ("stageTooltip", tooltip), ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
                 ("mapView", map), ("battleView", battle), ("supplyShop", shop), ("expeditionResult", expeditionResult), ("blackout", blackoutGroup));
             B.SetRefArray(view, "stageCircles", circles);
             B.SetRefArray(view, "stageLights", wide, near);
@@ -116,6 +118,41 @@ namespace NotMyCompanion.EditorTools
             B.SetBuildScenes();
             AssetDatabase.SaveAssets();
             return $"Built {ScenePath}.";
+        }
+
+        /// <summary>스테이지의 원 옆에 뜨는 정보. 자리는 DungeonView가 정한다.</summary>
+        private static SkillTooltip BuildStageTooltip(RectTransform stages)
+        {
+            var tooltip = BattleUiBuilder.BuildSkillTooltip(stages);
+            tooltip.name = "StageTooltip";
+            var rect = (RectTransform)tooltip.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(560f, 0f);
+            rect.GetComponent<Image>().color = new Color(0.05f, 0.04f, 0.035f, 0.94f); // 다른 스테이지의 원을 가린다.
+            var layout = rect.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(20, 20, 14, 16);
+            layout.spacing = 6f;
+            rect.Find("Name").GetComponent<TMP_Text>().fontSize = 30f;
+            var detail = rect.Find("Detail").GetComponent<TMP_Text>();
+            detail.fontSize = 23f;
+            detail.lineSpacing = 12f;
+            return tooltip;
+        }
+
+        /// <summary>씬을 새로 만들지 않고, 지금 던전 씬의 스테이지 정보 창만 새로 만든다.</summary>
+        [MenuItem("Tools/Not my Companion/18. Rebuild Stage Tooltip In Dungeon Scene")]
+        public static string RebuildStageTooltip()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var view = UnityEngine.Object.FindAnyObjectByType<DungeonView>(FindObjectsInactive.Include)
+                       ?? throw new InvalidOperationException("던전 씬에 DungeonView가 없습니다.");
+            var stages = (RectTransform)view.transform.Find("StageSelect/Stages");
+            var old = stages.Find("StageTooltip");
+            if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+            B.SetRefs(view, ("stageTooltip", BuildStageTooltip(stages)));
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("던전 씬을 저장하지 못했습니다.");
+            return "Rebuilt the stage tooltip.";
         }
 
         /// <summary>오른쪽 보유 용병 목록과 아래쪽 바의 파티 4칸.</summary>

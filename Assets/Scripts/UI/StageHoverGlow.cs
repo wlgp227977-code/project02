@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,6 +12,9 @@ namespace NotMyCompanion.UI
     public class StageHoverGlow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ICanvasRaycastFilter
     {
         private const float FadeDuration = 0.12f;
+
+        /// <summary>마우스가 올라오면 true, 벗어나면 false.</summary>
+        public event Action<bool> Hovered;
 
         private CanvasGroup _glow;
         private Coroutine _fade;
@@ -37,9 +41,17 @@ namespace NotMyCompanion.UI
             _glow.alpha = 0f;
         }
 
-        public void OnPointerEnter(PointerEventData eventData) => FadeTo(1f);
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            FadeTo(1f);
+            Hovered?.Invoke(true);
+        }
 
-        public void OnPointerExit(PointerEventData eventData) => FadeTo(0f);
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            FadeTo(0f);
+            Hovered?.Invoke(false);
+        }
 
         public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
         {
