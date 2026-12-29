@@ -1,3 +1,6 @@
+using System;
+using NotMyCompanion.Data;
+
 namespace NotMyCompanion.Core
 {
     /// <summary>
@@ -84,6 +87,46 @@ namespace NotMyCompanion.Core
 
         /// <summary>식량 하나가 회복하는 체력.</summary>
         public const int FoodHeal = 15;
+
+        /// <summary>캠프 상점이 종류와 관계없이 모두 합쳐 진열하는 개수. 상점 창의 칸 수와 같으므로 바꾸면 창을 다시 만든다 (16번 메뉴).</summary>
+        public const int ShopGoodsCount = 4;
+
+        /// <summary>캠프 상점의 물건이 모두 바뀌는 간격 (일).</summary>
+        public const int ShopRestockDays = 5;
+
+        /// <summary>캠프 인벤토리에 넣을 수 있는 장착 아이템 수. 창의 칸 수와 같으므로 바꾸면 창을 다시 만든다 (16번 메뉴).</summary>
+        public const int MaxEquipment = 24;
+
+        /// <summary>상점의 물건이 그 등급일 비중 (임시값). 모두 더하면 100이라 그대로 %다.</summary>
+        public static int EquipmentRarityWeight(EquipmentRarity rarity)
+        {
+            switch (rarity)
+            {
+                case EquipmentRarity.Normal: return 50;
+                case EquipmentRarity.Unique: return 25;
+                case EquipmentRarity.Rare: return 15;
+                case EquipmentRarity.Legendary: return 8;
+                case EquipmentRarity.Relic: return 2;
+                default: throw new ArgumentOutOfRangeException(nameof(rarity));
+            }
+        }
+
+        /// <summary>등급마다의 가격 (임시값).</summary>
+        public static int EquipmentPrice(EquipmentRarity rarity)
+        {
+            switch (rarity)
+            {
+                case EquipmentRarity.Normal: return 100;
+                case EquipmentRarity.Unique: return 200;
+                case EquipmentRarity.Rare: return 350;
+                case EquipmentRarity.Legendary: return 600;
+                case EquipmentRarity.Relic: return 1000;
+                default: throw new ArgumentOutOfRangeException(nameof(rarity));
+            }
+        }
+
+        /// <summary>장착 아이템을 팔 때 받는 값. 살 때 가격의 % (임시값).</summary>
+        public const int EquipmentSellPercent = 50;
 
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;

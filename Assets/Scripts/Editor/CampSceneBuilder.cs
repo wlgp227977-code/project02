@@ -345,27 +345,22 @@ namespace NotMyCompanion.EditorTools
             return window;
         }
 
-        /// <summary>인벤토리 창. 아이템이 아직 없어 빈칸과 안내만 있다.</summary>
-        private static CampWindow InventoryUi(RectTransform root)
+        /// <summary>인벤토리 창. 왼쪽에 가진 장착 아이템의 칸, 오른쪽에 고른 아이템의 상세 설명이 있다.</summary>
+        internal static StoragePanel InventoryUi(RectTransform root)
         {
-            const int columns = 6;
-            const int rows = 4;
-            const float slotSize = 120f;
-            const float gap = 16f;
-            var window = WindowUi<CampWindow>(root, "InventoryWindow", new Vector2(880f, 690f), "camp.inventory.title", new Vector2(-78f, 144f));
+            const float top = 250f;
+            const float width = 760f;
+            const float detailWidth = 420f;
+            const float height = 477f;
+            var window = WindowUi<StoragePanel>(root, "InventoryWindow", new Vector2(880f, 690f), "camp.inventory.title", new Vector2(-78f, 144f));
             var box = (RectTransform)window.transform;
-            for (var i = 0; i < columns * rows; i++)
-            {
-                var position = new Vector2((i % columns - (columns - 1) / 2f) * (slotSize + gap), 195f - i / columns * (slotSize + gap));
-                var slot = B.Box($"Slot{i + 1}", box, position, Vector2.one * slotSize, new Color(0.13f, 0.10f, 0.09f));
-                var edge = slot.gameObject.AddComponent<Outline>();
-                edge.effectColor = BarEdge;
-                edge.effectDistance = new Vector2(2f, -2f);
-            }
-
-            var empty = B.Text("Empty", B.Box("EmptyArea", box, new Vector2(0f, -307f), new Vector2(800f, 44f), Color.clear).rectTransform,
+            var slots = CampFacilityBuilder.SmallCards(box, new Vector2(-width / 2f, top));
+            var detail = CampFacilityBuilder.Detail(box, new Vector2((width - detailWidth) / 2f, top - height / 2f), new Vector2(detailWidth, height), false);
+            var empty = B.Text("Empty", B.Box("EmptyArea", box, new Vector2(0f, -285f), new Vector2(800f, 44f), Color.clear).rectTransform,
                 26, B.LightText, TextAlignmentOptions.Center);
             SceneText.Set(empty, "camp.inventory.empty");
+            B.SetRefArray(window, "slots", slots);
+            B.SetRefs(window, ("detail", detail), ("emptyNotice", empty.gameObject));
             return window;
         }
 

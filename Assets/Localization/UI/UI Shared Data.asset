@@ -3362,11 +3362,6 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 2140103401267201
-    m_Key: camp.shop.notice
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 2160256977461248
     m_Key: camp.training.level
     m_Flags: 1
@@ -3389,6 +3384,246 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2160256985849859
     m_Key: skill.detail.power_taken
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276244541440
+    m_Key: camp.shop.buy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124352
+    m_Key: camp.shop.full
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124353
+    m_Key: camp.shop.restock
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124354
+    m_Key: camp.shop.sold
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124355
+    m_Key: equipment.Amulet.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124356
+    m_Key: equipment.BattleAxe.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124357
+    m_Key: equipment.BoneCharm.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124358
+    m_Key: equipment.Brooch.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124359
+    m_Key: equipment.ChainMail.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124360
+    m_Key: equipment.Cloak.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124361
+    m_Key: equipment.Dagger.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124362
+    m_Key: equipment.Gambeson.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124363
+    m_Key: equipment.LeatherArmor.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124364
+    m_Key: equipment.Longsword.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124365
+    m_Key: equipment.Mace.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124366
+    m_Key: equipment.PlateArmor.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124367
+    m_Key: equipment.PocketWatch.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124368
+    m_Key: equipment.Robe.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124369
+    m_Key: equipment.Rosary.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124370
+    m_Key: equipment.Shortbow.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124371
+    m_Key: equipment.SilverRing.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124372
+    m_Key: equipment.Staff.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124373
+    m_Key: equipment.rarity.Legendary
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124374
+    m_Key: equipment.rarity.Normal
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124375
+    m_Key: equipment.rarity.Rare
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124376
+    m_Key: equipment.rarity.Relic
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2171276257124377
+    m_Key: equipment.rarity.Unique
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2174404088029184
+    m_Key: camp.shop.sell
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2174404104806400
+    m_Key: camp.shop.sell_hint
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040265048064
+    m_Key: equipment.Amulet.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408192
+    m_Key: equipment.BattleAxe.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408193
+    m_Key: equipment.BoneCharm.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408194
+    m_Key: equipment.Brooch.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408195
+    m_Key: equipment.ChainMail.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408196
+    m_Key: equipment.Cloak.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408197
+    m_Key: equipment.Dagger.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408198
+    m_Key: equipment.Gambeson.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408199
+    m_Key: equipment.LeatherArmor.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408200
+    m_Key: equipment.Longsword.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408201
+    m_Key: equipment.Mace.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408202
+    m_Key: equipment.PlateArmor.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408203
+    m_Key: equipment.PocketWatch.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408204
+    m_Key: equipment.Robe.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408205
+    m_Key: equipment.Rosary.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408206
+    m_Key: equipment.Shortbow.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408207
+    m_Key: equipment.SilverRing.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408208
+    m_Key: equipment.Staff.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2176040294408209
+    m_Key: equipment.select_hint
     m_Flags: 0
     m_Metadata:
       m_Items: []

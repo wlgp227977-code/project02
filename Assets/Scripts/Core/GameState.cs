@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 13;
+        public const int CurrentVersion = 14;
 
         public int version = CurrentVersion;
         public int gold;
@@ -34,13 +34,24 @@ namespace NotMyCompanion.Core
         /// <summary>살아 있는 보유 용병. 사망하거나 처리된 용병은 빠진다.</summary>
         public List<AdventurerData> adventurers = new List<AdventurerData>();
 
+        /// <summary>캠프 인벤토리의 장착 아이템. 얻은 순서다 (최대 GameRules.MaxEquipment).</summary>
+        public List<EquipmentItem> equipment = new List<EquipmentItem>();
+
+        /// <summary>상점에 진열된 물건. GameRules.ShopGoodsCount개다.</summary>
+        public List<ShopGoods> shopGoods = new List<ShopGoods>();
+
+        /// <summary>지금 진열된 물건이 들어온 날.</summary>
+        public int shopStockDay;
+
         public static GameState CreateNew()
         {
-            return new GameState
+            var state = new GameState
             {
                 gold = GameRules.StartingGold,
                 waitingApplicants = ApplicantFactory.CreateFirstBatch(),
             };
+            state.RestockShop(new Random());
+            return state;
         }
 
         // ------------------------------------------------------------------
@@ -253,6 +264,58 @@ namespace NotMyCompanion.Core
         }
 
         // ------------------------------------------------------------------
+        // 캠프 상점과 장착 아이템
+        // ------------------------------------------------------------------
+
+        public bool IsEquipmentFull => equipment.Count >= GameRules.MaxEquipment;
+
+        /// <summary>상점의 물건이 바뀔 때까지 남은 날.</summary>
+        public int DaysUntilRestock => shopStockDay + GameRules.ShopRestockDays - day;
+
+        /// <summary>때가 되었으면 상점의 물건을 모두 바꾼다. 날짜가 바뀔 때마다 부른다.</summary>
+        public void RestockShopIfDue(Random rng)
+        {
+            if (DaysUntilRestock <= 0) RestockShop(rng);
+        }
+
+        private void RestockShop(Random rng)
+        {
+            shopGoods = EquipmentCatalog.RollShopGoods(rng);
+            shopStockDay = day;
+        }
+
+        /// <param name="index">shopGoods에서의 번호.</param>
+        public bool CanBuyEquipment(int index)
+            => !shopGoods[index].isSold && !IsEquipmentFull && gold >= EquipmentCatalog.PriceOf(shopGoods[index].item);
+
+        /// <summary>골드를 내고 진열된 물건을 사서 인벤토리에 넣는다. 살 수 없으면 골드를 내지 않고 false.</summary>
+        public bool BuyEquipment(int index)
+        {
+            if (!CanBuyEquipment(index)) return false;
+            var goods = shopGoods[index];
+            LoseGold(EquipmentCatalog.PriceOf(goods.item));
+            goods.isSold = true;
+            equipment.Add(new EquipmentItem { id = goods.item.id, rarity = goods.item.rarity });
+            return true;
+        }
+
+        /// <summary>가진 장착 아이템을 팔고, 받은 골드를 돌려준다.</summary>
+        /// <param name="index">equipment에서의 번호.</param>
+        public int SellEquipment(int index)
+        {
+            var price = EquipmentCatalog.SellPriceOf(equipment[index]);
+            equipment.RemoveAt(index);
+            AddGold(price);
+            return price;
+        }
+
+        /// <summary>진열된 물건과 그 수, 들어온 날이 규칙에 맞는지.</summary>
+        private bool IsShopValid()
+            => shopGoods != null && shopGoods.Count == GameRules.ShopGoodsCount
+               && shopGoods.All(goods => goods != null && EquipmentCatalog.IsValid(goods.item))
+               && shopStockDay <= day && DaysUntilRestock > 0;
+
+        // ------------------------------------------------------------------
         // 지원자
         // ------------------------------------------------------------------
 
@@ -370,6 +433,8 @@ namespace NotMyCompanion.Core
 
             // 버전 13: 스킬 강화(training) 추가. 이전 저장에는 없어 강화하지 않은 것으로 읽히므로 바꿀 것이 없다.
 
+            // 버전 14: 장착 아이템(equipment)과 상점의 물건(shopGoods, shopStockDay) 추가. 이전 저장에는 물건이 없어 Normalize가 새로 진열한다.
+
             version = CurrentVersion;
         }
 
@@ -420,7 +485,7 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
+        /// 빈 항목 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지, 모르는 장착 아이템 제거, 어긋난 상점의 물건을 새로 진열.
         /// </summary>
         public void Normalize()
         {
@@ -479,6 +544,10 @@ namespace NotMyCompanion.Core
             if (gold < 0) gold = 0;
             if (expeditionCount < 0) expeditionCount = 0;
             if (day < 1) day = 1;
+
+            if (equipment == null) equipment = new List<EquipmentItem>();
+            equipment.RemoveAll(item => !EquipmentCatalog.IsValid(item));
+            if (!IsShopValid()) RestockShop(new Random());
         }
 
         /// <summary>열과 소속(캠프/파티)을 항상 함께 바꾼다. 도플갱어는 이 소속으로 습격형/잠입형이 갈린다 (기획서 4.2). 파티에 서면 치료소에서 나온다.</summary>
