@@ -4,7 +4,7 @@ using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Dungeon
 {
-    /// <summary>방에서 물건이나 함정 때문에 용병 한 명의 체력이나 스트레스가 바뀐 양.</summary>
+    /// <summary>방에서 물건이나 함정, 식량 때문에 용병 한 명의 체력이나 스트레스가 바뀐 양.</summary>
     public readonly struct MemberChange
     {
         public readonly AdventurerData Adventurer;
@@ -25,6 +25,17 @@ namespace NotMyCompanion.Dungeon
             member.health -= lost;
             return lost;
         }
+
+        /// <summary>체력을 회복하고 실제로 회복한 양을 돌려준다.</summary>
+        internal static int Heal(AdventurerData member, int amount)
+        {
+            var gained = Math.Max(0, Math.Min(amount, member.MaxHealth - member.health));
+            member.health += gained;
+            return gained;
+        }
+
+        /// <summary>방에서 식량 하나를 먹인다.</summary>
+        public static MemberChange Feed(AdventurerData member) => new MemberChange(member, Heal(member, GameRules.FoodHeal), 0);
 
         /// <summary>붕괴와 각성은 전투에서만 정해지므로, 스트레스는 한계 바로 아래까지만 오른다. 도플갱어는 스트레스를 받지 않는다.</summary>
         internal static int Frighten(AdventurerData member, int amount)

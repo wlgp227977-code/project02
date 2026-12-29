@@ -74,6 +74,7 @@ namespace NotMyCompanion.UI
         private const float AppearPause = 0.5f;
         private const float HitShake = 0.08f;
         private const float CriticalShake = 0.16f;
+        private const float ClosedAlpha = 0.35f; // 고를 수 없는 동안의 조작 버튼
 
         [Tooltip("유닛과 배경이 놓이는 월드. 이 화면과 함께 켜고 끈다")]
         [SerializeField] private BattleStage stage;
@@ -83,8 +84,9 @@ namespace NotMyCompanion.UI
 
         [Header("조작")]
         [SerializeField] private CanvasGroup commands;
-        [SerializeField] private TMP_Text actorText;
-        [SerializeField] private TMP_Text hintText;
+        [Tooltip("지금 보여 주는 용병의 얼굴과 능력치")]
+        [SerializeField] private MemberPanel memberPanel;
+
         [Tooltip("왼쪽부터 순서대로")]
         [SerializeField] private Button[] skillButtons = new Button[0];
         [SerializeField] private TMP_Text[] skillLabels = new TMP_Text[0];
@@ -98,11 +100,15 @@ namespace NotMyCompanion.UI
         [Header("방에서 만난 물건")]
         [Tooltip("조사할지 지나칠지 고르는 동안에만 켠다")]
         [SerializeField] private GameObject curioChoice;
+        [Tooltip("스킬 4칸. 조사할지 고르는 동안에는 같은 자리에 선택지가 나온다")]
+        [SerializeField] private GameObject skillArea;
         [SerializeField] private Button inspectButton;
         [SerializeField] private Button passByButton;
 
         [Header("결과")]
         [SerializeField] private BattleResultPanel resultPanel;
+        [Tooltip("지도와 번갈아 보는 아이템 칸")]
+        [SerializeField] private InventoryView inventory;
 
         private static readonly Color SkillColor = new Color(0.40f, 0.30f, 0.21f);
         private static readonly Color SelectedSkillColor = new Color(0.66f, 0.43f, 0.18f);
@@ -124,13 +130,15 @@ namespace NotMyCompanion.UI
         private readonly List<(CombatUnit unit, TMP_Text label)> _turnLabels = new List<(CombatUnit unit, TMP_Text label)>();
         private int _round;
         private int _fleeChance;
-        private CombatUnit _actor;
-        private IReadOnlyList<CombatSkill> _shownSkills = Array.Empty<CombatSkill>();
+        private CombatUnit _member; // 왼쪽 아래에 보여 주는 용병
 
         private System.Random _rng;
         private Battle _battle;
         private CombatSkill _selected;
         private int _hoveredSkill = -1; // 가리키고 있는 스킬 칸. 없으면 -1
+        private SupplyKind? _supply; // 골라서 쓸 대상을 기다리는 보급품
+        private TorchLight _light;
+        private Action _onUseTorch;
         private bool _awaitingInput;
         private bool _winRequested;
 
@@ -172,7 +180,7 @@ namespace NotMyCompanion.UI
                 {
                     if (isOver) _hoveredSkill = index;
                     else if (_hoveredSkill == index) _hoveredSkill = -1;
-                    RedrawTooltip();
+                    RedrawInfo();
                 };
             }
 
@@ -192,17 +200,16 @@ namespace NotMyCompanion.UI
         private void RefreshTexts()
         {
             foreach (var view in AllViews()) view.RefreshTexts();
+            ShowMember(_member);
             if (_battle == null)
             {
-                ShowRoomGuide(); // 방의 이름과 설명은 DungeonView가 다시 넣는다.
+                RedrawRoom(); // 방의 이름과 설명은 DungeonView가 다시 넣는다.
                 return;
             }
 
             ShowRound(_round);
             foreach (var (unit, label) in _turnLabels) label.text = unit.Name;
-            if (_actor != null) ShowActor(_actor);
             ShowFleeChance(_fleeChance);
-            ShowSkillNames(_shownSkills);
             if (_awaitingInput) RedrawSkills();
         }
 
@@ -212,22 +219,25 @@ namespace NotMyCompanion.UI
             roundText.text = GameText.Get("battle.round", ("round", round));
         }
 
-        private void ShowActor(CombatUnit unit)
+        /// <summary>왼쪽 아래에 이 용병의 능력치와 스킬을 보여 준다. 방에서는 체력과 스트레스가 보유 용병에게 바로 반영되므로 그쪽을 본다.</summary>
+        private void ShowMember(CombatUnit unit)
         {
-            _actor = unit;
-            actorText.text = unit.Name;
+            _member = unit;
+            memberPanel.Show(unit, _battle == null ? unit.Adventurer.health : unit.Health, _battle == null ? unit.Adventurer.stress : unit.Stress);
+            for (var i = 0; i < skillLabels.Length; i++) skillLabels[i].text = i < unit.Skills.Count ? unit.Skills[i].Info.Name : "-";
+        }
+
+        /// <summary>대열이 바뀌어도 보던 용병을 이어서 보여 준다. 없으면 맨 앞 용병을 보여 준다.</summary>
+        private void KeepMember()
+        {
+            var view = _allies.Find(each => each.Unit.Adventurer == _member?.Adventurer);
+            ShowMember((view != null ? view : _allies[0]).Unit);
         }
 
         private void ShowFleeChance(int chance)
         {
             _fleeChance = chance;
             fleeLabel.text = GameText.Get("battle.flee", ("chance", chance));
-        }
-
-        private void ShowSkillNames(IReadOnlyList<CombatSkill> skills)
-        {
-            _shownSkills = skills;
-            for (var i = 0; i < skillLabels.Length; i++) skillLabels[i].text = i < skills.Count ? skills[i].Info.Name : "-";
         }
 
         /// <summary>
@@ -244,7 +254,6 @@ namespace NotMyCompanion.UI
             _onClosed = onClosed;
             _rng = new System.Random();
             _battle = new Battle(allies, enemies, _rng);
-            _actor = null;
             _winRequested = false;
             _killRequested = null;
             _halveRequested = false;
@@ -253,6 +262,7 @@ namespace NotMyCompanion.UI
             foreach (var unit in _battle.Allies) AddUnit(unit, true);
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
+            KeepMember();
             _isWalking = false;
             _roomPosition = EncounterPosition;
             stage.ScrollTo(_roomPosition);
@@ -266,6 +276,25 @@ namespace NotMyCompanion.UI
         }
 
         public bool IsOpen => gameObject.activeSelf;
+
+        /// <summary>전투가 끝나고 결과 창을 보고 있는지.</summary>
+        public bool IsShowingResult => resultPanel.IsOpen;
+
+        /// <summary>전투에서 보급품을 하나 쓰면 부른다. 효과는 Battle이 낸다.</summary>
+        public Action<SupplyKind> OnSupplySpent { get; set; }
+
+        /// <summary>방에서 용병에게 식량을 먹이면 부른다. 바뀐 체력을 돌려받는다.</summary>
+        public Func<AdventurerData, MemberChange> OnFed { get; set; }
+
+        /// <summary>새 탐험의 불빛과 아이템을 보여 준다. 방이나 전투를 연 뒤에 부른다.</summary>
+        /// <param name="onUseTorch">위쪽의 횃불이나 인벤토리의 횃불을 누르면 부른다.</param>
+        public void ShowExpedition(TorchLight light, SupplyBag supplies, Action onUseTorch)
+        {
+            _light = light;
+            _onUseTorch = onUseTorch;
+            stage.Light.Show(light, supplies, onUseTorch);
+            inventory.Show(supplies, CanSelectSupply, OnSupplyPressed);
+        }
 
         /// <summary>전투가 없는 방을 보여 주고 있는지. 전투가 끝나도 결과 창을 닫을 때까지는 아니다.</summary>
         public bool IsShowingRoom => IsOpen && _battle == null;
@@ -346,8 +375,9 @@ namespace NotMyCompanion.UI
             gameObject.SetActive(true);
             stage.gameObject.SetActive(true);
             StopAllCoroutines();
+            _supply = null;
             stage.HideBlur(); // 공격 연출 도중에 치트로 다른 방에 갔을 수 있다.
-            curioChoice.SetActive(false); // 고르는 도중에 치트로 전투를 시작했을 수 있다.
+            ShowCurioChoice(false); // 고르는 도중에 치트로 전투를 시작했을 수 있다.
         }
 
         /// <summary>유닛을 세운다. 나중에 세운 유닛이 겹치는 곳에서 앞에 보인다.</summary>
@@ -383,8 +413,11 @@ namespace NotMyCompanion.UI
 
             resultPanel.Hide();
             CloseCommands();
-            commands.alpha = 0f;
-            commands.interactable = false; // 보이지 않는 버튼에 키보드로 닿지 않게 한다.
+            commands.interactable = false; // 흐린 버튼에 키보드로 닿지 않게 한다.
+            ShowFleeChance(CombatRules.FleeChance);
+            KeepMember();
+            foreach (var button in skillButtons) button.image.color = SkillColor;
+            foreach (var label in skillLabels) label.color = LightText;
             SetRoomText(title, message);
             ShowRoomObjects(room);
             _onInspect = onInspect;
@@ -393,7 +426,7 @@ namespace NotMyCompanion.UI
             _isWalking = true;
             _roomPosition = start;
             PlaceParty();
-            ShowRoomGuide();
+            RedrawRoom();
             StartCoroutine(WalkRoom(room.HasEnemies, onArrived));
         }
 
@@ -403,7 +436,7 @@ namespace NotMyCompanion.UI
             var goal = hasEnemies ? EncounterPosition : DoorPosition;
             while (_roomPosition < goal)
             {
-                var direction = CanWalk ? _walkInput.Read() : 0;
+                var direction = CanWalk && !IsChoosingWhoEats() ? _walkInput.Read() : 0;
                 var next = Mathf.Clamp(_roomPosition + direction * WalkSpeed * Time.deltaTime, RoomStart, goal);
                 foreach (var view in _allies)
                 {
@@ -434,7 +467,8 @@ namespace NotMyCompanion.UI
 
             while (!CanWalk) yield return null; // 화면이 바뀌는 중이면 전투를 시작하지 않는다. 방을 나가면 여기서 멈춘다.
             _isWalking = false;
-            ShowRoomGuide();
+            _supply = null;
+            RedrawRoom();
             onArrived();
         }
 
@@ -479,16 +513,23 @@ namespace NotMyCompanion.UI
         private void AskCurio()
         {
             foreach (var view in _allies) view.Stand();
-            curioChoice.SetActive(true);
-            ShowRoomGuide();
+            _supply = null;
+            ShowCurioChoice(true);
+            RedrawRoom();
+        }
+
+        private void ShowCurioChoice(bool shown)
+        {
+            curioChoice.SetActive(shown);
+            skillArea.SetActive(!shown);
         }
 
         /// <summary>지나친 물건은 되돌아가서 다시 다가가면 또 묻는다.</summary>
         private void ChooseCurio(bool inspects)
         {
             if (!CanWalk || !curioChoice.activeSelf) return; // 화면이 바뀌는 중이다.
-            curioChoice.SetActive(false);
-            ShowRoomGuide();
+            ShowCurioChoice(false);
+            RedrawRoom();
             if (!inspects) return;
 
             ShowChanges(_onInspect());
@@ -532,6 +573,8 @@ namespace NotMyCompanion.UI
                 if (change.Health != 0) view.ShowFloat(change.Health.ToString("+0;-0"), change.Health > 0 ? HealText : DamageText, 40f, FloatTime);
                 FloatStress(view, change.Stress);
             }
+
+            ShowMember(_member);
         }
 
         /// <summary>대열을 지키며 앞사람부터 차례로 문 안으로 사라진다.</summary>
@@ -587,17 +630,13 @@ namespace NotMyCompanion.UI
             messageText.text = message;
         }
 
-        private void ShowRoomGuide()
+        /// <summary>방에서 고른 보급품과 대상 표시, 설명 창을 다시 그린다.</summary>
+        private void RedrawRoom()
         {
-            if (curioChoice.activeSelf)
-            {
-                actorText.text = GameText.Get($"curio.{_curio.Kind}.name");
-                hintText.text = GameText.Get($"curio.{_curio.Kind}.description");
-                return;
-            }
-
-            actorText.text = GameText.Get(_isWalking ? "battle.room.walk" : "battle.room.choose_next");
-            hintText.text = GameText.Get(_isWalking ? "battle.room.walk_hint" : "battle.room.choose_next_hint");
+            RedrawSupplies();
+            foreach (var view in _allies) view.ClearTarget();
+            if (_supply.HasValue) MarkReceivers(_supply.Value);
+            RedrawInfo();
         }
 
         public void Close()
@@ -605,7 +644,7 @@ namespace NotMyCompanion.UI
             StopAllCoroutines();
             stage.HideBlur();
             ClearUnits();
-            curioChoice.SetActive(false);
+            ShowCurioChoice(false);
             _battle = null;
             stage.gameObject.SetActive(false);
             gameObject.SetActive(false);
@@ -683,7 +722,8 @@ namespace NotMyCompanion.UI
                 }
                 else
                 {
-                    ShowActor(unit);
+                    if (_battle.IsAlly(unit)) ShowMember(unit);
+                    else KeepMember(); // 적의 차례에는 마지막에 보던 용병을 남겨 둔다.
                     yield return new WaitForSeconds(EnemyThinkTime);
                     _pending = unit.IsActingOut ? _battle.TakeCollapsedTurn()
                         : _battle.IsAlly(unit) ? _battle.TakeDoppelgangerTurn() : EnemyBrain.TakeTurn(_battle, _rng);
@@ -700,7 +740,7 @@ namespace NotMyCompanion.UI
             CancelPick();
             foreach (var view in AllViews()) view.SetCurrent(false);
             ClearTurnOrder();
-            resultPanel.Show(_battle.Outcome, _battle.Enemies.Count == 0, results, _onClosed);
+            resultPanel.Show(_battle.Outcome, _battle.EnemiesDefeated, _battle.EarnedGold, results, _onClosed);
         }
 
         // ------------------------------------------------------------------
@@ -711,10 +751,11 @@ namespace NotMyCompanion.UI
         {
             _awaitingInput = true;
             _selected = null;
+            _supply = null;
             commands.alpha = 1f;
             commands.interactable = true;
             commands.blocksRaycasts = true;
-            ShowActor(unit);
+            ShowMember(unit);
             forwardButton.interactable = _battle.CanMove(unit, -1);
             backButton.interactable = _battle.CanMove(unit, 1);
             ShowFleeChance(_battle.FleeChance);
@@ -725,11 +766,12 @@ namespace NotMyCompanion.UI
         {
             _awaitingInput = false;
             _selected = null;
-            commands.alpha = 0.35f;
+            _supply = null;
+            RedrawSupplies();
+            commands.alpha = ClosedAlpha;
             commands.blocksRaycasts = false;
-            hintText.text = "";
             _hoveredSkill = -1;
-            RedrawTooltip();
+            RedrawInfo();
             foreach (var view in AllViews()) view.ClearTarget();
         }
 
@@ -739,7 +781,67 @@ namespace NotMyCompanion.UI
             var skills = _battle.Current.Skills;
             if (index >= skills.Count) return;
             _selected = _selected == skills[index] ? null : skills[index]; // 다시 누르면 취소
+            _supply = null;
             RedrawSkills();
+        }
+
+        /// <summary>지금 고를 수 있는 보급품인지. 횃불은 언제든 쓴다. 출혈과 독은 전투가 끝나면 사라지므로 방에서는 식량만 쓴다.</summary>
+        private bool CanSelectSupply(SupplyKind kind)
+        {
+            if (kind == SupplyKind.Torch) return !_light.IsFull && !IsShowingResult;
+            return _battle != null ? _awaitingInput : _isWalking && kind == SupplyKind.Food;
+        }
+
+        private void OnSupplyPressed(SupplyKind kind)
+        {
+            if (kind == SupplyKind.Torch)
+            {
+                _onUseTorch(); // 대상을 고르지 않는다.
+                return;
+            }
+
+            if (!CanSelectSupply(kind) || _battle == null && !CanWalk) return; // 화면이 바뀌는 중이다.
+            _supply = _supply == kind ? null : kind; // 다시 누르면 취소
+            _selected = null;
+            if (_battle != null) RedrawSkills();
+            else RedrawRoom();
+        }
+
+        /// <summary>골라 둔 보급품을 누른 용병에게 쓴다. 전투에서도 차례는 넘어가지 않는다.</summary>
+        private void UseSupply(SupplyKind kind, CombatUnit target)
+        {
+            if (!CanReceive(kind, target)) return;
+            if (_battle != null)
+            {
+                Act(() =>
+                {
+                    var events = _battle.UseSupply(kind, target);
+                    OnSupplySpent(kind);
+                    return events;
+                });
+                return;
+            }
+
+            if (!CanWalk) return;
+            _supply = null;
+            ShowChanges(new[] { OnFed(target.Adventurer) });
+            RedrawRoom();
+        }
+
+        /// <summary>방에서는 체력이 보유 용병에게 바로 반영되므로 그쪽을 본다.</summary>
+        private bool CanReceive(SupplyKind kind, CombatUnit unit)
+            => _battle != null ? _battle.CanReceive(kind, unit) : kind == SupplyKind.Food && unit.Adventurer.health < unit.MaxHealth;
+
+        /// <summary>방에서 먹일 용병을 누르는 동안에는 걷지 않는다. 다친 용병이 없으면 고를 것도 없으므로 막지 않는다.</summary>
+        private bool IsChoosingWhoEats() => _supply.HasValue && _allies.Exists(view => CanReceive(_supply.Value, view.Unit));
+
+        private void RedrawSupplies() => inventory.Select(_supply);
+
+        /// <summary>고른 보급품을 쓸 수 있는 용병을 표시한다.</summary>
+        private void MarkReceivers(SupplyKind kind)
+        {
+            foreach (var view in _allies)
+                if (CanReceive(kind, view.Unit)) view.MarkTarget(null);
         }
 
         private void OnUnitClicked(BattleUnitView view)
@@ -755,6 +857,18 @@ namespace NotMyCompanion.UI
 
                 _picked = _picked == view.Unit ? null : view.Unit; // 다시 누르면 취소
                 RedrawPicks();
+                return;
+            }
+
+            if (_supply.HasValue)
+            {
+                UseSupply(_supply.Value, view.Unit);
+                return;
+            }
+
+            if (_battle == null)
+            {
+                ShowMember(view.Unit);
                 return;
             }
 
@@ -778,7 +892,6 @@ namespace NotMyCompanion.UI
         private void RedrawSkills()
         {
             var unit = _battle.Current;
-            ShowSkillNames(unit.Skills);
             for (var i = 0; i < skillButtons.Length; i++)
             {
                 var skill = i < unit.Skills.Count ? unit.Skills[i] : null;
@@ -790,42 +903,48 @@ namespace NotMyCompanion.UI
                 skillLabels[i].color = usable ? LightText : UnusableText;
             }
 
-            RedrawTooltip();
+            RedrawInfo();
+            RedrawSupplies();
             foreach (var view in AllViews()) view.ClearTarget();
-            if (_selected == null)
-            {
-                var grave = _battle.Enemies.FirstOrDefault(enemy => enemy.IsGrave);
-                if (grave != null)
-                {
-                    hintText.text = Warning(GameText.Get("battle.hint.buried", ("name", grave.Buried.Name)));
-                    return;
-                }
-
-                hintText.text = GameText.Get(unit.Skills.Count > 0 ? "battle.hint.choose_skill" : "battle.hint.no_skills");
-                return;
-            }
-
-            hintText.text = $"{_selected.Info.Description}\n{Guide(unit, _selected)}";
+            if (_supply.HasValue) MarkReceivers(_supply.Value);
+            if (_selected == null) return;
             foreach (var target in _battle.GetTargets(unit, _selected))
                 ViewOf(target).MarkTarget(_selected.TargetsEnemies ? Battle.HitChance(_selected, target) : (int?)null);
         }
 
-        /// <summary>조작할 수 있는 동안 가리킨 스킬의 수치를 보여 준다. 피해에는 지금 걸린 버프와 디버프가 들어간다.</summary>
-        private void RedrawTooltip()
+        /// <summary>
+        /// 반투명한 설명 창을 지금 상태에 맞춘다: 가리킨 스킬의 수치, 고른 보급품, 쓸 수 없는 스킬을 고른 이유, 조사할 물건, 묻힌 용병 경고 순서다.
+        /// 알릴 것이 없으면 감춘다.
+        /// </summary>
+        private void RedrawInfo()
         {
             var unit = _awaitingInput ? _battle.Current : null;
-            if (unit == null || _hoveredSkill < 0 || _hoveredSkill >= unit.Skills.Count)
+            if (unit != null && _hoveredSkill >= 0 && _hoveredSkill < unit.Skills.Count)
             {
-                skillTooltip.Hide();
-                return;
+                // 피해에는 지금 걸린 버프와 디버프가 들어간다.
+                var skill = unit.Skills[_hoveredSkill];
+                var detail = SkillDetailText.BuildCompact(skill, unit.Stats, unit.DamageMultiplier(StatusKind.DamageDealt));
+                var problem = ProblemOf(unit, skill);
+                skillTooltip.Show(skill.Info.Name, problem == null ? detail : $"{detail}\n{problem}");
             }
-
-            var skill = unit.Skills[_hoveredSkill];
-            skillTooltip.Show(skill.Info.Name, SkillDetailText.Build(skill, unit.Stats, unit.DamageMultiplier(StatusKind.DamageDealt)));
+            else if (_supply.HasValue)
+            {
+                var kind = _supply.Value;
+                var guide = _allies.Exists(view => CanReceive(kind, view.Unit))
+                    ? GameText.Get("supply.choose_target") : Warning(GameText.Get($"supply.{kind}.no_target"));
+                skillTooltip.Show(SupplyCatalog.NameOf(kind), $"{SupplyCatalog.DescriptionOf(kind)}\n{guide}");
+            }
+            else if (unit != null && _selected != null && ProblemOf(unit, _selected) is string reason)
+                skillTooltip.Show(_selected.Info.Name, reason);
+            else if (_battle == null && curioChoice.activeSelf)
+                skillTooltip.Show(GameText.Get($"curio.{_curio.Kind}.name"), GameText.Get($"curio.{_curio.Kind}.description"));
+            else if (unit != null && _selected == null && _battle.Enemies.FirstOrDefault(enemy => enemy.IsGrave) is CombatUnit grave)
+                skillTooltip.Show("", Warning(GameText.Get("battle.hint.buried", ("name", grave.Buried.Name))));
+            else skillTooltip.Hide();
         }
 
-        /// <summary>쓰는 방법 또는 지금 쓸 수 없는 이유.</summary>
-        private string Guide(CombatUnit unit, CombatSkill skill)
+        /// <summary>지금 쓸 수 없는 이유. 쓸 수 있으면 null.</summary>
+        private string ProblemOf(CombatUnit unit, CombatSkill skill)
         {
             if (!skill.HasEffect) return Warning(GameText.Get("battle.guide.unavailable"));
             if (!_battle.CanUseFrom(unit, skill))
@@ -833,7 +952,7 @@ namespace NotMyCompanion.UI
             if (!skill.TargetsEnemies && !_battle.CanUse(unit, skill)) return Warning(GameText.Get("battle.guide.no_ally"));
             if (!_battle.CanUse(unit, skill))
                 return Warning(RankText("battle.guide.no_enemy_rank", skill.FirstTargetRank, skill.LastTargetRank));
-            return GameText.Get(skill.NeedsTargetChoice ? "battle.guide.choose_target" : "battle.guide.any_target");
+            return null;
         }
 
         private static string Warning(string text) => $"<color=#EE7361>{text}</color>";

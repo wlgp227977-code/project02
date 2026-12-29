@@ -25,19 +25,13 @@ MonoBehaviour:
   - rid: 4297332867044999250
   - rid: 4297332867044999251
   - rid: 4297332867044999252
-  - rid: 4297332867044999253
-  - rid: 4297332867044999254
   - rid: 4297332867044999255
-  - rid: 4297332867044999256
-  - rid: 4297332867044999257
   - rid: 4297332867044999258
   - rid: 4297332867044999259
   - rid: 4297332867044999260
   - rid: 4297332867044999261
   - rid: 4297332867044999262
   - rid: 4297332867044999263
-  - rid: 4297332867044999264
-  - rid: 4297332867044999265
   - rid: 4297332867044999266
   - rid: 4297332867044999267
   - rid: 4297332867044999268
@@ -498,8 +492,6 @@ MonoBehaviour:
   - rid: 4297332979195183225
   - rid: 4297332979195183226
   - rid: 4297332979195183234
-  - rid: 4297332979195183235
-  - rid: 4297332979195183236
   - rid: 4297332979195183237
   - rid: 4297332979195183255
   - rid: 4297332979195183256
@@ -641,6 +633,38 @@ MonoBehaviour:
   - rid: 2474949645265535076
   - rid: 2474949645265535077
   - rid: 2474949645265535078
+  - rid: 4297333001905504318
+  - rid: 4297333001905504320
+  - rid: 4297333001905504321
+  - rid: 4297333001905504322
+  - rid: 4297333001905504323
+  - rid: 4297333001905504324
+  - rid: 4297333001905504325
+  - rid: 4297333001905504326
+  - rid: 4297333001905504327
+  - rid: 4297333001905504328
+  - rid: 4297333001905504329
+  - rid: 4297333001905504330
+  - rid: 4297333001905504331
+  - rid: 4297333001905504332
+  - rid: 4297333001905504333
+  - rid: 4297333001905504334
+  - rid: 4297333001905504335
+  - rid: 4297333001905504361
+  - rid: 4297333001905504362
+  - rid: 4297333001905504363
+  - rid: 4297333001905504367
+  - rid: 4297333001905504368
+  - rid: 4297333001905504369
+  - rid: 4297333001905504370
+  - rid: 4297333001905504371
+  - rid: 4297333001905504372
+  - rid: 4297333001905504373
+  - rid: 4297333001905504381
+  - rid: 4297333001905504382
+  - rid: 4297333001905504383
+  - rid: 4297333001905504384
+  - rid: 4297333001905504385
   references:
     version: 2
     RefIds:
@@ -1337,20 +1361,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Round {round}
-    - rid: 4297332867044999253
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 5717090311
-        m_Metadata:
-          m_Items: []
-        m_Value: Choose the next room
-    - rid: 4297332867044999254
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 5717090312
-        m_Metadata:
-          m_Items: []
-        m_Value: Click a connected room on the map.
     - rid: 4297332867044999255
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1358,20 +1368,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Flee ({chance}%)
-    - rid: 4297332867044999256
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 5717090314
-        m_Metadata:
-          m_Items: []
-        m_Value: Choose a skill or another action.
-    - rid: 4297332867044999257
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 5717090315
-        m_Metadata:
-          m_Items: []
-        m_Value: This job has no skills yet. Move, flee or pass.
     - rid: 4297332867044999258
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -1414,20 +1410,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: No enemy in ranks {first}-{last}.
-    - rid: 4297332867044999264
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 5717090322
-        m_Metadata:
-          m_Items: []
-        m_Value: Click a highlighted target.
-    - rid: 4297332867044999265
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 5717090323
-        m_Metadata:
-          m_Items: []
-        m_Value: Click any highlighted target to use it.
     - rid: 4297332867044999266
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -4297,20 +4279,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Enemies appear!
-    - rid: 4297332979195183235
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 1760306154168321
-        m_Metadata:
-          m_Items: []
-        m_Value: Move on
-    - rid: 4297332979195183236
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 1760306154168322
-        m_Metadata:
-          m_Items: []
-        m_Value: Hold D or the right arrow key to walk right. You can also press and hold on the room. Click a trap on the floor before you step on it to disarm it.
     - rid: 4297332979195183237
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5060,3 +5028,227 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: That is all in order, is it not?
+    - rid: 4297333001905504318
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030858162176
+        m_Metadata:
+          m_Items: []
+        m_Value: Enter Dungeon
+    - rid: 4297333001905504320
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030862356481
+        m_Metadata:
+          m_Items: []
+        m_Value: '{price} gold'
+    - rid: 4297333001905504321
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030862356482
+        m_Metadata:
+          m_Items: []
+        m_Value: Buy Provisions
+    - rid: 4297333001905504322
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030862356483
+        m_Metadata:
+          m_Items: []
+        m_Value: Total  <b>{total}</b> gold
+    - rid: 4297333001905504323
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030862356484
+        m_Metadata:
+          m_Items: []
+        m_Value: Cures one mercenary of poison. Does not use a turn.
+    - rid: 4297333001905504324
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030862356485
+        m_Metadata:
+          m_Items: []
+        m_Value: Antidote
+    - rid: 4297333001905504325
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030862356486
+        m_Metadata:
+          m_Items: []
+        m_Value: No one is poisoned.
+    - rid: 4297333001905504326
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550784
+        m_Metadata:
+          m_Items: []
+        m_Value: Stops one mercenary's bleeding. Does not use a turn.
+    - rid: 4297333001905504327
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550785
+        m_Metadata:
+          m_Items: []
+        m_Value: Bandage
+    - rid: 4297333001905504328
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550786
+        m_Metadata:
+          m_Items: []
+        m_Value: No one is bleeding.
+    - rid: 4297333001905504329
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550787
+        m_Metadata:
+          m_Items: []
+        m_Value: Restores {amount} health to one mercenary. Does not use a turn.
+    - rid: 4297333001905504330
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550788
+        m_Metadata:
+          m_Items: []
+        m_Value: Food
+    - rid: 4297333001905504331
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550789
+        m_Metadata:
+          m_Items: []
+        m_Value: No one is hurt.
+    - rid: 4297333001905504332
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550790
+        m_Metadata:
+          m_Items: []
+        m_Value: Adds {amount}% light. Press the torch above to use it.
+    - rid: 4297333001905504333
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550791
+        m_Metadata:
+          m_Items: []
+        m_Value: Torch
+    - rid: 4297333001905504334
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550792
+        m_Metadata:
+          m_Items: []
+        m_Value: Choose a mercenary. Press the item again to cancel.
+    - rid: 4297333001905504335
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2091030866550793
+        m_Metadata:
+          m_Items: []
+        m_Value: "Light {light}%  \xB7  Torches {count}"
+    - rid: 4297333001905504361
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2093947417780224
+        m_Metadata:
+          m_Items: []
+        m_Value: Inventory
+    - rid: 4297333001905504362
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2093947421974528
+        m_Metadata:
+          m_Items: []
+        m_Value: Map
+    - rid: 4297333001905504363
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2093947421974529
+        m_Metadata:
+          m_Items: []
+        m_Value: Leftovers are lost when the expedition ends.
+    - rid: 4297333001905504367
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2097192567562240
+        m_Metadata:
+          m_Items: []
+        m_Value: Equipment
+    - rid: 4297333001905504368
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2097192580145152
+        m_Metadata:
+          m_Items: []
+        m_Value: Attack
+    - rid: 4297333001905504369
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2097192580145153
+        m_Metadata:
+          m_Items: []
+        m_Value: Critical
+    - rid: 4297333001905504370
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2097192580145154
+        m_Metadata:
+          m_Items: []
+        m_Value: Dodge
+    - rid: 4297333001905504371
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2097192580145155
+        m_Metadata:
+          m_Items: []
+        m_Value: Protection
+    - rid: 4297333001905504372
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2097192580145156
+        m_Metadata:
+          m_Items: []
+        m_Value: Speed
+    - rid: 4297333001905504373
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2097192580145157
+        m_Metadata:
+          m_Items: []
+        m_Value: Stun Res
+    - rid: 4297333001905504381
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2099183062605824
+        m_Metadata:
+          m_Items: []
+        m_Value: Gold +{amount:N0}
+    - rid: 4297333001905504382
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2099183070994432
+        m_Metadata:
+          m_Items: []
+        m_Value: Armor
+    - rid: 4297333001905504383
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2099183070994433
+        m_Metadata:
+          m_Items: []
+        m_Value: Trinket
+    - rid: 4297333001905504384
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2099183070994434
+        m_Metadata:
+          m_Items: []
+        m_Value: Weapon
+    - rid: 4297333001905504385
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2099183070994435
+        m_Metadata:
+          m_Items: []
+        m_Value: Gold

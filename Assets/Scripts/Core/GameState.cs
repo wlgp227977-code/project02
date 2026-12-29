@@ -210,6 +210,25 @@ namespace NotMyCompanion.Core
         }
 
         // ------------------------------------------------------------------
+        // 보급품. 산 것은 탐험(DungeonRun)이 가지고 있고 여기에는 저장하지 않는다.
+        // ------------------------------------------------------------------
+
+        /// <param name="order">종류마다 사려는 개수. SupplyKind의 번호 순서다.</param>
+        public static int CostOf(IReadOnlyList<int> order) => SupplyCatalog.All.Sum(kind => SupplyCatalog.PriceOf(kind) * order[(int)kind]);
+
+        /// <summary>골드가 충분하고 종류마다 최대 개수를 넘지 않는지. 아무것도 사지 않는 주문도 된다.</summary>
+        public bool CanBuySupplies(IReadOnlyList<int> order)
+            => CostOf(order) <= gold && order.All(amount => amount >= 0 && amount <= GameRules.MaxSupplyCount);
+
+        /// <summary>주문한 만큼 골드를 낸다. 살 수 없는 주문이면 내지 않고 false.</summary>
+        public bool PayForSupplies(IReadOnlyList<int> order)
+        {
+            if (!CanBuySupplies(order)) return false;
+            LoseGold(CostOf(order));
+            return true;
+        }
+
+        // ------------------------------------------------------------------
         // 지원자
         // ------------------------------------------------------------------
 

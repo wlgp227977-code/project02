@@ -97,6 +97,7 @@ namespace NotMyCompanion.EditorTools
 
             var (battle, map) = BattleUiBuilder.Build(root, BattleUiBuilder.BuildStage(camera, root));
 
+            var shop = SupplyShopBuilder.Build(root);
             var expeditionResult = CampSceneBuilder.ExpeditionResultUi(root);
 
             var blackout = B.Stretch("Blackout", root, Color.black);
@@ -105,7 +106,7 @@ namespace NotMyCompanion.EditorTools
 
             var view = canvas.gameObject.AddComponent<DungeonView>();
             B.SetRefs(view, ("stageSelect", select.gameObject), ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
-                ("mapView", map), ("battleView", battle), ("expeditionResult", expeditionResult), ("blackout", blackoutGroup));
+                ("mapView", map), ("battleView", battle), ("supplyShop", shop), ("expeditionResult", expeditionResult), ("blackout", blackoutGroup));
             B.SetRefArray(view, "stageCircles", circles);
             B.SetRefArray(view, "stageLights", wide, near);
 

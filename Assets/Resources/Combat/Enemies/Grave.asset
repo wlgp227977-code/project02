@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Grave
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
   health: 50
+  size: 1
+  gold: 0
   stats:
     speed: 0
     minAttack: 0
@@ -21,6 +23,7 @@ MonoBehaviour:
     critical: 0
     protection: 0
     stunResistance: 100
+    isBleedingImmune: 0
   skills: []
   phaseTwoHealthPercent: 50
   phaseTwoSkills: []

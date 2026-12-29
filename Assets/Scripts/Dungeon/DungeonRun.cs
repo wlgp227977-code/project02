@@ -38,12 +38,16 @@ namespace NotMyCompanion.Dungeon
         /// <summary>전투를 한 번이라도 끝까지 치렀는지 (승패와 도망을 가리지 않는다). 그래야 탐험 1회로 친다.</summary>
         public bool HasFought { get; private set; }
 
-        /// <summary>탐험하면서 주운 골드. 전투를 치르고 살아 돌아와야 받는다. 그러지 않으면 들어갔다 나오기만 되풀이해 골드를 모을 수 있다.</summary>
-        public int FoundGold { get; private set; }
+        /// <summary>파티가 든 불빛.</summary>
+        public TorchLight Light { get; } = new TorchLight();
 
-        public DungeonRun(DungeonMap map)
+        /// <summary>가져온 보급품과 탐험하면서 얻은 골드. 탐험이 끝나면 함께 사라진다.</summary>
+        public SupplyBag Supplies { get; }
+
+        public DungeonRun(DungeonMap map, SupplyBag supplies)
         {
             Map = map ?? throw new ArgumentNullException(nameof(map));
+            Supplies = supplies ?? throw new ArgumentNullException(nameof(supplies));
             Current = map.Entrance;
             Current.IsVisited = true;
         }
@@ -75,7 +79,7 @@ namespace NotMyCompanion.Dungeon
         {
             if (State != DungeonRunState.Walking || Current.Curio == null) throw new InvalidOperationException("조사할 물건이 없습니다.");
             var changes = Current.Curio.Inspect(party, rng);
-            if (Current.Curio.Effect == CurioEffect.Gold) FoundGold += Current.Curio.Amount;
+            if (Current.Curio.Effect == CurioEffect.Gold) Supplies.AddGold(Current.Curio.Amount);
             return changes;
         }
 
@@ -123,7 +127,8 @@ namespace NotMyCompanion.Dungeon
         /// 적을 모두 쓰러뜨린 뒤 정체를 드러낸 도플갱어에게서 도망쳤으면 방은 비워지고, 마지막 전투였으면 클리어다.
         /// </summary>
         /// <param name="enemiesDefeated">적이 모두 죽었는지. 정체를 드러낸 도플갱어는 적으로 치지 않는다.</param>
-        public void FinishBattle(BattleOutcome outcome, bool enemiesDefeated)
+        /// <param name="earnedGold">전투에서 얻은 골드 (Battle.EarnedGold). 인벤토리에 들어간다.</param>
+        public void FinishBattle(BattleOutcome outcome, bool enemiesDefeated, int earnedGold)
         {
             if (State != DungeonRunState.InBattle) throw new InvalidOperationException("전투 중이 아닙니다.");
             switch (outcome)
@@ -148,6 +153,7 @@ namespace NotMyCompanion.Dungeon
                 default:
                     throw new ArgumentException("아직 끝나지 않은 전투입니다.", nameof(outcome));
             }
+            Supplies.AddGold(earnedGold);
             HasFought = true;
         }
     }

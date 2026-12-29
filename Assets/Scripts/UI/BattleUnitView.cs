@@ -519,7 +519,7 @@ namespace NotMyCompanion.UI
             label.text = text;
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = false;
-            label.fontSize = size * FontScale;
+            label.fontSize = size * WorldText.FontScale;
             label.sortingOrder = FloatOrder;
             var from = label.transform.localPosition;
             for (var t = 0f; t < duration; t += Time.deltaTime)
@@ -584,24 +584,7 @@ namespace NotMyCompanion.UI
             return panel;
         }
 
-        /// <summary>월드의 TextMeshPro는 글자 크기 10이 1 단위다.</summary>
-        private const float FontScale = 10f / BattleStage.PixelsPerUnit;
-
         private static TextMeshPro Label(string name, Transform parent, float width, float y, float height, float size, Color color)
-        {
-            var label = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshPro>();
-            label.transform.SetParent(parent, false);
-            label.rectTransform.sizeDelta = new Vector2(width - 12f, height) / BattleStage.PixelsPerUnit;
-            label.transform.localPosition = new Vector3(0f, y / BattleStage.PixelsPerUnit, 0f);
-            label.fontSize = size * FontScale;
-            label.enableAutoSizing = true;
-            label.fontSizeMax = size * FontScale;
-            label.fontSizeMin = size * 0.6f * FontScale;
-            label.color = color;
-            label.alignment = TextAlignmentOptions.Center;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.sortingOrder = TextOrder;
-            return label;
-        }
+            => WorldText.Create(name, parent, new Vector2(0f, y), new Vector2(width - 12f, height), size, color, TextOrder);
     }
 }

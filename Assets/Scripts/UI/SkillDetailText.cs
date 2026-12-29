@@ -14,6 +14,37 @@ namespace NotMyCompanion.UI
         private const string LabelColor = "#C9A46A";
         private const string LabelIndent = "4.6em";
 
+        /// <summary>전투 화면을 덜 가리게 줄인 글. 수치와 겹치는 설명 문장과 계산 설명은 빼고 짧은 수치를 한 줄에 두 개씩 놓는다.</summary>
+        /// <param name="damageMultiplier">시전자에게 걸린 버프와 디버프로 주는 피해가 바뀐 배율.</param>
+        public static string BuildCompact(CombatSkill skill, CombatStats stats, decimal damageMultiplier)
+        {
+            if (!skill.HasEffect) return skill.Info.Description;
+
+            var text = new StringBuilder();
+            var count = 0;
+            Pair("use_from", Ranks(skill.FirstUseRank, skill.LastUseRank));
+            Pair("target", Target(skill));
+            if (skill.TargetsEnemies) Pair("accuracy", $"{skill.Accuracy}%");
+            if (skill.DamagePercent > 0)
+            {
+                int Damage(decimal attack) => Battle.DamageOf(skill, attack, damageMultiplier);
+                var range = Range(Damage(stats.MinAttack), Damage(stats.MaxAttack));
+                Pair("damage", skill.Hits > 1 ? $"{range} × {skill.Hits}" : range);
+                Pair("critical", $"{stats.Critical}%");
+            }
+
+            if (skill.MaxHeal > 0) Pair("heal", Range(skill.MinHeal, skill.MaxHeal));
+            if (skill.Stress != 0) Pair("stress", Signed(skill.Stress));
+            Effects(text, skill);
+            return text.ToString().TrimStart('\n');
+
+            void Pair(string label, string value)
+            {
+                if (count++ % 2 == 0) Line(text, label, value);
+                else text.Append($"<pos=9.5em><color={LabelColor}>{Get(label)}</color><pos=14.1em>{value}");
+            }
+        }
+
         /// <param name="damageMultiplier">시전자에게 걸린 버프와 디버프로 주는 피해가 바뀐 배율.</param>
         public static string Build(CombatSkill skill, CombatStats stats, decimal damageMultiplier = 1m)
         {
@@ -35,11 +66,16 @@ namespace NotMyCompanion.UI
 
             if (skill.MaxHeal > 0) Line(text, "heal", Get("heal_value", ("range", Range(skill.MinHeal, skill.MaxHeal))));
             if (skill.Stress != 0) Line(text, "stress", Signed(skill.Stress));
+            Effects(text, skill);
+            return text.ToString();
+        }
+
+        private static void Effects(StringBuilder text, CombatSkill skill)
+        {
             if (skill.CuresStatus) Line(text, "effect", Get("cure"));
             foreach (var effect in skill.Effects) Line(text, "effect", Effect(skill, effect));
             if (skill.PushesTarget) Line(text, "effect", Get("push"));
             if (skill.RetreatsAfterUse) Line(text, "effect", Get("retreat"));
-            return text.ToString();
         }
 
         private static string Target(CombatSkill skill)

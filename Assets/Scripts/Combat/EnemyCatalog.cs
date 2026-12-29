@@ -84,6 +84,7 @@ namespace NotMyCompanion.Combat
                 phaseTwoHealthPercent: data.PhaseTwoHealthPercent, phaseTwoSkills: data.PhaseTwoSkills.ToArray(), size: data.Size)
             {
                 BurialDamagePercent = data.BurialDamagePercent,
+                Gold = data.Gold,
             };
         }
     }

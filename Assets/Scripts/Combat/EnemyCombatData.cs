@@ -16,6 +16,8 @@ namespace NotMyCompanion.Combat
         [SerializeField, Min(1)] private int health = 50;
         [Tooltip("차지하는 열의 수. 큰 보스는 2")]
         [SerializeField, Range(1, 2)] private int size = 1;
+        [Tooltip("쓰러뜨리면 얻는 골드. 전투가 끝날 때 합쳐서 받는다.")]
+        [SerializeField, Min(0)] private int gold;
         [SerializeField] private CombatStats stats = new CombatStats();
         [SerializeField] private CombatSkill[] skills = new CombatSkill[0];
 
@@ -30,6 +32,7 @@ namespace NotMyCompanion.Combat
 
         public int Health => health;
         public int Size => size;
+        public int Gold => gold;
         public CombatStats Stats => stats;
         public IReadOnlyList<CombatSkill> Skills => skills;
         public int PhaseTwoHealthPercent => phaseTwoHealthPercent;

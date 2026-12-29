@@ -18,6 +18,7 @@ namespace NotMyCompanion.UI
         [AutoStaticsCleanup] private static Sprite _glow;
         [AutoStaticsCleanup] private static Sprite _circleOutline;
         [AutoStaticsCleanup] private static Sprite _square;
+        [AutoStaticsCleanup] private static Sprite _vignette;
 
         private const int FrameThickness = 6;
 
@@ -84,6 +85,28 @@ namespace NotMyCompanion.UI
             var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
                 SpriteMeshType.FullRect, Vector4.one * GlowRadius);
             sprite.name = "Placeholder Glow";
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
+        /// <summary>가운데는 비어 있고 바깥으로 갈수록 짙어지는 사각형. 화면을 어둡게 덮을 때 쓴다.</summary>
+        public static Sprite Vignette => _vignette != null ? _vignette : _vignette = CreateVignette();
+
+        private static Sprite CreateVignette()
+        {
+            const int size = 128;
+            var center = Vector2.one * (size * 0.5f);
+            var tex = NewTexture(size);
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center) / center.x;
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (distance - 0.25f) / 0.85f)));
+            }
+
+            tex.Apply();
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.name = "Placeholder Vignette";
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;
         }

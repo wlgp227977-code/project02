@@ -36,6 +36,17 @@ namespace NotMyCompanion.Combat
         public int Round { get; private set; }
         public BattleOutcome Outcome { get; private set; } = BattleOutcome.Ongoing;
 
+        private int _loot; // 지금까지 쓰러뜨린 적의 골드
+
+        /// <summary>적이 모두 죽었는지. 정체를 드러낸 도플갱어는 적으로 치지 않는다.</summary>
+        public bool EnemiesDefeated => _enemies.Count == 0;
+
+        /// <summary>
+        /// 끝난 전투에서 얻은 골드. 쓰러뜨린 적의 골드를 모두 더한 값이다.
+        /// 패배했거나 적을 남기고 도망쳤으면 0이다. 도망친 방의 적은 되살아나므로, 주면 싸우다 도망치기를 되풀이해 모을 수 있다.
+        /// </summary>
+        public int EarnedGold => EnemiesDefeated && (Outcome == BattleOutcome.Victory || Outcome == BattleOutcome.Escaped) ? _loot : 0;
+
         /// <summary>지금 행동할 차례. 전투가 끝났으면 null.</summary>
         public CombatUnit Current => Outcome == BattleOutcome.Ongoing ? _turnOrder[0] : null;
 
@@ -91,7 +102,7 @@ namespace NotMyCompanion.Combat
             if (skill.Target == SkillTarget.Self)
             {
                 // 적이 노릴 다른 용병이 없으면 숨을 수 없다.
-                if (skill.Applies(StatusKind.Stealth) && SideOf(user).All(unit => unit == user || unit.IsStealthed)) return Array.Empty<CombatUnit>();
+                if (skill.Applies(StatusKind.Stealth) && SideOf(user).All(unit => unit == user || unit.IsStealthed || unit.IsRevealed)) return Array.Empty<CombatUnit>();
                 return new[] { user };
             }
 
@@ -100,6 +111,8 @@ namespace NotMyCompanion.Combat
             var targets = OpponentsOf(user).Where(unit => IsReached(unit, skill));
             // 정체를 드러낸 도플갱어는 옆에 서 있으므로, 한 명을 고르는 공격이면 열과 상관없이 노릴 수 있다.
             if (IsAlly(user) && skill.Target == SkillTarget.OneEnemy) targets = targets.Concat(_allies.Where(unit => unit.IsRevealed));
+            // 적은 정체를 드러낸 도플갱어를 공격하지 않는다. 전체 공격도 비껴간다.
+            if (!IsAlly(user)) targets = targets.Where(unit => !unit.IsRevealed);
             if (IsAlly(user) || skill.Target == SkillTarget.AllEnemies) return targets.ToArray();
 
             // 적이 한 명을 노리는 공격은 숨은 용병에게 닿지 않고, 도발한 용병이 있으면 열과 상관없이 그쪽으로만 향한다.
@@ -201,6 +214,37 @@ namespace NotMyCompanion.Combat
             return EndTurn();
         }
 
+        /// <summary>지금 이 보급품이 도움이 되는 용병인지. 정체를 드러낸 도플갱어와 묻힌 용병에게는 쓸 수 없다. 횃불은 전투와 상관없다.</summary>
+        public bool CanReceive(SupplyKind kind, CombatUnit unit)
+        {
+            if (Outcome != BattleOutcome.Ongoing || !_allies.Contains(unit) || unit.IsRevealed) return false;
+            switch (kind)
+            {
+                case SupplyKind.Food: return unit.Health < unit.MaxHealth;
+                case SupplyKind.Bandage: return unit.Has(StatusKind.Bleeding);
+                case SupplyKind.Antidote: return unit.Has(StatusKind.Poison);
+                default: return false;
+            }
+        }
+
+        /// <summary>용병 한 명에게 보급품을 쓴다. 차례는 그대로다. 개수는 부르는 쪽에서 줄인다.</summary>
+        public IReadOnlyList<BattleEvent> UseSupply(SupplyKind kind, CombatUnit target)
+        {
+            RequireTurn();
+            if (!CanReceive(kind, target)) throw new ArgumentException("이 보급품을 쓸 수 없는 대상입니다.", nameof(target));
+            if (kind == SupplyKind.Food)
+            {
+                Emit(new BattleEvent(BattleEventType.Healed, target) { Amount = target.Restore(GameRules.FoodHeal) });
+            }
+            else
+            {
+                target.Remove(kind == SupplyKind.Bandage ? StatusKind.Bleeding : StatusKind.Poison);
+                Emit(new BattleEvent(BattleEventType.Cured, target));
+            }
+
+            return FinishAction();
+        }
+
         /// <summary>
         /// 배고파하거나 정체를 드러낸 도플갱어의 차례를 진행한다 (기획서 4.2 B).
         /// 숨어 있었으면 정체를 드러내고, 다친 동료가 있으면 열과 상관없이 공격한다.
@@ -218,6 +262,7 @@ namespace NotMyCompanion.Combat
                 unit.Remove(StatusKind.Stealth);
                 unit.Remove(StatusKind.Covered);
                 StopCovering(unit);
+                EndFullStealth();
                 Emit(new BattleEvent(BattleEventType.Revealed, unit));
                 StressParty(CombatRules.StressFromReveal);
             }
@@ -289,6 +334,7 @@ namespace NotMyCompanion.Combat
         public void WinNow()
         {
             RequireTurn();
+            _loot += _enemies.Sum(enemy => enemy.Gold);
             foreach (var enemy in _enemies) enemy.TakeDamage(enemy.Health);
             _enemies.Clear();
             foreach (var unit in _allies.Where(unit => unit.IsRevealed)) unit.TakeDamage(unit.Health);
@@ -614,6 +660,7 @@ namespace NotMyCompanion.Combat
             StopCovering(unit);
             SideOf(unit).Remove(unit);
             _turnOrder.Remove(unit);
+            _loot += unit.Gold;
             if (IsAlly(unit) && !unit.IsRevealed) StressParty(CombatRules.StressFromAllyDeath);
 
             if (unit.IsGrave)
@@ -636,10 +683,10 @@ namespace NotMyCompanion.Combat
             }
         }
 
-        /// <summary>모두 숨어 있으면 전투가 끝나지 않으므로 은신이 풀린다.</summary>
+        /// <summary>적이 노릴 용병이 모두 숨어 있으면 전투가 끝나지 않으므로 은신이 풀린다. 정체를 드러낸 도플갱어는 적이 노리지 않는다.</summary>
         private void EndFullStealth()
         {
-            if (_allies.All(ally => ally.IsStealthed))
+            if (_allies.All(ally => ally.IsStealthed || ally.IsRevealed))
                 foreach (var ally in _allies) ally.Remove(StatusKind.Stealth);
         }
 
