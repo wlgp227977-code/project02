@@ -1,35 +1,34 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Dungeon
 {
     /// <summary>던전 하나의 지도와 그것을 만드는 규칙 (docs/dungeon-structure.md 2·3장, 임시값).</summary>
     public sealed class DungeonMap
     {
-        public const int Columns = 4;
-        public const int Rows = 3;
-        public const int RoomCount = 6;
-        public const int BattleCount = 2;
-
-        /// <summary>입구에서 마지막 전투까지 가장 짧은 길의 최소 이동 횟수. 입구를 넣어 이만큼의 방을 지나야 마지막 전투에 닿는다.</summary>
-        public const int MinFinalDistance = 4;
-
         private readonly List<DungeonRoom> _rooms;
 
+        public Stage Stage { get; }
         public IReadOnlyList<DungeonRoom> Rooms => _rooms;
         public DungeonRoom Entrance { get; private set; }
         public DungeonRoom FinalRoom { get; private set; }
 
-        private DungeonMap(List<DungeonRoom> rooms) => _rooms = rooms;
-
-        /// <summary>새 지도를 만든다. 마지막 전투가 너무 가깝거나 싸우지 않고 갈 수 있으면 처음부터 다시 만든다.</summary>
-        public static DungeonMap Create(Random rng)
+        private DungeonMap(Stage stage, List<DungeonRoom> rooms)
         {
+            Stage = stage;
+            _rooms = rooms;
+        }
+
+        /// <summary>새 지도를 만든다. 마지막 전투가 너무 가깝거나 너무 적게 싸우고 갈 수 있으면 처음부터 다시 만든다.</summary>
+        public static DungeonMap Create(Stage stage, Random rng)
+        {
+            if (stage == null) throw new ArgumentNullException(nameof(stage));
             if (rng == null) throw new ArgumentNullException(nameof(rng));
             while (true)
             {
-                var map = new DungeonMap(PlaceRooms(rng));
+                var map = new DungeonMap(stage, PlaceRooms(stage, rng));
                 if (map.TryAssignTypes(rng)) return map;
             }
         }
@@ -57,16 +56,16 @@ namespace NotMyCompanion.Dungeon
         }
 
         /// <summary>한 칸에서 시작해 이미 놓인 방에 붙은 빈칸을 하나씩 더한다. 그래서 외딴 방이 생기지 않는다.</summary>
-        private static List<DungeonRoom> PlaceRooms(Random rng)
+        private static List<DungeonRoom> PlaceRooms(Stage stage, Random rng)
         {
             var cells = new List<DungeonRoom>();
-            for (var column = 0; column < Columns; column++)
-            for (var row = 0; row < Rows; row++)
+            for (var column = 0; column < stage.Columns; column++)
+            for (var row = 0; row < stage.Rows; row++)
                 cells.Add(new DungeonRoom(column, row));
 
             var rooms = new List<DungeonRoom>();
             Take(Pick(cells, rng));
-            while (rooms.Count < RoomCount)
+            while (rooms.Count < stage.RoomCount)
                 Take(Pick(cells.Where(cell => rooms.Any(cell.IsNextTo)).ToList(), rng));
             return rooms;
 
@@ -84,13 +83,13 @@ namespace NotMyCompanion.Dungeon
 
             var distances = DistancesFrom(Entrance);
             var farthest = distances.Values.Max();
-            if (farthest < MinFinalDistance) return false;
+            if (farthest < Stage.MinFinalDistance) return false;
             FinalRoom = Pick(_rooms.Where(room => distances[room] == farthest).ToList(), rng);
 
             Entrance.Type = RoomType.Entrance;
             FinalRoom.Type = RoomType.FinalBattle;
             var rest = _rooms.Where(room => room != Entrance && room != FinalRoom).ToList();
-            for (var i = 0; i < BattleCount; i++)
+            for (var i = 0; i < Stage.BattleGroups.Count; i++)
             {
                 var room = Pick(rest, rng);
                 room.Type = RoomType.Battle;
@@ -98,7 +97,7 @@ namespace NotMyCompanion.Dungeon
                 rest.Remove(room);
             }
 
-            if (CanReachFinalWithoutBattle()) return false;
+            if (CountForcedBattles() < Stage.MinForcedBattles) return false;
 
             // 입구에는 언제나 상자가 있다. 마지막 전투 방에는 놓지 않는다.
             Entrance.Curio = Curio.Create(CurioKind.Chest, rng);
@@ -112,15 +111,24 @@ namespace NotMyCompanion.Dungeon
             return true;
         }
 
-        /// <summary>일반 전투를 한 번도 하지 않고 마지막 전투까지 가는 길이 있는지.</summary>
-        private bool CanReachFinalWithoutBattle()
+        /// <summary>마지막 전투까지 가면서 가장 적게 싸울 때의 일반 전투 횟수.</summary>
+        private int CountForcedBattles()
         {
-            var reached = new HashSet<DungeonRoom> { Entrance };
-            var queue = new Queue<DungeonRoom>(reached);
+            var battles = new Dictionary<DungeonRoom, int> { { Entrance, 0 } };
+            var queue = new Queue<DungeonRoom>(battles.Keys);
             while (queue.Count > 0)
-                foreach (var next in NeighborsOf(queue.Dequeue()))
-                    if (next.Type != RoomType.Battle && reached.Add(next)) queue.Enqueue(next);
-            return reached.Contains(FinalRoom);
+            {
+                var room = queue.Dequeue();
+                foreach (var next in NeighborsOf(room))
+                {
+                    var count = battles[room] + (next.Type == RoomType.Battle ? 1 : 0);
+                    if (battles.TryGetValue(next, out var known) && known <= count) continue;
+                    battles[next] = count;
+                    queue.Enqueue(next); // 덜 싸우는 길을 찾았으면 그 뒤의 방도 다시 센다.
+                }
+            }
+
+            return battles[FinalRoom];
         }
 
         private static DungeonRoom Pick(List<DungeonRoom> rooms, Random rng) => rooms[rng.Next(rooms.Count)];

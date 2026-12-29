@@ -104,9 +104,10 @@ namespace NotMyCompanion.Core
         public static bool CanStart(GameState state) => state.Party.Any();
 
         /// <summary>던전에서 나왔을 때 한 번 부른다. 파티가 모두 죽었어도 탐험 1회로 친다.</summary>
+        /// <param name="stage">다녀온 스테이지. 탐험 보상이 다르다.</param>
         /// <param name="foundGold">탐험하면서 얻은 골드. 파티가 모두 죽었으면 탐험 보상과 함께 받지 못한다.</param>
         /// <param name="losses">탐험에서 떠난 용병 (DungeonRun.Losses).</param>
-        public static ExpeditionReport Complete(GameState state, Random rng, int foundGold = 0, ExpeditionLosses losses = null)
+        public static ExpeditionReport Complete(GameState state, Random rng, Stage stage, int foundGold = 0, ExpeditionLosses losses = null)
         {
             var report = new ExpeditionReport { goldBefore = state.gold, partyReturned = state.Party.Any() };
             if (losses != null) report.losses = losses;
@@ -114,7 +115,7 @@ namespace NotMyCompanion.Core
 
             // 보상을 받는다. 살아남은 파티의 편성은 그대로다.
             state.expeditionCount++;
-            report.goldEarned = report.partyReturned ? GameRules.ExpeditionReward + foundGold : 0;
+            report.goldEarned = report.partyReturned ? stage.ExpeditionReward + foundGold : 0;
             state.AddGold(report.goldEarned);
 
             StartNextDay(state, rng, report);

@@ -141,8 +141,7 @@ namespace NotMyCompanion.Dungeon
             get
             {
                 if (!Current.HasEnemies) return Array.Empty<EnemyKind>();
-                if (Current.Type == RoomType.FinalBattle) return EnemyCatalog.BossGroup;
-                return Current.BattleIndex == 0 ? EnemyCatalog.SmallGroup : EnemyCatalog.GuardedGroup;
+                return EnemyCatalog.LoadGroup(Current.Type == RoomType.FinalBattle ? Map.Stage.BossGroup : Map.Stage.BattleGroups[Current.BattleIndex]);
             }
         }
 

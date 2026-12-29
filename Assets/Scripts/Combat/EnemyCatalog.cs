@@ -26,15 +26,6 @@ namespace NotMyCompanion.Combat
     /// <summary>적을 만든다 (docs/combat-rules.md 7장). 체력·능력치·스킬은 EnemyCombatData, 무리 구성은 EnemyGroupData 에셋에 있다.</summary>
     public static class EnemyCatalog
     {
-        /// <summary>작은 무리. 1열부터 순서대로.</summary>
-        public static IReadOnlyList<EnemyKind> SmallGroup => LoadGroup("Small");
-
-        /// <summary>방어형이 앞을 막는 무리. 1열부터 순서대로.</summary>
-        public static IReadOnlyList<EnemyKind> GuardedGroup => LoadGroup("Guarded");
-
-        /// <summary>보스와 부하. 1열부터 순서대로.</summary>
-        public static IReadOnlyList<EnemyKind> BossGroup => LoadGroup("Boss");
-
         /// <summary>체력이 가득 찬 적을 새로 만든다.</summary>
         public static CombatUnit Create(EnemyKind kind) => Create(kind, () => NameOf(kind));
 
@@ -67,7 +58,9 @@ namespace NotMyCompanion.Combat
         internal static CombatUnit CreateRisen(CombatUnit dead)
             => Create(EnemyKind.SkeletonSoldier, () => GameText.Get("enemy.risen", ("name", dead.Name)));
 
-        private static IReadOnlyList<EnemyKind> LoadGroup(string name)
+        /// <summary>무리의 구성. 1열부터 순서대로.</summary>
+        /// <param name="name">EnemyGroupData 에셋의 이름. 스테이지마다 Stage에 정해 둔다.</param>
+        public static IReadOnlyList<EnemyKind> LoadGroup(string name)
         {
             var data = Resources.Load<EnemyGroupData>(EnemyGroupData.ResourceFolder + name);
             if (data == null) throw new InvalidOperationException($"적 무리 에셋이 없습니다: Resources/{EnemyGroupData.ResourceFolder}{name}");
@@ -75,7 +68,7 @@ namespace NotMyCompanion.Combat
         }
 
         /// <summary>스테이지의 보스. 보스 무리에서 페이즈 2가 있는 적이다.</summary>
-        public static EnemyKind StageBoss => BossGroup.First(kind => LoadData(kind).PhaseTwoSkills.Count > 0);
+        public static EnemyKind BossOf(Stage stage) => LoadGroup(stage.BossGroup).First(kind => LoadData(kind).PhaseTwoSkills.Count > 0);
 
         public static string NameOf(EnemyKind kind) => GameText.Get($"enemy.{kind}");
 

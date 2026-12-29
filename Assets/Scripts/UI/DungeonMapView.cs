@@ -23,7 +23,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private CanvasGroup content;
         [Tooltip("방 사이의 길을 그리는 곳. 방보다 뒤에 있어야 한다")]
         [SerializeField] private RectTransform pathArea;
-        [Tooltip("DungeonMap.RoomCount개")]
+        [Tooltip("StageCatalog.MaxRoomCount개. 방이 적은 스테이지에서는 남는 것을 숨긴다")]
         [SerializeField] private Button[] roomButtons = new Button[0];
         [SerializeField] private TMP_Text[] roomLabels = new TMP_Text[0];
         [SerializeField] private Image[] roomFrames = new Image[0];
@@ -84,7 +84,7 @@ namespace NotMyCompanion.UI
         /// <summary>방의 상태를 다시 그린다. 나가기 버튼은 전투 중이 아닐 때만 보인다.</summary>
         public void Refresh()
         {
-            for (var i = 0; i < roomButtons.Length; i++)
+            for (var i = 0; i < _run.Map.Rooms.Count; i++)
             {
                 var room = _run.Map.Rooms[i];
                 var isCurrent = room == _run.Current;
@@ -101,7 +101,7 @@ namespace NotMyCompanion.UI
         private void ShowLabels()
         {
             if (_run == null) return;
-            for (var i = 0; i < roomLabels.Length; i++) roomLabels[i].text = Describe(_run.Map.Rooms[i]);
+            for (var i = 0; i < _run.Map.Rooms.Count; i++) roomLabels[i].text = Describe(_run.Map.Rooms[i]);
         }
 
         private static string Describe(DungeonRoom room)
@@ -122,6 +122,7 @@ namespace NotMyCompanion.UI
             foreach (Transform path in pathArea) Destroy(path.gameObject);
 
             var rooms = _run.Map.Rooms;
+            for (var i = 0; i < roomButtons.Length; i++) roomButtons[i].gameObject.SetActive(i < rooms.Count);
             var center = new Vector2(
                 (rooms.Min(r => r.Column) + rooms.Max(r => r.Column)) * 0.5f,
                 (rooms.Min(r => r.Row) + rooms.Max(r => r.Row)) * 0.5f);

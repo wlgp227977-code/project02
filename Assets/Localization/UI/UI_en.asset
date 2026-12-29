@@ -2021,7 +2021,7 @@ MonoBehaviour:
         m_KeyId: 2711982694429
         m_Metadata:
           m_Items: []
-        m_Value: Stage 1 cleared!
+        m_Value: Stage {number} cleared!
     - rid: 4297332867044999337
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

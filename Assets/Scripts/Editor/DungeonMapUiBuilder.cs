@@ -1,4 +1,4 @@
-using NotMyCompanion.Dungeon;
+using NotMyCompanion.Core;
 using NotMyCompanion.UI;
 using TMPro;
 using UnityEngine;
@@ -48,10 +48,10 @@ namespace NotMyCompanion.EditorTools
             var center = B.AnchorPoint("Center", mapPage, new Vector2(0.5f, 0.5f));
             var paths = B.NewRect("Paths", center);
             var rooms = B.NewRect("Rooms", center);
-            var buttons = new Object[DungeonMap.RoomCount];
-            var labels = new Object[DungeonMap.RoomCount];
-            var frames = new Object[DungeonMap.RoomCount];
-            for (var i = 0; i < DungeonMap.RoomCount; i++)
+            var buttons = new Object[StageCatalog.MaxRoomCount];
+            var labels = new Object[StageCatalog.MaxRoomCount];
+            var frames = new Object[StageCatalog.MaxRoomCount];
+            for (var i = 0; i < StageCatalog.MaxRoomCount; i++)
             {
                 var room = B.Button($"Room{i + 1}", rooms, Vector2.zero, RoomSize, Color.white, "?", B.LightText, 23);
                 // 갈 수 없는 방도 흐려지지 않게 한다. 갈 수 있는지는 테두리로 보여 준다.

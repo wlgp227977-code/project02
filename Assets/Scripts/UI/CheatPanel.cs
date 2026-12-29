@@ -183,7 +183,7 @@ namespace NotMyCompanion.UI
             if (!CanRunExpedition) return;
             pauseMenu.Resume();
 
-            var report = Expedition.Complete(GameSession.State, new System.Random());
+            var report = Expedition.Complete(GameSession.State, new System.Random(), StageCatalog.First);
             GameSession.Commit();
             if (_expeditionResult != null) _expeditionResult.Show(report);
             else StartCoroutine(ShowAtCamp(report));
