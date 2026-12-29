@@ -13,11 +13,14 @@ namespace NotMyCompanion.UI
         private const float DoorWidth = 1.7f;
         private const float DoorHeight = 2.1f;
 
-        private static readonly Color PillarColor = new Color(0.11f, 0.085f, 0.155f);
-        private static readonly Color PillarEdge = new Color(0.15f, 0.115f, 0.20f);
-        private static readonly Color TileColor = new Color(0.06f, 0.042f, 0.082f);
-        private static readonly Color EndWallColor = new Color(0.025f, 0.018f, 0.038f);
-        private static readonly Color FrameColor = new Color(0.27f, 0.20f, 0.17f);
+        // 횃불이 가득 찼을 때의 색. 꺼져 가면 StageLight가 어둡게 덮으므로, 여기서 너무 어두우면 어두워지는 것이 보이지 않는다.
+        public static readonly Color WallColor = new Color(0.12f, 0.09f, 0.165f);
+        public static readonly Color FloorColor = new Color(0.175f, 0.13f, 0.225f);
+        private static readonly Color PillarColor = new Color(0.23f, 0.18f, 0.31f);
+        private static readonly Color PillarEdge = new Color(0.30f, 0.24f, 0.39f);
+        private static readonly Color TileColor = new Color(0.125f, 0.09f, 0.165f);
+        private static readonly Color EndWallColor = new Color(0.06f, 0.045f, 0.085f);
+        private static readonly Color FrameColor = new Color(0.40f, 0.31f, 0.27f);
         private static readonly Color HoleColor = new Color(0.012f, 0.008f, 0.02f);
         private static readonly Color FlameColor = new Color(1f, 0.70f, 0.30f);
         private static readonly Color LightColor = new Color(1f, 0.55f, 0.20f, 0.16f);
