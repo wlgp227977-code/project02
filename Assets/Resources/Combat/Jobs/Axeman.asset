@@ -21,6 +21,7 @@ MonoBehaviour:
     critical: 10
     protection: 0
     stunResistance: 30
+    isBleedingImmune: 0
   skills:
   - id: AxeThrow
     target: 3
@@ -28,13 +29,14 @@ MonoBehaviour:
     lastUseRank: 3
     firstTargetRank: 1
     lastTargetRank: 3
-    accuracy: 85
+    accuracy: 90
     damagePercent: 80
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: TwinAxeFlurry
@@ -43,13 +45,14 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 80
+    accuracy: 85
     damagePercent: 120
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: Unyielding
@@ -65,6 +68,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 1
     effects:
     - kind: 3
@@ -76,12 +80,13 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 80
+    accuracy: 85
     damagePercent: 140
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []

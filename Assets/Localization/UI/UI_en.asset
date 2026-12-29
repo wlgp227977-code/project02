@@ -665,6 +665,7 @@ MonoBehaviour:
   - rid: 4297333001905504383
   - rid: 4297333001905504384
   - rid: 4297333001905504385
+  - rid: 4297333001905504391
   references:
     version: 2
     RefIds:
@@ -5252,3 +5253,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Gold
+    - rid: 4297333001905504391
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2107964525895680
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Dark: more stress, enemy damage +{damage}%, accuracy -{accuracy}%'

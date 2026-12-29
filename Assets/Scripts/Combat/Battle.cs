@@ -15,6 +15,7 @@ namespace NotMyCompanion.Combat
         private readonly List<CombatUnit> _enemies;
         private readonly List<CombatUnit> _party;
         private readonly Random _rng;
+        private readonly Func<bool> _isDark;
         private readonly CombatSkill _doppelgangerAttack = CombatSkill.CreateDoppelgangerAttack();
 
         /// <summary>이번 라운드에 아직 행동하지 않은 인원. 맨 앞이 지금 차례다.</summary>
@@ -54,8 +55,10 @@ namespace NotMyCompanion.Combat
 
         /// <param name="allies">1열부터 순서대로. 편성의 빈 열은 앞으로 당겨진다.</param>
         /// <param name="enemies">1열부터 순서대로.</param>
-        public Battle(IEnumerable<CombatUnit> allies, IEnumerable<CombatUnit> enemies, Random rng)
+        /// <param name="isDark">지금 어두운지. 불빛은 전투 중에도 바뀌므로 쓸 때마다 묻는다.</param>
+        public Battle(IEnumerable<CombatUnit> allies, IEnumerable<CombatUnit> enemies, Random rng, Func<bool> isDark)
         {
+            _isDark = isDark ?? throw new ArgumentNullException(nameof(isDark));
             _allies = allies.ToList();
             _enemies = enemies.ToList();
             _party = new List<CombatUnit>(_allies);
@@ -131,10 +134,15 @@ namespace NotMyCompanion.Combat
             return index >= 0 && index < side.Count && !unit.IsGrave && !side[index].IsGrave; // 무덤은 움직이지 않는다.
         }
 
-        public static int HitChance(CombatSkill skill, CombatUnit target)
-        {
-            return Math.Max(CombatRules.MinHitChance, Math.Min(CombatRules.MaxHitChance, skill.Accuracy - target.Stats.Dodge));
-        }
+        public int HitChance(CombatUnit user, CombatSkill skill, CombatUnit target)
+            => Math.Max(CombatRules.MinHitChance, Math.Min(CombatRules.MaxHitChance, AccuracyOf(user, skill) - target.Stats.Dodge));
+
+        /// <summary>대상의 회피를 빼기 전의 명중. 어두우면 용병만 내려간다.</summary>
+        public int AccuracyOf(CombatUnit user, CombatSkill skill)
+            => Math.Max(0, skill.Accuracy - (_isDark() && !IsHostile(user) ? CombatRules.DarkAccuracyPenalty : 0));
+
+        /// <summary>파티를 공격하는 쪽인지: 적이거나 정체를 드러낸 도플갱어.</summary>
+        private bool IsHostile(CombatUnit unit) => !IsAlly(unit) || unit.IsRevealed;
 
         // ------------------------------------------------------------------
         // 행동
@@ -362,7 +370,7 @@ namespace NotMyCompanion.Combat
         public IReadOnlyList<BattleEvent> AddStressNow(CombatUnit unit, int amount)
         {
             RequireStandingAlly(unit);
-            ChangeStress(unit, amount);
+            ApplyStress(new[] { unit }, amount);
             return FinishAction();
         }
 
@@ -419,7 +427,7 @@ namespace NotMyCompanion.Combat
             var wasCritical = false;
             for (var i = 0; i < skill.Hits && target.IsAlive; i++)
             {
-                if (!Roll(HitChance(skill, target)))
+                if (!Roll(HitChance(user, skill, target)))
                 {
                     Emit(new BattleEvent(BattleEventType.Missed, target) { Skill = skill });
                     continue;
@@ -541,11 +549,16 @@ namespace NotMyCompanion.Combat
             .OrderBy(unit => (double)unit.Health / unit.MaxHealth)
             .FirstOrDefault();
 
-        /// <summary>스트레스를 바꾸는 일은 모두 여기를 거친다. 실제로 바뀌었을 때만 알린다.</summary>
         private void ChangeStress(CombatUnit unit, int amount) => ChangeStress(new[] { unit }, amount);
 
-        /// <summary>모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있고, 붕괴하면 뒷사람도 이어서 200이 될 수 있다.</summary>
-        private void ChangeStress(IReadOnlyList<CombatUnit> units, int amount)
+        /// <summary>어두우면 오르는 양이 늘어난다. 줄어드는 양은 그대로다.</summary>
+        private void ChangeStress(IReadOnlyList<CombatUnit> units, int amount) => ApplyStress(units, InLight(amount));
+
+        /// <summary>지금 불빛에서 실제로 바뀌는 스트레스.</summary>
+        private int InLight(int stress) => stress > 0 && _isDark() ? CombatRules.DarkStress(stress) : stress;
+
+        /// <summary>실제로 바뀌었을 때만 알린다. 모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있고, 붕괴하면 뒷사람도 이어서 200이 될 수 있다.</summary>
+        private void ApplyStress(IReadOnlyList<CombatUnit> units, int amount)
         {
             foreach (var unit in units)
             {
@@ -593,7 +606,8 @@ namespace NotMyCompanion.Combat
             var attack = critical
                 ? user.Stats.MaxAttack * CombatRules.CriticalMultiplier
                 : _rng.Next(user.Stats.MinAttack, user.Stats.MaxAttack + 1);
-            return DamageOf(skill, attack, (100 - target.Stats.Protection) / 100m
+            var darkness = _isDark() && IsHostile(user) ? (100 + CombatRules.DarkEnemyDamageBonus) / 100m : 1m;
+            return DamageOf(skill, attack, darkness * (100 - target.Stats.Protection) / 100m
                 * user.DamageMultiplier(StatusKind.DamageDealt) * target.DamageMultiplier(StatusKind.DamageTaken));
         }
 
@@ -622,7 +636,7 @@ namespace NotMyCompanion.Combat
 
             var grave = EnemyCatalog.CreateGrave(unit, boss.BurialDamagePercent, Round);
             _enemies.Insert(0, grave);
-            var stress = unit.ChangeStress(CombatRules.StressFromBurial);
+            var stress = unit.ChangeStress(InLight(CombatRules.StressFromBurial));
             Emit(new BattleEvent(BattleEventType.Buried, unit) { Other = grave, Amount = stress });
             TestResolve(unit, CombatRules.StressFromBurial);
             StressParty(CombatRules.StressFromAllyBurial);
@@ -786,6 +800,7 @@ namespace NotMyCompanion.Combat
                 HurtBuried();
                 StartRound();
                 Emit(new BattleEvent(BattleEventType.RoundStarted));
+                if (_isDark()) ApplyStress(_allies, CombatRules.StressFromDarkness);
             }
 
             var unit = _turnOrder[0];

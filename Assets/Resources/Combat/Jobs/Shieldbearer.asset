@@ -21,6 +21,7 @@ MonoBehaviour:
     critical: 5
     protection: 20
     stunResistance: 50
+    isBleedingImmune: 0
   skills:
   - id: Taunt
     target: 0
@@ -35,6 +36,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 5
@@ -49,13 +51,14 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 85
+    accuracy: 90
     damagePercent: 70
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 0
@@ -74,6 +77,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 3
@@ -85,12 +89,13 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 90
+    accuracy: 95
     damagePercent: 100
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []

@@ -56,6 +56,12 @@ namespace NotMyCompanion.Core
         /// <summary>횃불 하나가 더하는 밝기 (최대 100).</summary>
         public const int TorchBrightness = 50;
 
+        /// <summary>밝기가 이 값 이하면 어두운 것으로 친다 (최대 100). 어두울 때의 효과는 CombatRules에 있다.</summary>
+        public const int DarkLevel = 50;
+
+        /// <summary>어두운 방에서 파티의 스트레스가 한 번 오르는 간격 (초).</summary>
+        public const float DarkStressSeconds = 10f;
+
         /// <summary>식량 하나가 회복하는 체력.</summary>
         public const int FoodHeal = 15;
 

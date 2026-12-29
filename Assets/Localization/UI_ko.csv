@@ -704,6 +704,7 @@ They have joined your roster.","{name} 고용 완료.
 "name.Beck","Beck","벡"
 "name.Solvei","Solvei","솔베이"
 "name.Hern","Hern","헤른"
+"torch.darkness","Dark: more stress, enemy damage +{damage}%, accuracy -{accuracy}%","어둠: 스트레스 증가, 적 피해 +{damage}%, 명중 -{accuracy}%p"
 "torch.status","Light {light}%  ·  Torches {count}","밝기 {light}%  ·  횃불 {count}개"
 "trap.disarmed","The trap has been disarmed.","함정을 해제했다."
 "trap.stepped","Spikes shot up from the floor! The front member is hurt.","바닥에서 가시가 솟았다! 맨 앞 용병이 다쳤다."

@@ -96,10 +96,16 @@ namespace NotMyCompanion.UI
             _isReady = true;
         }
 
-        /// <summary>던전에 있는 동안 횃불이 탄다. 전투 중에도 타고, 화면이 바뀌거나 전투 결과를 보거나 게임을 멈춘 동안에는 타지 않는다.</summary>
+        /// <summary>던전에 있는 동안 횃불이 타고, 어두운 방에서는 스트레스가 오른다. 전투 중에도 타고, 화면이 바뀌거나 전투 결과를 보거나 게임을 멈춘 동안에는 타지 않는다.</summary>
         private void Update()
         {
-            if (_run != null && !_isFading && !battleView.IsShowingResult) _run.Light.Burn(Time.deltaTime);
+            if (_run == null || _isFading || battleView.IsShowingResult) return;
+            _run.Light.Burn(Time.deltaTime);
+            if (!battleView.IsShowingRoom) return; // 전투에서는 라운드마다 오른다 (Battle).
+            var changes = _run.SpendTime(Time.deltaTime, GameSession.State.Party);
+            if (changes.Count == 0) return;
+            GameSession.Commit();
+            battleView.ShowChanges(changes);
         }
 
         // ------------------------------------------------------------------
@@ -220,12 +226,14 @@ namespace NotMyCompanion.UI
         /// <summary>방에 놓인 물건을 조사하고 무슨 일이 있었는지 알린다. 체력과 스트레스는 바로 저장한다.</summary>
         private IReadOnlyList<MemberChange> InspectCurio()
         {
+            var isDark = _run.Light.IsDark;
             var changes = _run.InspectCurio(GameSession.State.Party.ToList(), new System.Random());
             GameSession.Commit();
 
             var (title, _) = DescribeRoom(_run.Current);
             var curio = _run.Current.Curio;
-            battleView.SetRoomText(title, GameText.Get($"curio.{curio.Kind}.{curio.Effect}", ("amount", curio.Amount)));
+            var amount = curio.Effect == CurioEffect.Frighten && isDark ? CombatRules.DarkStress(curio.Amount) : curio.Amount;
+            battleView.SetRoomText(title, GameText.Get($"curio.{curio.Kind}.{curio.Effect}", ("amount", amount)));
             if (curio.Effect == CurioEffect.Gold) battleView.Say(_partyTalk.FindGold(GameSession.State.Party.ToList()), ReactionDelay);
             return changes;
         }

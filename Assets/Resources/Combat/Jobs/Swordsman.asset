@@ -21,6 +21,7 @@ MonoBehaviour:
     critical: 10
     protection: 0
     stunResistance: 30
+    isBleedingImmune: 0
   skills:
   - id: SkullSplitter
     target: 3
@@ -28,13 +29,14 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 80
+    accuracy: 85
     damagePercent: 130
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: Stomp
@@ -50,6 +52,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 3
@@ -61,13 +64,14 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 90
+    accuracy: 95
     damagePercent: 90
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 1
@@ -86,6 +90,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 4
