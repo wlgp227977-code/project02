@@ -121,10 +121,11 @@ namespace NotMyCompanion.Core
             report.rested = GameState.Rest(members);
         }
 
-        /// <summary>날짜가 바뀌고 새 지원자가 온다.</summary>
+        /// <summary>날짜가 바뀌고, 때가 되면 상점의 물건이 바뀌고, 새 지원자가 온다.</summary>
         private static void StartNextDay(GameState state, Random rng, ExpeditionReport report)
         {
             state.day++;
+            state.RestockShopIfDue(rng);
             report.applicantsAdded = state.AddNewApplicants(rng);
             report.goldAfter = state.gold;
         }

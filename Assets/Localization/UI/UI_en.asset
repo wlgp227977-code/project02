@@ -686,12 +686,59 @@ MonoBehaviour:
   - rid: 4297333001905504422
   - rid: 4297333001905504423
   - rid: 4297333001905504435
-  - rid: 4297333001905504436
   - rid: 4297333001905504440
   - rid: 4297333001905504441
   - rid: 4297333001905504442
   - rid: 4297333001905504443
   - rid: 4297333001905504444
+  - rid: 4297333001905504451
+  - rid: 4297333001905504452
+  - rid: 4297333001905504453
+  - rid: 4297333001905504454
+  - rid: 4297333001905504455
+  - rid: 4297333001905504456
+  - rid: 4297333001905504457
+  - rid: 4297333001905504458
+  - rid: 4297333001905504459
+  - rid: 4297333001905504460
+  - rid: 4297333001905504461
+  - rid: 4297333001905504462
+  - rid: 4297333001905504463
+  - rid: 4297333001905504464
+  - rid: 4297333001905504465
+  - rid: 4297333001905504466
+  - rid: 4297333001905504467
+  - rid: 4297333001905504468
+  - rid: 4297333001905504469
+  - rid: 4297333001905504470
+  - rid: 4297333001905504471
+  - rid: 4297333001905504472
+  - rid: 4297333001905504473
+  - rid: 4297333001905504474
+  - rid: 4297333001905504475
+  - rid: 4297333001905504476
+  - rid: 4297333001905504477
+  - rid: 4297333001905504505
+  - rid: 4297333001905504506
+  - rid: 4297333001905504509
+  - rid: 4297333001905504510
+  - rid: 4297333001905504511
+  - rid: 4297333001905504512
+  - rid: 4297333001905504513
+  - rid: 4297333001905504514
+  - rid: 4297333001905504515
+  - rid: 4297333001905504516
+  - rid: 4297333001905504517
+  - rid: 4297333001905504518
+  - rid: 4297333001905504519
+  - rid: 4297333001905504520
+  - rid: 4297333001905504521
+  - rid: 4297333001905504522
+  - rid: 4297333001905504523
+  - rid: 4297333001905504524
+  - rid: 4297333001905504525
+  - rid: 4297333001905504526
+  - rid: 4297333001905504527
   references:
     version: 2
     RefIds:
@@ -5426,13 +5473,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: There is nothing to forge yet.
-    - rid: 4297333001905504436
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 2140103401267201
-        m_Metadata:
-          m_Items: []
-        m_Value: There is nothing for sale yet.
     - rid: 4297333001905504440
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5468,3 +5508,339 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Damage taken
+    - rid: 4297333001905504451
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276244541440
+        m_Metadata:
+          m_Items: []
+        m_Value: Buy
+    - rid: 4297333001905504452
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124352
+        m_Metadata:
+          m_Items: []
+        m_Value: Your inventory is full.
+    - rid: 4297333001905504453
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124353
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Days until new stock: {days}'
+    - rid: 4297333001905504454
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124354
+        m_Metadata:
+          m_Items: []
+        m_Value: Sold
+    - rid: 4297333001905504455
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124355
+        m_Metadata:
+          m_Items: []
+        m_Value: Amulet
+    - rid: 4297333001905504456
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124356
+        m_Metadata:
+          m_Items: []
+        m_Value: Battle Axe
+    - rid: 4297333001905504457
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124357
+        m_Metadata:
+          m_Items: []
+        m_Value: Bone Charm
+    - rid: 4297333001905504458
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124358
+        m_Metadata:
+          m_Items: []
+        m_Value: Brooch
+    - rid: 4297333001905504459
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124359
+        m_Metadata:
+          m_Items: []
+        m_Value: Chain Mail
+    - rid: 4297333001905504460
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124360
+        m_Metadata:
+          m_Items: []
+        m_Value: Traveler's Cloak
+    - rid: 4297333001905504461
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124361
+        m_Metadata:
+          m_Items: []
+        m_Value: Dagger
+    - rid: 4297333001905504462
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124362
+        m_Metadata:
+          m_Items: []
+        m_Value: Gambeson
+    - rid: 4297333001905504463
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124363
+        m_Metadata:
+          m_Items: []
+        m_Value: Leather Armor
+    - rid: 4297333001905504464
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124364
+        m_Metadata:
+          m_Items: []
+        m_Value: Longsword
+    - rid: 4297333001905504465
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124365
+        m_Metadata:
+          m_Items: []
+        m_Value: Mace
+    - rid: 4297333001905504466
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124366
+        m_Metadata:
+          m_Items: []
+        m_Value: Plate Armor
+    - rid: 4297333001905504467
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124367
+        m_Metadata:
+          m_Items: []
+        m_Value: Pocket Watch
+    - rid: 4297333001905504468
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124368
+        m_Metadata:
+          m_Items: []
+        m_Value: Robe
+    - rid: 4297333001905504469
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124369
+        m_Metadata:
+          m_Items: []
+        m_Value: Rosary
+    - rid: 4297333001905504470
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124370
+        m_Metadata:
+          m_Items: []
+        m_Value: Shortbow
+    - rid: 4297333001905504471
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124371
+        m_Metadata:
+          m_Items: []
+        m_Value: Silver Ring
+    - rid: 4297333001905504472
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124372
+        m_Metadata:
+          m_Items: []
+        m_Value: Staff
+    - rid: 4297333001905504473
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124373
+        m_Metadata:
+          m_Items: []
+        m_Value: Legendary
+    - rid: 4297333001905504474
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124374
+        m_Metadata:
+          m_Items: []
+        m_Value: Normal
+    - rid: 4297333001905504475
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124375
+        m_Metadata:
+          m_Items: []
+        m_Value: Rare
+    - rid: 4297333001905504476
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124376
+        m_Metadata:
+          m_Items: []
+        m_Value: Relic
+    - rid: 4297333001905504477
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2171276257124377
+        m_Metadata:
+          m_Items: []
+        m_Value: Unique
+    - rid: 4297333001905504505
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2174404088029184
+        m_Metadata:
+          m_Items: []
+        m_Value: Sell
+    - rid: 4297333001905504506
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2174404104806400
+        m_Metadata:
+          m_Items: []
+        m_Value: Items sell for {percent}% of their price.
+    - rid: 4297333001905504509
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040265048064
+        m_Metadata:
+          m_Items: []
+        m_Value: A paper charm folded many times over. No one remembers what was written inside.
+    - rid: 4297333001905504510
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408192
+        m_Metadata:
+          m_Items: []
+        m_Value: A heavy axe made to split shields. One swing takes the whole body.
+    - rid: 4297333001905504511
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408193
+        m_Metadata:
+          m_Items: []
+        m_Value: A small carving of bone. Better not to ask whose it was.
+    - rid: 4297333001905504512
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408194
+        m_Metadata:
+          m_Items: []
+        m_Value: An old brooch for pinning a cloak. The crest has worn away.
+    - rid: 4297333001905504513
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408195
+        m_Metadata:
+          m_Items: []
+        m_Value: Thousands of iron rings linked by hand. It turns aside a blade, but not a hammer.
+    - rid: 4297333001905504514
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408196
+        m_Metadata:
+          m_Items: []
+        m_Value: A thick cloak that keeps out rain and wind. It smells of campfire smoke.
+    - rid: 4297333001905504515
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408197
+        m_Metadata:
+          m_Items: []
+        m_Value: A short blade that hides in a sleeve. It is quickest up close.
+    - rid: 4297333001905504516
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408198
+        m_Metadata:
+          m_Items: []
+        m_Value: Layers of quilted cloth. Light, warm, and tougher than it looks.
+    - rid: 4297333001905504517
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408199
+        m_Metadata:
+          m_Items: []
+        m_Value: Hardened leather, patched many times. It never slows its wearer down.
+    - rid: 4297333001905504518
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408200
+        m_Metadata:
+          m_Items: []
+        m_Value: A plain, well-balanced sword. Most mercenaries learn to fight with one.
+    - rid: 4297333001905504519
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408201
+        m_Metadata:
+          m_Items: []
+        m_Value: An iron head on a short handle. It dents armor that no blade can cut.
+    - rid: 4297333001905504520
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408202
+        m_Metadata:
+          m_Items: []
+        m_Value: Steel plates that cover the whole body. Putting it on takes a second pair of hands.
+    - rid: 4297333001905504521
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408203
+        m_Metadata:
+          m_Items: []
+        m_Value: It stopped long ago, yet it can still be heard ticking at night.
+    - rid: 4297333001905504522
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408204
+        m_Metadata:
+          m_Items: []
+        m_Value: A long robe with deep pockets, stained with herbs and ink.
+    - rid: 4297333001905504523
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408205
+        m_Metadata:
+          m_Items: []
+        m_Value: Beads worn smooth by someone's prayers.
+    - rid: 4297333001905504524
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408206
+        m_Metadata:
+          m_Items: []
+        m_Value: A small bow that is easy to draw, even in a narrow corridor.
+    - rid: 4297333001905504525
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408207
+        m_Metadata:
+          m_Items: []
+        m_Value: A thin silver ring. They say it darkens when a lie is told.
+    - rid: 4297333001905504526
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408208
+        m_Metadata:
+          m_Items: []
+        m_Value: A staff of old wood. It has helped many a weary traveler stay standing.
+    - rid: 4297333001905504527
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2176040294408209
+        m_Metadata:
+          m_Items: []
+        m_Value: Click an item to see its details.

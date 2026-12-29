@@ -62,7 +62,7 @@ namespace NotMyCompanion.UI
                 => SupplyArt.Part(parent, sprite, x, y, width, height, color, degrees);
         }
 
-        private static void Part(RectTransform parent, Sprite sprite, float x, float y, float width, float height, Color color, float degrees = 0f)
+        internal static void Part(RectTransform parent, Sprite sprite, float x, float y, float width, float height, Color color, float degrees = 0f)
         {
             var image = new GameObject("Part", typeof(RectTransform)).AddComponent<Image>();
             image.transform.SetParent(parent, false);
