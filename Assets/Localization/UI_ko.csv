@@ -159,6 +159,7 @@
 "battle.unit.hungry","Hungry","배고픔"
 "battle.unit.phase_two","Frenzied","광란"
 "battle.unit.stress","Stress {stress}/{max}","스트레스 {stress}/{max}"
+"camp.blacksmith.notice","There is nothing to forge yet.","아직 만들 수 있는 장비가 없다."
 "camp.day","Day {day}","{day}일차"
 "camp.detail.dismiss","Dismiss","해고"
 "camp.detail.dismiss_confirm","Really dismiss?","정말 해고?"
@@ -192,10 +193,12 @@
 "camp.roster_empty","No mercenaries hired yet.
 Inspect applicants at the recruitment tent.","아직 고용한 용병이 없다.
 모집 천막에서 지원자를 심사하자."
+"camp.shop.notice","There is nothing for sale yet.","아직 파는 물건이 없다."
 "camp.skills.none","This job has no skills yet.","이 직업은 아직 스킬이 없다."
 "camp.skills.select","Select a skill to see what it does.","스킬을 고르면 설명이 나온다."
 "camp.skills.title","Skills","스킬"
 "camp.title","Camp · Day {day}","캠프 · {day}일차"
+"camp.training.notice","No one can train here yet.","아직 훈련을 시작할 수 없다."
 "cheat.applicants","Add Applicants","지원자 추가"
 "cheat.awaken","Awaken","각성시키기"
 "cheat.boss","Boss Battle","보스전"

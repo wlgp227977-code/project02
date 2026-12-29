@@ -124,11 +124,15 @@ namespace NotMyCompanion.EditorTools
             var dropHighlight = RosterDropArea(roster);
 
             // --- 치료소 창 (상세 창보다 뒤에 그린다) ---
-            var infirmary = InfirmaryUi(root, BuildingsOrigin);
+            var infirmary = InfirmaryUi(root);
+
+            // --- 훈련소, 대장간, 상점 창 ---
+            var view = canvasGo.AddComponent<CampView>();
+            CampFacilityBuilder.Build(root, view, buildings);
 
             // --- 인벤토리와 할 일 ---
-            var inventory = InventoryUi(root, BuildingsOrigin);
-            var quests = QuestUi(root, BuildingsOrigin);
+            var inventory = InventoryUi(root);
+            var quests = QuestUi(root);
 
             // --- 용병 상세 ---
             var detail = DetailUi(root, true);
@@ -154,7 +158,6 @@ namespace NotMyCompanion.EditorTools
             var dungeonEntrance = DungeonEntranceUi(canvasGo, stage, dungeonBuilding, buildings);
 
             // --- View 연결 ---
-            var view = canvasGo.AddComponent<CampView>();
             var so = new SerializedObject(view);
             so.FindProperty("dayText").objectReferenceValue = title;
             so.FindProperty("goldText").objectReferenceValue = gold;
@@ -312,22 +315,28 @@ namespace NotMyCompanion.EditorTools
             return button;
         }
 
-        /// <summary>아이콘 버튼으로 여는 창의 틀: 배경, 제목, 닫기 버튼. 치료소 창과 같은 자리에 열린다.</summary>
-        private static T WindowUi<T>(RectTransform root, Vector2 anchorOffset, string name, Vector2 size, string titleKey) where T : CampWindow
+        /// <summary>캠프에 여는 창의 틀: 배경, 제목, 닫기 버튼.</summary>
+        /// <param name="titleKey">위쪽 가운데의 제목. 건물 창처럼 제목을 따로 놓으면 null.</param>
+        /// <param name="position">창 아래쪽 가운데의 자리. 건물들의 기준점(BuildingsOrigin)에서 잰다.</param>
+        internal static T WindowUi<T>(RectTransform root, string name, Vector2 size, string titleKey, Vector2 position) where T : CampWindow
         {
             var anchor = B.AnchorPoint(name + "Anchor", root, new Vector2(0.5f, 0f));
-            anchor.anchoredPosition = anchorOffset;
+            anchor.anchoredPosition = BuildingsOrigin;
             var box = B.Box(name, anchor, Vector2.zero, size, B.PanelColor);
             box.rectTransform.pivot = new Vector2(0.5f, 0f); // 자리가 모자라면 아래쪽 가운데를 기준으로 줄어든다 (CampPanelFit)
-            box.rectTransform.anchoredPosition = new Vector2(-78f, 144f);
+            box.rectTransform.anchoredPosition = position;
             box.raycastTarget = true;
             var outline = box.gameObject.AddComponent<Outline>();
             outline.effectColor = BarEdge;
             outline.effectDistance = new Vector2(3f, -3f);
 
-            var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
-            SceneText.Set(title, titleKey);
-            title.fontStyle = FontStyles.Bold;
+            if (titleKey != null)
+            {
+                var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
+                SceneText.Set(title, titleKey);
+                title.fontStyle = FontStyles.Bold;
+            }
+
             var close = B.CloseArtButton(box.rectTransform, new Vector2(size.x - 42f, -37f), 50f);
 
             var window = box.gameObject.AddComponent<T>();
@@ -337,13 +346,13 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>인벤토리 창. 아이템이 아직 없어 빈칸과 안내만 있다.</summary>
-        private static CampWindow InventoryUi(RectTransform root, Vector2 anchorOffset)
+        private static CampWindow InventoryUi(RectTransform root)
         {
             const int columns = 6;
             const int rows = 4;
             const float slotSize = 120f;
             const float gap = 16f;
-            var window = WindowUi<CampWindow>(root, anchorOffset, "InventoryWindow", new Vector2(880f, 690f), "camp.inventory.title");
+            var window = WindowUi<CampWindow>(root, "InventoryWindow", new Vector2(880f, 690f), "camp.inventory.title", new Vector2(-78f, 144f));
             var box = (RectTransform)window.transform;
             for (var i = 0; i < columns * rows; i++)
             {
@@ -360,11 +369,11 @@ namespace NotMyCompanion.EditorTools
             return window;
         }
 
-        private static QuestWindow QuestUi(RectTransform root, Vector2 anchorOffset)
+        private static QuestWindow QuestUi(RectTransform root)
         {
             const float rowHeight = 76f;
             const float gap = 12f;
-            var window = WindowUi<QuestWindow>(root, anchorOffset, "QuestWindow", new Vector2(880f, 640f), "camp.quests.title");
+            var window = WindowUi<QuestWindow>(root, "QuestWindow", new Vector2(880f, 640f), "camp.quests.title", new Vector2(-78f, 144f));
             var so = new SerializedObject(window);
             var rows = so.FindProperty("rows");
             var labels = so.FindProperty("labels");
@@ -506,8 +515,8 @@ namespace NotMyCompanion.EditorTools
             return view;
         }
 
-        /// <summary>치료소 창: 3칸씩 3줄. 용병 목록과 아래쪽 바를 가리지 않는 자리에 두고, 처음에는 닫혀 있다.</summary>
-        private static InfirmaryPanel InfirmaryUi(RectTransform root, Vector2 anchorOffset)
+        /// <summary>치료소 창: 왼쪽에 치료사, 오른쪽에 3칸씩 3줄. 용병 목록과 아래쪽 바를 가리지 않는 자리에 두고, 처음에는 닫혀 있다.</summary>
+        internal static InfirmaryPanel InfirmaryUi(RectTransform root)
         {
             const int columns = 3;
             const float columnGap = 28f;
@@ -515,32 +524,31 @@ namespace NotMyCompanion.EditorTools
             const float rightPadding = 36f;
             const float titleHeight = 90f;
             var slotSize = new Vector2(230f, 180f);
-            var size = new Vector2(1108f, 770f);
-            // 칸은 오른쪽에 붙이고, 왼쪽 공간의 아래에 업그레이드 버튼을 둔다.
+            var size = CampFacilityBuilder.WindowSize;
+            // 칸은 오른쪽에 붙이고, 왼쪽에는 치료사와 그 아래의 업그레이드 버튼을 둔다.
             var gridLeft = size.x / 2f - rightPadding - columns * slotSize.x - (columns - 1) * columnGap;
 
             var anchor = B.AnchorPoint("InfirmaryAnchor", root, new Vector2(0.5f, 0f));
-            anchor.anchoredPosition = anchorOffset;
+            anchor.anchoredPosition = BuildingsOrigin;
             var box = B.Box("InfirmaryPanel", anchor, Vector2.zero, size, B.PanelColor);
             box.rectTransform.pivot = new Vector2(0.5f, 0f); // 자리가 모자라면 아래쪽 가운데를 기준으로 줄어든다 (InfirmaryPanel)
-            box.rectTransform.anchoredPosition = new Vector2(-78f, 144f);
+            box.rectTransform.anchoredPosition = CampFacilityBuilder.WindowPosition;
             box.raycastTarget = true;
             var outline = box.gameObject.AddComponent<Outline>();
             outline.effectColor = BarEdge;
             outline.effectDistance = new Vector2(3f, -3f);
 
-            var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
-            SceneText.Set(title, "camp.infirmary.title");
-            title.fontStyle = FontStyles.Bold;
+            CampFacilityBuilder.Header(box.rectTransform, "Infirmary", "치료소.png");
             var close = B.CloseArtButton(box.rectTransform, new Vector2(size.x - 42f, -37f), 50f);
 
             var panel = box.gameObject.AddComponent<InfirmaryPanel>();
 
             // 버튼 아래쪽을 마지막 줄 칸의 아래쪽에 맞춘다.
-            var leftCenter = (gridLeft - size.x / 2f) / 2f;
-            var openSlots = B.Text("Text", B.Box("OpenSlots", box.rectTransform, new Vector2(leftCenter, -205f), new Vector2(270f, 44f), Color.clear).rectTransform,
+            const float leftCenter = CampFacilityBuilder.KeeperX;
+            CampFacilityBuilder.Keeper(box.rectTransform, CampFacilityBuilder.HealerArt, -210f);
+            var openSlots = B.Text("Text", B.Box("OpenSlots", box.rectTransform, new Vector2(leftCenter - 145f, -283f), new Vector2(290f, 44f), Color.clear).rectTransform,
                 28, B.LightText, TextAlignmentOptions.Center);
-            var upgrade = B.Button("UpgradeButton", box.rectTransform, new Vector2(leftCenter, -283f), new Vector2(250f, 100f), B.ButtonColor, "Upgrade", B.LightText, 32);
+            var upgrade = B.Button("UpgradeButton", box.rectTransform, new Vector2(leftCenter + 145f, -283f), new Vector2(250f, 100f), B.ButtonColor, "Upgrade", B.LightText, 32);
             B.SetRefs(panel, ("closeButton", close), ("openSlotsText", openSlots), ("upgradeButton", upgrade.button), ("upgradeLabel", upgrade.label));
             var so = new SerializedObject(panel);
             var slots = so.FindProperty("slots");
@@ -674,9 +682,12 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>건물 그림(BuildingArt)을 누를 수 있게 한다. 누를 수 있다는 표시는 BuildingHoverGlow가 맡는다.</summary>
-        private static Button Clickable(SpriteRenderer art)
+        private static Button Clickable(SpriteRenderer art) => Clickable(art.transform.parent);
+
+        /// <param name="building">건물 그림의 부모. 이미 누를 수 있으면 그 버튼을 그대로 쓴다.</param>
+        internal static Button Clickable(Transform building)
         {
-            var button = art.transform.parent.gameObject.AddComponent<Button>();
+            if (!building.TryGetComponent<Button>(out var button)) button = building.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             return button;
         }

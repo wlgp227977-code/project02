@@ -685,6 +685,9 @@ MonoBehaviour:
   - rid: 4297333001905504421
   - rid: 4297333001905504422
   - rid: 4297333001905504423
+  - rid: 4297333001905504434
+  - rid: 4297333001905504435
+  - rid: 4297333001905504436
   references:
     version: 2
     RefIds:
@@ -5412,3 +5415,24 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Is there any other way to prove it?
+    - rid: 4297333001905504434
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2140103392878592
+        m_Metadata:
+          m_Items: []
+        m_Value: No one can train here yet.
+    - rid: 4297333001905504435
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2140103401267200
+        m_Metadata:
+          m_Items: []
+        m_Value: There is nothing to forge yet.
+    - rid: 4297333001905504436
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2140103401267201
+        m_Metadata:
+          m_Items: []
+        m_Value: There is nothing for sale yet.
