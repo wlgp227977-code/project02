@@ -246,13 +246,17 @@ namespace NotMyCompanion.Recruitment
             return rng.Next(2) == 0 ? Flaw.SubmittedDocument : Flaw.IdCardDocument;
         }
 
-        /// <summary>진짜 용병의 신분증이나 지원서 중 하나에 예전 값이 남아 있게 한다. 명부에는 언제나 진실만 있다.</summary>
+        /// <summary>
+        /// 진짜 용병의 직업·소속·출신지 중 하나가 서류끼리 다르게 한다. 지원서가 가장 최근 기록이라 언제나 지금 값이고,
+        /// 신분증만 예전 값이거나 신분증과 명부가 모두 예전 값이다.
+        /// </summary>
         private static void MakePapersOutdated(Random rng, ApplicantDefinition human)
         {
             var field = Pick(rng, Testimony.Fields);
             // 도플갱어의 서류 불일치와 같은 모양이 나오도록 둘 중 하나만 바꾼다.
             var paper = rng.Next(2) == 0 ? human.submittedDocuments : human.idCard.identity;
             paper.Set(field, PickOther(rng, IdentityCatalog.Values(field), paper.Get(field)));
+            human.actualIdentity = human.submittedDocuments.Clone();
         }
 
         private static void ApplyFlaw(Random rng, ApplicantDefinition applicant, Flaw flaw, ISet<string> usedNames)

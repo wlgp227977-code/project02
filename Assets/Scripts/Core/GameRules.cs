@@ -90,5 +90,11 @@ namespace NotMyCompanion.Core
 
         /// <summary>새로 오는 진짜 용병의 직업·소속·출신지 중 하나가 서류끼리 다를 확률.</summary>
         public const float HumanDocumentMismatchChance = 0.30f;
+
+        /// <summary>직업·소속·출신지의 불일치를 짚었을 때, 해명하는 대신 바로 보유 용병을 지인으로 대는 지원자의 비율. 사람과 도플갱어가 같다.</summary>
+        public const float AcquaintanceClaimChance = 0.35f;
+
+        /// <summary>직접 해명한 지원자 가운데, 더 증명할 방법이 있냐고 물으면 지인을 대는 비율. 나머지는 증명할 방법이 없다고 한다.</summary>
+        public const float AcquaintanceProofChance = 0.5f;
     }
 }

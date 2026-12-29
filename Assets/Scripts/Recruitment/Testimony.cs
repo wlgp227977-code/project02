@@ -15,10 +15,11 @@ namespace NotMyCompanion.Recruitment
     [NoAutoStaticsCleanup] // 바뀌지 않는 표라서 초기화할 필요가 없다.
     public sealed class Testimony
     {
-        // 글은 스트링 테이블의 ask.answer.{항목}.{single|moved}.{번호}에 있다. {current} 명부의 값, {previous} 예전 값.
+        // 글은 스트링 테이블의 ask.answer.{항목}.{single|moved}.{번호}에 있다. {current} 지원서의 값, {previous} 예전 값.
         // 같은 글을 진짜 용병과 도플갱어가 함께 쓴다. 정체마다 글이 다르면 값을 대조하지 않고 글만 외워도 판별할 수 있다.
         internal const int VariantCount = 2;
         private const int NoProblemVariantCount = 4;
+        private const int NoProofVariantCount = 3;
 
         /// <summary>해명으로 판단하는 항목. 이름은 다르면 무조건 도플갱어라 여기에 없다.</summary>
         public static readonly IReadOnlyList<DocumentField> Fields =
@@ -26,7 +27,7 @@ namespace NotMyCompanion.Recruitment
 
         public DocumentField Field { get; }
 
-        /// <summary>지금 값. 언제나 명부에 적힌 값과 같다.</summary>
+        /// <summary>지금 값. 가장 최근에 쓴 서류인 지원서의 값과 언제나 같다.</summary>
         public string Current { get; }
 
         /// <summary>예전 값. 다른 값은 없다고 대답하면 null.</summary>
@@ -48,7 +49,7 @@ namespace NotMyCompanion.Recruitment
             if (!Fields.Contains(field)) throw new ArgumentOutOfRangeException(nameof(field), field, null);
 
             var hash = ApplicationLetter.StableHash($"{applicant.id}/{field}");
-            var current = TrueRecord(applicant).Get(field);
+            var current = applicant.submittedDocuments.Get(field);
             var other = RecordedValues(applicant, field).FirstOrDefault(v => v != current);
 
             string previous = null;
@@ -91,16 +92,22 @@ namespace NotMyCompanion.Recruitment
             return GameText.Get($"ask.no_problem.{variant}");
         }
 
+        /// <summary>
+        /// 더 증명할 방법이 없다는 대답. 글은 스트링 테이블의 ask.proof.none.{번호}에 있다.
+        /// 진짜 용병과 도플갱어가 같은 글을 쓰므로 정체를 알 수 없다.
+        /// </summary>
+        public static string NoProofAnswer(ApplicantDefinition applicant)
+        {
+            var variant = (ApplicationLetter.StableHash($"{applicant.id}/no_proof") >> 12) % NoProofVariantCount + 1;
+            return GameText.Get($"ask.proof.none.{variant}");
+        }
+
         public string AnswerText => GameText.Get($"ask.answer.{Key(Field)}.{(Previous == null ? "single" : "moved")}.{_variant}",
             ("current", Bold(Current)), ("previous", Bold(Previous)));
 
         private string Bold(string value) => value == null ? string.Empty : $"<b>{IdentityInfo.ValueText(Field, value)}</b>";
 
         private static string Key(DocumentField field) => field.ToString().ToLowerInvariant();
-
-        /// <summary>진실로 보는 신원. 명부에는 진실만 있다.</summary>
-        private static IdentityInfo TrueRecord(ApplicantDefinition applicant)
-            => applicant.hasRosterRecord ? applicant.rosterRecord.identity : applicant.submittedDocuments;
 
         /// <summary>지원서·신분증·명부에 적힌 값.</summary>
         private static IEnumerable<string> RecordedValues(ApplicantDefinition applicant, DocumentField field)

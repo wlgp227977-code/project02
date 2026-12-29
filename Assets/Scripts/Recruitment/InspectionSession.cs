@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 
@@ -12,12 +13,16 @@ namespace NotMyCompanion.Recruitment
     {
         private readonly HashSet<InspectionTarget> _inspected = new HashSet<InspectionTarget>();
 
+        private readonly IReadOnlyList<AdventurerData> _adventurers;
+
         public ApplicantDefinition Applicant { get; }
 
         public event Action<InspectionTarget> Inspected;
 
-        public InspectionSession(ApplicantDefinition applicant)
+        /// <param name="adventurers">지원자가 지인으로 댈 수 있는 보유 용병.</param>
+        public InspectionSession(ApplicantDefinition applicant, IReadOnlyList<AdventurerData> adventurers)
         {
+            _adventurers = adventurers;
             Applicant = applicant ?? throw new ArgumentNullException(nameof(applicant));
         }
 
@@ -54,7 +59,7 @@ namespace NotMyCompanion.Recruitment
             }
         }
 
-        /// <summary>두 자료를 대조할 수 있는지. 명부에는 진실만 있으므로 언제나 명부와 서류(신분증이나 지원서)를 대조한다.</summary>
+        /// <summary>두 자료를 대조할 수 있는지. 언제나 명부와 서류(신분증이나 지원서)를 대조한다.</summary>
         public static bool CanConfront(InspectionTarget first, InspectionTarget second)
             => (first == InspectionTarget.Roster) != (second == InspectionTarget.Roster);
 
@@ -74,6 +79,18 @@ namespace NotMyCompanion.Recruitment
                 Testimony.NoProblemAnswer(Applicant, entry));
         }
 
+        /// <summary>서류와 명부의 같은 항목을 짚어 물었을 때 지원자가 내세울 수 있는 지인. 없으면 null.</summary>
+        public Acquaintance AcquaintanceFor(InspectionTarget paper, EntryKey entry)
+            => entry.IsAppearance || MatchesRoster(paper, entry) ? null : Acquaintance.Of(Applicant, entry.Document, _adventurers);
+
+        /// <summary>더 증명할 방법이 있냐고 물을 수 있는지. 해명을 듣고 판단하는 직업·소속·출신지의 불일치에만 묻는다.</summary>
+        public bool CanAskProof(InspectionTarget paper, EntryKey entry)
+            => !entry.IsAppearance && Testimony.Fields.Contains(entry.Document) && !MatchesRoster(paper, entry);
+
+        /// <summary>더 증명할 방법이 있냐고 물었을 때의 글. 지인을 대거나 방법이 없다고 한다.</summary>
+        public string AskProof(InspectionTarget paper, EntryKey entry)
+            => Exchange(GameText.Get("ask.proof.question"), AcquaintanceFor(paper, entry)?.ClaimText ?? Testimony.NoProofAnswer(Applicant));
+
         private bool MatchesRoster(InspectionTarget source, EntryKey entry)
             => entry.IsAppearance
                 ? AppearanceIn(source).Matches(AppearanceIn(InspectionTarget.Roster), entry.Appearance)
@@ -84,7 +101,8 @@ namespace NotMyCompanion.Recruitment
             var label = source == InspectionTarget.Appearance ? GameText.Get("ask.you") : Label(source);
             var question = GameText.Get("ask.mismatch", ("first", label), ("firstValue", ValueIn(source, entry)),
                 ("second", Label(InspectionTarget.Roster)), ("secondValue", ValueIn(InspectionTarget.Roster, entry)));
-            return Exchange(question, Testimony.Answer(Applicant, entry));
+            var acquaintance = AcquaintanceFor(source, entry);
+            return Exchange(question, acquaintance is { IsVolunteered: true } ? acquaintance.ClaimText : Testimony.Answer(Applicant, entry));
         }
 
         private static string Exchange(string question, string answer)
