@@ -135,12 +135,12 @@ namespace NotMyCompanion.Combat
         }
 
         public int HitChance(CombatUnit user, CombatSkill skill, CombatUnit target)
-            => target.IsGrave ? 100 // 움직이지 않으므로 언제나 맞는다. 어둠과 최대 명중률도 따르지 않는다.
+            => target.IsGrave || skill.AlwaysHits ? 100 // 무덤은 움직이지 않으므로 언제나 맞는다. 어둠과 최대 명중률도 따르지 않는다.
                 : Math.Max(CombatRules.MinHitChance, Math.Min(CombatRules.MaxHitChance, AccuracyOf(user, skill) - target.Stats.Dodge));
 
         /// <summary>대상의 회피를 빼기 전의 명중. 어두우면 용병만 내려간다.</summary>
         public int AccuracyOf(CombatUnit user, CombatSkill skill)
-            => Math.Max(0, skill.Accuracy - (_isDark() && !IsHostile(user) ? CombatRules.DarkAccuracyPenalty : 0));
+            => skill.AlwaysHits ? 100 : Math.Max(0, skill.Accuracy - (_isDark() && !IsHostile(user) ? CombatRules.DarkAccuracyPenalty : 0));
 
         /// <summary>파티를 공격하는 쪽인지: 적이거나 정체를 드러낸 도플갱어.</summary>
         private bool IsHostile(CombatUnit unit) => !IsAlly(unit) || unit.IsRevealed;
@@ -348,6 +348,15 @@ namespace NotMyCompanion.Combat
             _enemies.Clear();
             foreach (var unit in _allies.Where(unit => unit.IsRevealed)) unit.TakeDamage(unit.Health);
             _allies.RemoveAll(unit => !unit.IsAlive);
+            EndTurn();
+        }
+
+        /// <summary>치트: 누구 차례든 아군을 모두 쓰러뜨리고 패배로 끝낸다. 무덤에 묻힌 용병도 죽는다.</summary>
+        public void LoseNow()
+        {
+            RequireTurn();
+            foreach (var unit in _allies) unit.TakeDamage(unit.Health);
+            _allies.Clear();
             EndTurn();
         }
 

@@ -1419,7 +1419,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13536143335424
     m_Key: expedition.no_return
-    m_Flags: 1
+    m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 15205153366016
@@ -3774,6 +3774,41 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2192166265020416
     m_Key: stage.reward.taken
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2195536535085056
+    m_Key: battle.result.equipment_lost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196426318929920
+    m_Key: cheat.item
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196426323124224
+    m_Key: cheat.wipe
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2199338642300928
+    m_Key: expedition.dead
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2199338650689536
+    m_Key: expedition.vanished
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2199338650689537
+    m_Key: expedition.equipment_lost
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2202056106696704
+    m_Key: skill.detail.always_hits
     m_Flags: 0
     m_Metadata:
       m_Items: []

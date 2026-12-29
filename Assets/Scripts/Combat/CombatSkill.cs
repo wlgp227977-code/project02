@@ -46,6 +46,8 @@ namespace NotMyCompanion.Combat
         [Header("공격")]
         [Tooltip("명중 (%). 실제 확률은 여기서 대상의 회피를 뺀 값이다.")]
         [SerializeField, Min(0)] private int accuracy;
+        [Tooltip("빗나가지 않는다. 명중과 대상의 회피, 어둠을 따지지 않는다.")]
+        [SerializeField] private bool alwaysHits;
         [Tooltip("한 발의 피해 (공격력 대비 %). 0이면 피해 없이 효과만 건다.")]
         [SerializeField, Min(0)] private int damagePercent;
         [Tooltip("때리는 횟수")]
@@ -136,6 +138,9 @@ namespace NotMyCompanion.Combat
         public int LastTargetRank => lastTargetRank;
 
         public int Accuracy => accuracy;
+
+        /// <summary>빗나가지 않는다. 명중과 대상의 회피, 어둠을 따지지 않는다.</summary>
+        public bool AlwaysHits => alwaysHits;
 
         /// <summary>한 발의 피해 (공격력 대비 %).</summary>
         public int DamagePercent => damagePercent;

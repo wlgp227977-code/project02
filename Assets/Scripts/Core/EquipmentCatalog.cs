@@ -101,6 +101,13 @@ namespace NotMyCompanion.Core
         /// <summary>스테이지 1의 보스를 처음 쓰러뜨리면 얻는 아이템. 스테이지마다 유물 하나로 정해 둔다 (docs/equipment.md 7장).</summary>
         public static EquipmentItem StageReward => new EquipmentItem { id = "BoneCharm", rarity = EquipmentRarity.Relic };
 
+        /// <summary>치트: 아이템과 등급을 모두 같은 확률로 뽑는다.</summary>
+        public static EquipmentItem RollAny(Random rng)
+        {
+            var ids = Ids.SelectMany(each => each).ToList();
+            return new EquipmentItem { id = ids[rng.Next(ids.Count)], rarity = Rarities[rng.Next(Rarities.Count)] };
+        }
+
         /// <summary>종류와 관계없이 서로 다른 아이템을 정해진 수만큼 뽑는다. 등급은 하나씩 따로 정한다.</summary>
         public static List<ShopGoods> RollShopGoods(Random rng)
         {

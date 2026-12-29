@@ -117,7 +117,7 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>
-        /// 그동안의 습격 → 파티 귀환 보상 (하룻밤을 보냈으면 없다) → 치료소 회복 → 캠프 휴식 → 새 지원자 순서로 적는다.
+        /// 그동안의 습격 → 파티 귀환 보상과 죽은 용병, 잃은 아이템 (하룻밤을 보냈으면 없다) → 치료소 회복 → 캠프 휴식 → 새 지원자 순서로 적는다.
         /// 골드가 바뀌는 줄 바로 아래에는 보유 골드가 얼마에서 얼마가 됐는지 적는다.
         /// </summary>
         private static string Describe(ExpeditionReport report)
@@ -146,7 +146,8 @@ namespace NotMyCompanion.UI
                 var beforeReward = gold;
                 gold += report.goldEarned;
                 sb.AppendLine(GameText.Get(report.partyReturned ? "expedition.returned" : "expedition.no_return", ("amount", report.goldEarned)));
-                sb.AppendLine(GoldTotal(beforeReward, gold));
+                if (report.goldEarned > 0) sb.AppendLine(GoldTotal(beforeReward, gold));
+                DescribeLosses(sb, report);
                 sb.AppendLine();
             }
 
@@ -170,6 +171,18 @@ namespace NotMyCompanion.UI
                 ? GameText.Get("expedition.applicants", ("count", report.applicantsAdded))
                 : GameText.Get("expedition.applicants_none"));
             return sb.ToString();
+        }
+
+        /// <summary>죽은 용병과 떠난 도플갱어, 전멸했으면 잃은 장착 아이템. 같은 아이템은 묶어서 센다.</summary>
+        private static void DescribeLosses(StringBuilder sb, ExpeditionReport report)
+        {
+            var losses = report.losses;
+            if (losses.dead.Count > 0) sb.AppendLine(GameText.Get("expedition.dead", ("names", Names(losses.dead))));
+            if (losses.vanished.Count > 0) sb.AppendLine(GameText.Get("expedition.vanished", ("names", Names(losses.vanished))));
+            if (report.partyReturned || losses.equipment.Count == 0) return;
+            var items = losses.equipment.OrderByDescending(item => item.rarity).GroupBy(item => (item.id, item.rarity))
+                .Select(same => EquipmentArt.ColoredNameOf(same.First()) + (same.Count() > 1 ? $" x{same.Count()}" : ""));
+            sb.AppendLine(GameText.Get("expedition.equipment_lost", ("items", string.Join(", ", items))));
         }
 
         private static string GoldTotal(int before, int after)

@@ -35,6 +35,26 @@ namespace NotMyCompanion.Core
         }
     }
 
+    /// <summary>탐험 한 번에서 파티를 떠난 용병과 그들이 장착했던 아이템.</summary>
+    public sealed class ExpeditionLosses
+    {
+        public readonly List<AdventurerData> dead = new List<AdventurerData>();
+
+        /// <summary>정체를 드러내고 살아서 떠난 도플갱어.</summary>
+        public readonly List<AdventurerData> vanished = new List<AdventurerData>();
+
+        /// <summary>떠난 용병이 장착했던 아이템. 인벤토리로 돌아와 있지만, 파티가 전멸하면 모두 잃는다.</summary>
+        public readonly List<EquipmentItem> equipment = new List<EquipmentItem>();
+
+        /// <summary>용병을 보유 목록에서 빼고 기록한다.</summary>
+        public void Remove(GameState state, AdventurerData adventurer, bool hasVanished)
+        {
+            (hasVanished ? vanished : dead).Add(adventurer);
+            equipment.AddRange(adventurer.equipped);
+            state.RemoveAdventurer(adventurer);
+        }
+    }
+
     /// <summary>하루(탐험 1회나 캠프에서 보낸 하룻밤)의 결과. 결과 화면에 보여 준다.</summary>
     public sealed class ExpeditionReport
     {
@@ -69,6 +89,9 @@ namespace NotMyCompanion.Core
         /// <summary>파티에서 한 명이라도 살아 돌아왔는지.</summary>
         public bool partyReturned;
 
+        /// <summary>탐험에서 떠난 용병. 장착 아이템은 전멸했을 때만 잃은 것이다.</summary>
+        public ExpeditionLosses losses = new ExpeditionLosses();
+
         public bool HadRaid => raiders.Count > 0;
     }
 
@@ -81,15 +104,17 @@ namespace NotMyCompanion.Core
         public static bool CanStart(GameState state) => state.Party.Any();
 
         /// <summary>던전에서 나왔을 때 한 번 부른다. 파티가 모두 죽었어도 탐험 1회로 친다.</summary>
-        /// <param name="foundGold">탐험하면서 얻은 골드. 파티가 모두 죽었으면 받지 못한다.</param>
-        public static ExpeditionReport Complete(GameState state, Random rng, int foundGold = 0)
+        /// <param name="foundGold">탐험하면서 얻은 골드. 파티가 모두 죽었으면 탐험 보상과 함께 받지 못한다.</param>
+        /// <param name="losses">탐험에서 떠난 용병 (DungeonRun.Losses).</param>
+        public static ExpeditionReport Complete(GameState state, Random rng, int foundGold = 0, ExpeditionLosses losses = null)
         {
             var report = new ExpeditionReport { goldBefore = state.gold, partyReturned = state.Party.Any() };
+            if (losses != null) report.losses = losses;
             StayAtCamp(state, state.CampMembers.ToList(), rng, report);
 
             // 보상을 받는다. 살아남은 파티의 편성은 그대로다.
             state.expeditionCount++;
-            report.goldEarned = GameRules.ExpeditionReward + (report.partyReturned ? foundGold : 0);
+            report.goldEarned = report.partyReturned ? GameRules.ExpeditionReward + foundGold : 0;
             state.AddGold(report.goldEarned);
 
             StartNextDay(state, rng, report);
