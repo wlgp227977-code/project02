@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
   health: 180
   size: 2
+  gold: 60
   stats:
     speed: 3
     minAttack: 12

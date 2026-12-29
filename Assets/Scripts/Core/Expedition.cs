@@ -81,7 +81,7 @@ namespace NotMyCompanion.Core
         public static bool CanStart(GameState state) => state.Party.Any();
 
         /// <summary>던전에서 나왔을 때 한 번 부른다. 파티가 모두 죽었어도 탐험 1회로 친다.</summary>
-        /// <param name="foundGold">탐험하면서 주운 골드. 파티가 모두 죽었으면 받지 못한다.</param>
+        /// <param name="foundGold">탐험하면서 얻은 골드. 파티가 모두 죽었으면 받지 못한다.</param>
         public static ExpeditionReport Complete(GameState state, Random rng, int foundGold = 0)
         {
             var report = new ExpeditionReport { goldBefore = state.gold, partyReturned = state.Party.Any() };

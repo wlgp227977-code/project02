@@ -48,7 +48,7 @@ namespace NotMyCompanion.Combat
         /// <summary>출혈이나 독(Status)으로 Unit이 차례를 시작하며 피해를 받았다.</summary>
         StatusDamaged,
 
-        /// <summary>Unit의 기절, 출혈, 독, 디버프가 사라졌다.</summary>
+        /// <summary>Unit의 기절, 출혈, 독, 디버프가 사라졌다. 붕대와 해독제는 출혈이나 독만 없앤다.</summary>
         Cured,
 
         /// <summary>기절한 Unit이 차례를 쉬었다.</summary>

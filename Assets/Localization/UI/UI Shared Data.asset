@@ -57,29 +57,9 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
-  - m_Id: 5717090311
-    m_Key: battle.room.choose_next
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5717090312
-    m_Key: battle.room.choose_next_hint
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 5717090313
     m_Key: battle.flee
     m_Flags: 1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5717090314
-    m_Key: battle.hint.choose_skill
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5717090315
-    m_Key: battle.hint.no_skills
-    m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 5717090316
@@ -110,16 +90,6 @@ MonoBehaviour:
   - m_Id: 5717090321
     m_Key: battle.guide.no_enemy_ranks
     m_Flags: 1
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5717090322
-    m_Key: battle.guide.choose_target
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 5717090323
-    m_Key: battle.guide.any_target
-    m_Flags: 0
     m_Metadata:
       m_Items: []
   - m_Id: 5717090324
@@ -2422,16 +2392,6 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 1760306154168321
-    m_Key: battle.room.walk
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1760306154168322
-    m_Key: battle.room.walk_hint
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 1760306154168323
     m_Key: dungeon.room.unknown.title
     m_Flags: 0
@@ -3135,6 +3095,166 @@ MonoBehaviour:
   - m_Id: 1958328646266912
     m_Key: skill.detail.with_chance
     m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030858162176
+    m_Key: shop.enter
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030862356481
+    m_Key: shop.price
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030862356482
+    m_Key: shop.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030862356483
+    m_Key: shop.total
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030862356484
+    m_Key: supply.Antidote.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030862356485
+    m_Key: supply.Antidote.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030862356486
+    m_Key: supply.Antidote.no_target
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550784
+    m_Key: supply.Bandage.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550785
+    m_Key: supply.Bandage.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550786
+    m_Key: supply.Bandage.no_target
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550787
+    m_Key: supply.Food.description
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550788
+    m_Key: supply.Food.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550789
+    m_Key: supply.Food.no_target
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550790
+    m_Key: supply.Torch.description
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550791
+    m_Key: supply.Torch.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550792
+    m_Key: supply.choose_target
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2091030866550793
+    m_Key: torch.status
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2093947417780224
+    m_Key: dungeon.tab.inventory
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2093947421974528
+    m_Key: dungeon.tab.map
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2093947421974529
+    m_Key: shop.notice
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2097192567562240
+    m_Key: member.equipment
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2097192580145152
+    m_Key: stat.attack
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2097192580145153
+    m_Key: stat.critical
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2097192580145154
+    m_Key: stat.dodge
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2097192580145155
+    m_Key: stat.protection
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2097192580145156
+    m_Key: stat.speed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2097192580145157
+    m_Key: stat.stun_resistance
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2099183062605824
+    m_Key: battle.result.gold
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2099183070994432
+    m_Key: equipment.armor
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2099183070994433
+    m_Key: equipment.trinket
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2099183070994434
+    m_Key: equipment.weapon
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2099183070994435
+    m_Key: inventory.gold
+    m_Flags: 0
     m_Metadata:
       m_Items: []
   m_Metadata:

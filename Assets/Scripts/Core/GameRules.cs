@@ -41,6 +41,24 @@ namespace NotMyCompanion.Core
         /// <summary>파티에 들지 않고 캠프에서 쉰 용병이 탐험 1회마다 덜어 내는 스트레스 (임시값).</summary>
         public const int CampStressRelief = 30;
 
+        /// <summary>종류마다 탐험에 가져갈 수 있는 보급품의 최대 개수 (임시값).</summary>
+        public const int MaxSupplyCount = 9;
+
+        // 보급품의 가격과 효과 (임시값). 탐험 보상 100골드로 한 번 챙기고도 남게 싸다.
+        public const int TorchPrice = 5;
+        public const int FoodPrice = 10;
+        public const int BandagePrice = 10;
+        public const int AntidotePrice = 10;
+
+        /// <summary>가득 찬 불빛이 다 타는 데 걸리는 시간 (초).</summary>
+        public const float TorchBurnSeconds = 180f;
+
+        /// <summary>횃불 하나가 더하는 밝기 (최대 100).</summary>
+        public const int TorchBrightness = 50;
+
+        /// <summary>식량 하나가 회복하는 체력.</summary>
+        public const int FoodHeal = 15;
+
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;
 

@@ -57,6 +57,9 @@ namespace NotMyCompanion.UI
 
         public Transform Units => units;
 
+        /// <summary>횃불과 어둠. 스테이지가 한 번 켜진 뒤에 쓸 수 있다.</summary>
+        public StageLight Light { get; private set; }
+
         private void Awake()
         {
             // 임시 도형은 씬에 저장되지 않아 실행할 때 넣는다.
@@ -65,6 +68,7 @@ namespace NotMyCompanion.UI
             backdrop.sortingOrder = BackdropOrder;
             ground.sortingOrder = BackdropOrder + 1;
             _room = RoomArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder);
+            Light = StageLight.Create(transform);
         }
 
         /// <summary>방을 distance만큼 왼쪽으로 흘려, 파티가 그만큼 오른쪽으로 걸어온 것처럼 보이게 한다. 유닛은 움직이지 않는다.</summary>
@@ -179,6 +183,7 @@ namespace NotMyCompanion.UI
             view.orthographicSize = size.y * 0.5f;
             Cover(backdrop.transform, size.x, -size.y * 0.5f, size.y * 0.5f);
             Cover(ground.transform, size.x, -size.y * 0.5f, GroundTop);
+            Light.Fit(size);
         }
 
         /// <summary>화면 폭 전체와, bottom에서 top까지의 높이를 덮는다.</summary>

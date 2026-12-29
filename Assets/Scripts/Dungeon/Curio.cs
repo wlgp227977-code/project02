@@ -16,7 +16,7 @@ namespace NotMyCompanion.Dungeon
     {
         Nothing,
 
-        /// <summary>골드를 줍는다. 탐험을 마쳐야 받는다 (DungeonRun.FoundGold).</summary>
+        /// <summary>골드를 줍는다. 탐험을 마쳐야 캠프로 가져간다 (SupplyBag.Gold).</summary>
         Gold,
 
         /// <summary>파티 모두가 체력을 회복한다.</summary>
@@ -91,7 +91,7 @@ namespace NotMyCompanion.Dungeon
             switch (Effect)
             {
                 case CurioEffect.Heal:
-                    return Changes(party, member => (Heal(member, Amount), 0));
+                    return Changes(party, member => (MemberChange.Heal(member, Amount), 0));
                 case CurioEffect.Calm:
                     return Changes(party, member => (0, -member.RelieveStress(Amount)));
                 case CurioEffect.Hurt:
@@ -111,12 +111,5 @@ namespace NotMyCompanion.Dungeon
                 })
                 .Where(change => change.Health != 0 || change.Stress != 0)
                 .ToList();
-
-        private static int Heal(AdventurerData member, int amount)
-        {
-            var gained = Math.Max(0, Math.Min(amount, member.MaxHealth - member.health));
-            member.health += gained;
-            return gained;
-        }
     }
 }

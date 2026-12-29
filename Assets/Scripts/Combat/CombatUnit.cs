@@ -44,6 +44,9 @@ namespace NotMyCompanion.Combat
         /// <summary>묻힌 용병이 라운드마다 받는 피해 (최대 체력 대비 %). 묻을 줄 아는 보스와 무덤에만 있고, 나머지는 0이다.</summary>
         internal int BurialDamagePercent { get; set; }
 
+        /// <summary>쓰러뜨리면 얻는 골드. 용병은 0이다.</summary>
+        internal int Gold { get; set; }
+
         /// <summary>이미 용병을 묻은 보스인지. 전투마다 한 번만 묻는다.</summary>
         internal bool HasBuried { get; set; }
 
@@ -136,7 +139,7 @@ namespace NotMyCompanion.Combat
 
         internal void Remove(StatusKind kind) => _statuses.RemoveAll(status => status.Kind == kind);
 
-        private bool Has(StatusKind kind) => _statuses.Any(status => status.Kind == kind);
+        internal bool Has(StatusKind kind) => _statuses.Any(status => status.Kind == kind);
 
         /// <summary>기절, 출혈, 독, 디버프를 없앤다. 버프는 남긴다.</summary>
         internal void Cure() => _statuses.RemoveAll(status => status.IsHarmful);

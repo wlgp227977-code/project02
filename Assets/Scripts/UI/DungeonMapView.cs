@@ -9,15 +9,17 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 탐험 화면 오른쪽 아래에 늘 보이는 지도. 방과 이어진 길, 지금 있는 방을 보여 준다.
+    /// 탐험 화면 오른쪽 아래의 지도. 탭으로 인벤토리(InventoryView)와 번갈아 본다. 방과 이어진 길, 지금 있는 방을 보여 준다.
     /// 이어진 옆방을 누르면 onRoomChosen으로 알리고, 이동과 전투는 DungeonView가 처리한다.
     /// </summary>
     public class DungeonMapView : MonoBehaviour
     {
-        private const float ColumnSpacing = 122f;
-        private const float RowSpacing = 84f;
+        private const float ColumnSpacing = 156f;
+        private const float RowSpacing = 98f;
         private const float PathThickness = 8f;
 
+        [Tooltip("첫 번째가 지도다")]
+        [SerializeField] private PanelTabs tabs;
         [SerializeField] private CanvasGroup content;
         [Tooltip("방 사이의 길을 그리는 곳. 방보다 뒤에 있어야 한다")]
         [SerializeField] private RectTransform pathArea;
@@ -64,9 +66,13 @@ namespace NotMyCompanion.UI
             _run = run;
             _onRoomChosen = onRoomChosen;
             _onLeave = onLeave;
+            tabs.Open(0);
             PlaceRooms();
             Refresh();
         }
+
+        /// <summary>인벤토리를 보고 있었어도 지도를 편다.</summary>
+        public void OpenMap() => tabs.Open(0);
 
         /// <summary>화면이 바뀌는 동안과 전투 중에는 키보드로도 누를 수 없게 끈다.</summary>
         public void SetInput(bool enabled)

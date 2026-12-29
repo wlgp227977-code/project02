@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
+using NotMyCompanion.Data;
 using NotMyCompanion.Dungeon;
 using TMPro;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace NotMyCompanion.UI
     /// 던전 화면: 암흑 속에 스테이지가 원으로 놓여 있고, 1번 스테이지에만 불이 들어와 있다.
     /// 캠프의 입구 연출(DungeonEntrance)이 검은 화면으로 끝나므로 검은 화면에서 서서히 밝아진다.
     /// 스테이지를 고르는 화면에서 파티도 편성한다 (PartySetupView).
-    /// 1번 스테이지를 누르면 새 지도의 입구 방으로 바로 들어간다. 방과 전투는 BattleView, 지도는 DungeonMapView가 보여 준다.
+    /// 1번 스테이지를 누르면 보급품 상점(SupplyShopView)이 뜨고, 입장을 누르면 새 지도의 입구 방으로 들어간다. 방과 전투는 BattleView, 지도는 DungeonMapView가 보여 준다.
     /// 전투를 치르고 나오면 탐험 1회로 쳐서 결과 화면에서 습격 범인을 공개하고 처리한다.
     /// </summary>
     public class DungeonView : MonoBehaviour
@@ -36,6 +37,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text noticeText;
         [SerializeField] private DungeonMapView mapView;
         [SerializeField] private BattleView battleView;
+        [Tooltip("던전에 들어가기 직전에 뜨는 보급품 상점")]
+        [SerializeField] private SupplyShopView supplyShop;
         [SerializeField] private ExpeditionResultView expeditionResult;
         [SerializeField] private CanvasGroup blackout;
 
@@ -49,7 +52,7 @@ namespace NotMyCompanion.UI
         private DungeonRoom _battleRoom; // 마지막으로 싸운 방
 
         /// <summary>탐험하지 않고 스테이지를 고르는 화면에 있는지.</summary>
-        public bool IsSelectingStage => !_isFading && !battleView.IsOpen;
+        public bool IsSelectingStage => !_isFading && !battleView.IsOpen && !supplyShop.IsOpen;
 
         private void Awake()
         {
@@ -61,6 +64,8 @@ namespace NotMyCompanion.UI
                 if (!expeditionResult.IsOpen) SceneFlow.GoToCamp();
             });
             firstStageButton.onClick.AddListener(OnFirstStageClicked);
+            battleView.OnSupplySpent = kind => _run.Supplies.Spend(kind);
+            battleView.OnFed = Feed;
             ShowNotice(null);
             blackout.alpha = 1f;
         }
@@ -91,31 +96,57 @@ namespace NotMyCompanion.UI
             _isReady = true;
         }
 
+        /// <summary>던전에 있는 동안 횃불이 탄다. 전투 중에도 타고, 화면이 바뀌거나 전투 결과를 보거나 게임을 멈춘 동안에는 타지 않는다.</summary>
+        private void Update()
+        {
+            if (_run != null && !_isFading && !battleView.IsShowingResult) _run.Light.Burn(Time.deltaTime);
+        }
+
         // ------------------------------------------------------------------
         // 탐험
         // ------------------------------------------------------------------
 
         private void OnFirstStageClicked()
         {
-            if (_isFading || battleView.IsOpen || expeditionResult.IsOpen) return;
+            if (_isFading || battleView.IsOpen || supplyShop.IsOpen || expeditionResult.IsOpen) return;
             if (!Expedition.CanStart(GameSession.State))
             {
                 ShowNotice("dungeon.need_party");
                 return;
             }
 
-            StartCoroutine(FadeThrough(EnterDungeon));
+            ShowNotice(null);
+            supplyShop.Open(supplies => StartCoroutine(FadeThrough(() => EnterDungeon(supplies))), UpdateInput);
+            UpdateInput();
         }
 
         /// <summary>새 지도를 만들고 입구 방에서 시작한다.</summary>
-        private void EnterDungeon()
+        private void EnterDungeon(SupplyBag supplies)
         {
             ShowNotice(null);
+            supplyShop.Close(); // 치트로 보스전을 시작하면 상점이 열려 있을 수 있다.
             stageSelect.SetActive(false);
-            _run = new DungeonRun(DungeonMap.Create(new System.Random()));
+            _run = new DungeonRun(DungeonMap.Create(new System.Random()), supplies);
             _partyTalk = new PartyTalk(new System.Random());
             ShowCurrentRoom(isStart: true);
+            battleView.ShowExpedition(_run.Light, _run.Supplies, UseTorch);
             mapView.Show(_run, OnRoomChosen, OnLeaveClicked);
+        }
+
+        /// <summary>횃불을 하나 써서 밝기를 더한다. 전투 중에도 차례와 상관없이 쓸 수 있다.</summary>
+        private void UseTorch()
+        {
+            if (_isFading || _run == null || _run.Light.IsFull) return;
+            if (_run.Supplies.Spend(SupplyKind.Torch)) _run.Light.AddTorch();
+        }
+
+        /// <summary>방에서 용병 한 명에게 식량을 먹인다. 체력은 바로 저장한다.</summary>
+        private MemberChange Feed(AdventurerData member)
+        {
+            _run.Supplies.Spend(SupplyKind.Food);
+            var change = MemberChange.Feed(member);
+            GameSession.Commit();
+            return change;
         }
 
         private void OnRoomChosen(DungeonRoom room)
@@ -142,6 +173,7 @@ namespace NotMyCompanion.UI
             else
             {
                 _run.ReachDoor();
+                mapView.OpenMap(); // 이제 다음 방을 고를 차례다.
                 var (title, message) = DescribeRoom(_run.Current);
                 battleView.SetRoomText(title, message);
             }
@@ -169,7 +201,7 @@ namespace NotMyCompanion.UI
             if (!CanStartBoss) return;
             StartCoroutine(FadeThrough(() =>
             {
-                if (_run == null) EnterDungeon();
+                if (_run == null) EnterDungeon(new SupplyBag());
                 _run.JumpToFinalRoom();
                 BeginBattle();
                 mapView.Refresh();
@@ -241,11 +273,11 @@ namespace NotMyCompanion.UI
             stageSelect.SetActive(true);
             if (_run.HasFought)
             {
-                var report = Expedition.Complete(GameSession.State, new System.Random(), _run.FoundGold);
+                var report = Expedition.Complete(GameSession.State, new System.Random(), _run.Supplies.Gold);
                 GameSession.Commit();
                 expeditionResult.Show(report);
             }
-            else if (_run.FoundGold > 0) noticeKey ??= "dungeon.found_gold_lost";
+            else if (_run.Supplies.Gold > 0) noticeKey ??= "dungeon.found_gold_lost";
             _run = null;
             ShowNotice(noticeKey);
         }
@@ -259,7 +291,7 @@ namespace NotMyCompanion.UI
         {
             var results = BattleAftermath.Apply(GameSession.State, battle);
             GameSession.Commit();
-            _run.FinishBattle(battle.Outcome, battle.Enemies.Count == 0);
+            _run.FinishBattle(battle.Outcome, battle.EnemiesDefeated, battle.EarnedGold);
             return results;
         }
 
@@ -307,7 +339,7 @@ namespace NotMyCompanion.UI
         /// </summary>
         private void UpdateInput()
         {
-            var onStages = !_isFading && !battleView.IsOpen;
+            var onStages = IsSelectingStage;
             firstStageButton.interactable = onStages;
             campButton.interactable = onStages;
             mapView.SetInput(!_isFading && _run != null && _run.IsPeaceful); // 방은 문을 지난 뒤에만 눌린다 (DungeonRun.CanMoveTo).

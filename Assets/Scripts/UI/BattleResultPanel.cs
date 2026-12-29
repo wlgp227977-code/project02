@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>전투가 끝난 뒤의 결과 창: 승패와 용병마다 남은 체력 또는 사망.</summary>
+    /// <summary>전투가 끝난 뒤의 결과 창: 승패와 얻은 골드, 용병마다 남은 체력 또는 사망.</summary>
     public class BattleResultPanel : MonoBehaviour
     {
         private const float MemberWidth = 200f;
@@ -16,6 +16,7 @@ namespace NotMyCompanion.UI
 
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text summaryText;
+        [SerializeField] private TMP_Text goldText;
         [SerializeField] private RectTransform memberArea;
         [SerializeField] private Button continueButton;
 
@@ -24,7 +25,10 @@ namespace NotMyCompanion.UI
         private Action _onContinue;
         private BattleOutcome _outcome;
         private bool _enemiesDefeated;
+        private int _earnedGold;
         private IReadOnlyList<BattleMemberResult> _members;
+
+        public bool IsOpen => gameObject.activeSelf;
 
         private void Awake() => continueButton.onClick.AddListener(() =>
         {
@@ -36,11 +40,13 @@ namespace NotMyCompanion.UI
 
         private void OnDisable() => GameSettings.LanguageChanged -= Redraw;
 
-        public void Show(BattleOutcome outcome, bool enemiesDefeated, IReadOnlyList<BattleMemberResult> members, Action onContinue)
+        /// <param name="earnedGold">쓰러뜨린 적의 골드를 합한 값. 0이면 보여 주지 않는다.</param>
+        public void Show(BattleOutcome outcome, bool enemiesDefeated, int earnedGold, IReadOnlyList<BattleMemberResult> members, Action onContinue)
         {
             _onContinue = onContinue;
             _outcome = outcome;
             _enemiesDefeated = enemiesDefeated;
+            _earnedGold = earnedGold;
             _members = members;
             continueButton.interactable = true;
             Redraw();
@@ -66,6 +72,8 @@ namespace NotMyCompanion.UI
                     summaryText.text = GameText.Get("battle.result.defeat.summary");
                     break;
             }
+
+            goldText.text = _earnedGold > 0 ? GameText.Get("battle.result.gold", ("amount", _earnedGold)) : "";
 
             foreach (Transform child in memberArea) Destroy(child.gameObject);
             for (var i = 0; i < _members.Count; i++)
