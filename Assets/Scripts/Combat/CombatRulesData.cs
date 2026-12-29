@@ -79,6 +79,16 @@ namespace NotMyCompanion.Combat
         [Tooltip("붕괴한 용병이 몰아세운 동료가 받는 스트레스")]
         [SerializeField, Min(0)] private int stressFromAccusation = 10;
 
+        [Header("어둠 (불빛이 GameRules.DarkLevel 이하일 때)")]
+        [Tooltip("용병이 받는 스트레스가 늘어나는 정도 (%). 줄어드는 스트레스는 그대로다.")]
+        [SerializeField, Min(0)] private int darkStressBonus = 25;
+        [Tooltip("적과 정체를 드러낸 도플갱어의 공격 피해가 늘어나는 정도 (%)")]
+        [SerializeField, Min(0)] private int darkEnemyDamageBonus = 25;
+        [Tooltip("용병의 명중률이 내려가는 정도 (%p)")]
+        [SerializeField, Range(0, 100)] private int darkAccuracyPenalty = 15;
+        [Tooltip("전투에서 라운드가 시작될 때마다, 방에서 일정 시간마다 파티 전체가 받는 스트레스")]
+        [SerializeField, Min(0)] private int stressFromDarkness = 2;
+
         public int InitiativeDie => initiativeDie;
         public int MinHitChance => minHitChance;
         public int MaxHitChance => Mathf.Max(minHitChance, maxHitChance);
@@ -106,5 +116,9 @@ namespace NotMyCompanion.Combat
         public int StressReliefFromAwakening => stressReliefFromAwakening;
         public int ActOutChance => actOutChance;
         public int StressFromAccusation => stressFromAccusation;
+        public int DarkStressBonus => darkStressBonus;
+        public int DarkEnemyDamageBonus => darkEnemyDamageBonus;
+        public int DarkAccuracyPenalty => darkAccuracyPenalty;
+        public int StressFromDarkness => stressFromDarkness;
     }
 }

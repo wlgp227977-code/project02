@@ -16,6 +16,9 @@ namespace NotMyCompanion.Dungeon
 
         public bool IsFull => Level >= Max;
 
+        /// <summary>어두워서 파티가 불리한지 (docs/dungeon-structure.md 8장).</summary>
+        public bool IsDark => Level <= GameRules.DarkLevel;
+
         /// <summary>seconds초 동안 탄다.</summary>
         public void Burn(float seconds)
         {

@@ -21,6 +21,7 @@ MonoBehaviour:
     critical: 5
     protection: 0
     stunResistance: 20
+    isBleedingImmune: 0
   skills:
   - id: DogAttack
     target: 3
@@ -28,13 +29,14 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 90
+    accuracy: 95
     damagePercent: 90
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: SnackTime
@@ -50,6 +52,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 8
     maxHeal: 12
+    stress: 0
     curesStatus: 0
     effects: []
   - id: ThrowDagger
@@ -58,13 +61,14 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 4
-    accuracy: 90
+    accuracy: 95
     damagePercent: 100
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects: []
   - id: MarkTarget
@@ -73,13 +77,14 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 4
-    accuracy: 90
+    accuracy: 95
     damagePercent: 0
     hits: 1
     retreatsAfterUse: 0
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
+    stress: 0
     curesStatus: 0
     effects:
     - kind: 4

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NotMyCompanion.Combat;
+using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 
 namespace NotMyCompanion.Dungeon
@@ -30,6 +32,7 @@ namespace NotMyCompanion.Dungeon
     public sealed class DungeonRun
     {
         private DungeonRoom _previous;
+        private float _darkSeconds; // 어두운 방에서 스트레스가 오른 뒤 지난 시간
 
         public DungeonMap Map { get; }
         public DungeonRoom Current { get; private set; }
@@ -74,18 +77,28 @@ namespace NotMyCompanion.Dungeon
             State = DungeonRunState.InBattle;
         }
 
+        /// <summary>전투가 없는 방에서 seconds초를 보낸다. 어두우면 일정 시간마다 파티의 스트레스가 오르고, 바뀐 용병을 돌려준다.</summary>
+        public IReadOnlyList<MemberChange> SpendTime(float seconds, IEnumerable<AdventurerData> party)
+        {
+            if (!IsPeaceful || !Light.IsDark) return Array.Empty<MemberChange>();
+            _darkSeconds += seconds;
+            if (_darkSeconds < GameRules.DarkStressSeconds) return Array.Empty<MemberChange>();
+            _darkSeconds -= GameRules.DarkStressSeconds;
+            return party.Select(MemberChange.Unnerve).Where(change => change.Stress != 0).ToList();
+        }
+
         /// <summary>걷다가 지금 방에 놓인 물건을 조사한다. 체력이나 스트레스가 바뀐 용병을 돌려준다.</summary>
         public IReadOnlyList<MemberChange> InspectCurio(IReadOnlyList<AdventurerData> party, Random rng)
         {
             if (State != DungeonRunState.Walking || Current.Curio == null) throw new InvalidOperationException("조사할 물건이 없습니다.");
-            var changes = Current.Curio.Inspect(party, rng);
+            var changes = Current.Curio.Inspect(party, rng, Light.IsDark);
             if (Current.Curio.Effect == CurioEffect.Gold) Supplies.AddGold(Current.Curio.Amount);
             return changes;
         }
 
         /// <summary>걷다가 해제하지 않은 함정을 밟는다. 체력이나 스트레스가 바뀐 용병을 돌려준다.</summary>
         /// <param name="party">1열부터 순서대로.</param>
-        public IReadOnlyList<MemberChange> SpringTrap(IReadOnlyList<AdventurerData> party) => CurrentTrap().Spring(party);
+        public IReadOnlyList<MemberChange> SpringTrap(IReadOnlyList<AdventurerData> party) => CurrentTrap().Spring(party, Light.IsDark);
 
         /// <summary>밟기 전에 함정을 해제한다.</summary>
         public void DisarmTrap() => CurrentTrap().Disarm();

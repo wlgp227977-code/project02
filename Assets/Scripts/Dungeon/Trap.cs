@@ -41,11 +41,11 @@ namespace NotMyCompanion.Dungeon
 
         /// <summary>함정을 밟는다. 맨 앞 용병이 다치고 모두가 놀란다. 바뀐 용병만 돌려준다.</summary>
         /// <param name="party">1열부터 순서대로.</param>
-        internal IReadOnlyList<MemberChange> Spring(IReadOnlyList<AdventurerData> party)
+        internal IReadOnlyList<MemberChange> Spring(IReadOnlyList<AdventurerData> party, bool isDark)
         {
             Finish(TrapState.Sprung);
             return party.Select((member, index) =>
-                    new MemberChange(member, index == 0 ? -MemberChange.Hurt(member, Damage) : 0, MemberChange.Frighten(member, Stress)))
+                    new MemberChange(member, index == 0 ? -MemberChange.Hurt(member, Damage) : 0, MemberChange.Frighten(member, Stress, isDark)))
                 .Where(change => change.Health != 0 || change.Stress != 0)
                 .ToList();
         }

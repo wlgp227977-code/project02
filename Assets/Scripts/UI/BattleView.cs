@@ -138,6 +138,7 @@ namespace NotMyCompanion.UI
         private int _hoveredSkill = -1; // 가리키고 있는 스킬 칸. 없으면 -1
         private SupplyKind? _supply; // 골라서 쓸 대상을 기다리는 보급품
         private TorchLight _light;
+        private bool _drawnDark; // 스킬과 명중률을 어두운 상태로 그렸는지
         private Action _onUseTorch;
         private bool _awaitingInput;
         private bool _winRequested;
@@ -213,6 +214,12 @@ namespace NotMyCompanion.UI
             if (_awaitingInput) RedrawSkills();
         }
 
+        /// <summary>행동을 고르는 사이에 어두워지거나 횃불을 붙이면 명중률을 다시 보여 준다.</summary>
+        private void Update()
+        {
+            if (_awaitingInput && _light.IsDark != _drawnDark) RedrawSkills();
+        }
+
         private void ShowRound(int round)
         {
             _round = round;
@@ -253,7 +260,7 @@ namespace NotMyCompanion.UI
             _onEnded = onEnded;
             _onClosed = onClosed;
             _rng = new System.Random();
-            _battle = new Battle(allies, enemies, _rng);
+            _battle = new Battle(allies, enemies, _rng, () => _light.IsDark);
             _winRequested = false;
             _killRequested = null;
             _halveRequested = false;
@@ -563,13 +570,14 @@ namespace NotMyCompanion.UI
             _resultUntil = Time.time + ResultTime;
         }
 
-        private void ShowChanges(IEnumerable<MemberChange> changes)
+        public void ShowChanges(IEnumerable<MemberChange> changes)
         {
             foreach (var change in changes)
             {
                 var view = ViewOf(change.Adventurer);
                 view.SetHealth(change.Adventurer.health);
                 view.SetStress(change.Adventurer.stress);
+                if (!view.gameObject.activeSelf) continue; // 이미 문을 지났다.
                 if (change.Health != 0) view.ShowFloat(change.Health.ToString("+0;-0"), change.Health > 0 ? HealText : DamageText, 40f, FloatTime);
                 FloatStress(view, change.Stress);
             }
@@ -891,6 +899,7 @@ namespace NotMyCompanion.UI
 
         private void RedrawSkills()
         {
+            _drawnDark = _light.IsDark;
             var unit = _battle.Current;
             for (var i = 0; i < skillButtons.Length; i++)
             {
@@ -909,7 +918,7 @@ namespace NotMyCompanion.UI
             if (_supply.HasValue) MarkReceivers(_supply.Value);
             if (_selected == null) return;
             foreach (var target in _battle.GetTargets(unit, _selected))
-                ViewOf(target).MarkTarget(_selected.TargetsEnemies ? Battle.HitChance(_selected, target) : (int?)null);
+                ViewOf(target).MarkTarget(_selected.TargetsEnemies ? _battle.HitChance(unit, _selected, target) : (int?)null);
         }
 
         /// <summary>
@@ -921,9 +930,9 @@ namespace NotMyCompanion.UI
             var unit = _awaitingInput ? _battle.Current : null;
             if (unit != null && _hoveredSkill >= 0 && _hoveredSkill < unit.Skills.Count)
             {
-                // 피해에는 지금 걸린 버프와 디버프가 들어간다.
+                // 피해에는 지금 걸린 버프와 디버프가, 명중에는 지금 불빛이 들어간다.
                 var skill = unit.Skills[_hoveredSkill];
-                var detail = SkillDetailText.BuildCompact(skill, unit.Stats, unit.DamageMultiplier(StatusKind.DamageDealt));
+                var detail = SkillDetailText.BuildCompact(skill, unit.Stats, unit.DamageMultiplier(StatusKind.DamageDealt), _battle.AccuracyOf(unit, skill));
                 var problem = ProblemOf(unit, skill);
                 skillTooltip.Show(skill.Info.Name, problem == null ? detail : $"{detail}\n{problem}");
             }

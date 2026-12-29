@@ -84,7 +84,7 @@ namespace NotMyCompanion.Dungeon
         }
 
         /// <summary>파티가 조사한다. 체력과 스트레스를 바로 바꾸고, 바뀐 용병만 돌려준다.</summary>
-        internal IReadOnlyList<MemberChange> Inspect(IReadOnlyList<AdventurerData> party, Random rng)
+        internal IReadOnlyList<MemberChange> Inspect(IReadOnlyList<AdventurerData> party, Random rng, bool isDark)
         {
             if (IsUsed) throw new InvalidOperationException("이미 조사한 물건입니다.");
             IsUsed = true;
@@ -97,7 +97,7 @@ namespace NotMyCompanion.Dungeon
                 case CurioEffect.Hurt:
                     return Changes(new[] { party[rng.Next(party.Count)] }, member => (-MemberChange.Hurt(member, Amount), 0));
                 case CurioEffect.Frighten:
-                    return Changes(party, member => (0, MemberChange.Frighten(member, Amount)));
+                    return Changes(party, member => (0, MemberChange.Frighten(member, Amount, isDark)));
                 default:
                     return Array.Empty<MemberChange>();
             }

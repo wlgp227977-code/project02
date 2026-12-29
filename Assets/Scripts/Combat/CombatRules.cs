@@ -78,6 +78,18 @@ namespace NotMyCompanion.Combat
         /// <summary>붕괴한 용병이 몰아세운 동료가 받는 스트레스.</summary>
         public static int StressFromAccusation => Data.StressFromAccusation;
 
+        /// <summary>어두울 때 적의 공격 피해가 늘어나는 정도.</summary>
+        public static int DarkEnemyDamageBonus => Data.DarkEnemyDamageBonus;
+
+        /// <summary>어두울 때 용병의 명중률이 내려가는 정도 (%p).</summary>
+        public static int DarkAccuracyPenalty => Data.DarkAccuracyPenalty;
+
+        /// <summary>어두운 동안 라운드마다, 방에서는 GameRules.DarkStressSeconds마다 파티 전체가 받는 스트레스. DarkStress로 늘리지 않는다.</summary>
+        public static int StressFromDarkness => Data.StressFromDarkness;
+
+        /// <summary>어두울 때 실제로 받는 스트레스. 반올림한다.</summary>
+        public static int DarkStress(int amount) => (int)Math.Round(amount * (100 + Data.DarkStressBonus) / 100m, MidpointRounding.AwayFromZero);
+
         private static CombatRulesData Data
         {
             get

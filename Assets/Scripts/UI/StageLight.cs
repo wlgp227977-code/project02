@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 using NotMyCompanion.Dungeon;
 using TMPro;
@@ -42,6 +43,8 @@ namespace NotMyCompanion.UI
         private static readonly Color EmptyGaugeColor = new Color(0.16f, 0.12f, 0.12f);
         private static readonly Color TextColor = new Color(0.95f, 0.91f, 0.83f);
 
+        private static readonly Color DarknessColor = new Color(0.93f, 0.45f, 0.38f);
+
         private SpriteRenderer _shade;
         private SpriteRenderer _gloom;
         private Transform _torch;
@@ -49,6 +52,7 @@ namespace NotMyCompanion.UI
         private SpriteRenderer _glow;
         private Transform[] _gauges;
         private TMP_Text _status;
+        private TMP_Text _darkness; // 어두울 때의 효과
 
         private TorchLight _light;
         private SupplyBag _supplies;
@@ -85,6 +89,7 @@ namespace NotMyCompanion.UI
             Shape("Inner", _flame, PlaceholderSprites.Circle, 0f, 14f, 17f, 28f, InnerFlameColor, 7);
 
             _status = WorldText.Create("Status", _torch, new Vector2(265f, -64f), new Vector2(380f, 40f), 26f, TextColor, TorchOrder + 8);
+            _darkness = WorldText.Create("Darkness", _torch, new Vector2(335f, -92f), new Vector2(520f, 26f), 20f, DarknessColor, TorchOrder + 8);
         }
 
         /// <summary>횃불에서 한쪽으로 뻗는 막대를 만들고 채운 부분을 돌려준다.</summary>
@@ -155,6 +160,8 @@ namespace NotMyCompanion.UI
             if (now == _shown) return;
             _shown = now;
             _status.text = GameText.Get("torch.status", ("light", now.light), ("count", now.count));
+            _darkness.text = _light.IsDark
+                ? GameText.Get("torch.darkness", ("damage", CombatRules.DarkEnemyDamageBonus), ("accuracy", CombatRules.DarkAccuracyPenalty)) : "";
         }
     }
 }

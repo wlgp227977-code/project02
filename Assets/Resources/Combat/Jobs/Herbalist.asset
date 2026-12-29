@@ -21,6 +21,7 @@ MonoBehaviour:
     critical: 5
     protection: 0
     stunResistance: 20
+    isBleedingImmune: 0
   skills:
   - id: Mend
     target: 1
@@ -60,7 +61,7 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 3
     lastTargetRank: 4
-    accuracy: 85
+    accuracy: 90
     damagePercent: 50
     hits: 1
     retreatsAfterUse: 0
@@ -79,7 +80,7 @@ MonoBehaviour:
     lastUseRank: 3
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 90
+    accuracy: 95
     damagePercent: 80
     hits: 1
     retreatsAfterUse: 0

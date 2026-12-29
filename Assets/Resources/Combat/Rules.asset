@@ -39,3 +39,7 @@ MonoBehaviour:
   stressReliefFromAwakening: 30
   actOutChance: 40
   stressFromAccusation: 10
+  darkStressBonus: 25
+  darkEnemyDamageBonus: 25
+  darkAccuracyPenalty: 15
+  stressFromDarkness: 2

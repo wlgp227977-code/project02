@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 using NotMyCompanion.Data;
 
@@ -37,10 +38,15 @@ namespace NotMyCompanion.Dungeon
         /// <summary>방에서 식량 하나를 먹인다.</summary>
         public static MemberChange Feed(AdventurerData member) => new MemberChange(member, Heal(member, GameRules.FoodHeal), 0);
 
+        /// <summary>어두운 방에 머물러 불안해진다.</summary>
+        internal static MemberChange Unnerve(AdventurerData member) => new MemberChange(member, 0, Frighten(member, CombatRules.StressFromDarkness, false));
+
         /// <summary>붕괴와 각성은 전투에서만 정해지므로, 스트레스는 한계 바로 아래까지만 오른다. 도플갱어는 스트레스를 받지 않는다.</summary>
-        internal static int Frighten(AdventurerData member, int amount)
+        /// <param name="isDark">어두우면 더 많이 오른다.</param>
+        internal static int Frighten(AdventurerData member, int amount, bool isDark)
         {
             if (member.IsDoppelganger) return 0;
+            if (isDark) amount = CombatRules.DarkStress(amount);
             var gained = Math.Max(0, Math.Min(amount, GameRules.MaxStress - 1 - member.stress));
             member.stress += gained;
             return gained;
