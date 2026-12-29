@@ -117,10 +117,10 @@ namespace NotMyCompanion.Core
             switch (rarity)
             {
                 case EquipmentRarity.Normal: return 100;
-                case EquipmentRarity.Unique: return 200;
-                case EquipmentRarity.Rare: return 350;
-                case EquipmentRarity.Legendary: return 600;
-                case EquipmentRarity.Relic: return 1000;
+                case EquipmentRarity.Unique: return 250;
+                case EquipmentRarity.Rare: return 600;
+                case EquipmentRarity.Legendary: return 1500;
+                case EquipmentRarity.Relic: return 4000;
                 default: throw new ArgumentOutOfRangeException(nameof(rarity));
             }
         }
