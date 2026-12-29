@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 끌어서 파티(던전 화면)나 치료소(캠프)에 넣거나 뺄 수 있는 용병(목록의 줄, 파티 칸, 치료소 칸). 오른쪽 클릭은 파티·치료소에서 빼기.
+    /// 끌어서 파티(던전 화면)나 치료소(캠프)에 넣고 빼거나, 훈련소(캠프)에 놓아 훈련할 수 있는 용병(목록의 줄, 파티 칸, 치료소 칸). 오른쪽 클릭은 파티·치료소에서 빼기.
     /// </summary>
     public class CampDragItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {

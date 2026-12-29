@@ -5426,7 +5426,7 @@ MonoBehaviour:
         m_KeyId: 2140103392878592
         m_Metadata:
           m_Items: []
-        m_Value: Choose a mercenary to train from the list on the right.
+        m_Value: Drag a mercenary here from the list on the right to train.
     - rid: 4297333001905504435
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

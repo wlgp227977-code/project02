@@ -13,7 +13,7 @@ namespace NotMyCompanion.UI
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 치료소·던전·상점 등),
     /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·할 일·인벤토리·하룻밤 보내기), 왼쪽 위의 날짜.
     /// 치료소를 누르면 9칸짜리 창이 열린다. 용병을 끌어 칸에 놓아 넣고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 칸을 누르면 칸 가운데에 빼기 버튼이 나온다.
-    /// 훈련소를 누르면 스킬을 강화하는 창(TrainingPanel)이 열리고, 열려 있는 동안 목록의 용병을 누르면 훈련할 용병을 고른다.
+    /// 훈련소를 누르면 스킬을 강화하는 창(TrainingPanel)이 열리고, 목록에서 용병을 끌어다 놓아 훈련할 용병을 고른다.
     /// 대장간, 상점을 누르면 각각의 창이 열린다. 기능은 아직 없다.
     /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다. 파티는 거기서 편성한다 (PartySetupView).
     /// </summary>
@@ -160,14 +160,13 @@ namespace NotMyCompanion.UI
         {
             if (expeditionResult.IsOpen || dungeonEntrance.IsEntering || nightCurtain.IsPlaying) return;
             var open = !window.IsOpen;
-            if (window == training && _selectedId != null) _traineeId = _selectedId; // 상세 창에서 보던 용병을 이어서 훈련한다.
             CloseDetail();
             CloseWindows();
             infirmary.SetOpen(false);
             window.SetOpen(open);
             ShowQuests();
             ShowTraining();
-            HighlightRows();
+            UpdateRows();
         }
 
         private void CloseWindows()
@@ -175,7 +174,7 @@ namespace NotMyCompanion.UI
             inventory.SetOpen(false);
             quests.SetOpen(false);
             foreach (var window in facilityWindows) window.SetOpen(false);
-            HighlightRows();
+            UpdateRows();
         }
 
         private void ShowTraining()
@@ -249,14 +248,19 @@ namespace NotMyCompanion.UI
             rosterEmptyText.gameObject.SetActive(adventurers.Count == 0);
             foreach (var adventurer in adventurers)
                 _rows.Add(adventurer.id, CreateRow(adventurer));
-            HighlightRows();
+            UpdateRows();
         }
 
-        /// <summary>상세 창이나 훈련소에서 보고 있는 용병의 줄을 밝게 한다.</summary>
-        private void HighlightRows()
+        /// <summary>상세 창이나 훈련소에서 보고 있는 용병의 줄을 밝게 하고, 지금 끌 수 있는 줄을 정한다.</summary>
+        private void UpdateRows()
         {
             var id = training.IsOpen ? _traineeId : _selectedId;
-            foreach (var row in _rows) row.Value.color = row.Key == id ? RosterRow.SelectedColor : RosterRow.RowColor;
+            foreach (var row in _rows)
+            {
+                row.Value.color = row.Key == id ? RosterRow.SelectedColor : RosterRow.RowColor;
+                // 치료소에 있는 용병의 자리는 치료소 창에서만 옮긴다. 훈련은 자리를 옮기지 않으므로 누구나 끌 수 있다.
+                row.Value.GetComponent<CampDragItem>().CanDrag = training.IsOpen || Find(row.Key)?.IsInInfirmary != true;
+            }
         }
 
         private Image CreateRow(AdventurerData adventurer)
@@ -266,30 +270,15 @@ namespace NotMyCompanion.UI
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             var id = adventurer.id;
-            button.onClick.AddListener(() => OnRowClicked(id));
+            button.onClick.AddListener(() => ToggleDetail(id));
             var dragItem = background.gameObject.AddComponent<CampDragItem>();
             dragItem.AdventurerId = id;
-            dragItem.CanDrag = !adventurer.IsInInfirmary; // 치료소에 있는 용병은 치료소 창에서만 옮긴다.
             return background;
         }
 
         // ------------------------------------------------------------------
         // 상세
         // ------------------------------------------------------------------
-
-        /// <summary>목록의 용병을 눌렀다. 훈련소가 열려 있으면 훈련할 용병을 고르고, 아니면 상세 창을 여닫는다.</summary>
-        private void OnRowClicked(string id)
-        {
-            if (!training.IsOpen)
-            {
-                ToggleDetail(id);
-                return;
-            }
-
-            _traineeId = id;
-            ShowTraining();
-            HighlightRows();
-        }
 
         private void ToggleDetail(string id)
         {
@@ -313,28 +302,29 @@ namespace NotMyCompanion.UI
             {
                 _selectedId = null;
                 ShowInfirmary();
-                HighlightRows();
+                UpdateRows();
             }
 
             detail.Close();
         }
 
         // ------------------------------------------------------------------
-        // 치료소 배치 (끌어 놓기)
+        // 치료소 배치와 훈련할 용병 고르기 (끌어 놓기)
         // ------------------------------------------------------------------
 
         public void BeginDrag(string adventurerId, PointerEventData eventData)
         {
             var adventurer = Find(adventurerId);
-            // 캠프에서 놓을 곳은 치료소뿐이라 창이 열려 있을 때만 끈다.
-            if (adventurer == null || !infirmary.IsOpen) return;
+            // 캠프에서 놓을 곳은 치료소와 훈련소뿐이라 창이 열려 있을 때만 끈다.
+            if (adventurer == null || !infirmary.IsOpen && !training.IsOpen) return;
 
             CancelDrag();
             _removeId = null;
             CloseDetail(); // 상세 창이 치료소 칸을 가리지 않게 한다.
             ShowInfirmary();
             _drag.Begin(adventurer, eventData);
-            rosterDropHighlight.SetActive(adventurer.IsInInfirmary);
+            rosterDropHighlight.SetActive(infirmary.IsOpen && adventurer.IsInInfirmary);
+            training.SetDropHint(training.IsOpen, false);
         }
 
         public void MoveDrag(PointerEventData eventData) => _drag.Move(eventData);
@@ -346,12 +336,21 @@ namespace NotMyCompanion.UI
             if (_drag.IsAbandoned) CancelDrag();
         }
 
-        /// <summary>끌던 용병을 놓았다. 치료소 칸이 차 있으면 자리를 바꾸고, 목록에 놓으면 치료소에서 뺀다.</summary>
+        /// <summary>끌던 용병을 놓았다. 치료소 칸이 차 있으면 자리를 바꾸고, 목록에 놓으면 치료소에서 뺀다. 훈련소에 놓으면 그 용병을 훈련한다.</summary>
         public void DropOn(CampDropZone zone, int number)
         {
             var adventurer = Find(_drag.AdventurerId);
             CancelDrag(); // 아래 Commit이 목록을 다시 만들면 끌던 줄의 OnEndDrag가 오지 않는다.
             if (adventurer == null) return;
+
+            if (training.IsOpen)
+            {
+                if (zone != CampDropZone.Training) return; // 목록에 도로 놓으면 그만둔 것이다. 치료소에서 빼지 않는다.
+                _traineeId = adventurer.id;
+                ShowTraining();
+                UpdateRows();
+                return;
+            }
 
             if (zone != CampDropZone.Infirmary)
             {
@@ -366,7 +365,9 @@ namespace NotMyCompanion.UI
 
         public void HoverTarget(CampDropZone zone, int number, bool entered)
         {
-            if (_drag.AdventurerId == null || zone != CampDropZone.Infirmary) return;
+            if (_drag.AdventurerId == null) return;
+            if (zone == CampDropZone.Training) training.SetDropHint(true, entered);
+            if (zone != CampDropZone.Infirmary) return;
             foreach (var slot in infirmary.Slots)
                 if (slot.Slot == number) slot.SetHovered(entered);
         }
@@ -385,6 +386,7 @@ namespace NotMyCompanion.UI
         {
             _drag.Cancel();
             rosterDropHighlight.SetActive(false);
+            training.SetDropHint(false, false);
             foreach (var slot in infirmary.Slots) slot.SetHovered(false);
         }
 

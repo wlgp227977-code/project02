@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 훈련소 창. 용병 목록에서 고른 용병의 스킬마다 강화 노드가 한 줄로 이어지고, 다음 노드를 누르면 골드를 내고 강화한다.
+    /// 훈련소 창. 용병 목록에서 끌어다 놓은 용병의 스킬마다 강화 노드가 한 줄로 이어지고, 다음 노드를 누르면 골드를 내고 강화한다.
     /// 가리키거나 누른 스킬의 설명과, 다음 단계에서 바뀌는 수치를 왼쪽에 보여 준다. 용병 고르기와 강화는 CampView가 처리한다.
     /// </summary>
     public class TrainingPanel : CampWindow
@@ -19,6 +19,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private GameObject content;
         [Tooltip("고른 용병이 없을 때의 안내")]
         [SerializeField] private GameObject emptyNotice;
+        [Tooltip("용병을 끄는 동안 놓을 곳을 알리는 덮개")]
+        [SerializeField] private Image dropHint;
         [SerializeField] private RectTransform faceArea;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text jobText;
@@ -41,6 +43,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text detailText;
 
+        private static readonly Color DropColor = new Color(0.85f, 0.66f, 0.25f, 0.07f);
+        private static readonly Color HoveredDropColor = new Color(0.85f, 0.66f, 0.25f, 0.18f);
         private static readonly Color SkillColor = new Color(0.30f, 0.22f, 0.17f);
         private static readonly Color SelectedSkillColor = new Color(0.55f, 0.36f, 0.16f);
         private static readonly Color OwnedColor = new Color(0.48f, 0.32f, 0.12f);
@@ -91,6 +95,14 @@ namespace NotMyCompanion.UI
             nameText.text = trainee.displayIdentity.NameText;
             jobText.text = $"{trainee.displayIdentity.JobText} · {JobCatalog.Label(trainee.Role)}";
             Redraw();
+        }
+
+        /// <param name="visible">용병을 끌고 있는지.</param>
+        /// <param name="hovered">끌던 용병이 창 위에 있는지.</param>
+        public void SetDropHint(bool visible, bool hovered)
+        {
+            dropHint.gameObject.SetActive(visible);
+            dropHint.color = hovered ? HoveredDropColor : DropColor;
         }
 
         private void ShowFace(AdventurerData trainee)

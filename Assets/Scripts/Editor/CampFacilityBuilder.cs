@@ -237,7 +237,13 @@ namespace NotMyCompanion.EditorTools
                 costs[row] = CostLabel($"Cost{row + 1}", content, new Vector2(nodesLeft, y - 46f));
             }
 
-            B.SetRefs(window, ("content", content.gameObject), ("emptyNotice", empty.transform.parent.gameObject), ("faceArea", face),
+            // 창 어디에 놓아도 되고, 덮개는 놓을 곳을 알리기만 한다.
+            window.gameObject.AddComponent<CampDropTarget>().Set(CampDropZone.Training);
+            var hint = B.Box("DropHint", box, new Vector2(ContentX, (ContentTop + ContentBottom) / 2f), new Vector2(ContentWidth + 12f, ContentTop - ContentBottom + 12f), Color.white);
+            hint.raycastTarget = false;
+            hint.gameObject.SetActive(false);
+
+            B.SetRefs(window, ("dropHint", hint), ("content", content.gameObject), ("emptyNotice", empty.transform.parent.gameObject), ("faceArea", face),
                 ("nameText", name), ("jobText", job), ("skillNameText", skillName), ("levelText", level), ("detailText", description));
             B.SetRefArray(window, "skillButtons", skillButtons);
             B.SetRefArray(window, "skillLabels", skillLabels);
