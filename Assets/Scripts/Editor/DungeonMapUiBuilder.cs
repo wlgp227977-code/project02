@@ -89,7 +89,7 @@ namespace NotMyCompanion.EditorTools
             }
         }
 
-        private static InventoryView BuildInventory(RectTransform page)
+        internal static InventoryView BuildInventory(RectTransform page)
         {
             var center = B.AnchorPoint("Slots", page, new Vector2(0.5f, 0.5f));
             const int count = SlotColumns * SlotRows;

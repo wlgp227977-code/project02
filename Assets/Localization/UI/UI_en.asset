@@ -634,7 +634,6 @@ MonoBehaviour:
   - rid: 2474949645265535077
   - rid: 2474949645265535078
   - rid: 4297333001905504318
-  - rid: 4297333001905504320
   - rid: 4297333001905504321
   - rid: 4297333001905504322
   - rid: 4297333001905504323
@@ -666,6 +665,7 @@ MonoBehaviour:
   - rid: 4297333001905504384
   - rid: 4297333001905504385
   - rid: 4297333001905504391
+  - rid: 4297333001905504393
   references:
     version: 2
     RefIds:
@@ -5036,13 +5036,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Enter Dungeon
-    - rid: 4297333001905504320
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 2091030862356481
-        m_Metadata:
-          m_Items: []
-        m_Value: '{price} gold'
     - rid: 4297333001905504321
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5260,3 +5253,10 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: 'Dark: more stress, enemy damage +{damage}%, accuracy -{accuracy}%'
+    - rid: 4297333001905504393
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2114438442508288
+        m_Metadata:
+          m_Items: []
+        m_Value: Click an item to add one. Click your inventory to put one back.
