@@ -23,8 +23,6 @@ namespace NotMyCompanion.EditorTools
         internal static readonly Vector2 TurnOrderPosition = new Vector2(0f, -126f);
         internal static readonly Vector2 MessagePosition = new Vector2(0f, -184f);
 
-        private static readonly Color BackColor = new Color(0.05f, 0.035f, 0.075f);
-        private static readonly Color GroundColor = new Color(0.085f, 0.06f, 0.11f);
         private static readonly Color PanelColor = new Color(0.09f, 0.07f, 0.06f);
         private static readonly Color TooltipColor = new Color(0.05f, 0.04f, 0.035f, 0.35f);
         private static readonly Color SlotColor = new Color(0.05f, 0.04f, 0.035f);
@@ -42,8 +40,8 @@ namespace NotMyCompanion.EditorTools
             camera.gameObject.AddComponent<Physics2DRaycaster>(); // 유닛의 Collider2D를 누를 수 있게 한다.
 
             var root = new GameObject("BattleStage");
-            var backdrop = NewSprite("Backdrop", root.transform, BackColor);
-            var ground = NewSprite("Ground", root.transform, GroundColor);
+            var backdrop = NewSprite("Backdrop", root.transform, RoomArt.WallColor);
+            var ground = NewSprite("Ground", root.transform, RoomArt.FloorColor);
             var units = new GameObject("Units").transform;
             units.SetParent(root.transform, false);
             units.localPosition = new Vector3(0f, 0.6f, 0f);

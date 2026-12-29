@@ -65,6 +65,8 @@ namespace NotMyCompanion.UI
             // 임시 도형은 씬에 저장되지 않아 실행할 때 넣는다.
             backdrop.sprite = PlaceholderSprites.Square;
             ground.sprite = PlaceholderSprites.Square;
+            backdrop.color = RoomArt.WallColor;
+            ground.color = RoomArt.FloorColor;
             backdrop.sortingOrder = BackdropOrder;
             ground.sortingOrder = BackdropOrder + 1;
             _room = RoomArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder);

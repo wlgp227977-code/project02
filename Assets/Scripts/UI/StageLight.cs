@@ -8,18 +8,22 @@ using UnityEngine;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 방 위쪽 가운데에 걸린 횃불과 그 불빛. 남은 밝기를 양옆의 막대로 보여 주고, 어두워질수록 방을 검게 덮는다.
+    /// 방 위쪽 가운데에 걸린 횃불과 그 불빛. 남은 밝기를 양옆의 막대로 보여 주고, 어두워질수록 화면을 어둡게 덮는다. 다 꺼져도 어렴풋이는 보인다.
     /// 횃불을 누르면 하나를 더 붙이도록 알린다. 그림이 생기기 전까지는 도형으로 그린다. 수치는 월드가 아니라 UI와 같은 단위다 (WorldSprite).
     /// </summary>
     public class StageLight : MonoBehaviour
     {
-        // 방(-98)과 물건, 함정보다 앞이고 유닛보다 뒤. 어두우면 함정과 물건을 알아보기 어렵다.
+        // 방(-98)과 물건, 함정보다 앞이고 유닛보다 뒤
         private const int ShadeOrder = -50;
-        private const int GloomOrder = 150; // 모든 유닛보다 앞, 말풍선보다 뒤
+        private const int DimOrder = 149; // 모든 유닛보다 앞, 말풍선보다 뒤
+        private const int GloomOrder = 150;
         private const int TorchOrder = 160;
 
-        private const float MaxShade = 0.85f;
-        private const float MaxGloom = 0.6f;
+        // 횃불이 다 꺼졌을 때 눈에 보이는 밝기의 비율. 방은 둘을 곱한 만큼 어두워지고, 유닛은 알아볼 수 있게 덜 어두워진다.
+        private const float DarkestRoom = 0.72f;
+        private const float DarkestAll = 0.68f;
+        private const float DarkestCorner = 0.7f; // 화면의 구석은 이만큼 더 어두워진다.
+        private const float Gamma = 2.2f;
 
         private const float GaugeStart = 50f;
         private const float GaugeLength = 400f;
@@ -46,6 +50,7 @@ namespace NotMyCompanion.UI
         private static readonly Color DarknessColor = new Color(0.93f, 0.45f, 0.38f);
 
         private SpriteRenderer _shade;
+        private SpriteRenderer _dim;
         private SpriteRenderer _gloom;
         private Transform _torch;
         private Transform _flame;
@@ -71,6 +76,7 @@ namespace NotMyCompanion.UI
         private void Build()
         {
             _shade = WorldSprite.Create("Shade", transform, PlaceholderSprites.Square, Vector2.zero, Vector2.one, Color.clear, ShadeOrder);
+            _dim = WorldSprite.Create("Dim", transform, PlaceholderSprites.Square, Vector2.zero, Vector2.one, Color.clear, DimOrder);
             _gloom = WorldSprite.Create("Gloom", transform, PlaceholderSprites.Vignette, Vector2.zero, Vector2.one, Color.clear, GloomOrder);
 
             _torch = new GameObject("Torch").transform;
@@ -121,7 +127,7 @@ namespace NotMyCompanion.UI
         public void Fit(Vector2 size)
         {
             _torch.localPosition = new Vector3(0f, size.y * 0.5f, 0f);
-            foreach (var cover in new[] { _shade, _gloom })
+            foreach (var cover in new[] { _shade, _dim, _gloom })
             {
                 var original = cover.sprite.bounds.size;
                 cover.transform.localScale = new Vector3(size.x / original.x, size.y / original.y, 1f);
@@ -136,12 +142,17 @@ namespace NotMyCompanion.UI
             _onUse = onUse;
         }
 
+        /// <summary>덮으면 눈에 보이는 밝기가 1에서 darkest까지 ratio에 맞춰 고르게 줄어드는 검은색. 색은 선형 공간에서 섞이므로 그대로 줄이면 처음에는 거의 티가 나지 않는다.</summary>
+        private static Color Darkness(float darkest, float ratio)
+            => new Color(0f, 0f, 0f, 1f - Mathf.Pow(Mathf.Lerp(darkest, 1f, ratio), Gamma));
+
         private void Update()
         {
             if (_light == null) return;
             var ratio = _light.Ratio;
-            _shade.color = new Color(0f, 0f, 0f, MaxShade * (1f - ratio));
-            _gloom.color = new Color(0f, 0f, 0f, MaxGloom * (1f - ratio));
+            _shade.color = Darkness(DarkestRoom, ratio);
+            _dim.color = Darkness(DarkestAll, ratio);
+            _gloom.color = Darkness(DarkestCorner, ratio);
 
             for (var i = 0; i < _gauges.Length; i++)
             {
