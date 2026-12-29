@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a036eccc63074d43903302a7b66c4f3, type: 3}
+  m_Name: StealthBandit
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
+  health: 45
+  size: 1
+  gold: 20
+  stats:
+    speed: 8
+    minAttack: 10
+    maxAttack: 15
+    dodge: 15
+    critical: 15
+    protection: 0
+    stunResistance: 20
+    isBleedingImmune: 0
+  skills:
+  - id: Hide
+    target: 0
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    alwaysHits: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 0
+    curesStatus: 0
+    effects:
+    - kind: 7
+      power: 0
+      chance: 100
+    - kind: 3
+      power: 50
+      chance: 100
+  - id: VitalStab
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 4
+    accuracy: 90
+    alwaysHits: 0
+    damagePercent: 100
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 0
+    curesStatus: 0
+    effects:
+    - kind: 1
+      power: 0
+      chance: 50
+  - id: KnifeSlash
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 90
+    alwaysHits: 0
+    damagePercent: 80
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 0
+    curesStatus: 0
+    effects:
+    - kind: 1
+      power: 0
+      chance: 100
+  phaseTwoHealthPercent: 50
+  phaseTwoSkills: []
+  burialDamagePercent: 0

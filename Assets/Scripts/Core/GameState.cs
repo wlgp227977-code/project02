@@ -357,6 +357,9 @@ namespace NotMyCompanion.Core
         /// <summary>그 스테이지의 보스를 한 번이라도 쓰러뜨렸는지.</summary>
         public bool HasCleared(Stage stage) => clearedStages.Contains(stage.Number);
 
+        /// <summary>들어갈 수 있는 스테이지인지. 앞 스테이지의 보스를 한 번 쓰러뜨리면 열린다.</summary>
+        public bool IsUnlocked(Stage stage) => stage.Number == 1 || clearedStages.Contains(stage.Number - 1);
+
         /// <summary>스테이지의 보스를 쓰러뜨린 것을 기록하고, 처음이면 보상을 인벤토리에 넣는다. 이미 받았으면 null. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
         public EquipmentItem AddBossReward(Stage stage)
         {

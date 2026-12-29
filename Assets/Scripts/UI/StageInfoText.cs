@@ -4,7 +4,7 @@ using NotMyCompanion.Core;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>던전 화면에서 스테이지에 마우스를 올리면 보여 주는 간략한 정보. 아직 만들지 않은 스테이지는 잠긴 것으로 나온다.</summary>
+    /// <summary>던전 화면에서 스테이지에 마우스를 올리면 보여 주는 간략한 정보. 아직 만들지 않은 스테이지는 잠긴 것으로, 열리지 않은 스테이지는 이름과 여는 방법만 나온다.</summary>
     public static class StageInfoText
     {
         private const string HeadingColor = "#B8AC98";
@@ -15,6 +15,9 @@ namespace NotMyCompanion.UI
             var title = GameText.Get("stage.title", ("number", number));
             var stage = StageCatalog.Find(number);
             if (stage == null) return (title, GameText.Get("stage.locked"));
+
+            if (!GameSession.State.IsUnlocked(stage))
+                return ($"{title} · {stage.Name}", GameText.Get("stage.locked.previous", ("number", number - 1)));
 
             var boss = EnemyCatalog.BossOf(stage);
             var enemies = stage.BattleGroups.Append(stage.BossGroup).SelectMany(EnemyCatalog.LoadGroup)

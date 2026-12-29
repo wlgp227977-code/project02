@@ -64,6 +64,19 @@ namespace NotMyCompanion.Core
                 ExpeditionReward = 100,
                 BossRewardId = "BoneCharm",
             },
+            new Stage
+            {
+                Number = 2,
+                Columns = 5,
+                Rows = 3,
+                RoomCount = 9,
+                MinFinalDistance = 6,
+                MinForcedBattles = 2,
+                BattleGroups = new[] { "BanditLookout", "BanditRoadblock", "BanditRitual", "BanditElite" },
+                BossGroup = "BanditBoss",
+                ExpeditionReward = 150,
+                BossRewardId = "SilverRing",
+            },
         };
 
         public static Stage First => All[0];

@@ -21,6 +21,23 @@ namespace NotMyCompanion.Combat
 
         /// <summary>피해는 약하지만 스트레스를 올리는 망령.</summary>
         Wraith,
+
+        // 스테이지 2: 숲속 도적단
+
+        /// <summary>뒤에서 독침을 쏘는 독침 사수.</summary>
+        DartShooter,
+
+        /// <summary>앞을 막고 기절시키는 철퇴 돼지.</summary>
+        MaceBrute,
+
+        /// <summary>숨었다가 뒷열까지 찌르는 은신 도적.</summary>
+        StealthBandit,
+
+        /// <summary>도적을 회복시키고 용병을 저주하는 사이비 샤먼.</summary>
+        FakeShaman,
+
+        /// <summary>스테이지 2의 보스, 도적 두목.</summary>
+        BanditChief,
     }
 
     /// <summary>적을 만든다 (docs/combat-rules.md 7장). 체력·능력치·스킬은 EnemyCombatData, 무리 구성은 EnemyGroupData 에셋에 있다.</summary>

@@ -45,6 +45,36 @@ namespace NotMyCompanion.EditorTools
             B.SetRefArray(tabs, "tabs", mapTab, inventoryTab);
             B.SetRefArray(tabs, "pages", mapPage.gameObject, inventory.gameObject);
 
+            var topLeft = B.AnchorPoint("TopLeftAnchor", screen, new Vector2(0f, 1f));
+            var leave = B.Button("LeaveButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "dungeon.leave", B.LightText, 30);
+
+            var view = panel.gameObject.AddComponent<DungeonMapView>();
+            B.SetRefs(view, ("tabs", tabs), ("content", content), ("leaveButton", leave.button));
+            BuildRooms(mapPage, view);
+            return (view, inventory);
+
+            Button Tab(string name, float side, string key)
+            {
+                var tab = B.Button(name, tabArea, new Vector2(-TabWidth * 0.5f - 4f, side * (TabHeight + 6f) * 0.5f), new Vector2(TabWidth, TabHeight),
+                    B.ButtonColor, key, B.LightText, 20);
+                return tab.button;
+            }
+
+            RectTransform Page(string name)
+            {
+                var page = B.StretchRect(name, panel);
+                page.offsetMin = new Vector2(6f, 0f);
+                page.offsetMax = new Vector2(-TabWidth - 8f, 0f);
+                return page;
+            }
+        }
+
+        /// <summary>방이 가장 많은 스테이지에 맞춰 방의 버튼을 만들고 지도에 연결한다. 이미 있으면 지우고 새로 만든다.</summary>
+        internal static void BuildRooms(RectTransform mapPage, DungeonMapView view)
+        {
+            var old = mapPage.Find("Center");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+
             var center = B.AnchorPoint("Center", mapPage, new Vector2(0.5f, 0.5f));
             var paths = B.NewRect("Paths", center);
             var rooms = B.NewRect("Rooms", center);
@@ -63,30 +93,10 @@ namespace NotMyCompanion.EditorTools
                 frames[i] = B.Stretch("Frame", room.button.transform, Color.clear);
             }
 
-            var topLeft = B.AnchorPoint("TopLeftAnchor", screen, new Vector2(0f, 1f));
-            var leave = B.Button("LeaveButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "dungeon.leave", B.LightText, 30);
-
-            var view = panel.gameObject.AddComponent<DungeonMapView>();
-            B.SetRefs(view, ("tabs", tabs), ("content", content), ("pathArea", paths), ("leaveButton", leave.button));
+            B.SetRefs(view, ("pathArea", paths));
             B.SetRefArray(view, "roomButtons", buttons);
             B.SetRefArray(view, "roomLabels", labels);
             B.SetRefArray(view, "roomFrames", frames);
-            return (view, inventory);
-
-            Button Tab(string name, float side, string key)
-            {
-                var tab = B.Button(name, tabArea, new Vector2(-TabWidth * 0.5f - 4f, side * (TabHeight + 6f) * 0.5f), new Vector2(TabWidth, TabHeight),
-                    B.ButtonColor, key, B.LightText, 20);
-                return tab.button;
-            }
-
-            RectTransform Page(string name)
-            {
-                var page = B.StretchRect(name, panel);
-                page.offsetMin = new Vector2(6f, 0f);
-                page.offsetMax = new Vector2(-TabWidth - 8f, 0f);
-                return page;
-            }
         }
 
         internal static InventoryView BuildInventory(RectTransform page)

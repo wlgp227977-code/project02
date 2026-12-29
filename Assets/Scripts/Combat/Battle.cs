@@ -104,7 +104,7 @@ namespace NotMyCompanion.Combat
             if (!user.IsAlive || !skill.HasEffect || !CanUseFrom(user, skill)) return Array.Empty<CombatUnit>();
             if (skill.Target == SkillTarget.Self)
             {
-                // 적이 노릴 다른 용병이 없으면 숨을 수 없다.
+                // 상대가 노릴 다른 동료가 없으면 숨을 수 없다.
                 if (skill.Applies(StatusKind.Stealth) && SideOf(user).All(unit => unit == user || unit.IsStealthed || unit.IsRevealed)) return Array.Empty<CombatUnit>();
                 return new[] { user };
             }
@@ -116,11 +116,13 @@ namespace NotMyCompanion.Combat
             if (IsAlly(user) && skill.Target == SkillTarget.OneEnemy) targets = targets.Concat(_allies.Where(unit => unit.IsRevealed));
             // 적은 정체를 드러낸 도플갱어를 공격하지 않는다. 전체 공격도 비껴간다.
             if (!IsAlly(user)) targets = targets.Where(unit => !unit.IsRevealed);
-            if (IsAlly(user) || skill.Target == SkillTarget.AllEnemies) return targets.ToArray();
+            if (skill.Target == SkillTarget.AllEnemies) return targets.ToArray();
 
-            // 적이 한 명을 노리는 공격은 숨은 용병에게 닿지 않고, 도발한 용병이 있으면 열과 상관없이 그쪽으로만 향한다.
+            // 한 명을 노리는 공격은 숨은 상대에게 닿지 않는다. 적의 공격은 도발한 용병이 있으면 열과 상관없이 그쪽으로만 향한다.
+            targets = targets.Where(unit => !unit.IsStealthed);
+            if (IsAlly(user)) return targets.ToArray();
             var taunting = _allies.Where(unit => unit.IsTaunting && !unit.IsStealthed).ToArray();
-            return taunting.Length > 0 ? taunting : targets.Where(unit => !unit.IsStealthed).ToArray();
+            return taunting.Length > 0 ? taunting : targets.ToArray();
         }
 
         public bool CanUse(CombatUnit user, CombatSkill skill) => GetTargets(user, skill).Count > 0;
@@ -707,11 +709,12 @@ namespace NotMyCompanion.Combat
             }
         }
 
-        /// <summary>적이 노릴 용병이 모두 숨어 있으면 전투가 끝나지 않으므로 은신이 풀린다. 정체를 드러낸 도플갱어는 적이 노리지 않는다.</summary>
+        /// <summary>한쪽이 모두 숨어 있으면 노릴 상대가 없어 전투가 끝나지 않으므로 은신이 풀린다. 정체를 드러낸 도플갱어는 적이 노리지 않는다.</summary>
         private void EndFullStealth()
         {
-            if (_allies.All(ally => ally.IsStealthed || ally.IsRevealed))
-                foreach (var ally in _allies) ally.Remove(StatusKind.Stealth);
+            foreach (var side in new[] { _allies, _enemies })
+                if (side.All(unit => unit.IsStealthed || unit.IsRevealed))
+                    foreach (var unit in side) unit.Remove(StatusKind.Stealth);
         }
 
         /// <summary>옆 열의 아군과 자리를 바꾼다. 아무도 없으면 움직이지 않는다.</summary>

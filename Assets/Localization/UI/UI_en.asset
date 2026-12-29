@@ -786,6 +786,52 @@ MonoBehaviour:
   - rid: 4297333001905504635
   - rid: 4297333001905504636
   - rid: 4297333001905504637
+  - rid: 4297333001905504649
+  - rid: 4297333001905504650
+  - rid: 4297333001905504651
+  - rid: 4297333001905504652
+  - rid: 4297333001905504653
+  - rid: 4297333001905504654
+  - rid: 4297333001905504655
+  - rid: 4297333001905504656
+  - rid: 4297333001905504657
+  - rid: 4297333001905504658
+  - rid: 4297333001905504659
+  - rid: 4297333001905504660
+  - rid: 4297333001905504661
+  - rid: 4297333001905504662
+  - rid: 4297333001905504663
+  - rid: 4297333001905504664
+  - rid: 4297333001905504665
+  - rid: 4297333001905504666
+  - rid: 4297333001905504667
+  - rid: 4297333001905504668
+  - rid: 4297333001905504669
+  - rid: 4297333001905504670
+  - rid: 4297333001905504671
+  - rid: 4297333001905504672
+  - rid: 4297333001905504673
+  - rid: 4297333001905504674
+  - rid: 4297333001905504675
+  - rid: 4297333001905504676
+  - rid: 4297333001905504677
+  - rid: 4297333001905504678
+  - rid: 4297333001905504679
+  - rid: 4297333001905504680
+  - rid: 4297333001905504681
+  - rid: 4297333001905504682
+  - rid: 4297333001905504683
+  - rid: 4297333001905504684
+  - rid: 4297333001905504685
+  - rid: 4297333001905504686
+  - rid: 4297333001905504687
+  - rid: 4297333001905504688
+  - rid: 4297333001905504689
+  - rid: 4297333001905504690
+  - rid: 4297333001905504691
+  - rid: 4297333001905504692
+  - rid: 4297333001905504693
+  - rid: 4297333001905504694
   references:
     version: 2
     RefIds:
@@ -6220,3 +6266,325 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Worn by {name}
+    - rid: 4297333001905504649
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408900186112
+        m_Metadata:
+          m_Items: []
+        m_Value: The enemies in reach are hiding.
+    - rid: 4297333001905504650
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963328
+        m_Metadata:
+          m_Items: []
+        m_Value: Bandit Woods
+    - rid: 4297333001905504651
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963329
+        m_Metadata:
+          m_Items: []
+        m_Value: Defeat the boss of Stage {number} to enter.
+    - rid: 4297333001905504652
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963330
+        m_Metadata:
+          m_Items: []
+        m_Value: Dart Shooter
+    - rid: 4297333001905504653
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963331
+        m_Metadata:
+          m_Items: []
+        m_Value: Mace Hog
+    - rid: 4297333001905504654
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963332
+        m_Metadata:
+          m_Items: []
+        m_Value: Stealth Bandit
+    - rid: 4297333001905504655
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963333
+        m_Metadata:
+          m_Items: []
+        m_Value: Sham Shaman
+    - rid: 4297333001905504656
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963334
+        m_Metadata:
+          m_Items: []
+        m_Value: Bandit Chief
+    - rid: 4297333001905504657
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963335
+        m_Metadata:
+          m_Items: []
+        m_Value: Poison Dart
+    - rid: 4297333001905504658
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963336
+        m_Metadata:
+          m_Items: []
+        m_Value: Shoot one enemy and poison them.
+    - rid: 4297333001905504659
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963337
+        m_Metadata:
+          m_Items: []
+        m_Value: Dart Spray
+    - rid: 4297333001905504660
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963338
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike all enemies in ranks 1-2. May poison them.
+    - rid: 4297333001905504661
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963339
+        m_Metadata:
+          m_Items: []
+        m_Value: Blowpipe Swat
+    - rid: 4297333001905504662
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963340
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike one enemy in ranks 1-2.
+    - rid: 4297333001905504663
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963341
+        m_Metadata:
+          m_Items: []
+        m_Value: Mace Smash
+    - rid: 4297333001905504664
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963342
+        m_Metadata:
+          m_Items: []
+        m_Value: Heavily strike one enemy in ranks 1-2. May stun.
+    - rid: 4297333001905504665
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963343
+        m_Metadata:
+          m_Items: []
+        m_Value: Belly Shove
+    - rid: 4297333001905504666
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963344
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike one enemy in ranks 1-2 and push them back one rank.
+    - rid: 4297333001905504667
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963345
+        m_Metadata:
+          m_Items: []
+        m_Value: Waddling Charge
+    - rid: 4297333001905504668
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963346
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike one enemy in ranks 1-2 from the back.
+    - rid: 4297333001905504669
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963347
+        m_Metadata:
+          m_Items: []
+        m_Value: Hide
+    - rid: 4297333001905504670
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963348
+        m_Metadata:
+          m_Items: []
+        m_Value: Cannot be targeted until using a skill, and deal more damage.
+    - rid: 4297333001905504671
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963349
+        m_Metadata:
+          m_Items: []
+        m_Value: Vital Stab
+    - rid: 4297333001905504672
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963350
+        m_Metadata:
+          m_Items: []
+        m_Value: Strike one enemy in any rank. May cause bleeding.
+    - rid: 4297333001905504673
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963351
+        m_Metadata:
+          m_Items: []
+        m_Value: Knife Slash
+    - rid: 4297333001905504674
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963352
+        m_Metadata:
+          m_Items: []
+        m_Value: Strike one enemy in ranks 1-2 and cause bleeding.
+    - rid: 4297333001905504675
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963353
+        m_Metadata:
+          m_Items: []
+        m_Value: Dubious Potion
+    - rid: 4297333001905504676
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963354
+        m_Metadata:
+          m_Items: []
+        m_Value: Heal one ally.
+    - rid: 4297333001905504677
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963355
+        m_Metadata:
+          m_Items: []
+        m_Value: Frenzied Dance
+    - rid: 4297333001905504678
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963356
+        m_Metadata:
+          m_Items: []
+        m_Value: All allies deal more damage.
+    - rid: 4297333001905504679
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963357
+        m_Metadata:
+          m_Items: []
+        m_Value: Curse Doll
+    - rid: 4297333001905504680
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963358
+        m_Metadata:
+          m_Items: []
+        m_Value: One enemy takes more damage and gains stress. Deals no damage.
+    - rid: 4297333001905504681
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963359
+        m_Metadata:
+          m_Items: []
+        m_Value: Staff Swat
+    - rid: 4297333001905504682
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963360
+        m_Metadata:
+          m_Items: []
+        m_Value: Strike one enemy in ranks 1-2.
+    - rid: 4297333001905504683
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963361
+        m_Metadata:
+          m_Items: []
+        m_Value: Cleaver Slam
+    - rid: 4297333001905504684
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963362
+        m_Metadata:
+          m_Items: []
+        m_Value: Heavily strike one enemy in ranks 1-2. May cause bleeding.
+    - rid: 4297333001905504685
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963363
+        m_Metadata:
+          m_Items: []
+        m_Value: Wide Sweep
+    - rid: 4297333001905504686
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963364
+        m_Metadata:
+          m_Items: []
+        m_Value: Lightly strike all enemies in ranks 1-2.
+    - rid: 4297333001905504687
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963365
+        m_Metadata:
+          m_Items: []
+        m_Value: Get That One!
+    - rid: 4297333001905504688
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963366
+        m_Metadata:
+          m_Items: []
+        m_Value: One enemy takes more damage. Deals no damage.
+    - rid: 4297333001905504689
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963367
+        m_Metadata:
+          m_Items: []
+        m_Value: Threaten
+    - rid: 4297333001905504690
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963368
+        m_Metadata:
+          m_Items: []
+        m_Value: Raise the stress of all enemies. Deals no damage.
+    - rid: 4297333001905504691
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963369
+        m_Metadata:
+          m_Items: []
+        m_Value: Cleaver Flurry
+    - rid: 4297333001905504692
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963370
+        m_Metadata:
+          m_Items: []
+        m_Value: Strike one enemy in ranks 1-3 twice.
+    - rid: 4297333001905504693
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963371
+        m_Metadata:
+          m_Items: []
+        m_Value: Scent of Blood
+    - rid: 4297333001905504694
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2227408916963372
+        m_Metadata:
+          m_Items: []
+        m_Value: Deal more damage.
