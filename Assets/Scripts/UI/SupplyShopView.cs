@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 던전에 들어가기 직전에 뜨는 보급품 상점. 진열대의 물건을 누르면 하나 담고, 인벤토리의 물건을 누르면 하나 되돌린다.
+    /// 던전에 들어가기 직전에 스테이지 선택 화면 위에 뜨는 보급품 상점 창. 진열대의 물건을 누르면 하나 담고, 인벤토리의 물건을 누르면 하나 되돌린다.
     /// 골드는 입장을 누를 때 한꺼번에 낸다. 취소하면 아무것도 사지 않는다.
     /// </summary>
     public class SupplyShopView : MonoBehaviour
@@ -41,7 +41,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button enterButton;
         [SerializeField] private Button cancelButton;
 
-        private static readonly Color GoodsColor = new Color(0.17f, 0.13f, 0.12f);
+        private static readonly Color GoodsColor = new Color(0.13f, 0.10f, 0.09f);
         private const float SoldOutAlpha = 0.4f;
 
         /// <summary>사려는 수량. SupplyKind의 번호 순서다.</summary>

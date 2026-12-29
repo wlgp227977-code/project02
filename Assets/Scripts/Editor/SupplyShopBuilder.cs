@@ -11,19 +11,22 @@ using Object = UnityEngine.Object;
 
 namespace NotMyCompanion.EditorTools
 {
-    /// <summary>던전에 들어가기 직전에 뜨는 보급품 상점 화면을 만든다. 위쪽의 횃불은 월드에 있고 실행할 때 BattleStage가 만든다.</summary>
+    /// <summary>던전에 들어가기 직전에 뜨는 보급품 상점 창을 만든다. 위쪽의 횃불은 월드에 있고 실행할 때 BattleStage가 만든다.</summary>
     internal static class SupplyShopBuilder
     {
-        // 진열대와 인벤토리가 놓이는 화면 오른쪽 (가운데 기준)
+        // 창 안의 자리는 모두 줄이기 전의 크기로 적는다. 4:3 화면에서도 창이 다 들어가는 배율이다.
+        private const float WindowScale = 0.82f;
+        private static readonly Vector2 WindowSize = new Vector2(1860f, 1080f);
+
+        // 진열대와 인벤토리가 놓이는 창 오른쪽 (가운데 기준)
         private const float RightX = 470f;
         private const float RightWidth = 800f;
         private const float GoodsSpacing = 190f;
         private const float BarHeight = 136f;
         private static readonly Vector2 GoodsSize = new Vector2(164f, 200f);
 
-        private static readonly Color BackColor = new Color(0.045f, 0.035f, 0.045f);
         private static readonly Color BarColor = new Color(0.08f, 0.06f, 0.06f);
-        private static readonly Color SlotColor = new Color(0.17f, 0.13f, 0.12f);
+        private static readonly Color SlotColor = new Color(0.13f, 0.10f, 0.09f);
         private static readonly Color SlotBackColor = new Color(0.03f, 0.024f, 0.03f);
         private static readonly Color ShelfColor = new Color(0.26f, 0.17f, 0.11f);
         private static readonly Color DetailColor = new Color(0.75f, 0.69f, 0.60f);
@@ -94,16 +97,18 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>
-        /// 화면 전체를 덮는 상점. 왼쪽은 상인, 오른쪽은 위에서부터 진열대, 설명, 인벤토리, 파티이고 맨 아래에 골드와 입장 버튼이 있다.
+        /// 스테이지 선택 화면을 어둡게 덮고 그 위에 띄우는 상점 창. 왼쪽은 상인, 오른쪽은 위에서부터 진열대, 설명, 인벤토리, 파티이고 맨 아래에 골드와 입장 버튼이 있다.
         /// 꺼진 채로 돌려준다.
         /// </summary>
         public static SupplyShopView Build(RectTransform root)
         {
-            var panel = B.Stretch("SupplyShop", root, BackColor);
+            var panel = B.Stretch("SupplyShop", root, B.DimColor);
             panel.raycastTarget = true; // 뒤의 스테이지와 파티 칸이 눌리지 않게 한다.
-            var screen = panel.rectTransform;
+            var window = B.Box("Window", panel.rectTransform, Vector2.zero, WindowSize, B.PanelColor);
+            window.rectTransform.localScale = new Vector3(WindowScale, WindowScale, 1f);
+            var screen = Framed(window);
 
-            // 화면 비율이 달라도 아래쪽 바 위에 서 있게 화면 아래를 기준으로 놓는다.
+            // 아래쪽 바 위에 서 있게 창 아래를 기준으로 놓는다.
             var merchant = CampFacilityBuilder.Picture("Merchant", screen, CampFacilityBuilder.DungeonMerchantArt,
                 new Vector2(-470, BarHeight), new Vector2(840, 780)).rectTransform;
             merchant.anchorMin = merchant.anchorMax = new Vector2(0.5f, 0f);
