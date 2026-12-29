@@ -972,6 +972,8 @@ namespace NotMyCompanion.UI
             if (!_battle.CanUseFrom(unit, skill))
                 return Warning(RankText("battle.guide.use_rank", skill.FirstUseRank, skill.LastUseRank));
             if (!skill.TargetsEnemies && !_battle.CanUse(unit, skill)) return Warning(GameText.Get("battle.guide.no_ally"));
+            if (!_battle.CanUse(unit, skill) && _battle.Enemies.Any(enemy => enemy.IsStealthed && skill.Reaches(_battle.RankOf(enemy))))
+                return Warning(GameText.Get("battle.guide.enemy_hidden"));
             if (!_battle.CanUse(unit, skill))
                 return Warning(RankText("battle.guide.no_enemy_rank", skill.FirstTargetRank, skill.LastTargetRank));
             return null;

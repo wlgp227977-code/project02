@@ -22,12 +22,9 @@ namespace NotMyCompanion.EditorTools
         private const float SlotHeight = 176f;
 
         private static readonly Color DarkColor = new Color(0.012f, 0.010f, 0.016f);
-        private static readonly Color LitColor = new Color(1f, 0.72f, 0.34f);
-        private static readonly Color LitText = new Color(0.22f, 0.10f, 0.04f);
         private static readonly Color WideLight = new Color(1f, 0.48f, 0.16f, 0.30f);
         private static readonly Color NearLight = new Color(1f, 0.60f, 0.24f, 0.65f);
         private static readonly Color UnlitColor = new Color(0.055f, 0.050f, 0.065f);
-        private static readonly Color UnlitText = new Color(0.13f, 0.12f, 0.15f);
 
         /// <summary>1번부터 순서대로, 화면 가운데 기준 좌표. 오른쪽 용병 목록(폭 430)과 아래쪽 바를 피해 놓는다.</summary>
         private static readonly Vector2[] StagePositions =
@@ -62,25 +59,8 @@ namespace NotMyCompanion.EditorTools
             var select = B.StretchRect("StageSelect", root);
             B.Stretch("Darkness", select, DarkColor);
 
-            // 불빛은 다른 스테이지의 원보다 뒤에 깔리도록 먼저 만든다.
-            var lights = B.AnchorPoint("Lights", select, new Vector2(0.5f, 0.5f));
-            var wide = B.Box("WideLight", lights, StagePositions[0], Vector2.one * 900f, WideLight);
-            var near = B.Box("NearLight", lights, StagePositions[0], Vector2.one * 380f, NearLight);
-
-            var stages = B.AnchorPoint("Stages", select, new Vector2(0.5f, 0.5f));
-            var circles = new Image[StagePositions.Length];
-            for (var i = 0; i < circles.Length; i++)
-            {
-                var lit = i == 0;
-                circles[i] = B.Box($"Stage{i + 1}", stages, StagePositions[i], Vector2.one * StageSize, lit ? LitColor : UnlitColor);
-                circles[i].raycastTarget = true;
-                circles[i].gameObject.AddComponent<StageHoverGlow>();
-                var number = B.Text("Number", circles[i].rectTransform, 60, lit ? LitText : UnlitText, TextAlignmentOptions.Center);
-                number.text = (i + 1).ToString();
-                number.fontStyle = FontStyles.Bold;
-            }
-
-            var tooltip = BuildStageTooltip(stages);
+            var stages = BuildStages(select);
+            var tooltip = BuildStageTooltip(stages.root);
 
             var topLeft = B.AnchorPoint("TopLeftAnchor", select, new Vector2(0f, 1f));
             var camp = B.Button("CampButton", topLeft, new Vector2(190, -60), new Vector2(300, 68), B.ButtonColor, "common.back_to_camp", B.LightText, 30);
@@ -93,10 +73,6 @@ namespace NotMyCompanion.EditorTools
 
             PartySetupUi(select);
 
-            // 1번 스테이지만 들어갈 수 있다. 마우스를 올렸을 때의 빛은 StageHoverGlow가 맡는다.
-            var firstStage = circles[0].gameObject.AddComponent<Button>();
-            firstStage.transition = Selectable.Transition.None;
-
             var (battle, map) = BattleUiBuilder.Build(root, BattleUiBuilder.BuildStage(camera, root));
 
             var shop = SupplyShopBuilder.Build(root);
@@ -107,10 +83,9 @@ namespace NotMyCompanion.EditorTools
             var blackoutGroup = blackout.gameObject.AddComponent<CanvasGroup>();
 
             var view = canvas.gameObject.AddComponent<DungeonView>();
-            B.SetRefs(view, ("stageSelect", select.gameObject), ("stageTooltip", tooltip), ("firstStageButton", firstStage), ("campButton", camp.button), ("noticeText", notice),
+            B.SetRefs(view, ("stageSelect", select.gameObject), ("stageTooltip", tooltip), ("campButton", camp.button), ("noticeText", notice),
                 ("mapView", map), ("battleView", battle), ("supplyShop", shop), ("expeditionResult", expeditionResult), ("blackout", blackoutGroup));
-            B.SetRefArray(view, "stageCircles", circles);
-            B.SetRefArray(view, "stageLights", wide, near);
+            stages.connect(view);
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException($"Failed to save scene {ScenePath}");
@@ -118,6 +93,75 @@ namespace NotMyCompanion.EditorTools
             B.SetBuildScenes();
             AssetDatabase.SaveAssets();
             return $"Built {ScenePath}.";
+        }
+
+        /// <summary>스테이지의 원과 번호, 둘레로 번지는 빛을 만든다. 어디에 불이 켜지는지는 실행할 때 DungeonView가 정한다.</summary>
+        private static (RectTransform root, Action<DungeonView> connect) BuildStages(RectTransform select)
+        {
+            // 불빛은 다른 스테이지의 원보다 뒤에 깔리도록 먼저 만든다.
+            var lightRoot = B.AnchorPoint("Lights", select, new Vector2(0.5f, 0.5f));
+            var root = B.AnchorPoint("Stages", select, new Vector2(0.5f, 0.5f));
+            var count = StagePositions.Length;
+            var circles = new UnityEngine.Object[count];
+            var numbers = new UnityEngine.Object[count];
+            var buttons = new UnityEngine.Object[count];
+            var lights = new UnityEngine.Object[count];
+            for (var i = 0; i < count; i++)
+            {
+                var light = B.NewRect($"Light{i + 1}", lightRoot);
+                light.anchoredPosition = StagePositions[i];
+                B.Box("Wide", light, Vector2.zero, Vector2.one * 900f, WideLight);
+                B.Box("Near", light, Vector2.zero, Vector2.one * 380f, NearLight);
+                light.gameObject.SetActive(false);
+                lights[i] = light.gameObject;
+
+                var circle = B.Box($"Stage{i + 1}", root, StagePositions[i], Vector2.one * StageSize, UnlitColor);
+                circle.raycastTarget = true;
+                circle.gameObject.AddComponent<StageHoverGlow>(); // 마우스를 올렸을 때의 빛
+                circles[i] = circle;
+
+                var button = circle.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                buttons[i] = button;
+
+                var number = B.Text("Number", circle.rectTransform, 60, B.LightText, TextAlignmentOptions.Center);
+                number.text = (i + 1).ToString();
+                number.fontStyle = FontStyles.Bold;
+                numbers[i] = number;
+            }
+
+            return (root, view =>
+            {
+                B.SetRefArray(view, "stageCircles", circles);
+                B.SetRefArray(view, "stageNumbers", numbers);
+                B.SetRefArray(view, "stageButtons", buttons);
+                B.SetRefArray(view, "stageLights", lights);
+            });
+        }
+
+        /// <summary>씬을 새로 만들지 않고, 지금 던전 씬의 스테이지 원과 지도의 방만 새로 만든다. 스테이지를 추가한 뒤에 쓴다.</summary>
+        [MenuItem("Tools/Not my Companion/19. Rebuild Stages In Dungeon Scene")]
+        public static string RebuildStages()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var view = UnityEngine.Object.FindAnyObjectByType<DungeonView>(FindObjectsInactive.Include)
+                       ?? throw new InvalidOperationException("던전 씬에 DungeonView가 없습니다.");
+            var select = (RectTransform)view.transform.Find("StageSelect");
+            var order = select.Find("Lights").GetSiblingIndex();
+            foreach (var name in new[] { "Lights", "Stages" }) UnityEngine.Object.DestroyImmediate(select.Find(name).gameObject);
+
+            var stages = BuildStages(select);
+            select.Find("Lights").SetSiblingIndex(order);
+            stages.root.SetSiblingIndex(order + 1);
+            stages.connect(view);
+            B.SetRefs(view, ("stageTooltip", BuildStageTooltip(stages.root)));
+
+            var map = view.GetComponentInChildren<DungeonMapView>(true);
+            DungeonMapUiBuilder.BuildRooms((RectTransform)map.transform.Find("MapPage"), map);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("던전 씬을 저장하지 못했습니다.");
+            return "Rebuilt the stages and map rooms.";
         }
 
         /// <summary>스테이지의 원 옆에 뜨는 정보. 자리는 DungeonView가 정한다.</summary>

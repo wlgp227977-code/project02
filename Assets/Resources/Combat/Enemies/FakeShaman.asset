@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a036eccc63074d43903302a7b66c4f3, type: 3}
+  m_Name: FakeShaman
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.Combat.EnemyCombatData
+  health: 40
+  size: 1
+  gold: 20
+  stats:
+    speed: 4
+    minAttack: 5
+    maxAttack: 8
+    dodge: 5
+    critical: 5
+    protection: 0
+    stunResistance: 30
+    isBleedingImmune: 0
+  skills:
+  - id: DubiousPotion
+    target: 1
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    alwaysHits: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 10
+    maxHeal: 14
+    stress: 0
+    curesStatus: 0
+    effects: []
+  - id: FrenziedDance
+    target: 2
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 0
+    lastTargetRank: 0
+    accuracy: 0
+    alwaysHits: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 0
+    curesStatus: 0
+    effects:
+    - kind: 3
+      power: 25
+      chance: 100
+  - id: CurseDoll
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 4
+    firstTargetRank: 1
+    lastTargetRank: 4
+    accuracy: 85
+    alwaysHits: 0
+    damagePercent: 0
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 15
+    curesStatus: 0
+    effects:
+    - kind: 4
+      power: 25
+      chance: 100
+  - id: StaffSwat
+    target: 3
+    firstUseRank: 1
+    lastUseRank: 2
+    firstTargetRank: 1
+    lastTargetRank: 2
+    accuracy: 80
+    alwaysHits: 0
+    damagePercent: 100
+    hits: 1
+    retreatsAfterUse: 0
+    pushesTarget: 0
+    minHeal: 0
+    maxHeal: 0
+    stress: 0
+    curesStatus: 0
+    effects: []
+  phaseTwoHealthPercent: 50
+  phaseTwoSkills: []
+  burialDamagePercent: 0

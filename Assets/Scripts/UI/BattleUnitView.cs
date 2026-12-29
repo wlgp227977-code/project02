@@ -54,6 +54,8 @@ namespace NotMyCompanion.UI
         /// <summary>유닛의 가운데에서 발바닥까지의 높이 (월드 단위).</summary>
         public const float FeetY = GroundY / BattleStage.PixelsPerUnit;
 
+        private const float HiddenAlpha = 0.35f;
+
         private static readonly Color BackColor = new Color(0.09f, 0.07f, 0.11f, 0.75f);
         private static readonly Color CurrentColor = new Color(0.95f, 0.88f, 0.70f);
         private static readonly Color EnemyTargetColor = new Color(0.86f, 0.24f, 0.18f);
@@ -109,6 +111,7 @@ namespace NotMyCompanion.UI
         private int? _hitChance;
         private Func<string> _status;
         private CombatStatus[] _shownStatuses = Array.Empty<CombatStatus>();
+        private bool _isHidden; // 숨은 적이라 그림이 흐린지
 
         private bool _isCurrent;
 
@@ -455,6 +458,7 @@ namespace NotMyCompanion.UI
         /// <summary>걸려 있는 효과의 이름과 남은 차례를 보여 준다. 차례로 세지 않는 효과는 이름만 나온다.</summary>
         public void SetStatuses(IReadOnlyList<CombatStatus> statuses)
         {
+            SetHidden(!IsAlly && statuses.Any(status => status.Kind == StatusKind.Stealth));
             var texts = statuses.Select(BadgeText).ToArray();
             var all = string.Join("\n", texts);
             if (all == _badgeText) return;
@@ -478,6 +482,21 @@ namespace NotMyCompanion.UI
                 label.rectTransform.sizeDelta = (BadgeSize - new Vector2(6f, 0f)) / BattleStage.PixelsPerUnit;
                 label.text = texts[i];
                 _badges.Add(badge);
+            }
+        }
+
+        /// <summary>숨은 적의 그림을 흐리게 한다. 체력과 글자는 그대로 보인다.</summary>
+        private void SetHidden(bool isHidden)
+        {
+            if (_isHidden == isHidden) return;
+            _isHidden = isHidden;
+            var change = isHidden ? HiddenAlpha : 1f / HiddenAlpha;
+            foreach (var sprite in GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (sprite == _outline || sprite.transform.IsChildOf(_details)) continue; // 외곽선의 색은 Highlight가 정한다.
+                var color = sprite.color;
+                color.a *= change;
+                sprite.color = color;
             }
         }
 

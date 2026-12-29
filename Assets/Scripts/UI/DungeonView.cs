@@ -13,10 +13,10 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 던전 화면: 암흑 속에 스테이지가 원으로 놓여 있고, 1번 스테이지에만 불이 들어와 있다.
+    /// 던전 화면: 암흑 속에 스테이지가 원으로 놓여 있고, 들어갈 수 있는 스테이지에만 불이 들어와 있다.
     /// 캠프의 입구 연출(DungeonEntrance)이 검은 화면으로 끝나므로 검은 화면에서 서서히 밝아진다.
     /// 스테이지를 고르는 화면에서 파티도 편성한다 (PartySetupView).
-    /// 1번 스테이지를 누르면 보급품 상점(SupplyShopView)이 뜨고, 입장을 누르면 새 지도의 입구 방으로 들어간다. 방과 전투는 BattleView, 지도는 DungeonMapView가 보여 준다.
+    /// 불이 켜진 스테이지를 누르면 보급품 상점(SupplyShopView)이 뜨고, 입장을 누르면 새 지도의 입구 방으로 들어간다. 방과 전투는 BattleView, 지도는 DungeonMapView가 보여 준다.
     /// 전투를 치르고 나오면 탐험 1회로 쳐서 결과 화면에서 습격 범인을 공개하고 처리한다.
     /// </summary>
     public class DungeonView : MonoBehaviour
@@ -27,15 +27,23 @@ namespace NotMyCompanion.UI
         private const float ReactionDelay = 0.3f;
         private const float StageTooltipGap = 24f;
 
+        private static readonly Color LitColor = new Color(1f, 0.72f, 0.34f);
+        private static readonly Color LitText = new Color(0.22f, 0.10f, 0.04f);
+        private static readonly Color UnlitColor = new Color(0.055f, 0.050f, 0.065f);
+        private static readonly Color UnlitText = new Color(0.13f, 0.12f, 0.15f);
+
         [Tooltip("스테이지 선택 화면 전체. 전투와 방은 UI 뒤의 월드에 그려지므로 탐험하는 동안 끈다")]
         [SerializeField] private GameObject stageSelect;
         [Tooltip("스테이지를 나타내는 원. 1번 스테이지부터 순서대로")]
         [SerializeField] private Image[] stageCircles = new Image[0];
-        [Tooltip("불이 켜진 스테이지 둘레로 번지는 빛")]
-        [SerializeField] private Image[] stageLights = new Image[0];
+        [Tooltip("스테이지의 원에 적힌 번호. 1번 스테이지부터 순서대로")]
+        [SerializeField] private TMP_Text[] stageNumbers = new TMP_Text[0];
+        [Tooltip("스테이지를 누르는 버튼. 1번 스테이지부터 순서대로")]
+        [SerializeField] private Button[] stageButtons = new Button[0];
+        [Tooltip("불이 켜진 스테이지 둘레로 번지는 빛의 묶음. 1번 스테이지부터 순서대로")]
+        [SerializeField] private GameObject[] stageLights = new GameObject[0];
         [Tooltip("스테이지에 마우스를 올리면 옆에 뜨는 정보")]
         [SerializeField] private SkillTooltip stageTooltip;
-        [SerializeField] private Button firstStageButton;
         [SerializeField] private Button campButton;
         [SerializeField] private TMP_Text noticeText;
         [SerializeField] private DungeonMapView mapView;
@@ -63,20 +71,21 @@ namespace NotMyCompanion.UI
         {
             // 임시 도형은 씬에 저장되지 않아 실행할 때 넣는다.
             foreach (var circle in stageCircles) circle.sprite = PlaceholderSprites.Circle;
-            foreach (var glow in stageLights) glow.sprite = PlaceholderSprites.Glow;
+            foreach (var glow in stageLights.SelectMany(lights => lights.GetComponentsInChildren<Image>(true))) glow.sprite = PlaceholderSprites.Glow;
             for (var i = 0; i < stageCircles.Length; i++)
             {
                 var number = i + 1;
                 stageCircles[i].GetComponent<StageHoverGlow>().Hovered += isOver => HoverStage(isOver ? number : 0);
+                stageButtons[i].onClick.AddListener(() => OnStageClicked(StageCatalog.Find(number)));
             }
 
             campButton.onClick.AddListener(() =>
             {
                 if (!expeditionResult.IsOpen) SceneFlow.GoToCamp();
             });
-            firstStageButton.onClick.AddListener(() => OnStageClicked(StageCatalog.First));
             battleView.OnSupplySpent = kind => _run.Supplies.Spend(kind);
             battleView.OnFed = Feed;
+            RefreshStages();
             ShowNotice(null);
             blackout.alpha = 1f;
         }
@@ -92,6 +101,21 @@ namespace NotMyCompanion.UI
             if (_run == null || !battleView.IsShowingRoom) return;
             var (title, message) = DescribeRoom(_run.Current);
             battleView.SetRoomText(title, message);
+        }
+
+        private static bool IsOpen(int index) => StageCatalog.Find(index + 1) is Stage stage && GameSession.State.IsUnlocked(stage);
+
+        /// <summary>들어갈 수 있는 스테이지에만 불을 켠다.</summary>
+        private void RefreshStages()
+        {
+            for (var i = 0; i < stageCircles.Length; i++)
+            {
+                var isOpen = IsOpen(i);
+                stageCircles[i].color = isOpen ? LitColor : UnlitColor;
+                stageNumbers[i].color = isOpen ? LitText : UnlitText;
+                stageLights[i].SetActive(isOpen);
+                stageButtons[i].interactable = isOpen;
+            }
         }
 
         /// <summary>스테이지의 이름과 보스, 보상을 원 옆에 보여 준다. 오른쪽에는 용병 목록이 있어 오른쪽 스테이지는 원의 왼쪽에 띄운다.</summary>
@@ -332,6 +356,7 @@ namespace NotMyCompanion.UI
         {
             battleView.Close();
             stageSelect.SetActive(true);
+            RefreshStages(); // 보스를 처음 쓰러뜨렸으면 다음 스테이지가 열린다.
             if (_run.HasFought)
             {
                 var report = Expedition.Complete(GameSession.State, new System.Random(), _run.Map.Stage, _run.Supplies.Gold, _run.Losses);
@@ -404,7 +429,7 @@ namespace NotMyCompanion.UI
         private void UpdateInput()
         {
             var onStages = IsSelectingStage;
-            firstStageButton.interactable = onStages;
+            for (var i = 0; i < stageButtons.Length; i++) stageButtons[i].interactable = onStages && IsOpen(i);
             campButton.interactable = onStages;
             if (!onStages) HoverStage(0);
             mapView.SetInput(!_isFading && _run != null && _run.IsPeaceful); // 방은 문을 지난 뒤에만 눌린다 (DungeonRun.CanMoveTo).

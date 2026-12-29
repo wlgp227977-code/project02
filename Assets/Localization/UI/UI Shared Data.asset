@@ -434,7 +434,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2711982694429
     m_Key: dungeon.stage_cleared
-    m_Flags: 0
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   - m_Id: 2711982694430
@@ -3860,6 +3860,236 @@ MonoBehaviour:
   - m_Id: 2212633407381513
     m_Key: camp.blacksmith.wearer
     m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408900186112
+    m_Key: battle.guide.enemy_hidden
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963328
+    m_Key: stage.2.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963329
+    m_Key: stage.locked.previous
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963330
+    m_Key: enemy.DartShooter
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963331
+    m_Key: enemy.MaceBrute
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963332
+    m_Key: enemy.StealthBandit
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963333
+    m_Key: enemy.FakeShaman
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963334
+    m_Key: enemy.BanditChief
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963335
+    m_Key: skill.PoisonDart.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963336
+    m_Key: skill.PoisonDart.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963337
+    m_Key: skill.DartSpray.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963338
+    m_Key: skill.DartSpray.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963339
+    m_Key: skill.BlowpipeSwat.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963340
+    m_Key: skill.BlowpipeSwat.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963341
+    m_Key: skill.MaceSmash.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963342
+    m_Key: skill.MaceSmash.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963343
+    m_Key: skill.BellyShove.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963344
+    m_Key: skill.BellyShove.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963345
+    m_Key: skill.WaddleCharge.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963346
+    m_Key: skill.WaddleCharge.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963347
+    m_Key: skill.Hide.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963348
+    m_Key: skill.Hide.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963349
+    m_Key: skill.VitalStab.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963350
+    m_Key: skill.VitalStab.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963351
+    m_Key: skill.KnifeSlash.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963352
+    m_Key: skill.KnifeSlash.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963353
+    m_Key: skill.DubiousPotion.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963354
+    m_Key: skill.DubiousPotion.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963355
+    m_Key: skill.FrenziedDance.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963356
+    m_Key: skill.FrenziedDance.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963357
+    m_Key: skill.CurseDoll.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963358
+    m_Key: skill.CurseDoll.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963359
+    m_Key: skill.StaffSwat.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963360
+    m_Key: skill.StaffSwat.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963361
+    m_Key: skill.CleaverSlam.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963362
+    m_Key: skill.CleaverSlam.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963363
+    m_Key: skill.WideSweep.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963364
+    m_Key: skill.WideSweep.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963365
+    m_Key: skill.GetThatOne.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963366
+    m_Key: skill.GetThatOne.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963367
+    m_Key: skill.Threaten.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963368
+    m_Key: skill.Threaten.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963369
+    m_Key: skill.CleaverFlurry.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963370
+    m_Key: skill.CleaverFlurry.description
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963371
+    m_Key: skill.BloodScent.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2227408916963372
+    m_Key: skill.BloodScent.description
+    m_Flags: 0
     m_Metadata:
       m_Items: []
   m_Metadata:

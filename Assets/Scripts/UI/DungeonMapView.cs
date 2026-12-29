@@ -16,6 +16,7 @@ namespace NotMyCompanion.UI
     {
         private const float ColumnSpacing = 156f;
         private const float RowSpacing = 98f;
+        private const float EdgeMargin = 4f; // 가로로 긴 지도와 패널 끝 사이의 최소 간격
         private const float PathThickness = 8f;
 
         [Tooltip("첫 번째가 지도다")]
@@ -126,8 +127,12 @@ namespace NotMyCompanion.UI
             var center = new Vector2(
                 (rooms.Min(r => r.Column) + rooms.Max(r => r.Column)) * 0.5f,
                 (rooms.Min(r => r.Row) + rooms.Max(r => r.Row)) * 0.5f);
+            // 화면이 좁으면 가로로 긴 지도가 패널을 넘지 않게 방의 간격을 줄인다.
+            var columns = Mathf.Max(1, rooms.Max(r => r.Column) - rooms.Min(r => r.Column));
+            var roomWidth = ((RectTransform)roomButtons[0].transform).rect.width;
+            var spacing = Mathf.Min(ColumnSpacing, (((RectTransform)content.transform).rect.width - EdgeMargin * 2f - roomWidth) / columns);
             Vector2 PositionOf(DungeonRoom room)
-                => new Vector2((room.Column - center.x) * ColumnSpacing, (room.Row - center.y) * RowSpacing);
+                => new Vector2((room.Column - center.x) * spacing, (room.Row - center.y) * RowSpacing);
 
             for (var i = 0; i < rooms.Count; i++)
             {
