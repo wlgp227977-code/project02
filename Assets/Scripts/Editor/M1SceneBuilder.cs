@@ -294,11 +294,23 @@ namespace NotMyCompanion.EditorTools
 
             Shrink("TopLeftAnchor"); // 화면 구석을 기준으로 줄어든다.
 
-            ShrinkAt("TableItems/Item_Roster", -640, 180);
-            ShrinkAt("TableItems/Item_IdCard", -350, 180);
-            ShrinkAt("TableItems/Item_Documents", -100, 180);
-            ShrinkAt("TableItems/HireStamp", 530, 190);
-            ShrinkAt("TableItems/RejectStamp", 735, 190);
+            // 플레이어의 물건(명부, 도장)은 화면 양쪽 끝에, 지원자가 내는 서류는 지원자 바로 앞에 둔다.
+            var table = (RectTransform)root.Find("TableItems");
+            table.anchorMin = Vector2.zero;
+            table.anchorMax = new Vector2(1f, 0f);
+            table.sizeDelta = Vector2.zero;
+            void PlaceOnTable(string item, float anchorX, float x, float y)
+            {
+                var rect = Shrink("TableItems/" + item);
+                rect.anchorMin = rect.anchorMax = new Vector2(anchorX, 0.5f);
+                rect.anchoredPosition = new Vector2(x, y);
+            }
+
+            PlaceOnTable("Item_Roster", 0f, 150, 180);
+            PlaceOnTable("Item_IdCard", 0.5f, OpeningX - 120, 215);
+            PlaceOnTable("Item_Documents", 0.5f, OpeningX + 110, 215);
+            PlaceOnTable("HireStamp", 1f, -325, 190);
+            PlaceOnTable("RejectStamp", 1f, -120, 190);
 
             // 줄인 뒤의 높이가 화면 위부터 테이블까지가 되도록, 줄이기 전의 높이를 그만큼 늘린다.
             var roster = Shrink("RosterPanel");
@@ -310,7 +322,7 @@ namespace NotMyCompanion.EditorTools
             // 명부는 얼굴의 왼쪽, 신분증은 오른쪽 위, 지원서는 그 아래. 셋을 모두 펼쳐도 얼굴과 서로를 가리지 않는다.
             ShrinkAt("DocumentLayer/Window_Roster", -451, 170);
             ShrinkAt("DocumentLayer/Window_IdCard", 445, 250);
-            ShrinkAt("DocumentLayer/Window_Documents", 175, -165);
+            ShrinkAt("DocumentLayer/Window_Documents", 150, -165);
 
             var hint = Shrink("HintPanel");
             hint.anchorMin = hint.anchorMax = hint.pivot = new Vector2(0.5f, 1f);
@@ -320,7 +332,7 @@ namespace NotMyCompanion.EditorTools
             var dialogue = Shrink("DialoguePanel");
             dialogue.anchorMin = dialogue.anchorMax = new Vector2(0.5f, 0f);
             dialogue.pivot = new Vector2(1f, 0f);
-            dialogue.anchoredPosition = new Vector2(440f, 16f);
+            dialogue.anchoredPosition = new Vector2(410f, 16f);
             dialogue.sizeDelta = new Vector2(1308f, 170f);
 
             ShrinkAt("ResultPanel/BottomAnchor/Box", 0, 160);
