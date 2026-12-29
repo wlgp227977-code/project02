@@ -74,18 +74,27 @@ namespace NotMyCompanion.Combat
             return data.Enemies;
         }
 
-        private static string NameOf(EnemyKind kind) => GameText.Get($"enemy.{kind}");
+        /// <summary>스테이지의 보스. 보스 무리에서 페이즈 2가 있는 적이다.</summary>
+        public static EnemyKind StageBoss => BossGroup.First(kind => LoadData(kind).PhaseTwoSkills.Count > 0);
+
+        public static string NameOf(EnemyKind kind) => GameText.Get($"enemy.{kind}");
 
         private static CombatUnit Create(EnemyKind kind, Func<string> name)
         {
-            var data = Resources.Load<EnemyCombatData>(EnemyCombatData.ResourceFolder + kind);
-            if (data == null) throw new InvalidOperationException($"적 데이터 에셋이 없습니다: Resources/{EnemyCombatData.ResourceFolder}{kind}");
+            var data = LoadData(kind);
             return new CombatUnit(name, data.Stats, data.Skills.ToArray(), data.Health, data.Health, enemy: kind,
                 phaseTwoHealthPercent: data.PhaseTwoHealthPercent, phaseTwoSkills: data.PhaseTwoSkills.ToArray(), size: data.Size)
             {
                 BurialDamagePercent = data.BurialDamagePercent,
                 Gold = data.Gold,
             };
+        }
+
+        private static EnemyCombatData LoadData(EnemyKind kind)
+        {
+            var data = Resources.Load<EnemyCombatData>(EnemyCombatData.ResourceFolder + kind);
+            if (data == null) throw new InvalidOperationException($"적 데이터 에셋이 없습니다: Resources/{EnemyCombatData.ResourceFolder}{kind}");
+            return data;
         }
     }
 }

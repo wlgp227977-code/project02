@@ -759,6 +759,16 @@ MonoBehaviour:
   - rid: 4297333001905504581
   - rid: 4297333001905504582
   - rid: 4297333001905504583
+  - rid: 4297333001905504590
+  - rid: 4297333001905504591
+  - rid: 4297333001905504592
+  - rid: 4297333001905504593
+  - rid: 4297333001905504594
+  - rid: 4297333001905504595
+  - rid: 4297333001905504596
+  - rid: 4297333001905504597
+  - rid: 4297333001905504598
+  - rid: 4297333001905504610
   references:
     version: 2
     RefIds:
@@ -6004,3 +6014,73 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Stun Chance
+    - rid: 4297333001905504590
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963406405632
+        m_Metadata:
+          m_Items: []
+        m_Value: '{rarity} {name}'
+    - rid: 4297333001905504591
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182848
+        m_Metadata:
+          m_Items: []
+        m_Value: Stage {number}
+    - rid: 4297333001905504592
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182849
+        m_Metadata:
+          m_Items: []
+        m_Value: Forsaken Graveyard
+    - rid: 4297333001905504593
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182850
+        m_Metadata:
+          m_Items: []
+        m_Value: This place cannot be entered yet.
+    - rid: 4297333001905504594
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182851
+        m_Metadata:
+          m_Items: []
+        m_Value: Boss
+    - rid: 4297333001905504595
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182852
+        m_Metadata:
+          m_Items: []
+        m_Value: Enemies
+    - rid: 4297333001905504596
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182853
+        m_Metadata:
+          m_Items: []
+        m_Value: Rewards
+    - rid: 4297333001905504597
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182854
+        m_Metadata:
+          m_Items: []
+        m_Value: First Boss Kill
+    - rid: 4297333001905504598
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2188963423182855
+        m_Metadata:
+          m_Items: []
+        m_Value: '{amount} gold, plus gold found inside'
+    - rid: 4297333001905504610
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2192166265020416
+        m_Metadata:
+          m_Items: []
+        m_Value: already obtained

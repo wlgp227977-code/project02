@@ -25,6 +25,7 @@ namespace NotMyCompanion.UI
         private const float ScreenFadeDuration = 0.35f;
         private const float RoomTalkDelay = 0.6f; // 화면이 밝아진 다음에 말한다.
         private const float ReactionDelay = 0.3f;
+        private const float StageTooltipGap = 24f;
 
         [Tooltip("스테이지 선택 화면 전체. 전투와 방은 UI 뒤의 월드에 그려지므로 탐험하는 동안 끈다")]
         [SerializeField] private GameObject stageSelect;
@@ -32,6 +33,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private Image[] stageCircles = new Image[0];
         [Tooltip("불이 켜진 스테이지 둘레로 번지는 빛")]
         [SerializeField] private Image[] stageLights = new Image[0];
+        [Tooltip("스테이지에 마우스를 올리면 옆에 뜨는 정보")]
+        [SerializeField] private SkillTooltip stageTooltip;
         [SerializeField] private Button firstStageButton;
         [SerializeField] private Button campButton;
         [SerializeField] private TMP_Text noticeText;
@@ -45,6 +48,7 @@ namespace NotMyCompanion.UI
         private bool _isReady; // 들어올 때 밝아지는 연출이 끝났다.
         private bool _isFading;
         private string _noticeKey; // 없으면 null
+        private int _hoveredStage; // 마우스를 올린 스테이지의 번호. 없으면 0
 
         /// <summary>진행 중인 탐험. 저장하지 않으므로 게임을 끄거나 나가면 사라진다.</summary>
         private DungeonRun _run;
@@ -59,6 +63,12 @@ namespace NotMyCompanion.UI
             // 임시 도형은 씬에 저장되지 않아 실행할 때 넣는다.
             foreach (var circle in stageCircles) circle.sprite = PlaceholderSprites.Circle;
             foreach (var glow in stageLights) glow.sprite = PlaceholderSprites.Glow;
+            for (var i = 0; i < stageCircles.Length; i++)
+            {
+                var number = i + 1;
+                stageCircles[i].GetComponent<StageHoverGlow>().Hovered += isOver => HoverStage(isOver ? number : 0);
+            }
+
             campButton.onClick.AddListener(() =>
             {
                 if (!expeditionResult.IsOpen) SceneFlow.GoToCamp();
@@ -77,9 +87,30 @@ namespace NotMyCompanion.UI
         private void OnLanguageChanged()
         {
             ShowNotice(_noticeKey);
+            HoverStage(_hoveredStage);
             if (_run == null || !battleView.IsShowingRoom) return;
             var (title, message) = DescribeRoom(_run.Current);
             battleView.SetRoomText(title, message);
+        }
+
+        /// <summary>스테이지의 이름과 보스, 보상을 원 옆에 보여 준다. 오른쪽에는 용병 목록이 있어 오른쪽 스테이지는 원의 왼쪽에 띄운다.</summary>
+        /// <param name="number">0이면 숨긴다.</param>
+        private void HoverStage(int number)
+        {
+            _hoveredStage = number;
+            if (number == 0)
+            {
+                stageTooltip.Hide();
+                return;
+            }
+
+            var circle = stageCircles[number - 1].rectTransform;
+            var side = circle.anchoredPosition.x < 0f ? 1f : -1f;
+            var tooltip = (RectTransform)stageTooltip.transform;
+            tooltip.pivot = new Vector2(side > 0f ? 0f : 1f, 0.5f);
+            tooltip.anchoredPosition = circle.anchoredPosition + new Vector2(side * (circle.rect.width * 0.5f + StageTooltipGap), 0f);
+            var (title, detail) = StageInfoText.Describe(number);
+            stageTooltip.Show(title, detail);
         }
 
         /// <param name="key">스트링 테이블의 키. null이면 지운다.</param>
@@ -294,13 +325,14 @@ namespace NotMyCompanion.UI
         // 전투가 끝난 뒤
         // ------------------------------------------------------------------
 
-        /// <summary>체력과 사망을 보유 용병에게 옮겨 저장하고, 탐험에 승패를 알린다.</summary>
-        private IReadOnlyList<BattleMemberResult> OnBattleEnded(Battle battle)
+        /// <summary>체력과 사망을 보유 용병에게 옮기고 탐험에 승패를 알린다. 보스를 처음 쓰러뜨렸으면 스테이지의 유물을 얻는다. 바로 저장한다.</summary>
+        private (IReadOnlyList<BattleMemberResult> members, EquipmentItem item) OnBattleEnded(Battle battle)
         {
             var results = BattleAftermath.Apply(GameSession.State, battle);
-            GameSession.Commit();
             _run.FinishBattle(battle.Outcome, battle.EnemiesDefeated, battle.EarnedGold);
-            return results;
+            var item = _run.State == DungeonRunState.Cleared ? GameSession.State.AddBossReward() : null;
+            GameSession.Commit();
+            return (results, item);
         }
 
         /// <summary>결과 창을 닫은 뒤. 이겼으면 싸운 자리에서 이어 걷고, 도망쳤으면 직전 방의 나가는 문 앞에 선다.</summary>
@@ -350,6 +382,7 @@ namespace NotMyCompanion.UI
             var onStages = IsSelectingStage;
             firstStageButton.interactable = onStages;
             campButton.interactable = onStages;
+            if (!onStages) HoverStage(0);
             mapView.SetInput(!_isFading && _run != null && _run.IsPeaceful); // 방은 문을 지난 뒤에만 눌린다 (DungeonRun.CanMoveTo).
             battleView.CanWalk = !_isFading;
         }

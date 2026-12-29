@@ -3727,6 +3727,56 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 2188963406405632
+    m_Key: battle.result.item
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182848
+    m_Key: stage.title
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182849
+    m_Key: stage.1.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182850
+    m_Key: stage.locked
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182851
+    m_Key: stage.boss
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182852
+    m_Key: stage.enemies
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182853
+    m_Key: stage.rewards
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182854
+    m_Key: stage.boss_reward
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2188963423182855
+    m_Key: stage.reward.gold
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2192166265020416
+    m_Key: stage.reward.taken
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

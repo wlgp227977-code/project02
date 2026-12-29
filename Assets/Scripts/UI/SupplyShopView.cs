@@ -33,7 +33,7 @@ namespace NotMyCompanion.UI
         [Tooltip("가리킨 물건의 설명. 가리킨 것이 없으면 사는 방법을 알려 준다")]
         [SerializeField] private TMP_Text detailText;
         [SerializeField] private InventoryView inventory;
-        [Tooltip("파티의 얼굴이 1열부터 들어가는 칸")]
+        [Tooltip("파티의 얼굴이 들어가는 칸. 편성 화면처럼 왼쪽부터 4열, 오른쪽 끝이 1열이다")]
         [SerializeField] private RectTransform[] faceAreas = new RectTransform[0];
         [Tooltip("담은 것을 사고 남을 골드")]
         [SerializeField] private TMP_Text goldText;
@@ -126,11 +126,12 @@ namespace NotMyCompanion.UI
 
         private void ShowParty()
         {
-            var party = GameSession.State.Party.ToList();
-            for (var i = 0; i < faceAreas.Length; i++)
+            foreach (var area in faceAreas)
+                foreach (Transform old in area) Destroy(old.gameObject);
+            foreach (var member in GameSession.State.Party)
             {
-                foreach (Transform old in faceAreas[i]) Destroy(old.gameObject);
-                if (i < party.Count) FaceThumbnail.CreateArmored(faceAreas[i], faceAreas[i].rect.height, party[i].displayIdentity.job);
+                var area = faceAreas[faceAreas.Length - member.partyRank];
+                FaceThumbnail.CreateArmored(area, area.rect.height, member.displayIdentity.job);
             }
         }
 
