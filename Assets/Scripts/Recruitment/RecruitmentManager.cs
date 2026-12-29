@@ -110,7 +110,7 @@ namespace NotMyCompanion.Recruitment
                 return;
             }
 
-            CurrentSession = new InspectionSession(GameSession.State.CurrentApplicant);
+            CurrentSession = new InspectionSession(GameSession.State.CurrentApplicant, GameSession.State.adventurers);
             // 생김새는 지원자 본인을 보는 것이므로 등장과 동시에 공개한다 (기획서 3.2).
             CurrentSession.Inspect(InspectionTarget.Appearance);
             ApplicantPresented?.Invoke(CurrentSession);

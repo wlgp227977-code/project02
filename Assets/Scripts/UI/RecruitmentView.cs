@@ -89,6 +89,14 @@ namespace NotMyCompanion.UI
         private InspectionTarget? _secondPick;
         /// <summary>짚어 물었을 때 지원자의 대답. 있으면 다음에 누를 때 처음부터 다시 고른다.</summary>
         private string _answer;
+        /// <summary>지원자가 바로, 또는 증명할 방법을 물었을 때 지인으로 대는 보유 용병. 없으면 null.</summary>
+        private Acquaintance _acquaintance;
+        /// <summary>짚은 항목이 더 증명할 방법을 물을 수 있는 불일치인지.</summary>
+        private bool _canAskProof;
+        private bool _proofAsked;
+        private bool _acquaintanceAsked;
+        private DialogueChoice _dialogueChoice;
+        private AcquaintancePopup _acquaintancePopup;
         private Coroutine _dialogueFade;
         private bool _executionShown;
         /// <summary>결과 창의 글과 확인 버튼 글자. 언어가 바뀌면 다시 읽는다.</summary>
@@ -115,6 +123,8 @@ namespace NotMyCompanion.UI
             }
 
             dialogueCloseButton.onClick.AddListener(ClearPicks);
+            _acquaintancePopup = AcquaintancePopup.Create(dialogueGroup.transform);
+            _dialogueChoice = DialogueChoice.Create((RectTransform)dialogueGroup.transform, dialogueText.rectTransform, OnDialogueChoice);
 
             hireButton.onClick.AddListener(OnHireClicked);
             replacePopup.Close();
@@ -170,6 +180,8 @@ namespace NotMyCompanion.UI
             {
                 Ask();
                 dialogueText.text = _answer;
+                _acquaintancePopup.RefreshTexts();
+                ShowDialogueChoice();
             }
             else hintText.text = Hint();
         }
@@ -305,7 +317,46 @@ namespace NotMyCompanion.UI
         {
             var (first, entry) = _firstPick.Value;
             var paper = first == InspectionTarget.Roster ? _secondPick.Value : first;
-            _answer = _session.Confront(paper, entry);
+            _answer = _proofAsked ? _session.AskProof(paper, entry) : _session.Confront(paper, entry);
+            _acquaintance = _session.AcquaintanceFor(paper, entry);
+            _canAskProof = _session.CanAskProof(paper, entry);
+        }
+
+        /// <summary>지원자가 이미 지인을 댔는지. 바로 대지 않은 지인은 증명할 방법을 물어야 알 수 있다.</summary>
+        private bool HasNamedAcquaintance => _acquaintance != null && (_acquaintance.IsVolunteered || _proofAsked);
+
+        /// <summary>대화창의 버튼: 지인을 댔으면 그 용병에게 묻고, 아니면 더 증명할 방법이 있냐고 묻는다. 한 번씩만 묻는다.</summary>
+        private void ShowDialogueChoice()
+        {
+            string text = null;
+            if (HasNamedAcquaintance)
+            {
+                if (!_acquaintanceAsked)
+                    text = GameText.Get("ask.button.acquaintance", ("name", _acquaintance.Adventurer.displayIdentity.NameText));
+            }
+            else if (_canAskProof && !_proofAsked)
+            {
+                text = GameText.Get("ask.button.proof");
+            }
+
+            _dialogueChoice.Show(text, _canAskProof);
+        }
+
+        private void OnDialogueChoice()
+        {
+            if (!CanAsk() || _answer == null) return;
+
+            if (HasNamedAcquaintance)
+            {
+                _acquaintanceAsked = true;
+                _acquaintancePopup.Show(_acquaintance);
+                ShowDialogueChoice();
+                return;
+            }
+
+            _proofAsked = true;
+            Ask();
+            ShowDialogue(_answer);
         }
 
         /// <summary>창을 닫으면 그 창에서 고른 항목도 취소한다. 이미 들은 대답은 남겨 둔다.</summary>
@@ -319,6 +370,8 @@ namespace NotMyCompanion.UI
             _firstPick = null;
             _secondPick = null;
             _answer = null;
+            _acquaintance = null;
+            _canAskProof = _proofAsked = _acquaintanceAsked = false;
             ShowPicks();
         }
 
@@ -348,6 +401,7 @@ namespace NotMyCompanion.UI
         {
             HideDialogue();
             dialogueText.text = text;
+            ShowDialogueChoice();
             dialogueGroup.alpha = 0f;
             dialogueGroup.gameObject.SetActive(true);
             _dialogueFade = StartCoroutine(UiTween.Fade(dialogueGroup, 1f, DialogueFadeSeconds));
@@ -358,6 +412,7 @@ namespace NotMyCompanion.UI
             if (_dialogueFade != null) StopCoroutine(_dialogueFade);
             _dialogueFade = null;
             dialogueGroup.gameObject.SetActive(false);
+            _acquaintancePopup.Hide();
         }
 
         private string Hint()

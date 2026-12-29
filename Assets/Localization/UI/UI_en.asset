@@ -666,6 +666,25 @@ MonoBehaviour:
   - rid: 4297333001905504385
   - rid: 4297333001905504391
   - rid: 4297333001905504393
+  - rid: 4297333001905504395
+  - rid: 4297333001905504396
+  - rid: 4297333001905504397
+  - rid: 4297333001905504398
+  - rid: 4297333001905504399
+  - rid: 4297333001905504400
+  - rid: 4297333001905504401
+  - rid: 4297333001905504402
+  - rid: 4297333001905504403
+  - rid: 4297333001905504404
+  - rid: 4297333001905504415
+  - rid: 4297333001905504416
+  - rid: 4297333001905504417
+  - rid: 4297333001905504418
+  - rid: 4297333001905504419
+  - rid: 4297333001905504420
+  - rid: 4297333001905504421
+  - rid: 4297333001905504422
+  - rid: 4297333001905504423
   references:
     version: 2
     RefIds:
@@ -5260,3 +5279,136 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Click an item to add one. Click your inventory to put one back.
+    - rid: 4297333001905504395
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422101938176
+        m_Metadata:
+          m_Items: []
+        m_Value: It is {current}, as I wrote. I cannot say why the records differ, but ask {name}. We know each other.
+    - rid: 4297333001905504396
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715392
+        m_Metadata:
+          m_Items: []
+        m_Value: '{current} is right. If you doubt me, {name} is in your camp. An old friend of mine.'
+    - rid: 4297333001905504397
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715393
+        m_Metadata:
+          m_Items: []
+        m_Value: I have no proof, but it is {current}. {name} knows me and will vouch for me.
+    - rid: 4297333001905504398
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715394
+        m_Metadata:
+          m_Items: []
+        m_Value: No. I have never seen that face before.
+    - rid: 4297333001905504399
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715395
+        m_Metadata:
+          m_Items: []
+        m_Value: I do not know this person. Why would they use my name?
+    - rid: 4297333001905504400
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715396
+        m_Metadata:
+          m_Items: []
+        m_Value: That is a lie. We have never met.
+    - rid: 4297333001905504401
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715397
+        m_Metadata:
+          m_Items: []
+        m_Value: Do you know this person?
+    - rid: 4297333001905504402
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715398
+        m_Metadata:
+          m_Items: []
+        m_Value: Yes. I know them well.
+    - rid: 4297333001905504403
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715399
+        m_Metadata:
+          m_Items: []
+        m_Value: That is right. We go back a long way.
+    - rid: 4297333001905504404
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2119422118715400
+        m_Metadata:
+          m_Items: []
+        m_Value: Yes, we have met. I can vouch for them.
+    - rid: 4297333001905504415
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531807490048
+        m_Metadata:
+          m_Items: []
+        m_Value: Ask {name}. We know each other.
+    - rid: 4297333001905504416
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531811684352
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} is in your camp, and an old friend of mine. That should be proof enough.'
+    - rid: 4297333001905504417
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531811684353
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} knows me. A word with them will settle it.'
+    - rid: 4297333001905504418
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531815878656
+        m_Metadata:
+          m_Items: []
+        m_Value: Ask {name}
+    - rid: 4297333001905504419
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531815878657
+        m_Metadata:
+          m_Items: []
+        m_Value: Can you prove it?
+    - rid: 4297333001905504420
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531815878658
+        m_Metadata:
+          m_Items: []
+        m_Value: No. My word is all I have.
+    - rid: 4297333001905504421
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531815878659
+        m_Metadata:
+          m_Items: []
+        m_Value: I have nothing more to show you.
+    - rid: 4297333001905504422
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531815878660
+        m_Metadata:
+          m_Items: []
+        m_Value: No one here knows me. You must judge for yourself.
+    - rid: 4297333001905504423
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2121531815878661
+        m_Metadata:
+          m_Items: []
+        m_Value: Is there any other way to prove it?
