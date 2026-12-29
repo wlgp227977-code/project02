@@ -48,6 +48,7 @@ namespace NotMyCompanion.UI
             labelRect.offsetMin = new Vector2(12f, 6f);
             labelRect.offsetMax = new Vector2(-12f, -6f);
             var label = labelRect.gameObject.AddComponent<TextMeshProUGUI>();
+            label.fontSize = FontSize; // 정하지 않으면 켜질 때 글자 크기 범위가 기본값으로 돌아간다.
             label.enableAutoSizing = true;
             label.fontSizeMax = FontSize;
             label.fontSizeMin = FontSize * 0.65f;

@@ -75,7 +75,7 @@ namespace NotMyCompanion.UI
         private void KeepInsideHorizontally()
         {
             var rect = (RectTransform)transform;
-            var limit = Mathf.Max(0f, (((RectTransform)rect.parent).rect.width - rect.rect.width) * 0.5f);
+            var limit = Mathf.Max(0f, (((RectTransform)rect.parent).rect.width - rect.rect.width * rect.localScale.x) * 0.5f);
             var pos = rect.anchoredPosition;
             pos.x = Mathf.Clamp(pos.x, -limit, limit);
             rect.anchoredPosition = pos;
@@ -167,7 +167,7 @@ namespace NotMyCompanion.UI
         {
             var parent = (RectTransform)_rect.parent;
             var half = parent.rect.size * 0.5f;
-            var size = _rect.rect.size;
+            var size = _rect.rect.size * _rect.localScale.x;
             var pos = _rect.anchoredPosition;
             // 창이 화면 밖으로 완전히 나가지 않도록, 제목줄 일부가 항상 보이게 제한한다.
             pos.x = Mathf.Clamp(pos.x, -half.x - size.x * 0.4f, half.x + size.x * 0.4f);
