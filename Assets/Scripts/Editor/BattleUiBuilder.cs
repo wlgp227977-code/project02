@@ -1,4 +1,6 @@
 using System;
+using NotMyCompanion.Core;
+using NotMyCompanion.Data;
 using NotMyCompanion.UI;
 using TMPro;
 using UnityEditor;
@@ -216,20 +218,23 @@ namespace NotMyCompanion.EditorTools
                 Stat("Protection", "stat.protection", 0, 3, B.LightText), Stat("StunResistance", "stat.stun_resistance", 1, 3, B.LightText),
             };
 
-            // 장착 아이템은 아직 없어 빈칸만 보인다.
+            // 장착한 아이템의 그림은 실행할 때 MemberPanel이 그린다.
+            var icons = new Object[4];
+            var empties = new Object[4];
+            var edges = new Object[4];
             var title = Line("EquipmentTitle", root, new Vector2(80, 14), new Vector2(340, 30), 21, FaintText, TextAlignmentOptions.Left);
             SceneText.Set(title, "member.equipment");
-            var weapon = Equipment("Weapon", -50, "equipment.weapon");
+            var weapon = Equipment(0, "Weapon", -50, "equipment.weapon");
             Shape(weapon, 0, 16, 9, 58);
             Shape(weapon, 0, -14, 34, 7);
             Shape(weapon, 0, -26, 7, 18);
-            var armor = Equipment("Armor", 35, "equipment.armor");
+            var armor = Equipment(1, "Armor", 35, "equipment.armor");
             Shape(armor, 0, 4, 38, 56);
             Shape(armor, -24, 22, 14, 22);
             Shape(armor, 24, 22, 14, 22);
-            for (var i = 0; i < 2; i++) // 장신구는 조금 떨어뜨려 무기, 방어구와 구분한다.
+            for (var i = 0; i < EquipmentCatalog.SlotsOf(EquipmentKind.Trinket); i++) // 장신구는 조금 떨어뜨려 무기, 방어구와 구분한다.
             {
-                var trinket = Equipment($"Trinket{i + 1}", 129 + 85 * i, "equipment.trinket");
+                var trinket = Equipment(2 + i, $"Trinket{i + 1}", 129 + 85 * i, "equipment.trinket");
                 Shape(trinket, 0, 30, 5, 28);
                 Shape(trinket, 0, 2, 28, 28, 45f);
             }
@@ -237,9 +242,12 @@ namespace NotMyCompanion.EditorTools
             var view = root.gameObject.AddComponent<MemberPanel>();
             B.SetRefs(view, ("faceArea", face), ("nameText", name), ("jobText", job), ("healthText", health), ("stressText", stress));
             B.SetRefArray(view, "statTexts", stats);
+            B.SetRefArray(view, "equipmentIcons", icons);
+            B.SetRefArray(view, "emptyEquipment", empties);
+            B.SetRefArray(view, "equipmentEdges", edges);
             return view;
 
-            RectTransform Equipment(string objectName, float x, string key)
+            RectTransform Equipment(int index, string objectName, float x, string key)
             {
                 var slot = B.Box(objectName + "Slot", root, new Vector2(x, -75), new Vector2(79, 136), SlotColor);
                 var outline = slot.gameObject.AddComponent<Outline>();
@@ -247,7 +255,13 @@ namespace NotMyCompanion.EditorTools
                 outline.effectDistance = new Vector2(2f, -2f);
                 var label = Line("Label", slot.rectTransform, new Vector2(0, -50), new Vector2(73, 28), 20, FaintText, TextAlignmentOptions.Center);
                 SceneText.Set(label, key);
-                return slot.rectTransform;
+                var icon = B.NewRect("Icon", slot.rectTransform);
+                icon.sizeDelta = Vector2.one * 60f;
+                icon.anchoredPosition = new Vector2(0, 14);
+                icon.localScale = Vector3.one * 1.1f;
+                var empty = B.StretchRect("Empty", slot.transform);
+                (icons[index], empties[index], edges[index]) = (icon, empty.gameObject, outline);
+                return empty;
             }
 
             // 빈칸에 무엇이 들어가는지 알려 주는 흐린 그림

@@ -207,11 +207,6 @@ MonoBehaviour:
     m_Flags: 1
     m_Metadata:
       m_Items: []
-  - m_Id: 1771716206605
-    m_Key: camp.detail.role
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 1771716206606
     m_Key: camp.detail.ranks
     m_Flags: 0
@@ -3624,6 +3619,111 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2176040294408209
     m_Key: equipment.select_hint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219051225088
+    m_Key: equipment.effect.Accuracy
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808000
+    m_Key: equipment.effect.Attack
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808001
+    m_Key: equipment.effect.CampRest
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808002
+    m_Key: equipment.effect.Critical
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808003
+    m_Key: equipment.effect.Dodge
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808004
+    m_Key: equipment.effect.Healing
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808005
+    m_Key: equipment.effect.MaxHealth
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808006
+    m_Key: equipment.effect.Protection
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808007
+    m_Key: equipment.effect.Speed
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808008
+    m_Key: equipment.effect.StressReduction
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808009
+    m_Key: equipment.effect.StunChance
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2183219063808010
+    m_Key: equipment.effect.StunResistance
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2184581528936448
+    m_Key: camp.equip.equip
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2184581545713664
+    m_Key: camp.equip.full
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2184581545713665
+    m_Key: camp.equip.replace
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2184581545713666
+    m_Key: camp.equip.unequip
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2186339059752960
+    m_Key: stat.accuracy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2186339068141568
+    m_Key: stat.camp_rest
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2186339068141569
+    m_Key: stat.healing
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2186339068141570
+    m_Key: stat.stress_resistance
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2186339068141571
+    m_Key: stat.stun_chance
     m_Flags: 0
     m_Metadata:
       m_Items: []

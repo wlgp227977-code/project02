@@ -197,7 +197,7 @@ namespace NotMyCompanion.UI
             levelText.text = isMax ? GameText.Get("camp.training.max")
                 : GameText.Get("camp.training.level", ("level", skill.Upgrades), ("max", GameRules.MaxSkillUpgrades));
             detailText.text = SkillDetailText.BuildUpgrade(skill, isMax ? null : skill.WithUpgrades(skill.Upgrades + 1),
-                JobCombatCatalog.GetStats(_trainee.displayIdentity.job));
+                _trainee.Stats);
         }
     }
 }

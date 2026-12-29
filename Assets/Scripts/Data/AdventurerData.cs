@@ -39,8 +39,28 @@ namespace NotMyCompanion.Data
         /// <summary>현재 체력 (1~MaxHealth). 0이 된 용병은 사망해 보유 목록에서 빠진다 (기획서 4.3).</summary>
         public int health;
 
-        /// <summary>플레이어에게 보이는 직업 기준의 최대 체력.</summary>
-        public int MaxHealth => JobCombatCatalog.GetHealthCells(displayIdentity?.job) * GameRules.HealthPerCell;
+        /// <summary>플레이어에게 보이는 직업 기준의 최대 체력. 장착 아이템이 올린 만큼도 들어 있다.</summary>
+        public int MaxHealth => MaxHealthWith(Bonus);
+
+        /// <summary>장착 아이템의 효과가 bonus일 때의 최대 체력.</summary>
+        public int MaxHealthWith(EquipmentBonus bonus)
+            => JobCombatCatalog.GetHealthCells(displayIdentity?.job) * GameRules.HealthPerCell + bonus[EquipmentStat.MaxHealth];
+
+        /// <summary>장착한 아이템. 종류마다 EquipmentCatalog.SlotsOf개까지다.</summary>
+        public List<EquipmentItem> equipped = new List<EquipmentItem>();
+
+        /// <summary>그 종류로 number번째(0부터)에 장착한 아이템. 없으면 null.</summary>
+        public EquipmentItem EquippedIn(EquipmentKind kind, int number)
+            => equipped.Where(item => EquipmentCatalog.KindOf(item) == kind).ElementAtOrDefault(number);
+
+        /// <summary>장착한 아이템의 효과를 모두 더한 것.</summary>
+        public EquipmentBonus Bonus => new EquipmentBonus(equipped);
+
+        /// <summary>직업의 능력치에 장착 아이템의 효과를 더한 것.</summary>
+        public CombatStats Stats => StatsWith(Bonus);
+
+        /// <summary>장착 아이템의 효과가 bonus일 때의 능력치.</summary>
+        public CombatStats StatsWith(EquipmentBonus bonus) => JobCombatCatalog.GetStats(displayIdentity?.job).WithEquipment(bonus);
 
         /// <summary>쌓인 스트레스 (0~GameRules.MaxStress). 전투가 끝나도 남는다. 도플갱어는 항상 0이다.</summary>
         public int stress;
@@ -62,9 +82,16 @@ namespace NotMyCompanion.Data
 
         public int UpgradesOf(string skillId) => training.Find(each => each.skillId == skillId)?.upgrades ?? 0;
 
-        /// <summary>강화한 만큼 좋아진 이 용병의 스킬. 화면의 칸 순서다.</summary>
+        /// <summary>강화하고 장착한 만큼 좋아진 이 용병의 스킬. 화면의 칸 순서다.</summary>
         public IReadOnlyList<CombatSkill> Skills
-            => JobCombatCatalog.GetSkills(displayIdentity?.job).Select(skill => skill.WithUpgrades(UpgradesOf(skill.Info.Id))).ToArray();
+        {
+            get
+            {
+                var bonus = Bonus;
+                return JobCombatCatalog.GetSkills(displayIdentity?.job)
+                    .Select(skill => skill.WithUpgrades(UpgradesOf(skill.Info.Id)).WithEquipment(bonus)).ToArray();
+            }
+        }
 
         /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
         public int partyRank;

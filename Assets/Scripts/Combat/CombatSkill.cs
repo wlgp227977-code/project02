@@ -86,28 +86,40 @@ namespace NotMyCompanion.Combat
         public int Upgrades { get; private set; }
 
         /// <summary>훈련소에서 모두 upgrades번 강화한 스킬. 이미 강화한 스킬에서 불러도 처음 값에서 다시 계산한다.</summary>
-        public CombatSkill WithUpgrades(int upgrades)
+        public CombatSkill WithUpgrades(int upgrades) => Improve(upgrades, _equipment);
+
+        /// <summary>장착 아이템의 효과(명중, 기절 확률, 회복량)를 더한 스킬. 강화한 만큼은 그대로다.</summary>
+        public CombatSkill WithEquipment(EquipmentBonus equipment) => Improve(Upgrades, equipment);
+
+        private CombatSkill Improve(int upgrades, EquipmentBonus equipment)
         {
             var origin = _origin ?? this;
-            if (upgrades <= 0) return origin;
+            if (upgrades <= 0 && equipment == null) return origin;
 
             var skill = (CombatSkill)origin.MemberwiseClone();
             skill._origin = origin;
+            skill._equipment = equipment;
             skill.Upgrades = upgrades;
-            if (origin.TargetsEnemies) skill.accuracy += GameRules.SkillUpgradeAccuracy * upgrades;
+            if (origin.TargetsEnemies)
+                skill.accuracy = Math.Max(0, origin.accuracy + GameRules.SkillUpgradeAccuracy * upgrades + (equipment?[EquipmentStat.Accuracy] ?? 0));
             skill.damagePercent = Grow(origin.damagePercent, upgrades);
-            skill.minHeal = Grow(origin.MinHeal, upgrades);
-            skill.maxHeal = Grow(origin.MaxHeal, upgrades);
+            skill.minHeal = Heal(origin.MinHeal);
+            skill.maxHeal = Heal(origin.MaxHeal);
             // 스트레스는 수치가 작아 반올림하면 그대로일 수 있으므로 한 단계에 적어도 1은 바뀌게 한다.
             skill.stress = Math.Sign(origin.stress) * Math.Max(Math.Abs(Grow(origin.stress, upgrades)), Math.Abs(origin.stress) + (origin.stress != 0 ? upgrades : 0));
-            skill.effects = Array.ConvertAll(origin.effects, effect => effect.WithUpgrades(upgrades));
+            skill.effects = Array.ConvertAll(origin.effects, effect => effect.Improve(upgrades, equipment?[EquipmentStat.StunChance] ?? 0));
             if (!origin.TargetsEnemies && origin.MaxHeal == 0 && origin.stress == 0 && Array.TrueForAll(origin.effects, effect => effect.Power == 0))
                 skill.stress = -GameRules.SkillUpgradeStressRelief * upgrades;
             return skill;
+
+            int Heal(int amount) => (int)Math.Round(Grow(amount, upgrades) * (100 + (equipment?[EquipmentStat.Healing] ?? 0)) / 100m, MidpointRounding.AwayFromZero);
         }
 
-        /// <summary>강화하기 전의 스킬. 강화하지 않았으면 null.</summary>
+        /// <summary>강화하거나 장착 아이템을 더하기 전의 스킬. 처음 값 그대로면 null.</summary>
         [NonSerialized] private CombatSkill _origin;
+
+        /// <summary>이 스킬에 더한 장착 아이템의 효과. 더하지 않았으면 null.</summary>
+        [NonSerialized] private EquipmentBonus _equipment;
 
         internal static int Grow(int value, int upgrades)
             => (int)Math.Round(value * (100 + GameRules.SkillUpgradePower * upgrades) / 100m, MidpointRounding.AwayFromZero);

@@ -558,12 +558,12 @@ namespace NotMyCompanion.Combat
         /// <summary>지금 불빛에서 실제로 바뀌는 스트레스.</summary>
         private int InLight(int stress) => stress > 0 && _isDark() ? CombatRules.DarkStress(stress) : stress;
 
-        /// <summary>실제로 바뀌었을 때만 알린다. 모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있고, 붕괴하면 뒷사람도 이어서 200이 될 수 있다.</summary>
+        /// <summary>받는 스트레스는 장착 아이템만큼 줄어든다. 실제로 바뀌었을 때만 알린다. 모두의 스트레스를 먼저 바꾼 뒤 앞에서부터 한 명씩 판정한다. 앞사람이 각성하면 뒷사람은 스트레스가 내려가 붕괴를 면할 수 있고, 붕괴하면 뒷사람도 이어서 200이 될 수 있다.</summary>
         private void ApplyStress(IReadOnlyList<CombatUnit> units, int amount)
         {
             foreach (var unit in units)
             {
-                var changed = unit.ChangeStress(amount);
+                var changed = unit.ChangeStress(unit.Stats.StressTaken(amount));
                 if (changed != 0) Emit(new BattleEvent(BattleEventType.StressChanged, unit) { Amount = changed });
             }
 
@@ -637,7 +637,7 @@ namespace NotMyCompanion.Combat
 
             var grave = EnemyCatalog.CreateGrave(unit, boss.BurialDamagePercent, Round);
             _enemies.Insert(0, grave);
-            var stress = unit.ChangeStress(InLight(CombatRules.StressFromBurial));
+            var stress = unit.ChangeStress(unit.Stats.StressTaken(InLight(CombatRules.StressFromBurial)));
             Emit(new BattleEvent(BattleEventType.Buried, unit) { Other = grave, Amount = stress });
             TestResolve(unit, CombatRules.StressFromBurial);
             StressParty(CombatRules.StressFromAllyBurial);

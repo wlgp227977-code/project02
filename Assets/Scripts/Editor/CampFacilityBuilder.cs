@@ -295,7 +295,7 @@ namespace NotMyCompanion.EditorTools
             return text;
         }
 
-        private static void Edge(Image image)
+        internal static void Edge(Image image)
         {
             var edge = image.gameObject.AddComponent<Outline>();
             edge.effectColor = CampSceneBuilder.BarEdge;
@@ -385,17 +385,17 @@ namespace NotMyCompanion.EditorTools
                 => Label("Notice", page, new Vector2(ContentX, ContentBottom + 24f), new Vector2(ContentWidth, 44f), 24f, B.LightText);
         }
 
-        /// <summary>가진 장착 아이템이 모두 들어가는 작은 칸들. 그림만 보인다. 상점의 판매 탭과 인벤토리 창에 쓴다.</summary>
+        /// <summary>가진 장착 아이템이 모두 들어가는 작은 칸들. 그림만 보인다. 상점의 판매 탭, 인벤토리 창, 용병 상세 창에 쓴다.</summary>
         /// <param name="topLeft">첫 칸의 왼쪽 위.</param>
-        internal static Object[] SmallCards(RectTransform parent, Vector2 topLeft)
+        internal static Object[] SmallCards(RectTransform parent, Vector2 topLeft, float size = SmallSlotSize)
         {
-            const float step = SmallSlotSize + SmallSlotGap;
+            var step = size + SmallSlotGap;
             var cards = new Object[GameRules.MaxEquipment];
             for (var i = 0; i < cards.Length; i++)
             {
-                var position = topLeft + new Vector2(SmallSlotSize / 2f + i % SmallSlotColumns * step, -SmallSlotSize / 2f - i / SmallSlotColumns * step);
-                var button = CardButton($"Slot{i + 1}", parent, position, Vector2.one * SmallSlotSize);
-                cards[i] = Card(button, button.image.rectTransform, 0f, 0.95f, null, null);
+                var position = topLeft + new Vector2(size / 2f + i % SmallSlotColumns * step, -size / 2f - i / SmallSlotColumns * step);
+                var button = CardButton($"Slot{i + 1}", parent, position, Vector2.one * size);
+                cards[i] = Card(button, button.image.rectTransform, 0f, 0.95f * size / SmallSlotSize, null, null);
             }
 
             return cards;
@@ -434,34 +434,78 @@ namespace NotMyCompanion.EditorTools
             return icon;
         }
 
-        /// <summary>고른 장착 아이템의 상세 설명. 위에서부터 등급, 그림, 이름, 종류, 설명이고, 거래할 수 있으면 맨 아래에 가격과 버튼이 있다.</summary>
-        internal static EquipmentDetail Detail(RectTransform parent, Vector2 position, Vector2 size, bool canTrade)
+        /// <summary>고른 장착 아이템의 상세 설명. 위에서부터 등급, 그림, 이름, 종류, 효과, 설명이고, 거래할 수 있으면 맨 아래에 가격과 버튼이 있다.</summary>
+        /// <param name="hasPrice">canTrade일 때 가격을 보여 줄지. 아니면 버튼만 둔다.</param>
+        internal static EquipmentDetail Detail(RectTransform parent, Vector2 position, Vector2 size, bool canTrade, bool hasPrice = true)
         {
             var top = size.y / 2f;
             var box = Slot("Detail", parent, position, size);
             var content = B.StretchRect("Content", box);
-            var rarity = CardLabel("Rarity", content, top - 30f, size.x, 32f, 24f, B.LightText);
-            var icon = ItemIcon(content, top - 102f, 1.6f);
-            var name = CardLabel("Name", content, top - 176f, size.x, 44f, 32f, B.LightText);
+            var rarity = CardLabel("Rarity", content, top - 26f, size.x, 32f, 24f, B.LightText);
+            var icon = ItemIcon(content, top - 88f, 1.4f);
+            var name = CardLabel("Name", content, top - 151f, size.x, 42f, 32f, B.LightText);
             name.fontStyle = FontStyles.Bold;
-            var kind = CardLabel("Kind", content, top - 212f, size.x, 28f, 20f, HintColor);
-            var description = Label("Description", content, new Vector2(0f, top - 292f), new Vector2(size.x - 48f, 116f), 23f, B.LightText);
+            var kind = CardLabel("Kind", content, top - 183f, size.x, 28f, 20f, HintColor);
+            var effect = Label("Effect", content, new Vector2(0f, top - 229f), new Vector2(size.x - 24f, 60f), 24f, B.LightText);
+            effect.fontStyle = FontStyles.Bold;
+            var description = Label("Description", content, new Vector2(0f, top - 311f), new Vector2(size.x - 48f, 90f), 22f, B.LightText);
             description.alignment = TextAlignmentOptions.Top;
             description.enableAutoSizing = true;
             description.fontSizeMin = 16f;
-            description.fontSizeMax = 23f;
+            description.fontSizeMax = 22f;
             var hint = Label("Hint", box, Vector2.zero, new Vector2(size.x - 48f, 100f), 23f, HintColor);
             SceneText.Set(hint, "equipment.select_hint");
 
             var detail = box.gameObject.AddComponent<EquipmentDetail>();
             B.SetRefs(detail, ("content", content.gameObject), ("hint", hint.gameObject), ("icon", icon), ("rarityText", rarity),
-                ("nameText", name), ("kindText", kind), ("descriptionText", description));
+                ("nameText", name), ("kindText", kind), ("effectText", effect), ("descriptionText", description));
             if (!canTrade) return detail;
 
-            var price = CardLabel("Price", content, 100f - top, size.x, 36f, 28f, TitleColor);
-            var trade = B.Button("TradeButton", content, new Vector2(0f, 46f - top), new Vector2(220f, 60f), B.ButtonColor, "", B.LightText, 28f);
+            var price = hasPrice ? CardLabel("Price", content, 100f - top, size.x, 36f, 28f, TitleColor) : null;
+            var trade = hasPrice
+                ? B.Button("TradeButton", content, new Vector2(0f, 46f - top), new Vector2(220f, 60f), B.ButtonColor, "", B.LightText, 28f)
+                : B.Button("TradeButton", content, new Vector2(0f, 36f - top), new Vector2(size.x - 40f, 50f), B.ButtonColor, "", B.LightText, 26f);
+            if (!hasPrice) // 바꿀 아이템의 이름이 들어가 길어질 수 있다.
+            {
+                trade.label.enableAutoSizing = true;
+                trade.label.fontSizeMin = 16f;
+                trade.label.fontSizeMax = 26f;
+            }
+
             B.SetRefs(detail, ("priceText", price), ("tradeButton", trade.button), ("tradeLabel", trade.label));
             return detail;
+        }
+
+        /// <summary>용병 상세 창의 장착 아이템 탭. 위에 장착한 칸 4개, 왼쪽 아래에 인벤토리, 오른쪽 아래에 고른 아이템의 설명이 있다.</summary>
+        internal static EquipPanel Equip(RectTransform parent, Vector2 position, Vector2 size)
+        {
+            const float gap = 20f;
+            const float slotHeight = 128f;
+            const float smallSize = 63f;
+            var area = B.Box("Equipment", parent, position, size, Color.clear).rectTransform;
+            var kinds = new[] { "weapon", "armor", "trinket", "trinket" };
+            var width = (size.x - gap * (kinds.Length - 1)) / kinds.Length;
+            var slots = new Object[kinds.Length];
+            for (var i = 0; i < kinds.Length; i++)
+            {
+                var button = CardButton($"Equipped{i + 1}", area, new Vector2((width - size.x) / 2f + i * (width + gap), (size.y - slotHeight) / 2f), new Vector2(width, slotHeight));
+                var kind = CardLabel("Kind", button.image.rectTransform, 48f, width, 24f, 18f, HintColor);
+                SceneText.Set(kind, "equipment." + kinds[i]);
+                var name = CardLabel("Name", button.image.rectTransform, -46f, width, 28f, 20f, B.LightText);
+                slots[i] = Card(button, button.image.rectTransform, 2f, 1f, null, name);
+            }
+
+            var top = size.y / 2f - slotHeight - 14f;
+            var height = size.y - slotHeight - 14f;
+            var gridWidth = SmallSlotColumns * smallSize + (SmallSlotColumns - 1) * SmallSlotGap;
+            var detailWidth = size.x - gridWidth - gap;
+            var owned = SmallCards(area, new Vector2(-size.x / 2f, top), smallSize);
+            var detail = Detail(area, new Vector2((size.x - detailWidth) / 2f, top - height / 2f), new Vector2(detailWidth, height), true, false);
+            var panel = area.gameObject.AddComponent<EquipPanel>();
+            B.SetRefArray(panel, "slots", slots);
+            B.SetRefArray(panel, "ownedCards", owned);
+            B.SetRefs(panel, ("detail", detail));
+            return panel;
         }
 
         /// <summary>칸 너비에 맞춰 줄어드는 한 줄짜리 글자.</summary>

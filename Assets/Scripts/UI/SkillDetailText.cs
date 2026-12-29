@@ -47,8 +47,8 @@ namespace NotMyCompanion.UI
             }
         }
 
-        /// <param name="damageMultiplier">시전자에게 걸린 버프와 디버프로 주는 피해가 바뀐 배율.</param>
-        public static string Build(CombatSkill skill, CombatStats stats, decimal damageMultiplier = 1m)
+        /// <param name="damageMultiplier">시전자의 버프, 디버프, 장착 아이템으로 주는 피해가 바뀐 배율.</param>
+        public static string Build(CombatSkill skill, CombatStats stats, decimal damageMultiplier)
         {
             var text = new StringBuilder();
             text.Append(skill.Info.Description);
@@ -81,7 +81,7 @@ namespace NotMyCompanion.UI
             if (skill.TargetsEnemies) Change("accuracy", each => $"{each.Accuracy}%");
             if (skill.DamagePercent > 0) Change("damage", each =>
             {
-                var range = Range(Battle.DamageOf(each, stats.MinAttack, 1m), Battle.DamageOf(each, stats.MaxAttack, 1m));
+                var range = Range(Battle.DamageOf(each, stats.MinAttack, stats.AttackMultiplier), Battle.DamageOf(each, stats.MaxAttack, stats.AttackMultiplier));
                 return each.Hits > 1 ? $"{range} × {each.Hits}" : range;
             });
             if (skill.MaxHeal > 0) Change("heal", each => Range(each.MinHeal, each.MaxHeal));

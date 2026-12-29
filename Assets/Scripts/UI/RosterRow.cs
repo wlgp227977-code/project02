@@ -131,17 +131,20 @@ namespace NotMyCompanion.UI
             bar.anchorMin = bar.anchorMax = bar.pivot = Vector2.zero;
             bar.anchoredPosition = new Vector2(TextLeft, HealthBarBottom);
 
-            var cells = adventurer.MaxHealth / GameRules.HealthPerCell;
-            var cellWidth = (HealthBarWidth - HealthCellGap * (cells - 1)) / cells;
+            // 장착 아이템으로 최대 체력이 칸으로 나누어떨어지지 않으면 마지막 칸은 그만큼 좁다.
+            var cells = Mathf.CeilToInt(adventurer.MaxHealth / (float)GameRules.HealthPerCell);
+            var healthWidth = (HealthBarWidth - HealthCellGap * (cells - 1)) / adventurer.MaxHealth;
+            var cellWidth = healthWidth * GameRules.HealthPerCell;
             for (var i = 0; i < cells; i++)
             {
+                var health = Mathf.Min(GameRules.HealthPerCell, adventurer.MaxHealth - i * GameRules.HealthPerCell);
                 var cell = NewUi("Cell" + (i + 1), bar);
                 cell.anchorMin = cell.anchorMax = cell.pivot = Vector2.zero;
                 cell.anchoredPosition = new Vector2(i * (cellWidth + HealthCellGap), 0f);
-                cell.sizeDelta = new Vector2(cellWidth, HealthCellHeight);
+                cell.sizeDelta = new Vector2(healthWidth * health, HealthCellHeight);
                 AddFlatImage(cell, EmptyHealthColor);
 
-                var filled = Mathf.Clamp01((adventurer.health - i * GameRules.HealthPerCell) / (float)GameRules.HealthPerCell);
+                var filled = Mathf.Clamp01((adventurer.health - i * GameRules.HealthPerCell) / (float)health);
                 AddFill(cell, filled, healthColor);
             }
         }
