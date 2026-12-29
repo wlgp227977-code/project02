@@ -769,6 +769,13 @@ MonoBehaviour:
   - rid: 4297333001905504597
   - rid: 4297333001905504598
   - rid: 4297333001905504610
+  - rid: 4297333001905504613
+  - rid: 4297333001905504615
+  - rid: 4297333001905504616
+  - rid: 4297333001905504619
+  - rid: 4297333001905504620
+  - rid: 4297333001905504621
+  - rid: 4297333001905504625
   references:
     version: 2
     RefIds:
@@ -3421,7 +3428,7 @@ MonoBehaviour:
         m_KeyId: 13536143335424
         m_Metadata:
           m_Items: []
-        m_Value: No one returned from the expedition. Gold <color=#E8C060>+{amount:N0}</color>
+        m_Value: No one returned from the expedition, so no gold was earned.
     - rid: 4297332867044999539
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -6084,3 +6091,52 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: already obtained
+    - rid: 4297333001905504613
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2195536535085056
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Equipped items lost: {count}'
+    - rid: 4297333001905504615
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2196426318929920
+        m_Metadata:
+          m_Items: []
+        m_Value: Random Item
+    - rid: 4297333001905504616
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2196426323124224
+        m_Metadata:
+          m_Items: []
+        m_Value: Wipe Party
+    - rid: 4297333001905504619
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2199338642300928
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Died: <color=#EE7361>{names}</color>'
+    - rid: 4297333001905504620
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2199338650689536
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Vanished: <color=#EE7361>{names}</color>'
+    - rid: 4297333001905504621
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2199338650689537
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Equipped items lost: {items}'
+    - rid: 4297333001905504625
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2202056106696704
+        m_Metadata:
+          m_Items: []
+        m_Value: Never misses

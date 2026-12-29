@@ -88,7 +88,7 @@ namespace NotMyCompanion.Core
             adventurers.Add(adventurer);
         }
 
-        /// <summary>사망·처리·해고된 용병을 보유 목록에서 뺀다. 장착했던 아이템은 인벤토리로 돌아온다. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
+        /// <summary>사망·처리·해고된 용병을 보유 목록에서 뺀다. 장착했던 아이템은 인벤토리로 돌아온다. 던전에서 파티가 전멸했으면 뒤이어 LoseEquipment로 잃는다. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
         public void RemoveAdventurer(AdventurerData adventurer)
         {
             if (!adventurers.Remove(adventurer)) return;
@@ -313,6 +313,9 @@ namespace NotMyCompanion.Core
             AddGold(price);
             return price;
         }
+
+        /// <summary>인벤토리에서 바로 그 아이템들을 없애고, 없앤 수를 돌려준다. 이름과 등급이 같은 다른 아이템은 남는다.</summary>
+        public int LoseEquipment(IEnumerable<EquipmentItem> items) => items.Count(equipment.Remove);
 
         /// <summary>보스를 처음 쓰러뜨린 보상을 인벤토리에 넣는다. 이미 받았으면 null. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
         public EquipmentItem AddBossReward()

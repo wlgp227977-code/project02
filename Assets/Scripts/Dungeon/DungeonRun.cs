@@ -47,6 +47,9 @@ namespace NotMyCompanion.Dungeon
         /// <summary>가져온 보급품과 탐험하면서 얻은 골드. 탐험이 끝나면 함께 사라진다.</summary>
         public SupplyBag Supplies { get; }
 
+        /// <summary>이 탐험에서 죽거나 떠난 용병과 그들이 장착했던 아이템.</summary>
+        public ExpeditionLosses Losses { get; } = new ExpeditionLosses();
+
         public DungeonRun(DungeonMap map, SupplyBag supplies)
         {
             Map = map ?? throw new ArgumentNullException(nameof(map));
@@ -122,6 +125,14 @@ namespace NotMyCompanion.Dungeon
             Current = Map.FinalRoom;
             Current.IsVisited = true;
             State = DungeonRunState.InBattle;
+        }
+
+        /// <summary>치트: 전투가 없는 방에서 파티가 전멸해 탐험에 실패한 것으로 친다.</summary>
+        public void FailNow()
+        {
+            if (!IsPeaceful) throw new InvalidOperationException("탐험 중이 아닙니다.");
+            HasFought = true; // 탐험 1회로 친다.
+            State = DungeonRunState.Failed;
         }
 
         /// <summary>지금 방에 있는 적의 무리. 1열부터 순서대로.</summary>

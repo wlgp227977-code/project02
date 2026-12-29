@@ -2,14 +2,13 @@ using System;
 using System.Collections.Generic;
 using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
-using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>전투가 끝난 뒤의 결과 창: 승패와 얻은 골드·장착 아이템, 용병마다 남은 체력 또는 사망.</summary>
+    /// <summary>전투가 끝난 뒤의 결과 창: 승패와 얻은 골드, 얻거나 잃은 장착 아이템, 용병마다 남은 체력 또는 사망.</summary>
     public class BattleResultPanel : MonoBehaviour
     {
         private const float MemberWidth = 200f;
@@ -27,8 +26,7 @@ namespace NotMyCompanion.UI
         private BattleOutcome _outcome;
         private bool _enemiesDefeated;
         private int _earnedGold;
-        private EquipmentItem _item;
-        private IReadOnlyList<BattleMemberResult> _members;
+        private BattleReport _report;
 
         public bool IsOpen => gameObject.activeSelf;
 
@@ -43,15 +41,13 @@ namespace NotMyCompanion.UI
         private void OnDisable() => GameSettings.LanguageChanged -= Redraw;
 
         /// <param name="earnedGold">쓰러뜨린 적의 골드를 합한 값. 0이면 보여 주지 않는다.</param>
-        /// <param name="item">보스를 쓰러뜨리고 얻은 장착 아이템. 없으면 null.</param>
-        public void Show(BattleOutcome outcome, bool enemiesDefeated, int earnedGold, EquipmentItem item, IReadOnlyList<BattleMemberResult> members, Action onContinue)
+        public void Show(BattleOutcome outcome, bool enemiesDefeated, int earnedGold, BattleReport report, Action onContinue)
         {
             _onContinue = onContinue;
             _outcome = outcome;
             _enemiesDefeated = enemiesDefeated;
             _earnedGold = earnedGold;
-            _item = item;
-            _members = members;
+            _report = report;
             continueButton.interactable = true;
             Redraw();
             gameObject.SetActive(true);
@@ -79,12 +75,15 @@ namespace NotMyCompanion.UI
 
             var rewards = new List<string>();
             if (_earnedGold > 0) rewards.Add(GameText.Get("battle.result.gold", ("amount", _earnedGold)));
-            if (_item != null) rewards.Add(EquipmentArt.ColoredNameOf(_item));
+            if (_report.Reward != null) rewards.Add(EquipmentArt.ColoredNameOf(_report.Reward));
+            if (_report.LostEquipment > 0)
+                rewards.Add($"<color=#EE7361>{GameText.Get("battle.result.equipment_lost", ("count", _report.LostEquipment))}</color>");
             goldText.text = string.Join("   ", rewards);
 
             foreach (Transform child in memberArea) Destroy(child.gameObject);
-            for (var i = 0; i < _members.Count; i++)
-                AddMember(_members[i], ((_members.Count - 1) * 0.5f - i) * MemberWidth); // 전투 화면처럼 오른쪽이 1열이다.
+            var members = _report.Members;
+            for (var i = 0; i < members.Count; i++)
+                AddMember(members[i], ((members.Count - 1) * 0.5f - i) * MemberWidth); // 전투 화면처럼 오른쪽이 1열이다.
         }
 
         public void Hide() => gameObject.SetActive(false);

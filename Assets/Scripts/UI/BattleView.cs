@@ -142,6 +142,7 @@ namespace NotMyCompanion.UI
         private Action _onUseTorch;
         private bool _awaitingInput;
         private bool _winRequested;
+        private bool _loseRequested;
 
         // 치트로 죽이거나 스트레스를 올릴 대상 고르기
         private const int CheatStress = 100;
@@ -153,7 +154,6 @@ namespace NotMyCompanion.UI
         private CombatUnit _killRequested;
         private bool _halveRequested; // 치트로 보스의 체력을 깎는다.
 
-        private WalkInput _walkInput;
         private float _roomPosition; // 방의 왼쪽 끝에서 걸어온 거리
         private bool _isWalking; // 아직 나가는 문을 지나지 않았다.
         private Curio _curio; // 지금 방에 놓인 물건. 없으면 null
@@ -168,7 +168,7 @@ namespace NotMyCompanion.UI
         private BattleEvent _attack; // 지금 보여 주는 행동이 상대를 노린 스킬이면 그 SkillUsed. 아니면 null
 
         private IReadOnlyList<BattleEvent> _pending;
-        private Func<Battle, (IReadOnlyList<BattleMemberResult> members, EquipmentItem item)> _onEnded;
+        private Func<Battle, BattleReport> _onEnded;
         private Action _onClosed;
 
         private void Awake()
@@ -252,7 +252,7 @@ namespace NotMyCompanion.UI
         /// 플레이어가 결과 창을 닫으면 onClosed를 부른다.
         /// </summary>
         public void Begin(IEnumerable<CombatUnit> allies, IEnumerable<CombatUnit> enemies,
-            Func<Battle, (IReadOnlyList<BattleMemberResult> members, EquipmentItem item)> onEnded, Action onClosed)
+            Func<Battle, BattleReport> onEnded, Action onClosed)
         {
             Open();
             ClearUnits();
@@ -262,6 +262,7 @@ namespace NotMyCompanion.UI
             _rng = new System.Random();
             _battle = new Battle(allies, enemies, _rng, () => _light.IsDark);
             _winRequested = false;
+            _loseRequested = false;
             _killRequested = null;
             _halveRequested = false;
             _stressRequests.Clear();
@@ -306,10 +307,13 @@ namespace NotMyCompanion.UI
         /// <summary>전투가 없는 방을 보여 주고 있는지. 전투가 끝나도 결과 창을 닫을 때까지는 아니다.</summary>
         public bool IsShowingRoom => IsOpen && _battle == null;
 
-        public bool CanWinNow => _battle != null && _battle.Outcome == BattleOutcome.Ongoing && !_winRequested;
+        public bool CanWinNow => _battle != null && _battle.Outcome == BattleOutcome.Ongoing && !_winRequested && !_loseRequested;
 
         /// <summary>치트: 진행 중인 행동의 연출이 끝나는 대로 승리한다.</summary>
         public void WinNow() => _winRequested = CanWinNow;
+
+        /// <summary>치트: 진행 중인 행동의 연출이 끝나는 대로 파티가 전멸한다.</summary>
+        public void LoseNow() => _loseRequested = CanWinNow;
 
         public bool CanHalveBossHealth => CanWinNow && !_halveRequested && _battle.CanHalveBossHealth;
 
@@ -439,11 +443,12 @@ namespace NotMyCompanion.UI
 
         private IEnumerator WalkRoom(bool hasEnemies, Action onArrived)
         {
-            _walkInput ??= new WalkInput();
+            var walkInput = new WalkInput();
             var goal = hasEnemies ? EncounterPosition : DoorPosition;
             while (_roomPosition < goal)
             {
-                var direction = CanWalk && !IsChoosingWhoEats() ? _walkInput.Read() : 0;
+                var input = walkInput.Read();
+                var direction = CanWalk && !IsChoosingWhoEats() ? input : 0;
                 var next = Mathf.Clamp(_roomPosition + direction * WalkSpeed * Time.deltaTime, RoomStart, goal);
                 foreach (var view in _allies)
                 {
@@ -661,14 +666,22 @@ namespace NotMyCompanion.UI
         private IEnumerator Run()
         {
             yield return Appear();
-            (IReadOnlyList<BattleMemberResult> members, EquipmentItem item) results = default;
+            BattleReport report = null;
             while (_battle.Outcome == BattleOutcome.Ongoing)
             {
                 if (_winRequested)
                 {
                     _battle.WinNow();
-                    results = _onEnded(_battle);
+                    report = _onEnded(_battle);
                     yield return RemoveEnemies();
+                    break;
+                }
+
+                if (_loseRequested)
+                {
+                    _battle.LoseNow();
+                    report = _onEnded(_battle);
+                    yield return Leave(new List<BattleUnitView>(_allies), EnemyRemoveTime);
                     break;
                 }
 
@@ -684,7 +697,7 @@ namespace NotMyCompanion.UI
                     _killRequested = null;
                     if (_battle.RankOf(target) == 0) continue;
                     _pending = _battle.KillNow(target);
-                    if (_battle.Outcome != BattleOutcome.Ongoing) results = _onEnded(_battle);
+                    if (_battle.Outcome != BattleOutcome.Ongoing) report = _onEnded(_battle);
                     ViewOf(target).SetHealth(0);
                     yield return PlayAll(_pending);
                     messageText.text = "";
@@ -724,7 +737,7 @@ namespace NotMyCompanion.UI
                 if (_battle.IsControllable(unit))
                 {
                     OpenCommands(unit);
-                    while (_pending == null && !_winRequested && _killRequested == null && !_halveRequested && _stressRequests.Count == 0) yield return null;
+                    while (_pending == null && !_winRequested && !_loseRequested && _killRequested == null && !_halveRequested && _stressRequests.Count == 0) yield return null;
                     CloseCommands();
                     if (_pending == null) continue;
                 }
@@ -738,7 +751,7 @@ namespace NotMyCompanion.UI
                 }
 
                 // 마지막 연출을 보는 동안 게임을 꺼도 결과가 남도록 먼저 넘긴다.
-                if (_battle.Outcome != BattleOutcome.Ongoing) results = _onEnded(_battle);
+                if (_battle.Outcome != BattleOutcome.Ongoing) report = _onEnded(_battle);
 
                 yield return PlayAll(_pending);
                 foreach (var view in AllViews()) view.ClearTarget(); // 공격과 회복의 표시를 지운다.
@@ -748,7 +761,7 @@ namespace NotMyCompanion.UI
             CancelPick();
             foreach (var view in AllViews()) view.SetCurrent(false);
             ClearTurnOrder();
-            resultPanel.Show(_battle.Outcome, _battle.EnemiesDefeated, _battle.EarnedGold, results.item, results.members, _onClosed);
+            resultPanel.Show(_battle.Outcome, _battle.EnemiesDefeated, _battle.EarnedGold, report, _onClosed);
         }
 
         // ------------------------------------------------------------------

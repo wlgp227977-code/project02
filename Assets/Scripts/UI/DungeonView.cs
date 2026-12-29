@@ -245,6 +245,27 @@ namespace NotMyCompanion.UI
             }));
         }
 
+        /// <summary>치트로 파티를 전멸시킬 수 있는지. 전투 중이거나 방에 있을 때만 된다.</summary>
+        public bool CanWipeParty => battleView.CanWinNow || (_run != null && !_isFading && _run.IsPeaceful && battleView.IsShowingRoom);
+
+        /// <summary>치트: 파티를 전멸시킨다. 전투 중이면 패배로 끝내고, 방에서는 바로 탐험에 실패한다.</summary>
+        public void WipeParty()
+        {
+            if (!CanWipeParty) return;
+            if (battleView.CanWinNow)
+            {
+                battleView.LoseNow();
+                return;
+            }
+
+            StartCoroutine(FadeThrough(() =>
+            {
+                BattleAftermath.WipeParty(GameSession.State, _run.Losses);
+                _run.FailNow();
+                ExitDungeon("dungeon.failed");
+            }));
+        }
+
         /// <param name="start">걷기 시작하는 곳. BattleView의 RoomStart, EncounterPosition, NearDoor.</param>
         /// <param name="isStart">탐험을 막 시작했는지.</param>
         private void ShowCurrentRoom(float start = BattleView.RoomStart, bool isStart = false)
@@ -312,7 +333,7 @@ namespace NotMyCompanion.UI
             stageSelect.SetActive(true);
             if (_run.HasFought)
             {
-                var report = Expedition.Complete(GameSession.State, new System.Random(), _run.Supplies.Gold);
+                var report = Expedition.Complete(GameSession.State, new System.Random(), _run.Supplies.Gold, _run.Losses);
                 GameSession.Commit();
                 expeditionResult.Show(report);
             }
@@ -325,14 +346,15 @@ namespace NotMyCompanion.UI
         // 전투가 끝난 뒤
         // ------------------------------------------------------------------
 
-        /// <summary>체력과 사망을 보유 용병에게 옮기고 탐험에 승패를 알린다. 보스를 처음 쓰러뜨렸으면 스테이지의 유물을 얻는다. 바로 저장한다.</summary>
-        private (IReadOnlyList<BattleMemberResult> members, EquipmentItem item) OnBattleEnded(Battle battle)
+        /// <summary>체력과 사망을 보유 용병에게 옮기고 탐험에 승패를 알린다. 보스를 처음 쓰러뜨렸으면 스테이지의 유물을 얻고, 파티가 전멸했으면 이 탐험에서 장착했던 아이템을 모두 잃는다. 바로 저장한다.</summary>
+        private BattleReport OnBattleEnded(Battle battle)
         {
-            var results = BattleAftermath.Apply(GameSession.State, battle);
+            var state = GameSession.State;
+            var report = BattleAftermath.Apply(state, battle, _run.Losses);
             _run.FinishBattle(battle.Outcome, battle.EnemiesDefeated, battle.EarnedGold);
-            var item = _run.State == DungeonRunState.Cleared ? GameSession.State.AddBossReward() : null;
+            if (_run.State == DungeonRunState.Cleared) report.Reward = state.AddBossReward();
             GameSession.Commit();
-            return (results, item);
+            return report;
         }
 
         /// <summary>결과 창을 닫은 뒤. 이겼으면 싸운 자리에서 이어 걷고, 도망쳤으면 직전 방의 나가는 문 앞에 선다.</summary>

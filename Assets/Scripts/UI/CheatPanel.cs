@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 치트 창: 골드 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 보스전 시작, 보스 체력 절반, 전투 승리, 누른 아군의 스트레스 올리기·각성·붕괴, 고른 아군이나 적 죽이기.
+    /// 치트 창: 골드 지급, 무작위 장착 아이템 지급, 탐험 1회, 지원자 추가, 도플갱어 지원자 추가, 뒤죽박죽 얼굴 도플갱어 추가, 보스전 시작, 보스 체력 절반, 전투 승리, 파티 전멸, 누른 아군의 스트레스 올리기·각성·붕괴, 고른 아군이나 적 죽이기.
     /// Esc 창의 톱니바퀴 버튼으로 켜고 끈다. Esc 창을 닫아도 남아 있어 게임을 하면서 쓸 수 있다.
     /// 지금 쓸 수 없는 버튼은 흐려진다.
     /// 마우스로 끌어 화면 안의 원하는 곳에 둘 수 있고, 게임을 끌 때까지 그 자리에 남는다.
@@ -23,6 +23,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private PauseMenu pauseMenu;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button goldButton;
+        [SerializeField] private Button itemButton;
         [SerializeField] private Button expeditionButton;
         [SerializeField] private Button applicantsButton;
         [SerializeField] private Button doppelgangerButton;
@@ -30,6 +31,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button bossButton;
         [SerializeField] private Button halveBossButton;
         [SerializeField] private Button winButton;
+        [SerializeField] private Button wipeButton;
         [SerializeField] private Button stressButton;
         [SerializeField] private TMP_Text stressLabel;
         [SerializeField] private Button awakenButton;
@@ -56,6 +58,7 @@ namespace NotMyCompanion.UI
             _canvas = GetComponentInParent<Canvas>();
             closeButton.onClick.AddListener(() => gameObject.SetActive(false));
             AddCheat(goldButton, GiveGold);
+            AddCheat(itemButton, GiveItem);
             AddCheat(expeditionButton, RunExpedition);
             AddCheat(applicantsButton, AddApplicants);
             AddCheat(doppelgangerButton, () => AddDoppelganger(false));
@@ -63,6 +66,7 @@ namespace NotMyCompanion.UI
             AddCheat(bossButton, StartBoss);
             AddCheat(halveBossButton, HalveBossHealth);
             AddCheat(winButton, WinBattle);
+            AddCheat(wipeButton, WipeParty);
             AddCheat(stressButton, () => PickStress(StressCheat.Add));
             AddCheat(awakenButton, () => PickStress(StressCheat.Awaken));
             AddCheat(collapseButton, () => PickStress(StressCheat.Collapse));
@@ -122,12 +126,14 @@ namespace NotMyCompanion.UI
 
         private void Refresh()
         {
+            itemButton.interactable = !GameSession.State.IsEquipmentFull;
             expeditionButton.interactable = CanRunExpedition;
             applicantsButton.interactable = doppelgangerButton.interactable = jumbledFaceButton.interactable
                 = GameSession.State.waitingApplicants.Count < GameRules.MaxWaitingApplicants;
             bossButton.interactable = CanStartBoss;
             halveBossButton.interactable = _battle != null && _battle.CanHalveBossHealth;
             winButton.interactable = _battle != null && _battle.CanWinNow;
+            wipeButton.interactable = _dungeon != null && _dungeon.CanWipeParty;
             RefreshStress(stressButton, stressLabel, StressCheat.Add, "cheat.stress");
             RefreshStress(awakenButton, awakenLabel, StressCheat.Awaken, "cheat.awaken");
             RefreshStress(collapseButton, collapseLabel, StressCheat.Collapse, "cheat.collapse");
@@ -160,6 +166,14 @@ namespace NotMyCompanion.UI
         private static void GiveGold()
         {
             GameSession.State.AddGold(GoldAmount);
+            GameSession.Commit();
+        }
+
+        /// <summary>아이템과 등급을 무작위로 골라 캠프 인벤토리에 넣는다.</summary>
+        private static void GiveItem()
+        {
+            if (GameSession.State.IsEquipmentFull) return;
+            GameSession.State.equipment.Add(EquipmentCatalog.RollAny(new System.Random()));
             GameSession.Commit();
         }
 
@@ -228,6 +242,13 @@ namespace NotMyCompanion.UI
             if (_battle == null || !_battle.CanWinNow) return;
             pauseMenu.Resume();
             _battle.WinNow();
+        }
+
+        private void WipeParty()
+        {
+            if (_dungeon == null || !_dungeon.CanWipeParty) return;
+            pauseMenu.Resume();
+            _dungeon.WipeParty();
         }
 
         /// <summary>켜져 있는 스트레스 치트의 버튼은 용병을 누르라고 알려 준다.</summary>

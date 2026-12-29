@@ -89,40 +89,43 @@ namespace NotMyCompanion.EditorTools
         /// </summary>
         private static CheatPanel CheatUi(Transform canvas, PauseMenu pauseMenu)
         {
-            var size = new Vector2(340f, 770f);
+            const float width = 136f, height = 34f, gap = 5f, margin = 10f, titleHeight = 38f;
+            const int rows = 8;
+            var size = new Vector2(margin * 2f + width * 2f + gap, margin + titleHeight + rows * (height + gap));
             var box = B.Box("CheatPanel", canvas, Vector2.zero, size, CheatPanelColor);
             var rect = box.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero; // CheatPanel이 왼쪽 아래에서 잰 위치로 옮긴다.
             rect.anchoredPosition = new Vector2(24f, BattleUiBuilder.PanelHeight + 24f);
             box.raycastTarget = true; // 버튼 사이를 눌러도 뒤의 화면이 눌리지 않게 막는다.
 
-            var titleArea = B.Box("TitleArea", box.transform, new Vector2(-25f, 355f), new Vector2(250f, 50f), Color.clear);
-            var title = B.Text("Title", titleArea.rectTransform, 30, B.LightText, TextAlignmentOptions.Left);
+            var titleY = (size.y - titleHeight) * 0.5f - 3f;
+            var titleArea = B.Box("TitleArea", box.transform, new Vector2(-16f, titleY), new Vector2(size.x - margin * 2f - 32f, 32f), Color.clear);
+            var title = B.Text("Title", titleArea.rectTransform, 22, B.LightText, TextAlignmentOptions.Left);
             title.fontStyle = FontStyles.Bold;
             SceneText.Set(title, "cheat.title");
+            var close = CheatButton("CloseButton", box.rectTransform, new Vector2((size.x - 30f) * 0.5f - margin, titleY), new Vector2(30f, 28f), "X");
 
-            var close = CheatButton("CloseButton", box.rectTransform, new Vector2(140f, 355f), new Vector2(44f, 44f), "X");
-            var buttonSize = new Vector2(300f, 49f);
-            var gold = CheatButton("GoldButton", box.rectTransform, new Vector2(0f, 287f), buttonSize, "cheat.gold");
-            var expedition = CheatButton("ExpeditionButton", box.rectTransform, new Vector2(0f, 231f), buttonSize, "cheat.expedition");
-            var applicants = CheatButton("ApplicantsButton", box.rectTransform, new Vector2(0f, 175f), buttonSize, "cheat.applicants");
-            var doppelganger = CheatButton("DoppelgangerButton", box.rectTransform, new Vector2(0f, 119f), buttonSize, "cheat.doppelganger");
-            var jumbledFace = CheatButton("JumbledFaceButton", box.rectTransform, new Vector2(0f, 63f), buttonSize, "cheat.jumbled_face");
-            var boss = CheatButton("BossButton", box.rectTransform, new Vector2(0f, 7f), buttonSize, "cheat.boss");
-            var halveBoss = CheatButton("HalveBossButton", box.rectTransform, new Vector2(0f, -49f), buttonSize, "cheat.halve_boss");
-            var win = CheatButton("WinButton", box.rectTransform, new Vector2(0f, -105f), buttonSize, "cheat.win");
+            var gold = Cell("GoldButton", 0, 0, "cheat.gold");
+            var item = Cell("ItemButton", 1, 0, "cheat.item");
+            var expedition = Cell("ExpeditionButton", 0, 1, "cheat.expedition");
+            var applicants = Cell("ApplicantsButton", 1, 1, "cheat.applicants");
+            var doppelganger = Cell("DoppelgangerButton", 0, 2, "cheat.doppelganger");
+            var jumbledFace = Cell("JumbledFaceButton", 1, 2, "cheat.jumbled_face");
+            var boss = Cell("BossButton", 0, 3, "cheat.boss");
+            var halveBoss = Cell("HalveBossButton", 1, 3, "cheat.halve_boss");
+            var win = Cell("WinButton", 0, 4, "cheat.win");
+            var wipe = Cell("WipeButton", 1, 4, "cheat.wipe");
             // 글자는 고르는 단계에 따라 CheatPanel이 바꾼다.
-            var stress = CheatButton("StressButton", box.rectTransform, new Vector2(0f, -161f), buttonSize, "");
-            var halfSize = new Vector2(146f, buttonSize.y);
-            var awaken = CheatButton("AwakenButton", box.rectTransform, new Vector2(-77f, -217f), halfSize, "");
-            var collapse = CheatButton("CollapseButton", box.rectTransform, new Vector2(77f, -217f), halfSize, "");
-            var killAlly = CheatButton("KillAllyButton", box.rectTransform, new Vector2(0f, -273f), buttonSize, "");
-            var killEnemy = CheatButton("KillEnemyButton", box.rectTransform, new Vector2(0f, -329f), buttonSize, "");
+            var killAlly = Cell("KillAllyButton", 0, 5, "");
+            var killEnemy = Cell("KillEnemyButton", 1, 5, "");
+            var awaken = Cell("AwakenButton", 0, 6, "");
+            var collapse = Cell("CollapseButton", 1, 6, "");
+            var stress = CheatButton("StressButton", box.rectTransform, new Vector2(0f, RowY(7)), new Vector2(width * 2f + gap, height), "");
 
             var panel = box.gameObject.AddComponent<CheatPanel>();
-            B.SetRefs(panel, ("pauseMenu", pauseMenu), ("closeButton", close), ("goldButton", gold),
+            B.SetRefs(panel, ("pauseMenu", pauseMenu), ("closeButton", close), ("goldButton", gold), ("itemButton", item),
                 ("expeditionButton", expedition), ("applicantsButton", applicants),
-                ("doppelgangerButton", doppelganger), ("jumbledFaceButton", jumbledFace), ("bossButton", boss), ("halveBossButton", halveBoss), ("winButton", win),
+                ("doppelgangerButton", doppelganger), ("jumbledFaceButton", jumbledFace), ("bossButton", boss), ("halveBossButton", halveBoss), ("winButton", win), ("wipeButton", wipe),
                 ("stressButton", stress), ("stressLabel", stress.GetComponentInChildren<TMP_Text>()),
                 ("awakenButton", awaken), ("awakenLabel", awaken.GetComponentInChildren<TMP_Text>()),
                 ("collapseButton", collapse), ("collapseLabel", collapse.GetComponentInChildren<TMP_Text>()),
@@ -130,11 +133,20 @@ namespace NotMyCompanion.EditorTools
                 ("killEnemyButton", killEnemy), ("killEnemyLabel", killEnemy.GetComponentInChildren<TMP_Text>()));
             box.gameObject.SetActive(false);
             return panel;
+
+            float RowY(int row) => size.y * 0.5f - titleHeight - height * 0.5f - row * (height + gap);
+            Button Cell(string name, int column, int row, string label)
+                => CheatButton(name, box.rectTransform, new Vector2((column - 0.5f) * (width + gap), RowY(row)), new Vector2(width, height), label);
         }
 
         private static Button CheatButton(string name, RectTransform parent, Vector2 position, Vector2 size, string label)
         {
-            var (button, _) = B.Button(name, parent, position, size, B.ButtonColor, label, B.LightText, 26);
+            var (button, text) = B.Button(name, parent, position, size, B.ButtonColor, label, B.LightText, 17);
+            text.textWrappingMode = TextWrappingModes.NoWrap; // 긴 글은 줄을 바꾸지 않고 조금 작아진다.
+            text.enableAutoSizing = true;
+            text.fontSizeMax = 17f;
+            text.fontSizeMin = 12f;
+            text.margin = new Vector4(5f, 0f, 5f, 0f);
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             var colors = button.colors;
             colors.highlightedColor = new Color(1.6f, 1.35f, 1.1f);

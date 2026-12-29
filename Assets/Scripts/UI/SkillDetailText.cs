@@ -56,7 +56,7 @@ namespace NotMyCompanion.UI
 
             Line(text, "use_from", Ranks(skill.FirstUseRank, skill.LastUseRank));
             Line(text, "target", Target(skill));
-            if (skill.TargetsEnemies) Line(text, "accuracy", Get("accuracy_value", ("chance", skill.Accuracy)));
+            if (skill.TargetsEnemies) Line(text, "accuracy", skill.AlwaysHits ? Get("always_hits") : Get("accuracy_value", ("chance", skill.Accuracy)));
             if (skill.DamagePercent > 0)
             {
                 int Damage(decimal attack) => Battle.DamageOf(skill, attack, damageMultiplier);
@@ -78,7 +78,7 @@ namespace NotMyCompanion.UI
         {
             var text = new StringBuilder(skill.Info.Description);
             text.Append('\n');
-            if (skill.TargetsEnemies) Change("accuracy", each => $"{each.Accuracy}%");
+            if (skill.TargetsEnemies && !skill.AlwaysHits) Change("accuracy", each => $"{each.Accuracy}%");
             if (skill.DamagePercent > 0) Change("damage", each =>
             {
                 var range = Range(Battle.DamageOf(each, stats.MinAttack, stats.AttackMultiplier), Battle.DamageOf(each, stats.MaxAttack, stats.AttackMultiplier));
