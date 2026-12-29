@@ -15,13 +15,12 @@ namespace NotMyCompanion.UI
     /// </summary>
     public class TrainingPanel : CampWindow
     {
-        [Tooltip("용병을 골랐을 때 보이는 것 전체")]
-        [SerializeField] private GameObject content;
-        [Tooltip("고른 용병이 없을 때의 안내")]
-        [SerializeField] private GameObject emptyNotice;
-        [Tooltip("용병을 끄는 동안 놓을 곳을 알리는 덮개")]
-        [SerializeField] private Image dropHint;
+        [Tooltip("용병을 끌어다 놓는 칸. 고른 용병의 얼굴이 들어간다.")]
         [SerializeField] private RectTransform faceArea;
+        [Tooltip("칸이 비었을 때의 무늬")]
+        [SerializeField] private GameObject emptyMark;
+        [Tooltip("용병을 끄는 동안 칸을 밝히는 덮개")]
+        [SerializeField] private Image dropHint;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text jobText;
 
@@ -43,8 +42,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private TMP_Text detailText;
 
-        private static readonly Color DropColor = new Color(0.85f, 0.66f, 0.25f, 0.07f);
-        private static readonly Color HoveredDropColor = new Color(0.85f, 0.66f, 0.25f, 0.18f);
+        private static readonly Color DropColor = new Color(0.85f, 0.66f, 0.25f, 0.15f);
+        private static readonly Color HoveredDropColor = new Color(0.85f, 0.66f, 0.25f, 0.45f);
         private static readonly Color SkillColor = new Color(0.30f, 0.22f, 0.17f);
         private static readonly Color SelectedSkillColor = new Color(0.55f, 0.36f, 0.16f);
         private static readonly Color OwnedColor = new Color(0.48f, 0.32f, 0.12f);
@@ -88,13 +87,11 @@ namespace NotMyCompanion.UI
             if (trainee?.id != _trainee?.id || _face == null) ShowFace(trainee);
             _state = state;
             _trainee = trainee;
-            content.SetActive(trainee != null);
-            emptyNotice.SetActive(trainee == null);
-            if (trainee == null) return;
-
-            nameText.text = trainee.displayIdentity.NameText;
-            jobText.text = $"{trainee.displayIdentity.JobText} · {JobCatalog.Label(trainee.Role)}";
-            Redraw();
+            emptyMark.SetActive(trainee == null);
+            nameText.text = trainee == null ? "" : trainee.displayIdentity.NameText;
+            jobText.text = trainee == null ? "" : $"{trainee.displayIdentity.JobText} · {JobCatalog.Label(trainee.Role)}";
+            if (trainee == null) DrawEmpty();
+            else Redraw();
         }
 
         /// <param name="visible">용병을 끌고 있는지.</param>
@@ -144,6 +141,29 @@ namespace NotMyCompanion.UI
             }
 
             if (_shown < skills.Count) DrawDetail(skills[_shown]);
+        }
+
+        /// <summary>고른 용병이 없다. 이름 없는 스킬과 잠긴 노드만 보여 준다.</summary>
+        private void DrawEmpty()
+        {
+            skillNameText.text = levelText.text = detailText.text = "";
+            for (var i = 0; i < skillButtons.Length; i++)
+            {
+                skillButtons[i].gameObject.SetActive(true);
+                skillButtons[i].image.color = LockedColor;
+                skillLabels[i].text = "";
+                costTexts[i].gameObject.SetActive(false);
+            }
+
+            for (var i = 0; i < nodes.Length; i++)
+            {
+                nodes[i].gameObject.SetActive(true);
+                nodeLinks[i].gameObject.SetActive(true);
+                nodes[i].interactable = false;
+                nodes[i].image.color = LockedColor;
+                nodeMarks[i].color = LockedMarkColor;
+                nodeLinks[i].color = LockedLinkColor;
+            }
         }
 
         private void DrawRow(int row, CombatSkill skill)

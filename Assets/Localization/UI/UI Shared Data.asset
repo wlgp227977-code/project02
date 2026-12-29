@@ -3357,11 +3357,6 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 2140103392878592
-    m_Key: camp.training.notice
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 2140103401267200
     m_Key: camp.blacksmith.notice
     m_Flags: 0

@@ -685,7 +685,6 @@ MonoBehaviour:
   - rid: 4297333001905504421
   - rid: 4297333001905504422
   - rid: 4297333001905504423
-  - rid: 4297333001905504434
   - rid: 4297333001905504435
   - rid: 4297333001905504436
   - rid: 4297333001905504440
@@ -5420,13 +5419,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Is there any other way to prove it?
-    - rid: 4297333001905504434
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 2140103392878592
-        m_Metadata:
-          m_Items: []
-        m_Value: Drag a mercenary here from the list on the right to train.
     - rid: 4297333001905504435
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

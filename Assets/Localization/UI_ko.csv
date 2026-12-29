@@ -200,7 +200,6 @@ Inspect applicants at the recruitment tent.","아직 고용한 용병이 없다.
 "camp.title","Camp · Day {day}","캠프 · {day}일차"
 "camp.training.level","Rank {level}/{max}","{level}/{max}단계"
 "camp.training.max","Fully trained","최대 단계"
-"camp.training.notice","Drag a mercenary here from the list on the right to train.","오른쪽 목록에서 훈련할 용병을 여기로 끌어다 놓는다."
 "cheat.applicants","Add Applicants","지원자 추가"
 "cheat.awaken","Awaken","각성시키기"
 "cheat.boss","Boss Battle","보스전"

@@ -42,6 +42,7 @@ namespace NotMyCompanion.EditorTools
         private static readonly Color PlateColor = new Color(0f, 0f, 0f, 0.4f);
         private static readonly Color TitleColor = new Color(0.98f, 0.84f, 0.56f); // 보급품 상점의 제목과 같다
         private static readonly Color HintColor = new Color(0.55f, 0.50f, 0.44f);
+        private static readonly Color SlotEdge = new Color(0.72f, 0.52f, 0.24f); // 용병을 놓을 수 있는 칸
 
         /// <summary>창을 열 수 있는 건물. CampView의 facilityButtons와 facilityWindows가 이 순서다.</summary>
         private static readonly string[] Buildings = { "TrainingGround", "Blacksmith", "Shop" };
@@ -165,10 +166,11 @@ namespace NotMyCompanion.EditorTools
             return window;
         }
 
-        /// <summary>위쪽에 고른 용병, 왼쪽에 스킬 설명, 오른쪽에 스킬마다 한 줄로 이어진 강화 노드.</summary>
+        /// <summary>위쪽에 용병을 끌어다 놓는 칸, 왼쪽에 스킬 설명, 오른쪽에 스킬마다 한 줄로 이어진 강화 노드.</summary>
         private static TrainingPanel TrainingGround(RectTransform root)
         {
-            const float bodyTop = 195f;
+            const float slotSize = 104f;
+            const float bodyTop = ContentTop - slotSize - 14f;
             const float detailWidth = 262f;
             const float skillWidth = 150f;
             const float nodeSize = 56f;
@@ -176,23 +178,31 @@ namespace NotMyCompanion.EditorTools
             const float rowHeight = (bodyTop - ContentBottom) / SkillCatalog.SkillsPerJob;
             var window = Window<TrainingPanel>(root, "TrainingGround", "training_ground.png", "훈련소허수아비.png", null);
             var box = (RectTransform)window.transform;
-            var empty = Label("EmptyNotice", box, new Vector2(ContentX, (ContentTop + ContentBottom) / 2f), new Vector2(ContentWidth, 120f), 28f, B.LightText);
-            SceneText.Set(empty, "camp.training.notice");
             var content = B.StretchRect("Content", box);
 
-            var face = Slot("Face", content, new Vector2(ContentLeft + 42f, ContentTop - 42f), new Vector2(84f, 84f));
-            var name = LeftLabel("Name", content, new Vector2(ContentLeft + 104f, ContentTop - 24f), new Vector2(560f, 44f), 34f, TitleColor);
+            var slotCenter = new Vector2(ContentLeft + slotSize / 2f, ContentTop - slotSize / 2f);
+            var slot = Slot("Slot", content, slotCenter, Vector2.one * slotSize);
+            var slotEdge = slot.GetComponent<Outline>();
+            slotEdge.effectColor = SlotEdge;
+            slotEdge.effectDistance = new Vector2(3f, -3f);
+            var plus = B.StretchRect("Empty", slot);
+            B.Box("Across", plus, Vector2.zero, new Vector2(40f, 6f), HintColor).raycastTarget = false;
+            B.Box("Down", plus, Vector2.zero, new Vector2(6f, 40f), HintColor).raycastTarget = false;
+            var face = B.StretchRect("Face", slot);
+            face.offsetMin = Vector2.one * 4f;
+            face.offsetMax = Vector2.one * -4f;
+            var name = LeftLabel("Name", content, new Vector2(ContentLeft + slotSize + 20f, ContentTop - 32f), new Vector2(560f, 44f), 34f, TitleColor);
             name.fontStyle = FontStyles.Bold;
-            var job = LeftLabel("Job", content, new Vector2(ContentLeft + 104f, ContentTop - 64f), new Vector2(560f, 34f), 24f, B.LightText);
+            var job = LeftLabel("Job", content, new Vector2(ContentLeft + slotSize + 20f, ContentTop - 74f), new Vector2(560f, 34f), 24f, B.LightText);
 
             var detail = Slot("Detail", content, new Vector2(ContentLeft + detailWidth / 2f, (bodyTop + ContentBottom) / 2f), new Vector2(detailWidth, bodyTop - ContentBottom));
-            var skillName = LeftLabel("SkillName", detail, new Vector2(16f - detailWidth / 2f, 236f), new Vector2(detailWidth - 32f, 40f), 28f, TitleColor);
+            var skillName = LeftLabel("SkillName", detail, new Vector2(16f - detailWidth / 2f, 227f), new Vector2(detailWidth - 32f, 40f), 28f, TitleColor);
             skillName.fontStyle = FontStyles.Bold;
             skillName.enableAutoSizing = true;
             skillName.fontSizeMin = 18f;
             skillName.fontSizeMax = 28f;
-            var level = LeftLabel("Level", detail, new Vector2(16f - detailWidth / 2f, 202f), new Vector2(detailWidth - 32f, 30f), 20f, HintColor);
-            var description = LeftLabel("Description", detail, new Vector2(16f - detailWidth / 2f, -38f), new Vector2(detailWidth - 32f, 430f), 22f, B.LightText);
+            var level = LeftLabel("Level", detail, new Vector2(16f - detailWidth / 2f, 193f), new Vector2(detailWidth - 32f, 30f), 20f, HintColor);
+            var description = LeftLabel("Description", detail, new Vector2(16f - detailWidth / 2f, -42f), new Vector2(detailWidth - 32f, 415f), 22f, B.LightText);
             description.alignment = TextAlignmentOptions.TopLeft;
             description.lineSpacing = 8f;
             description.enableAutoSizing = true;
@@ -237,13 +247,13 @@ namespace NotMyCompanion.EditorTools
                 costs[row] = CostLabel($"Cost{row + 1}", content, new Vector2(nodesLeft, y - 46f));
             }
 
-            // 창 어디에 놓아도 되고, 덮개는 놓을 곳을 알리기만 한다.
+            // 칸을 살짝 벗어나 놓아도 되게 창 전체가 받는다.
             window.gameObject.AddComponent<CampDropTarget>().Set(CampDropZone.Training);
-            var hint = B.Box("DropHint", box, new Vector2(ContentX, (ContentTop + ContentBottom) / 2f), new Vector2(ContentWidth + 12f, ContentTop - ContentBottom + 12f), Color.white);
+            var hint = B.Box("DropHint", content, slotCenter, Vector2.one * slotSize, Color.white);
             hint.raycastTarget = false;
             hint.gameObject.SetActive(false);
 
-            B.SetRefs(window, ("dropHint", hint), ("content", content.gameObject), ("emptyNotice", empty.transform.parent.gameObject), ("faceArea", face),
+            B.SetRefs(window, ("dropHint", hint), ("emptyMark", plus.gameObject), ("faceArea", face),
                 ("nameText", name), ("jobText", job), ("skillNameText", skillName), ("levelText", level), ("detailText", description));
             B.SetRefArray(window, "skillButtons", skillButtons);
             B.SetRefArray(window, "skillLabels", skillLabels);
