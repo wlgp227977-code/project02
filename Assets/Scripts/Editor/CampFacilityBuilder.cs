@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using NotMyCompanion.UI;
 using TMPro;
 using UnityEditor;
@@ -27,6 +28,7 @@ namespace NotMyCompanion.EditorTools
         // 창 가운데 기준
         internal const float KeeperX = -391f;
         private const float KeeperWidth = 600f;
+        private const float KeeperTop = 272f; // 왼쪽 위의 아이콘과 이름에 닿지 않는 높이
         private const float ContentLeft = -78f;
         private const float ContentWidth = 746f;
         private const float ContentTop = 295f;
@@ -35,6 +37,8 @@ namespace NotMyCompanion.EditorTools
 
         private static readonly Color SlotColor = new Color(0.13f, 0.10f, 0.09f);
         private static readonly Color ShelfColor = new Color(0.26f, 0.17f, 0.11f);
+        private static readonly Color PlateColor = new Color(0f, 0f, 0f, 0.4f);
+        private static readonly Color TitleColor = new Color(0.98f, 0.84f, 0.56f); // 보급품 상점의 제목과 같다
         private static readonly Color HintColor = new Color(0.55f, 0.50f, 0.44f);
 
         /// <summary>창을 열 수 있는 건물. CampView의 facilityButtons와 facilityWindows가 이 순서다.</summary>
@@ -81,7 +85,7 @@ namespace NotMyCompanion.EditorTools
         /// <summary>인물 그림. 상반신 그림의 잘린 밑면이 떠 보이지 않게 아래에 선반을 댄다.</summary>
         internal static void Keeper(RectTransform window, string artFile, float bottom)
         {
-            Picture("Keeper", window, artFile, new Vector2(KeeperX, bottom), new Vector2(KeeperWidth, ContentTop - bottom));
+            Picture("Keeper", window, artFile, new Vector2(KeeperX, bottom), new Vector2(KeeperWidth, KeeperTop - bottom));
             B.Box("KeeperShelf", window, new Vector2(KeeperX, bottom - 4f), new Vector2(KeeperWidth, 12f), ShelfColor);
         }
 
@@ -98,10 +102,58 @@ namespace NotMyCompanion.EditorTools
             return image;
         }
 
-        private static CampWindow Window(RectTransform root, string building, string artFile, string noticeKey)
+        /// <summary>창 왼쪽 위, 인물 그림 위쪽의 건물 아이콘과 이름. 아이콘은 캠프에서 누른 건물의 그림이다.</summary>
+        internal static void Header(RectTransform window, string building, string buildingArtFile)
         {
-            var window = CampSceneBuilder.WindowUi<CampWindow>(root, building + "Window", WindowSize, "camp.building." + building, WindowPosition);
+            const float size = 84f;
+            const float iconRoom = 80f;
+            var left = -WindowSize.x / 2f + 20f;
+            var y = WindowSize.y / 2f - 14f - size / 2f;
+            B.Box("TitlePlate", window, new Vector2(left + 220f, y), new Vector2(440f, size), PlateColor);
+            var frame = Slot("TitleIcon", window, new Vector2(left + size / 2f, y), Vector2.one * size);
+
+            var (pixels, content) = Content(ArtFolder + buildingArtFile);
+            // 작아도 알아보게 칸을 꽉 채우고, 넘치는 양옆은 자른다.
+            var scale = iconRoom / Mathf.Min(content.width, content.height);
+            var area = B.NewRect("Area", frame);
+            area.sizeDelta = Vector2.one * iconRoom;
+            area.gameObject.AddComponent<RectMask2D>();
+            var icon = B.Box("Icon", area, (pixels / 2f - content.center) * scale, pixels * scale, Color.white);
+            icon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + buildingArtFile);
+
+            var title = Label("Title", window, new Vector2(left + size + 20f + 160f, y), new Vector2(320f, size), 40f, TitleColor);
+            title.alignment = TextAlignmentOptions.Left;
+            title.fontStyle = FontStyles.Bold;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            SceneText.Set(title, "camp.building." + building);
+        }
+
+        /// <summary>그림의 크기와, 투명한 여백을 뺀 부분 (픽셀, 왼쪽 아래부터).</summary>
+        private static (Vector2 size, Rect content) Content(string path)
+        {
+            var source = new Texture2D(2, 2);
+            source.LoadImage(File.ReadAllBytes(path));
+            var pixels = source.GetPixels32();
+            int width = source.width, height = source.height;
+            Object.DestroyImmediate(source);
+            int left = width, right = 0, bottom = height, top = 0;
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].a < 128) continue;
+                left = Mathf.Min(left, i % width);
+                right = Mathf.Max(right, i % width + 1);
+                bottom = Mathf.Min(bottom, i / width);
+                top = Mathf.Max(top, i / width + 1);
+            }
+
+            return (new Vector2(width, height), Rect.MinMaxRect(left, bottom, right, top));
+        }
+
+        private static CampWindow Window(RectTransform root, string building, string buildingArtFile, string artFile, string noticeKey)
+        {
+            var window = CampSceneBuilder.WindowUi<CampWindow>(root, building + "Window", WindowSize, null, WindowPosition);
             var box = (RectTransform)window.transform;
+            Header(box, building, buildingArtFile);
             Keeper(box, artFile, ContentBottom);
             var notice = Label("Notice", box, new Vector2(ContentX, ContentBottom + 30f), new Vector2(ContentWidth, 60f), 26f, B.LightText);
             SceneText.Set(notice, noticeKey);
@@ -113,7 +165,7 @@ namespace NotMyCompanion.EditorTools
         {
             const float gap = 22f;
             var size = new Vector2((ContentWidth - gap) / 2f, 245f);
-            var window = Window(root, "TrainingGround", "훈련소허수아비.png", "camp.training.notice");
+            var window = Window(root, "TrainingGround", "training_ground.png", "훈련소허수아비.png", "camp.training.notice");
             for (var i = 0; i < 4; i++)
             {
                 var seat = Slot($"Seat{i + 1}", window.transform, new Vector2(
@@ -133,7 +185,7 @@ namespace NotMyCompanion.EditorTools
             const float gap = 14f;
             const float rowStep = 172f;
             var kinds = new[] { "weapon", "armor", "trinket" };
-            var window = Window(root, "Blacksmith", "대장장이.png", "camp.blacksmith.notice");
+            var window = Window(root, "Blacksmith", "blacksmith.png", "대장장이.png", "camp.blacksmith.notice");
             var right = ContentLeft + ContentWidth;
             for (var row = 0; row < kinds.Length; row++)
             {
@@ -157,7 +209,7 @@ namespace NotMyCompanion.EditorTools
             const float gap = 22f;
             const float rowStep = 262f;
             var size = new Vector2((ContentWidth - (columns - 1) * gap) / columns, 210f);
-            var window = Window(root, "Shop", "캠프상점주인.png", "camp.shop.notice");
+            var window = Window(root, "Shop", "보랏빛 판타지 연금술 상점가.png", "캠프상점주인.png", "camp.shop.notice");
             for (var row = 0; row < 2; row++)
             {
                 var y = ContentTop - size.y / 2f - row * rowStep;

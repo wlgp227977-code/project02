@@ -316,6 +316,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>캠프에 여는 창의 틀: 배경, 제목, 닫기 버튼.</summary>
+        /// <param name="titleKey">위쪽 가운데의 제목. 건물 창처럼 제목을 따로 놓으면 null.</param>
         /// <param name="position">창 아래쪽 가운데의 자리. 건물들의 기준점(BuildingsOrigin)에서 잰다.</param>
         internal static T WindowUi<T>(RectTransform root, string name, Vector2 size, string titleKey, Vector2 position) where T : CampWindow
         {
@@ -329,9 +330,13 @@ namespace NotMyCompanion.EditorTools
             outline.effectColor = BarEdge;
             outline.effectDistance = new Vector2(3f, -3f);
 
-            var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
-            SceneText.Set(title, titleKey);
-            title.fontStyle = FontStyles.Bold;
+            if (titleKey != null)
+            {
+                var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
+                SceneText.Set(title, titleKey);
+                title.fontStyle = FontStyles.Bold;
+            }
+
             var close = B.CloseArtButton(box.rectTransform, new Vector2(size.x - 42f, -37f), 50f);
 
             var window = box.gameObject.AddComponent<T>();
@@ -533,9 +538,7 @@ namespace NotMyCompanion.EditorTools
             outline.effectColor = BarEdge;
             outline.effectDistance = new Vector2(3f, -3f);
 
-            var title = TopText("Title", box.rectTransform, 12, 50, 38, B.LightText, TextAlignmentOptions.Center);
-            SceneText.Set(title, "camp.infirmary.title");
-            title.fontStyle = FontStyles.Bold;
+            CampFacilityBuilder.Header(box.rectTransform, "Infirmary", "치료소.png");
             var close = B.CloseArtButton(box.rectTransform, new Vector2(size.x - 42f, -37f), 50f);
 
             var panel = box.gameObject.AddComponent<InfirmaryPanel>();
