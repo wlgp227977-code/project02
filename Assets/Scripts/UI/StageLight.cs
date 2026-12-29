@@ -134,6 +134,9 @@ namespace NotMyCompanion.UI
             }
         }
 
+        /// <summary>지금 불빛에서 눈에 보이는 유닛의 밝기 (0~1).</summary>
+        public float UnitBrightness => _light == null ? 1f : Mathf.Lerp(DarkestAll, 1f, _light.Ratio);
+
         /// <param name="onUse">횃불을 누르면 부른다. 쓸 수 있는지는 받는 쪽에서 본다.</param>
         public void Show(TorchLight light, SupplyBag supplies, Action onUse)
         {

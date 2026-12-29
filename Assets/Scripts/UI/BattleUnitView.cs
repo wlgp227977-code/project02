@@ -118,6 +118,8 @@ namespace NotMyCompanion.UI
         private int _sortingOrder;
         private PortraitArtSet _artSet;
         private SpriteRenderer _pose; // 공격·피격 그림. 보이지 않을 때는 null
+        private Color _bodyTint = Color.white; // 정체를 드러냈거나 단계가 바뀐 유닛의 색
+        private float _brightness = 1f; // 확대한 동안의 밝기. 평소에는 StageLight가 덮어서 어둡게 한다.
 
         public CombatUnit Unit { get; private set; }
         public bool IsAlly { get; private set; }
@@ -245,12 +247,15 @@ namespace NotMyCompanion.UI
 
         /// <summary>확대해서 보여 주는 동안 그림만 남기고, 흐린 배경보다 앞에 세운다. 자리와 크기는 부르는 쪽에서 바꾼다.</summary>
         /// <param name="toRight">상대가 오른쪽에 있는지. 같은 편을 공격할 때는 그림을 뒤집어 마주 보게 한다.</param>
-        public void EnterCloseup(int sortingOrder, bool toRight)
+        /// <param name="brightness">그림의 밝기 (0~1). 확대한 유닛은 화면을 덮는 어둠보다 앞에 서므로 그림을 직접 어둡게 한다.</param>
+        public void EnterCloseup(int sortingOrder, bool toRight, float brightness)
         {
             _sorting.sortingOrder = sortingOrder;
             _details.gameObject.SetActive(false);
             if (_outline != null) _outline.forceRenderingOff = true;
             if (_body != null) _body.flipX = toRight != IsAlly; // 용병 그림은 오른쪽, 적 그림은 왼쪽을 본다.
+            _brightness = brightness;
+            TintBody(_bodyTint);
         }
 
         public void LeaveCloseup()
@@ -260,6 +265,18 @@ namespace NotMyCompanion.UI
             _details.gameObject.SetActive(true);
             if (_outline != null) _outline.forceRenderingOff = false;
             if (_body != null) _body.flipX = false;
+            _brightness = 1f;
+            TintBody(_bodyTint);
+        }
+
+        private void TintBody(Color tint)
+        {
+            _bodyTint = tint;
+            if (_body == null) return;
+            var color = tint * _brightness;
+            color.a = _body.color.a; // 서서히 사라지는 중일 수 있다.
+            _body.color = color;
+            if (_pose != null) _pose.color = color;
         }
 
         /// <summary>공격하는 그림으로 바꾼다. 그림이 없으면 평소 그림을 그대로 둔다.</summary>
@@ -397,7 +414,7 @@ namespace NotMyCompanion.UI
         public void ShowRevealed()
         {
             ShowStatus("battle.unit.doppelganger", RevealedColor);
-            if (_body != null) _body.color = RevealedBodyTint;
+            TintBody(RevealedBodyTint);
         }
 
         /// <summary>붕괴한 용병 표시. 붕괴가 풀릴 때까지 머리 위에 남는다.</summary>
@@ -423,7 +440,7 @@ namespace NotMyCompanion.UI
         public void ShowPhaseTwo()
         {
             ShowStatus("battle.unit.phase_two", PhaseTwoColor);
-            if (_body != null) _body.color = PhaseTwoBodyTint;
+            TintBody(PhaseTwoBodyTint);
         }
 
         private void ShowStatus(string key, Color color) => ShowStatus(() => GameText.Get(key), color);
