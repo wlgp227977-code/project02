@@ -12,6 +12,7 @@ namespace NotMyCompanion.UI
     public static class SkillDetailText
     {
         private const string LabelColor = "#C9A46A";
+        private const string BetterColor = "#9ED18C";
         private const string LabelIndent = "4.6em";
 
         /// <summary>전투 화면을 덜 가리게 줄인 글. 수치와 겹치는 설명 문장과 계산 설명은 빼고 짧은 수치를 한 줄에 두 개씩 놓는다.</summary>
@@ -69,6 +70,41 @@ namespace NotMyCompanion.UI
             if (skill.Stress != 0) Line(text, "stress", Signed(skill.Stress));
             Effects(text, skill);
             return text.ToString();
+        }
+
+        /// <summary>훈련소에서 보는 글. 설명과, 강화로 바뀌는 수치만 "지금 → 다음"으로 보여 준다.</summary>
+        /// <param name="next">한 단계 더 강화한 스킬. 더 강화할 수 없으면 null이고 지금 수치만 보여 준다.</param>
+        public static string BuildUpgrade(CombatSkill skill, CombatSkill next, CombatStats stats)
+        {
+            var text = new StringBuilder(skill.Info.Description);
+            text.Append('\n');
+            if (skill.TargetsEnemies) Change("accuracy", each => $"{each.Accuracy}%");
+            if (skill.DamagePercent > 0) Change("damage", each =>
+            {
+                var range = Range(Battle.DamageOf(each, stats.MinAttack, 1m), Battle.DamageOf(each, stats.MaxAttack, 1m));
+                return each.Hits > 1 ? $"{range} × {each.Hits}" : range;
+            });
+            if (skill.MaxHeal > 0) Change("heal", each => Range(each.MinHeal, each.MaxHeal));
+            if (skill.Stress != 0 || (next != null && next.Stress != 0)) Change("stress", each => Signed(each.Stress));
+            for (var i = 0; i < skill.Effects.Count; i++)
+            {
+                var index = i;
+                var kind = skill.Effects[i].Kind;
+                if (kind == StatusKind.DamageDealt || kind == StatusKind.DamageTaken)
+                    Change(kind == StatusKind.DamageDealt ? "power_dealt" : "power_taken", each => $"{Signed(each.Effects[index].Power)}%");
+                else if (skill.Effects[i].Chance < 100)
+                    Change("chance", each => $"{each.Effects[index].Chance}%");
+            }
+
+            return text.ToString();
+
+            void Change(string label, Func<CombatSkill, string> value)
+            {
+                var now = value(skill);
+                var then = next == null ? now : value(next);
+                text.Append($"\n<color={LabelColor}>{Get(label)}</color>  {now}");
+                if (then != now) text.Append($" → <color={BetterColor}>{then}</color>");
+            }
         }
 
         private static void Effects(StringBuilder text, CombatSkill skill)

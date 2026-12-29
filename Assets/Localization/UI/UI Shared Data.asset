@@ -3357,11 +3357,6 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 2140103392878592
-    m_Key: camp.training.notice
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 2140103401267200
     m_Key: camp.blacksmith.notice
     m_Flags: 0
@@ -3369,6 +3364,31 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2140103401267201
     m_Key: camp.shop.notice
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2160256977461248
+    m_Key: camp.training.level
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2160256985849856
+    m_Key: camp.training.max
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2160256985849857
+    m_Key: skill.detail.chance
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2160256985849858
+    m_Key: skill.detail.power_dealt
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2160256985849859
+    m_Key: skill.detail.power_taken
     m_Flags: 0
     m_Metadata:
       m_Items: []

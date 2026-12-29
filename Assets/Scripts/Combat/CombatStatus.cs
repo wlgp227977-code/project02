@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Core;
 using UnityEngine;
 
 namespace NotMyCompanion.Combat
@@ -42,6 +43,14 @@ namespace NotMyCompanion.Combat
         public StatusKind Kind => kind;
         public int Power => power;
         public int Chance => chance;
+
+        /// <summary>훈련소에서 upgrades번 강화한 스킬의 효과.</summary>
+        internal SkillEffect WithUpgrades(int upgrades) => new SkillEffect
+        {
+            kind = kind,
+            power = CombatSkill.Grow(power, upgrades),
+            chance = Math.Min(100, chance + GameRules.SkillUpgradeChance * upgrades),
+        };
     }
 
     /// <summary>한 명에게 걸려 있는 효과 (docs/combat-rules.md 4.3, 4.4). 바뀌지 않으므로 화면이 그대로 들고 있어도 된다.</summary>

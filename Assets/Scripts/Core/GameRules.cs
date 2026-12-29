@@ -29,6 +29,26 @@ namespace NotMyCompanion.Core
         /// <summary>업그레이드 비용은 이 단위로 반올림한다.</summary>
         public const int UpgradeCostStep = 10;
 
+        /// <summary>훈련소에서 스킬을 한 단계씩 강화하는 비용 (임시값). MaxSkillUpgrades와 개수가 같아야 한다.</summary>
+        private static readonly int[] SkillUpgradeCosts = { 100, 200, 300, 400 };
+
+        /// <summary>스킬 하나를 강화할 수 있는 횟수. 훈련소 창의 노드 수와 같으므로 바꾸면 창을 다시 만든다 (16번 메뉴).</summary>
+        public const int MaxSkillUpgrades = 4;
+
+        /// <param name="upgrades">지금까지 강화한 횟수 (0부터).</param>
+        public static int SkillUpgradeCost(int upgrades) => SkillUpgradeCosts[upgrades];
+
+        // 스킬을 한 단계 강화할 때마다 좋아지는 정도 (임시값)
+        /// <summary>피해, 회복, 버프와 디버프의 세기, 스트레스가 처음 값의 이만큼씩 커진다 (%).</summary>
+        public const int SkillUpgradePower = 10;
+        public const int SkillUpgradeAccuracy = 2;
+
+        /// <summary>100%가 아닌 효과의 확률에 더하는 값 (%p).</summary>
+        public const int SkillUpgradeChance = 5;
+
+        /// <summary>커질 수치가 하나도 없는 스킬(대신 맞기, 은신)이 대신 낮춰 주는 대상의 스트레스.</summary>
+        public const int SkillUpgradeStressRelief = 3;
+
         /// <summary>체력 막대 한 칸이 나타내는 체력.</summary>
         public const int HealthPerCell = 10;
 

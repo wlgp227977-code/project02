@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 12;
+        public const int CurrentVersion = 13;
 
         public int version = CurrentVersion;
         public int gold;
@@ -191,6 +191,30 @@ namespace NotMyCompanion.Core
         }
 
         // ------------------------------------------------------------------
+        // 훈련소
+        // ------------------------------------------------------------------
+
+        /// <summary>용병이 그 스킬을 가지고 있고, 더 강화할 수 있으며, 골드가 충분한지.</summary>
+        public bool CanUpgradeSkill(AdventurerData adventurer, string skillId)
+        {
+            RequireOwned(adventurer);
+            var upgrades = adventurer.UpgradesOf(skillId);
+            return upgrades < GameRules.MaxSkillUpgrades && gold >= GameRules.SkillUpgradeCost(upgrades)
+                && adventurer.Skills.Any(skill => skill.Info.Id == skillId);
+        }
+
+        /// <summary>골드를 내고 스킬을 한 단계 강화한다. 강화할 수 없으면 골드를 내지 않고 false.</summary>
+        public bool UpgradeSkill(AdventurerData adventurer, string skillId)
+        {
+            if (!CanUpgradeSkill(adventurer, skillId)) return false;
+            LoseGold(GameRules.SkillUpgradeCost(adventurer.UpgradesOf(skillId)));
+            var training = adventurer.training.Find(each => each.skillId == skillId);
+            if (training == null) adventurer.training.Add(training = new SkillTraining { skillId = skillId });
+            training.upgrades++;
+            return true;
+        }
+
+        // ------------------------------------------------------------------
         // 골드
         // ------------------------------------------------------------------
 
@@ -344,6 +368,8 @@ namespace NotMyCompanion.Core
             // 버전 12: 날짜(day) 추가. 그때까지 다녀온 탐험의 횟수만큼 지난 것으로 친다.
             if (savedVersion < 12) day = Math.Max(0, expeditionCount) + 1;
 
+            // 버전 13: 스킬 강화(training) 추가. 이전 저장에는 없어 강화하지 않은 것으로 읽히므로 바꿀 것이 없다.
+
             version = CurrentVersion;
         }
 
@@ -394,7 +420,7 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
+        /// 빈 항목 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지.
         /// </summary>
         public void Normalize()
         {
@@ -419,6 +445,11 @@ namespace NotMyCompanion.Core
 
                 if (adventurer.displayIdentity == null) adventurer.displayIdentity = new IdentityInfo();
                 if (adventurer.appearance == null) adventurer.appearance = new AppearanceInfo();
+
+                adventurer.training = (adventurer.training ?? new List<SkillTraining>())
+                    .Where(each => each != null && !string.IsNullOrEmpty(each.skillId) && each.upgrades > 0)
+                    .GroupBy(each => each.skillId).Select(same => same.First()).ToList();
+                foreach (var each in adventurer.training) each.upgrades = Math.Min(each.upgrades, GameRules.MaxSkillUpgrades);
 
                 adventurer.health = Math.Max(1, Math.Min(adventurer.health, adventurer.MaxHealth));
                 adventurer.stress = adventurer.IsDoppelganger ? 0 : Math.Max(0, Math.Min(adventurer.stress, GameRules.MaxStress));

@@ -1,9 +1,19 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using NotMyCompanion.Combat;
 using NotMyCompanion.Core;
 
 namespace NotMyCompanion.Data
 {
+    /// <summary>훈련소에서 스킬 하나를 강화한 횟수.</summary>
+    [Serializable]
+    public class SkillTraining
+    {
+        public string skillId;
+        public int upgrades;
+    }
+
     /// <summary>
     /// 보유 용병. 도플갱어 여부를 Boolean 하나로 두지 않고
     /// 정체·고용·소속·잠입·노출·피해 상태를 따로 기록한다 (기획서 4.3).
@@ -46,6 +56,15 @@ namespace NotMyCompanion.Data
             isCollapsed &= stress > GameRules.CalmStress;
             return relieved;
         }
+
+        /// <summary>훈련소에서 강화한 스킬. 강화하지 않은 스킬은 들어 있지 않다.</summary>
+        public List<SkillTraining> training = new List<SkillTraining>();
+
+        public int UpgradesOf(string skillId) => training.Find(each => each.skillId == skillId)?.upgrades ?? 0;
+
+        /// <summary>강화한 만큼 좋아진 이 용병의 스킬. 화면의 칸 순서다.</summary>
+        public IReadOnlyList<CombatSkill> Skills
+            => JobCombatCatalog.GetSkills(displayIdentity?.job).Select(skill => skill.WithUpgrades(UpgradesOf(skill.Info.Id))).ToArray();
 
         /// <summary>파티에서 서는 열 (1~4). 0이면 파티에 없다.</summary>
         public int partyRank;
