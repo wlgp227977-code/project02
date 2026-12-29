@@ -73,6 +73,9 @@ namespace NotMyCompanion.UI
         [SerializeField] private RectTransform rosterContent;
         [SerializeField] private TMP_Text rosterEmptyText;
 
+        /// <summary>천막 UI를 줄이는 배율. 배경과 지원자에는 쓰지 않는다. 바꾸면 15번 메뉴(Resize Tent UI)를 다시 실행한다.</summary>
+        public const float UiScale = 0.75f;
+
         /// <summary>천막 입구 안쪽(멀리 있을 때)의 지원자 크기.</summary>
         private const float FarScale = 0.4f;
         private const float AppearSeconds = 1.1f;

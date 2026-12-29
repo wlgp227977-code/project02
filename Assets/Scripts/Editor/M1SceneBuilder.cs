@@ -258,9 +258,86 @@ namespace NotMyCompanion.EditorTools
 
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            ShrinkUi(root);
+
             EnsureAssetFolder(Path.GetDirectoryName(ScenePath));
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
                 throw new InvalidOperationException($"Failed to save scene {ScenePath}");
+        }
+
+        /// <summary>이미 만든 천막 씬의 UI 크기와 자리만 다시 맞춘다. 여러 번 실행해도 결과가 같다.</summary>
+        [MenuItem("Tools/Not my Companion/15. Resize Tent UI")]
+        public static string ResizeTentUi()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            ShrinkUi((RectTransform)UnityEngine.Object.FindFirstObjectByType<RecruitmentView>().transform);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("천막 씬을 저장하지 못했습니다.");
+            return "Resized " + ScenePath;
+        }
+
+        /// <summary>
+        /// 배경, 테이블, 지원자는 그대로 두고 나머지 UI를 RecruitmentView.UiScale로 줄여 다시 놓는다.
+        /// 크기는 모두 원래 크기로 만든 뒤 배율로 줄이므로, 실행 중에 채우는 줄과 글자도 함께 작아진다.
+        /// </summary>
+        private static void ShrinkUi(RectTransform root)
+        {
+            const float scale = RecruitmentView.UiScale;
+            RectTransform Shrink(string path)
+            {
+                var rect = (RectTransform)root.Find(path);
+                rect.localScale = Vector3.one * scale;
+                return rect;
+            }
+
+            void ShrinkAt(string path, float x, float y) => Shrink(path).anchoredPosition = new Vector2(x, y);
+
+            Shrink("TopLeftAnchor"); // 화면 구석을 기준으로 줄어든다.
+
+            // 플레이어의 물건(명부, 도장)은 화면 양쪽 끝에, 지원자가 내는 서류는 지원자 바로 앞에 둔다.
+            var table = (RectTransform)root.Find("TableItems");
+            table.anchorMin = Vector2.zero;
+            table.anchorMax = new Vector2(1f, 0f);
+            table.sizeDelta = Vector2.zero;
+            void PlaceOnTable(string item, float anchorX, float x, float y)
+            {
+                var rect = Shrink("TableItems/" + item);
+                rect.anchorMin = rect.anchorMax = new Vector2(anchorX, 0.5f);
+                rect.anchoredPosition = new Vector2(x, y);
+            }
+
+            PlaceOnTable("Item_Roster", 0f, 150, 180);
+            PlaceOnTable("Item_IdCard", 0.5f, OpeningX - 120, 215);
+            PlaceOnTable("Item_Documents", 0.5f, OpeningX + 110, 215);
+            PlaceOnTable("HireStamp", 1f, -325, 190);
+            PlaceOnTable("RejectStamp", 1f, -120, 190);
+
+            // 줄인 뒤의 높이가 화면 위부터 테이블까지가 되도록, 줄이기 전의 높이를 그만큼 늘린다.
+            var roster = Shrink("RosterPanel");
+            roster.anchorMin = new Vector2(1f, 1f - 1f / scale);
+            roster.anchorMax = roster.pivot = Vector2.one;
+            roster.anchoredPosition = Vector2.zero;
+            roster.sizeDelta = new Vector2(roster.sizeDelta.x, -TableHeight / scale);
+
+            // 명부는 얼굴의 왼쪽, 신분증은 오른쪽 위, 지원서는 그 아래. 셋을 모두 펼쳐도 얼굴과 서로를 가리지 않는다.
+            ShrinkAt("DocumentLayer/Window_Roster", -451, 170);
+            ShrinkAt("DocumentLayer/Window_IdCard", 445, 250);
+            ShrinkAt("DocumentLayer/Window_Documents", 150, -165);
+
+            var hint = Shrink("HintPanel");
+            hint.anchorMin = hint.anchorMax = hint.pivot = new Vector2(0.5f, 1f);
+            hint.anchoredPosition = new Vector2(-20f, -10f);
+            hint.sizeDelta = new Vector2(1000f, 90f);
+
+            var dialogue = Shrink("DialoguePanel");
+            dialogue.anchorMin = dialogue.anchorMax = new Vector2(0.5f, 0f);
+            dialogue.pivot = new Vector2(1f, 0f);
+            dialogue.anchoredPosition = new Vector2(410f, 16f);
+            dialogue.sizeDelta = new Vector2(1308f, 170f);
+
+            ShrinkAt("ResultPanel/BottomAnchor/Box", 0, 160);
+            Shrink("FinishedPanel/Box");
+            Shrink("RosterReplacePopup/Box");
         }
 
         /// <summary>칸을 채우는 글. 좁은 화면이나 긴 글에서는 잘리지 않게 작아진다.</summary>

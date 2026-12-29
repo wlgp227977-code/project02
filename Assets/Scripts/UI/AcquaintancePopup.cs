@@ -45,6 +45,7 @@ namespace NotMyCompanion.UI
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 0f);
             rect.sizeDelta = new Vector2(Width, Height);
             rect.anchoredPosition = new Vector2(0f, Bottom);
+            rect.localScale = Vector3.one * RecruitmentView.UiScale;
 
             var back = go.AddComponent<Image>();
             back.sprite = PlaceholderSprites.Rounded;
@@ -56,7 +57,7 @@ namespace NotMyCompanion.UI
             popup._group = go.AddComponent<CanvasGroup>();
             popup._group.blocksRaycasts = false;
             popup._name = Label("Name", rect, 28f, NameColor, FontStyles.Bold, Padding, Height - Padding - NameHeight);
-            popup._reply = Label("Reply", rect, 26f, LightText, FontStyles.Normal, Padding + NameHeight, Padding);
+            popup._reply = Label("Reply", rect, 24f, LightText, FontStyles.Normal, Padding + NameHeight, Padding);
             return popup;
         }
 
@@ -106,9 +107,8 @@ namespace NotMyCompanion.UI
             rect.offsetMin = new Vector2(Padding * 2f + FaceSize, bottom);
             rect.offsetMax = new Vector2(-Padding, -top);
             var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            label.enableAutoSizing = true;
-            label.fontSizeMax = size;
-            label.fontSizeMin = size * 0.65f;
+            label.fontSize = size; // 가장 긴 대답도 칸에 들어가는 크기다.
+            label.textWrappingMode = TextWrappingModes.Normal; // 꺼진 채로 만들면 기본값을 받지 못한다.
             label.color = color;
             label.fontStyle = style;
             label.alignment = TextAlignmentOptions.Left;
