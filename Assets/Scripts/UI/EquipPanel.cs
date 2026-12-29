@@ -81,7 +81,8 @@ namespace NotMyCompanion.UI
         {
             CancelDrag();
             ClearSelection();
-            SelectionChanged?.Invoke(); // 다른 탭에서는 미리 보기를 남기지 않는다.
+            // 다른 탭에서는 미리 보기를 남기지 않는다. 창이 닫히거나 씬이 사라지는 중이면 알리지 않는다.
+            if (transform.parent.gameObject.activeInHierarchy) SelectionChanged?.Invoke();
         }
 
         /// <summary>고른 것이 바뀌었다. Preview도 바뀐다.</summary>
