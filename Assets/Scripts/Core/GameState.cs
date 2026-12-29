@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 16;
+        public const int CurrentVersion = 17;
 
         public int version = CurrentVersion;
         public int gold;
@@ -314,6 +314,40 @@ namespace NotMyCompanion.Core
             return price;
         }
 
+        /// <summary>대장간에서 강화할 수 있는 등급이고 골드가 충분한지.</summary>
+        public bool CanUpgradeEquipment(EquipmentItem item)
+            => !EquipmentCatalog.IsMaxRarity(item) && gold >= GameRules.EquipmentUpgradeCost(item.rarity);
+
+        /// <summary>골드를 내고 아이템을 다음 등급으로 강화해 본다. 실패하면 아이템은 그대로이고 다음 확률이 오른다.</summary>
+        /// <param name="item">인벤토리에 있거나 보유 용병이 장착한 아이템.</param>
+        /// <returns>성공했는지.</returns>
+        public bool UpgradeEquipment(EquipmentItem item, Random rng)
+        {
+            var wearer = WearerOf(item);
+            if (wearer == null && !equipment.Contains(item)) throw new ArgumentException("가진 아이템이 아닙니다.", nameof(item));
+            if (!CanUpgradeEquipment(item)) throw new InvalidOperationException("강화할 수 없는 아이템입니다.");
+
+            LoseGold(GameRules.EquipmentUpgradeCost(item.rarity));
+            if (rng.Next(100) >= EquipmentCatalog.UpgradeChanceOf(item))
+            {
+                item.upgradeFailures++;
+                return false;
+            }
+
+            if (wearer == null) Improve();
+            else ChangeEquipped(wearer, _ => Improve());
+            return true;
+
+            void Improve()
+            {
+                item.rarity++;
+                item.upgradeFailures = 0;
+            }
+        }
+
+        /// <summary>그 아이템을 장착한 용병. 없으면 null.</summary>
+        public AdventurerData WearerOf(EquipmentItem item) => adventurers.FirstOrDefault(a => a.equipped.Contains(item));
+
         /// <summary>인벤토리에서 바로 그 아이템들을 없애고, 없앤 수를 돌려준다. 이름과 등급이 같은 다른 아이템은 남는다.</summary>
         public int LoseEquipment(IEnumerable<EquipmentItem> items) => items.Count(equipment.Remove);
 
@@ -496,6 +530,8 @@ namespace NotMyCompanion.Core
 
             // 버전 16: 스테이지의 유물을 받았는지(isStageRewardTaken) 추가. 이전 저장에는 없어 받지 않은 것으로 읽힌다.
 
+            // 버전 17: 장착 아이템마다 강화에 실패한 횟수(upgradeFailures) 추가. 이전 저장에는 없어 0으로 읽힌다.
+
             version = CurrentVersion;
         }
 
@@ -546,7 +582,7 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목 제거, 모르거나 자리보다 많은 장착 아이템 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지, 모르는 장착 아이템 제거, 어긋난 상점의 물건을 새로 진열.
+        /// 빈 항목 제거, 모르거나 자리보다 많은 장착 아이템 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지, 모르는 장착 아이템 제거, 강화에 실패한 횟수를 0~100으로 맞춤, 어긋난 상점의 물건을 새로 진열.
         /// </summary>
         public void Normalize()
         {
@@ -611,6 +647,8 @@ namespace NotMyCompanion.Core
 
             if (equipment == null) equipment = new List<EquipmentItem>();
             equipment.RemoveAll(item => !EquipmentCatalog.IsValid(item));
+            foreach (var item in equipment.Concat(adventurers.SelectMany(a => a.equipped)))
+                item.upgradeFailures = Math.Max(0, Math.Min(item.upgradeFailures, 100));
             if (!IsShopValid()) RestockShop(new Random());
         }
 

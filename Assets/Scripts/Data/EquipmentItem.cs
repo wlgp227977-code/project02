@@ -27,6 +27,9 @@ namespace NotMyCompanion.Data
         /// <summary>EquipmentCatalog의 ID.</summary>
         public string id;
         public EquipmentRarity rarity;
+
+        /// <summary>지금 등급에서 대장간의 강화에 실패한 횟수. 그만큼 다음 확률이 높고, 성공하면 0으로 돌아간다.</summary>
+        public int upgradeFailures;
     }
 
     /// <summary>상점에 진열된 물건 하나. 팔려도 다음에 물건이 바뀔 때까지 자리가 남는다.</summary>

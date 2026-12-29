@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>고른 장착 아이템의 상세 설명. 상점에서는 아래쪽에 가격과 거래 버튼이, 용병 상세 창에서는 장착·해제 버튼이 있다.</summary>
+    /// <summary>고른 장착 아이템의 상세 설명. 상점과 대장간에서는 아래쪽에 가격과 버튼이, 용병 상세 창에서는 장착·해제 버튼이 있다.</summary>
     public class EquipmentDetail : MonoBehaviour
     {
         [Tooltip("고른 것이 있을 때만 보인다")]
@@ -22,7 +22,7 @@ namespace NotMyCompanion.UI
         [SerializeField] private TMP_Text effectText;
         [SerializeField] private TMP_Text descriptionText;
 
-        [Tooltip("상점에만 있다")]
+        [Tooltip("상점과 대장간에만 있다")]
         [SerializeField] private TMP_Text priceText;
         [Header("인벤토리 창에는 없다")]
         [SerializeField] private Button tradeButton;
@@ -53,6 +53,23 @@ namespace NotMyCompanion.UI
             effectText.text = string.Join("\n", EquipmentCatalog.EffectsOf(item)
                 .Select(effect => $"<color={(effect.Amount > 0 ? GoodColor : BadColor)}>{EquipmentCatalog.TextOf(effect)}</color>"));
             descriptionText.text = EquipmentCatalog.DescriptionOf(item);
+        }
+
+        /// <summary>대장간에서 고른 아이템. 등급과 효과를 "지금→다음"으로 보여 준다. 가장 높은 등급이면 지금 것만 보여 준다.</summary>
+        /// <param name="wearer">장착한 용병. 없으면 null.</param>
+        /// <param name="description">아이템의 설명 대신 보여 줄 글.</param>
+        public void ShowUpgrade(EquipmentItem item, AdventurerData wearer, string description)
+        {
+            Show(item);
+            if (wearer != null) kindText.text += " · " + GameText.Get("camp.blacksmith.wearer", ("name", wearer.displayIdentity.NameText));
+            descriptionText.text = description;
+            priceText.text = "";
+            if (EquipmentCatalog.IsMaxRarity(item)) return;
+
+            var next = EquipmentCatalog.Upgraded(item);
+            rarityText.text = $"{EquipmentCatalog.NameOf(item.rarity)}→<color=#{ColorUtility.ToHtmlStringRGB(EquipmentArt.ColorOf(next.rarity))}>{EquipmentCatalog.NameOf(next.rarity)}</color>";
+            effectText.text = string.Join("\n", EquipmentCatalog.EffectsOf(item).Zip(EquipmentCatalog.EffectsOf(next), (now, then) =>
+                $"<color={(now.Amount > 0 ? GoodColor : BadColor)}>{EquipmentCatalog.TextOf(now, then)}</color>"));
         }
 
         /// <summary>가격과 거래 버튼을 바꾼다.</summary>

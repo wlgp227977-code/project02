@@ -15,7 +15,7 @@ namespace NotMyCompanion.UI
     /// 치료소를 누르면 9칸짜리 창이 열린다. 용병을 끌어 칸에 놓아 넣고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 칸을 누르면 칸 가운데에 빼기 버튼이 나온다.
     /// 훈련소를 누르면 스킬을 강화하는 창(TrainingPanel)이 열리고, 목록에서 용병을 끌어다 놓아 훈련할 용병을 고른다.
     /// 상점을 누르면 장착 아이템을 사고파는 창(ShopPanel)이 열리고, 산 것은 인벤토리(StoragePanel)에 들어간다.
-    /// 대장간을 누르면 창이 열린다. 기능은 아직 없다.
+    /// 대장간을 누르면 장착 아이템을 확률로 강화하는 창(BlacksmithPanel)이 열린다.
     /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다. 파티는 거기서 편성한다 (PartySetupView).
     /// </summary>
     public class CampView : MonoBehaviour, IMercenaryDragOwner
@@ -54,6 +54,9 @@ namespace NotMyCompanion.UI
 
         [Tooltip("facilityWindows에도 들어 있는 상점 창")]
         [SerializeField] private ShopPanel shop;
+
+        [Tooltip("facilityWindows에도 들어 있는 대장간 창")]
+        [SerializeField] private BlacksmithPanel blacksmith;
 
         [Header("Dungeon")]
         [SerializeField] private Button dungeonButton;
@@ -110,6 +113,12 @@ namespace NotMyCompanion.UI
             shop.SellClicked += index =>
             {
                 GameSession.State.SellEquipment(index);
+                GameSession.Commit();
+            };
+            blacksmith.UpgradeClicked += item =>
+            {
+                if (!GameSession.State.CanUpgradeEquipment(item)) return;
+                blacksmith.SetResult(GameSession.State.UpgradeEquipment(item, new System.Random()));
                 GameSession.Commit();
             };
             CloseWindows();
@@ -199,6 +208,7 @@ namespace NotMyCompanion.UI
         private void ShowEquipment()
         {
             if (shop.IsOpen) shop.Show(GameSession.State);
+            if (blacksmith.IsOpen) blacksmith.Show(GameSession.State);
             if (inventory.IsOpen) inventory.Show(GameSession.State.equipment);
         }
 
