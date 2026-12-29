@@ -66,7 +66,7 @@ namespace NotMyCompanion.Combat
         /// <summary>무덤 Unit에 묻힌 용병이 죽어, 그 자리에 해골 병사 Other가 섰다.</summary>
         Risen,
 
-        /// <summary>무덤 Other가 부서지거나 보스가 죽어 무너져서 용병 Unit이 파티의 맨 뒤 열로 돌아왔다.</summary>
+        /// <summary>무덤 Other가 부서지거나 보스가 죽어 무너져서 용병 Unit이 파티의 1열로 돌아왔다.</summary>
         Unburied,
 
         /// <summary>파티가 도망쳐 무덤에 남은 용병 Unit이 죽었다.</summary>

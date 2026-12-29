@@ -135,7 +135,8 @@ namespace NotMyCompanion.Combat
         }
 
         public int HitChance(CombatUnit user, CombatSkill skill, CombatUnit target)
-            => Math.Max(CombatRules.MinHitChance, Math.Min(CombatRules.MaxHitChance, AccuracyOf(user, skill) - target.Stats.Dodge));
+            => target.IsGrave ? 100 // 움직이지 않으므로 언제나 맞는다. 어둠과 최대 명중률도 따르지 않는다.
+                : Math.Max(CombatRules.MinHitChance, Math.Min(CombatRules.MaxHitChance, AccuracyOf(user, skill) - target.Stats.Dodge));
 
         /// <summary>대상의 회피를 빼기 전의 명중. 어두우면 용병만 내려간다.</summary>
         public int AccuracyOf(CombatUnit user, CombatSkill skill)
@@ -679,7 +680,7 @@ namespace NotMyCompanion.Combat
 
             if (unit.IsGrave)
             {
-                _allies.Add(unit.Buried); // 다음 라운드부터 행동한다.
+                _allies.Insert(0, unit.Buried); // 1열로 돌아오고, 다음 라운드부터 행동한다.
                 Emit(new BattleEvent(BattleEventType.Unburied, unit.Buried) { Other = unit });
             }
 

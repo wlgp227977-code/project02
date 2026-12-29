@@ -1332,7 +1332,7 @@ namespace NotMyCompanion.UI
                     freed.SetStress(battleEvent.StressAfter);
                     freed.SetStatuses(battleEvent.StatusesAfter);
                     if (battleEvent.Unit.IsHungry) freed.ShowHungry();
-                    yield return Enter(freed, _allies.Count);
+                    yield return Enter(freed, 0);
                     yield return new WaitForSeconds(StatusTime);
                     break;
 
