@@ -6,7 +6,7 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace NotMyCompanion.Core
 {
-    /// <summary>장착 아이템의 목록과 이름, 등급별 가격과 확률. 아이템의 효과는 아직 없다.</summary>
+    /// <summary>장착 아이템의 목록과 이름, 효과, 등급별 가격과 확률.</summary>
     public static class EquipmentCatalog
     {
         [NoAutoStaticsCleanup]
@@ -24,6 +24,42 @@ namespace NotMyCompanion.Core
             new[] { "SilverRing", "Amulet", "BoneCharm", "Brooch", "Rosary", "PocketWatch" },
         };
 
+        /// <summary>아이템마다 바꾸는 수치 하나와 등급마다의 양 (노말부터 유물까지), 등급과 관계없는 단점 (임시값, docs/equipment.md 3장).</summary>
+        [NoAutoStaticsCleanup]
+        private static readonly Dictionary<string, (EquipmentStat stat, int[] amounts, EquipmentEffect? drawback)> Effects =
+            new Dictionary<string, (EquipmentStat, int[], EquipmentEffect?)>
+            {
+                { "Longsword", (EquipmentStat.Attack, new[] { 5, 8, 12, 16, 20 }, null) },
+                { "BattleAxe", (EquipmentStat.Attack, new[] { 8, 12, 17, 23, 30 }, new EquipmentEffect(EquipmentStat.Accuracy, -5)) },
+                { "Shortbow", (EquipmentStat.Accuracy, new[] { 3, 5, 7, 9, 12 }, null) },
+                { "Mace", (EquipmentStat.StunChance, new[] { 5, 8, 12, 16, 20 }, null) },
+                { "Dagger", (EquipmentStat.Critical, new[] { 3, 5, 7, 10, 13 }, null) },
+                { "Staff", (EquipmentStat.Healing, new[] { 10, 15, 20, 30, 40 }, null) },
+                { "LeatherArmor", (EquipmentStat.Dodge, new[] { 2, 3, 5, 7, 9 }, null) },
+                { "ChainMail", (EquipmentStat.Protection, new[] { 3, 5, 7, 10, 13 }, null) },
+                { "PlateArmor", (EquipmentStat.Protection, new[] { 5, 8, 12, 16, 20 }, new EquipmentEffect(EquipmentStat.Speed, -2)) },
+                { "Gambeson", (EquipmentStat.MaxHealth, new[] { 5, 8, 12, 16, 20 }, null) },
+                { "Robe", (EquipmentStat.StressReduction, new[] { 5, 8, 12, 16, 20 }, null) },
+                { "Cloak", (EquipmentStat.Speed, new[] { 1, 2, 3, 4, 5 }, null) },
+                { "SilverRing", (EquipmentStat.Critical, new[] { 2, 3, 4, 6, 8 }, null) },
+                { "Amulet", (EquipmentStat.StunResistance, new[] { 5, 10, 15, 20, 30 }, null) },
+                { "BoneCharm", (EquipmentStat.Attack, new[] { 2, 4, 6, 8, 10 }, null) },
+                { "Brooch", (EquipmentStat.Dodge, new[] { 1, 2, 3, 4, 6 }, null) },
+                { "Rosary", (EquipmentStat.StressReduction, new[] { 3, 5, 8, 11, 15 }, null) },
+                { "PocketWatch", (EquipmentStat.CampRest, new[] { 5, 8, 12, 16, 20 }, null) },
+            };
+
+        /// <summary>아이템의 효과. 단점이 있으면 뒤에 온다.</summary>
+        public static IEnumerable<EquipmentEffect> EffectsOf(EquipmentItem item)
+        {
+            var (stat, amounts, drawback) = Effects[item.id];
+            yield return new EquipmentEffect(stat, amounts[(int)item.rarity]);
+            if (drawback.HasValue) yield return drawback.Value;
+        }
+
+        /// <summary>용병 한 명이 그 종류를 장착할 수 있는 개수.</summary>
+        public static int SlotsOf(EquipmentKind kind) => kind == EquipmentKind.Trinket ? 2 : 1;
+
         public static IReadOnlyList<string> IdsOf(EquipmentKind kind) => Ids[(int)kind];
 
         /// <summary>목록에 있는 아이템이고 등급도 올바른지. 저장 파일을 확인할 때 쓴다.</summary>
@@ -40,6 +76,10 @@ namespace NotMyCompanion.Core
         public static string NameOf(EquipmentKind kind) => GameText.Get($"equipment.{kind.ToString().ToLowerInvariant()}");
 
         public static string NameOf(EquipmentItem item) => GameText.Get($"equipment.{item.id}.name");
+
+        /// <summary>"공격력 +5%"처럼 보여 주는 글.</summary>
+        public static string TextOf(EquipmentEffect effect)
+            => GameText.Get($"equipment.effect.{effect.Stat}", ("amount", effect.Amount.ToString("+0;-0")));
 
         public static string DescriptionOf(EquipmentItem item) => GameText.Get($"equipment.{item.id}.description");
 

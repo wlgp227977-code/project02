@@ -47,6 +47,7 @@ namespace NotMyCompanion.Dungeon
         {
             if (member.IsDoppelganger) return 0;
             if (isDark) amount = CombatRules.DarkStress(amount);
+            amount = member.Stats.StressTaken(amount);
             var gained = Math.Max(0, Math.Min(amount, GameRules.MaxStress - 1 - member.stress));
             member.stress += gained;
             return gained;

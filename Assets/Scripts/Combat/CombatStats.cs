@@ -1,4 +1,5 @@
 using System;
+using NotMyCompanion.Core;
 using UnityEngine;
 
 namespace NotMyCompanion.Combat
@@ -32,5 +33,34 @@ namespace NotMyCompanion.Combat
         public int Protection => protection;
         public int StunResistance => stunResistance;
         public bool IsBleedingImmune => isBleedingImmune;
+
+        [NonSerialized] private int _attackBonus;
+        [NonSerialized] private int _stressReduction;
+
+        /// <summary>장착 아이템으로 주는 피해가 커지는 배율. 공격력이 작아 바로 반올림하면 사라지므로 피해를 계산할 때 곱한다.</summary>
+        public decimal AttackMultiplier => (100 + _attackBonus) / 100m;
+
+        /// <summary>장착 아이템의 배율까지 곱해 화면에 보여 주는 공격력.</summary>
+        public (int min, int max) AttackRange => (Shown(minAttack), Shown(maxAttack));
+
+        private int Shown(int attack) => (int)Math.Round(attack * AttackMultiplier, MidpointRounding.AwayFromZero);
+
+        /// <summary>장착 아이템만큼 줄어든, 실제로 받는 스트레스. 줄어드는 스트레스(음수)는 그대로다.</summary>
+        public int StressTaken(int amount)
+            => amount <= 0 ? amount : (int)Math.Round(amount * (100 - _stressReduction) / 100m, MidpointRounding.AwayFromZero);
+
+        /// <summary>장착 아이템의 효과를 더한 능력치. 에셋의 값은 바뀌지 않는다.</summary>
+        public CombatStats WithEquipment(EquipmentBonus bonus)
+        {
+            var stats = (CombatStats)MemberwiseClone();
+            stats._attackBonus = bonus[EquipmentStat.Attack];
+            stats._stressReduction = bonus[EquipmentStat.StressReduction];
+            stats.speed = Math.Max(0, speed + bonus[EquipmentStat.Speed]);
+            stats.dodge = Math.Min(100, dodge + bonus[EquipmentStat.Dodge]);
+            stats.critical = Math.Min(100, critical + bonus[EquipmentStat.Critical]);
+            stats.protection = Math.Min(100, protection + bonus[EquipmentStat.Protection]);
+            stats.stunResistance = Math.Min(100, stunResistance + bonus[EquipmentStat.StunResistance]);
+            return stats;
+        }
     }
 }

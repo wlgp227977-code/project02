@@ -162,7 +162,7 @@ namespace NotMyCompanion.UI
                     ("name", report.rested[0].Adventurer.displayIdentity.NameText), ("amount", report.rested[0].Amount)));
             else if (report.rested.Count > 1)
                 sb.AppendLine(GameText.Get("expedition.rested_many",
-                    ("count", report.rested.Count), ("amount", GameRules.CampStressRelief)));
+                    ("count", report.rested.Count), ("amount", report.rested.Max(rest => rest.Amount))));
             var calmed = report.rested.Where(rest => rest.HasCalmed).Select(rest => rest.Adventurer).ToList();
             if (calmed.Count > 0) sb.AppendLine(GameText.Get("expedition.calmed", ("names", Names(calmed))));
 

@@ -42,9 +42,8 @@ namespace NotMyCompanion.UI
         {
             if (adventurer.id != _shownId) _selected = None;
             _shownId = adventurer.id;
-            var job = adventurer.displayIdentity.job;
             _skills = adventurer.Skills;
-            _stats = JobCombatCatalog.GetStats(job);
+            _stats = adventurer.Stats;
             Redraw();
         }
 
@@ -66,7 +65,7 @@ namespace NotMyCompanion.UI
 
             var skill = _selected != None && _selected < _skills.Count ? _skills[_selected] : null;
             nameText.text = skill?.Info.Name ?? "";
-            descriptionText.text = skill != null ? SkillDetailText.Build(skill, _stats)
+            descriptionText.text = skill != null ? SkillDetailText.Build(skill, _stats, _stats.AttackMultiplier)
                 : GameText.Get(_skills.Count > 0 ? "camp.skills.select" : "camp.skills.none");
         }
     }

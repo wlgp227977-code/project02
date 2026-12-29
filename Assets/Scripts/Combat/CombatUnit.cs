@@ -122,10 +122,9 @@ namespace NotMyCompanion.Combat
 
         public static CombatUnit FromAdventurer(AdventurerData adventurer)
         {
-            var job = adventurer.displayIdentity?.job;
             // 플레이 중에 에셋의 체력을 낮추면 현재 체력이 최대 체력보다 클 수 있다.
             var maxHealth = adventurer.MaxHealth;
-            return new CombatUnit(() => adventurer.displayIdentity?.NameText, JobCombatCatalog.GetStats(job), adventurer.Skills,
+            return new CombatUnit(() => adventurer.displayIdentity?.NameText, adventurer.Stats, adventurer.Skills,
                 maxHealth, Math.Min(adventurer.health, maxHealth), adventurer);
         }
 
@@ -162,12 +161,13 @@ namespace NotMyCompanion.Combat
             _statuses.RemoveAll(status => status.Turns <= 0);
         }
 
-        /// <summary>주는 피해나 받는 피해에 곱하는 배율. 여러 개가 걸려 있으면 모두 곱하고, 각성했으면 그만큼 더 곱한다.</summary>
+        /// <summary>주는 피해나 받는 피해에 곱하는 배율. 여러 개가 걸려 있으면 모두 곱하고, 각성과 장착 아이템의 배율도 곱한다.</summary>
         internal decimal DamageMultiplier(StatusKind kind)
         {
             var awakened = !IsAwakened ? 0 : kind == StatusKind.DamageDealt ? CombatRules.AwakenedDamageBonus : -CombatRules.AwakenedDamageReduction;
+            var equipment = kind == StatusKind.DamageDealt ? Stats.AttackMultiplier : 1m;
             return _statuses.Where(status => status.Kind == kind)
-                .Aggregate((100 + awakened) / 100m, (total, status) => total * (100 + status.Power) / 100m);
+                .Aggregate(equipment * (100 + awakened) / 100m, (total, status) => total * (100 + status.Power) / 100m);
         }
 
         /// <summary>체력을 깎고 실제로 잃은 양을 돌려준다.</summary>

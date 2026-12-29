@@ -55,7 +55,6 @@ MonoBehaviour:
   - rid: 4297332867044999286
   - rid: 4297332867044999287
   - rid: 4297332867044999288
-  - rid: 4297332867044999289
   - rid: 4297332867044999290
   - rid: 4297332867044999291
   - rid: 4297332867044999292
@@ -739,6 +738,27 @@ MonoBehaviour:
   - rid: 4297333001905504525
   - rid: 4297333001905504526
   - rid: 4297333001905504527
+  - rid: 4297333001905504547
+  - rid: 4297333001905504548
+  - rid: 4297333001905504549
+  - rid: 4297333001905504550
+  - rid: 4297333001905504551
+  - rid: 4297333001905504552
+  - rid: 4297333001905504553
+  - rid: 4297333001905504554
+  - rid: 4297333001905504555
+  - rid: 4297333001905504556
+  - rid: 4297333001905504557
+  - rid: 4297333001905504558
+  - rid: 4297333001905504571
+  - rid: 4297333001905504572
+  - rid: 4297333001905504573
+  - rid: 4297333001905504574
+  - rid: 4297333001905504579
+  - rid: 4297333001905504580
+  - rid: 4297333001905504581
+  - rid: 4297333001905504582
+  - rid: 4297333001905504583
   references:
     version: 2
     RefIds:
@@ -1645,13 +1665,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Party {count}/{max}
-    - rid: 4297332867044999289
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 1771716206605
-        m_Metadata:
-          m_Items: []
-        m_Value: Role
     - rid: 4297332867044999290
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5844,3 +5857,150 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Click an item to see its details.
+    - rid: 4297333001905504547
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219051225088
+        m_Metadata:
+          m_Items: []
+        m_Value: Accuracy {amount}%
+    - rid: 4297333001905504548
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808000
+        m_Metadata:
+          m_Items: []
+        m_Value: Attack {amount}%
+    - rid: 4297333001905504549
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808001
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress relief at camp {amount}
+    - rid: 4297333001905504550
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808002
+        m_Metadata:
+          m_Items: []
+        m_Value: Critical {amount}%
+    - rid: 4297333001905504551
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808003
+        m_Metadata:
+          m_Items: []
+        m_Value: Dodge {amount}%
+    - rid: 4297333001905504552
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808004
+        m_Metadata:
+          m_Items: []
+        m_Value: Healing done {amount}%
+    - rid: 4297333001905504553
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808005
+        m_Metadata:
+          m_Items: []
+        m_Value: Max health {amount}
+    - rid: 4297333001905504554
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808006
+        m_Metadata:
+          m_Items: []
+        m_Value: Protection {amount}%
+    - rid: 4297333001905504555
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808007
+        m_Metadata:
+          m_Items: []
+        m_Value: Speed {amount}
+    - rid: 4297333001905504556
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808008
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress resistance {amount}%
+    - rid: 4297333001905504557
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808009
+        m_Metadata:
+          m_Items: []
+        m_Value: Stun chance {amount}%
+    - rid: 4297333001905504558
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2183219063808010
+        m_Metadata:
+          m_Items: []
+        m_Value: Stun resistance {amount}%
+    - rid: 4297333001905504571
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2184581528936448
+        m_Metadata:
+          m_Items: []
+        m_Value: Equip
+    - rid: 4297333001905504572
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2184581545713664
+        m_Metadata:
+          m_Items: []
+        m_Value: Inventory Full
+    - rid: 4297333001905504573
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2184581545713665
+        m_Metadata:
+          m_Items: []
+        m_Value: Replace {name}
+    - rid: 4297333001905504574
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2184581545713666
+        m_Metadata:
+          m_Items: []
+        m_Value: Unequip
+    - rid: 4297333001905504579
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2186339059752960
+        m_Metadata:
+          m_Items: []
+        m_Value: Accuracy
+    - rid: 4297333001905504580
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2186339068141568
+        m_Metadata:
+          m_Items: []
+        m_Value: Camp Rest
+    - rid: 4297333001905504581
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2186339068141569
+        m_Metadata:
+          m_Items: []
+        m_Value: Healing
+    - rid: 4297333001905504582
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2186339068141570
+        m_Metadata:
+          m_Items: []
+        m_Value: Stress Res
+    - rid: 4297333001905504583
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2186339068141571
+        m_Metadata:
+          m_Items: []
+        m_Value: Stun Chance

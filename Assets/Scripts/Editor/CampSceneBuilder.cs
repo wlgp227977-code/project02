@@ -193,7 +193,7 @@ namespace NotMyCompanion.EditorTools
         {
             var detailAnchor = B.AnchorPoint("DetailAnchor", root, new Vector2(0.5f, 0f));
             detailAnchor.anchoredPosition = BuildingsOrigin;
-            // 왼쪽은 이름·초상화·세부 정보를 세로 한 줄로, 오른쪽은 스킬 4칸과 설명
+            // 왼쪽은 이름·초상화·능력치를 세로 한 줄로, 오른쪽은 탭으로 오가는 스킬과 장착 아이템
             var detail = B.Box("DetailPanel", detailAnchor, Vector2.zero, new Vector2(1140, 760), B.PanelColor);
             detail.rectTransform.pivot = new Vector2(0.5f, 0f); // 자리가 모자라면 아래쪽 가운데를 기준으로 줄어든다 (CampPanelFit)
             detail.rectTransform.anchoredPosition = new Vector2(-72f, 144f);
@@ -218,14 +218,20 @@ namespace NotMyCompanion.EditorTools
                 40, B.LightText, TextAlignmentOptions.Left);
             detailName.fontStyle = FontStyles.Bold;
             var detailInfo = B.Text("Info", B.Box("InfoArea", detail.rectTransform, new Vector2(-346, -205), new Vector2(400, 310), Color.clear).rectTransform,
-                28, B.LightText, TextAlignmentOptions.TopLeft);
-            detailInfo.lineSpacing = 6f;
+                22, B.LightText, TextAlignmentOptions.TopLeft);
+            detailInfo.textWrappingMode = TextWrappingModes.NoWrap;
+            detailInfo.lineSpacing = 12f;
             var close = B.CloseArtButton(detail.rectTransform, new Vector2(1098, -40), 50f);
             var skills = SkillsUi(detail.rectTransform);
+            var equipment = CampFacilityBuilder.Equip(detail.rectTransform, DetailBodyPosition, DetailBodySize);
+            equipment.gameObject.SetActive(false);
+            var tabs = detail.gameObject.AddComponent<PanelTabs>();
+            B.SetRefArray(tabs, "tabs", Tab(0, "SkillTab", "camp.skills.title"), Tab(1, "EquipmentTab", "member.equipment"));
+            B.SetRefArray(tabs, "pages", skills.gameObject, equipment.gameObject);
 
             var panel = detail.gameObject.AddComponent<MercenaryDetailPanel>();
             B.SetRefs(panel, ("portrait", detailPortrait), ("nameText", detailName), ("infoText", detailInfo), ("closeButton", close),
-                ("bareFaceButton", bareFace.button), ("bareFaceLabel", bareFace.label), ("skills", skills));
+                ("bareFaceButton", bareFace.button), ("bareFaceLabel", bareFace.label), ("skills", skills), ("equipment", equipment), ("tabs", tabs));
             if (campActions)
             {
                 var dismiss = B.Button("DismissButton", detail.rectTransform, new Vector2(451, -326), new Vector2(190, 60), B.RejectColor, "Dismiss", B.LightText, 28);
@@ -236,6 +242,43 @@ namespace NotMyCompanion.EditorTools
 
             detail.gameObject.SetActive(false); // 용병을 누를 때 연다
             return panel;
+
+            Button Tab(int index, string name, string key)
+            {
+                const float tabWidth = 210f;
+                var x = DetailBodyPosition.x - DetailBodySize.x / 2f + tabWidth / 2f + index * (tabWidth + 10f);
+                var tab = B.Button(name, detail.rectTransform, new Vector2(x, 332f), new Vector2(tabWidth, 52f), Color.white, key, B.LightText, 26f).button;
+                CampFacilityBuilder.Edge(tab.image);
+                return tab;
+            }
+        }
+
+        // 용병 상세 창에서 탭 아래의 내용이 놓이는 자리
+        private static readonly Vector2 DetailBodyPosition = new Vector2(216f, 9f);
+        private static readonly Vector2 DetailBodySize = new Vector2(660f, 570f);
+
+        /// <summary>씬을 새로 만들지 않고, 지금 캠프와 던전 씬의 용병 상세 창만 새로 만든다. 끝나면 캠프 씬이 열려 있다.</summary>
+        [MenuItem("Tools/Not my Companion/17. Rebuild Mercenary Detail In Camp And Dungeon Scenes")]
+        public static string RebuildDetail()
+        {
+            Rebuild<PartySetupView>(DungeonSceneBuilder.ScenePath, false);
+            Rebuild<CampView>(ScenePath, true);
+            return "Rebuilt the mercenary detail panels.";
+
+            void Rebuild<T>(string path, bool campActions) where T : MonoBehaviour
+            {
+                var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                var view = UnityEngine.Object.FindAnyObjectByType<T>(FindObjectsInactive.Include)
+                           ?? throw new InvalidOperationException($"{path}에 {typeof(T).Name}가 없습니다.");
+                var old = view.transform.Find("DetailAnchor");
+                var index = old.GetSiblingIndex();
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+                var detail = DetailUi((RectTransform)view.transform, campActions);
+                detail.transform.parent.SetSiblingIndex(index);
+                B.SetRefs(view, ("detail", detail));
+                EditorSceneManager.MarkSceneDirty(scene);
+                if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException($"{path}를 저장하지 못했습니다.");
+            }
         }
 
         /// <summary>목록을 끌어 놓을 수 있는 곳으로 만들고, 놓을 수 있을 때 켜는 표시를 돌려준다.</summary>
@@ -566,13 +609,9 @@ namespace NotMyCompanion.EditorTools
         {
             const float slotSize = 150f;
             const float gap = 20f;
-            const float width = SkillCatalog.SkillsPerJob * slotSize + (SkillCatalog.SkillsPerJob - 1) * gap;
+            var width = DetailBodySize.x;
 
-            var area = B.Box("Skills", detail, new Vector2(216, 41), new Vector2(width, 634), Color.clear).rectTransform;
-            var title = TopText("Title", area, 0, 56, 32, B.LightText, TextAlignmentOptions.Left);
-            SceneText.Set(title, "camp.skills.title");
-            title.margin = new Vector4(-8f, 0f, 0f, 0f); // TopText의 안쪽 여백만큼 당겨 칸의 왼쪽 끝에 맞춘다.
-            title.fontStyle = FontStyles.Bold;
+            var area = B.Box("Skills", detail, DetailBodyPosition, DetailBodySize, Color.clear).rectTransform;
 
             var panel = area.gameObject.AddComponent<SkillPanel>();
             var so = new SerializedObject(panel);
@@ -582,7 +621,7 @@ namespace NotMyCompanion.EditorTools
             for (var i = 0; i < SkillCatalog.SkillsPerJob; i++)
             {
                 var x = -width / 2f + slotSize / 2f + i * (slotSize + gap);
-                var slot = B.Button($"SkillSlot{i + 1}", area, new Vector2(x, 180), new Vector2(slotSize, slotSize), Color.white, "", B.LightText, 26);
+                var slot = B.Button($"SkillSlot{i + 1}", area, new Vector2(x, 210), new Vector2(slotSize, slotSize), Color.white, "", B.LightText, 26);
                 var outline = slot.button.gameObject.AddComponent<Outline>();
                 outline.effectColor = BarEdge;
                 outline.effectDistance = new Vector2(2f, -2f);
@@ -594,7 +633,7 @@ namespace NotMyCompanion.EditorTools
                 labels.GetArrayElementAtIndex(i).objectReferenceValue = slot.label;
             }
 
-            var box = B.Box("SkillDescription", area, new Vector2(0, -112), new Vector2(width, 394), new Color(0.11f, 0.08f, 0.07f)).rectTransform;
+            var box = B.Box("SkillDescription", area, new Vector2(0, -82), new Vector2(width, 394), new Color(0.11f, 0.08f, 0.07f)).rectTransform;
             var skillName = TopText("Name", box, 20, 50, 34, B.LightText, TextAlignmentOptions.Left);
             skillName.margin = new Vector4(16f, 0f, 16f, 0f);
             skillName.fontStyle = FontStyles.Bold;

@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 14;
+        public const int CurrentVersion = 15;
 
         public int version = CurrentVersion;
         public int gold;
@@ -85,10 +85,12 @@ namespace NotMyCompanion.Core
             adventurers.Add(adventurer);
         }
 
-        /// <summary>사망·처리된 용병을 보유 목록에서 뺀다.</summary>
+        /// <summary>사망·처리·해고된 용병을 보유 목록에서 뺀다. 장착했던 아이템은 인벤토리로 돌아온다. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
         public void RemoveAdventurer(AdventurerData adventurer)
         {
-            adventurers.Remove(adventurer);
+            if (!adventurers.Remove(adventurer)) return;
+            equipment.AddRange(adventurer.equipped);
+            adventurer.equipped.Clear();
         }
 
         // ------------------------------------------------------------------
@@ -151,7 +153,7 @@ namespace NotMyCompanion.Core
             foreach (var member in members)
             {
                 var wasCollapsed = member.isCollapsed;
-                var amount = member.RelieveStress(GameRules.CampStressRelief);
+                var amount = member.RelieveStress(GameRules.CampStressRelief + member.Bonus[EquipmentStat.CampRest]);
                 if (amount > 0) rested.Add(new CampRest(member, amount, wasCollapsed && !member.isCollapsed));
             }
             return rested;
@@ -309,6 +311,45 @@ namespace NotMyCompanion.Core
             return price;
         }
 
+        /// <summary>인벤토리의 아이템을 용병에게 장착한다.</summary>
+        /// <param name="index">equipment에서의 번호.</param>
+        /// <param name="replaced">자리를 내주고 인벤토리로 돌아올, 장착하고 있던 같은 종류의 아이템. 빈자리에 넣으면 null.</param>
+        public void Equip(AdventurerData adventurer, int index, EquipmentItem replaced)
+        {
+            var item = equipment[index];
+            var kind = EquipmentCatalog.KindOf(item);
+            if (replaced == null)
+            {
+                if (adventurer.equipped.Count(each => EquipmentCatalog.KindOf(each) == kind) >= EquipmentCatalog.SlotsOf(kind))
+                    throw new InvalidOperationException("장착할 빈자리가 없습니다.");
+                equipment.RemoveAt(index);
+                ChangeEquipped(adventurer, equipped => equipped.Add(item));
+                return;
+            }
+
+            var slot = adventurer.equipped.IndexOf(replaced);
+            if (slot < 0 || EquipmentCatalog.KindOf(replaced) != kind) throw new ArgumentException("바꿀 수 없는 아이템입니다.", nameof(replaced));
+            equipment[index] = replaced;
+            ChangeEquipped(adventurer, equipped => equipped[slot] = item);
+        }
+
+        /// <summary>장착한 아이템을 인벤토리로 돌려놓는다. 인벤토리가 가득 찼으면 그대로 두고 false.</summary>
+        public bool Unequip(AdventurerData adventurer, EquipmentItem item)
+        {
+            if (IsEquipmentFull || !adventurer.equipped.Contains(item)) return false;
+            ChangeEquipped(adventurer, equipped => equipped.Remove(item));
+            equipment.Add(item);
+            return true;
+        }
+
+        /// <summary>최대 체력이 바뀌면 체력도 같은 만큼 바꿔, 잃은 체력은 그대로 둔다. 1보다 내려가지는 않는다.</summary>
+        private static void ChangeEquipped(AdventurerData adventurer, Action<List<EquipmentItem>> change)
+        {
+            var before = adventurer.MaxHealth;
+            change(adventurer.equipped);
+            adventurer.health = Math.Max(1, adventurer.health + adventurer.MaxHealth - before);
+        }
+
         /// <summary>진열된 물건과 그 수, 들어온 날이 규칙에 맞는지.</summary>
         private bool IsShopValid()
             => shopGoods != null && shopGoods.Count == GameRules.ShopGoodsCount
@@ -435,6 +476,8 @@ namespace NotMyCompanion.Core
 
             // 버전 14: 장착 아이템(equipment)과 상점의 물건(shopGoods, shopStockDay) 추가. 이전 저장에는 물건이 없어 Normalize가 새로 진열한다.
 
+            // 버전 15: 용병이 장착한 아이템(equipped) 추가. 이전 저장에는 없어 장착하지 않은 것으로 읽힌다.
+
             version = CurrentVersion;
         }
 
@@ -485,7 +528,7 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지, 모르는 장착 아이템 제거, 어긋난 상점의 물건을 새로 진열.
+        /// 빈 항목 제거, 모르거나 자리보다 많은 장착 아이템 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지, 모르는 장착 아이템 제거, 어긋난 상점의 물건을 새로 진열.
         /// </summary>
         public void Normalize()
         {
@@ -516,6 +559,9 @@ namespace NotMyCompanion.Core
                     .GroupBy(each => each.skillId).Select(same => same.First()).ToList();
                 foreach (var each in adventurer.training) each.upgrades = Math.Min(each.upgrades, GameRules.MaxSkillUpgrades);
 
+                // 최대 체력이 장착 아이템에 따라 달라지므로 체력보다 먼저 고친다.
+                adventurer.equipped = (adventurer.equipped ?? new List<EquipmentItem>()).Where(EquipmentCatalog.IsValid)
+                    .GroupBy(EquipmentCatalog.KindOf).SelectMany(same => same.Take(EquipmentCatalog.SlotsOf(same.Key))).ToList();
                 adventurer.health = Math.Max(1, Math.Min(adventurer.health, adventurer.MaxHealth));
                 adventurer.stress = adventurer.IsDoppelganger ? 0 : Math.Max(0, Math.Min(adventurer.stress, GameRules.MaxStress));
                 adventurer.isCollapsed &= adventurer.stress > GameRules.CalmStress;

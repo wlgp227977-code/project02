@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 용병 세부창: 초상화, 세부 정보, 스킬. 캠프와 던전의 파티 구성이 함께 쓴다.
+    /// 용병 세부창: 초상화, 능력치, 탭으로 오가는 스킬과 장착 아이템. 캠프와 던전의 파티 구성이 함께 쓴다.
     /// 해고와 치료소 열기 버튼은 캠프에만 있어 비어 있을 수 있다.
     /// </summary>
     public class MercenaryDetailPanel : MonoBehaviour
@@ -19,7 +19,10 @@ namespace NotMyCompanion.UI
         [SerializeField] private Button closeButton;
         [SerializeField] private Button bareFaceButton;
         [SerializeField] private TMP_Text bareFaceLabel;
+        [Tooltip("스킬, 장착 아이템")]
+        [SerializeField] private PanelTabs tabs;
         [SerializeField] private SkillPanel skills;
+        [SerializeField] private EquipPanel equipment;
         [Tooltip("캠프에만 있다")]
         [SerializeField] private Button dismissButton;
         [SerializeField] private TMP_Text dismissLabel;
@@ -42,6 +45,8 @@ namespace NotMyCompanion.UI
 
         private void Awake()
         {
+            tabs.Open(0); // 그 뒤로는 다른 용병을 봐도 보던 탭을 유지한다.
+            equipment.SelectionChanged += ShowStats;
             bareFaceButton.onClick.AddListener(() =>
             {
                 _bareFace = !_bareFace;
@@ -68,6 +73,7 @@ namespace NotMyCompanion.UI
         public void Close()
         {
             _shown = null;
+            equipment.ClearSelection();
             gameObject.SetActive(false);
         }
 
@@ -88,6 +94,7 @@ namespace NotMyCompanion.UI
         private void Redraw()
         {
             skills.Show(_shown);
+            equipment.Show(_shown);
             if (_bareFace)
                 portrait.Show(_shown.appearance);
             else
@@ -97,24 +104,15 @@ namespace NotMyCompanion.UI
                 dismissLabel.text = GameText.Get(_dismissArmed ? "camp.detail.dismiss_confirm" : "camp.detail.dismiss");
             if (infirmaryButton != null) infirmaryButton.gameObject.SetActive(_shown.IsInInfirmary);
 
-            var identity = _shown.displayIdentity;
-            var role = JobCatalog.GetRole(identity.job);
-
             // 실제 정체는 보여 주지 않는다 (기획서 4.1). 보이는 정보는 제출 서류 기준이다.
-            nameText.text = identity.NameText;
-            // <pos>는 첫 줄만 옮긴다. 긴 값이 줄바꿈돼도 오른쪽 칸에 맞도록 <indent>를 쓴다.
-            infoText.text =
-                InfoLine("identity.job", identity.JobText) +
-                InfoLine("camp.detail.role", JobCatalog.Label(role)) +
-                // 오른쪽 칸이 1열, ●가 적합한 열
-                InfoLine("camp.detail.ranks", $"<mspace=0.9em>{JobCatalog.RankPattern(role)}</mspace>") +
-                InfoLine("identity.affiliation", identity.AffiliationText) +
-                InfoLine("identity.origin", identity.OriginText) +
-                InfoLine("camp.detail.health", RosterRow.HealthText(_shown)) +
-                InfoLine("camp.detail.stress", RosterRow.StressText(_shown)) +
-                InfoLine("camp.detail.location", RosterRow.PlaceText(_shown)).TrimEnd();
+            nameText.text = _shown.displayIdentity.NameText;
+            ShowStats();
         }
 
-        private static string InfoLine(string labelKey, string value) => $"{GameText.Get(labelKey)}<indent=4.6em>{value}</indent>\n";
+        /// <summary>장착 아이템 탭에서 고른 것이 있으면 바뀔 능력치도 함께 보여 준다.</summary>
+        private void ShowStats()
+        {
+            if (_shown != null) infoText.text = MemberStatsText.Build(_shown, equipment.Preview);
+        }
     }
 }

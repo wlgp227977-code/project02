@@ -45,11 +45,12 @@ namespace NotMyCompanion.Combat
         public int Chance => chance;
 
         /// <summary>훈련소에서 upgrades번 강화한 스킬의 효과.</summary>
-        internal SkillEffect WithUpgrades(int upgrades) => new SkillEffect
+        /// <param name="stunBonus">장착 아이템이 더하는 기절 확률. 대상의 저항을 빼기 전이라 100을 넘을 수 있다.</param>
+        internal SkillEffect Improve(int upgrades, int stunBonus) => new SkillEffect
         {
             kind = kind,
             power = CombatSkill.Grow(power, upgrades),
-            chance = Math.Min(100, chance + GameRules.SkillUpgradeChance * upgrades),
+            chance = Math.Min(100, chance + GameRules.SkillUpgradeChance * upgrades) + (kind == StatusKind.Stun ? stunBonus : 0),
         };
     }
 
