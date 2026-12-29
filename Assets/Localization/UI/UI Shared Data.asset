@@ -3102,11 +3102,6 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 2091030862356481
-    m_Key: shop.price
-    m_Flags: 1
-    m_Metadata:
-      m_Items: []
   - m_Id: 2091030862356482
     m_Key: shop.title
     m_Flags: 0
@@ -3260,6 +3255,11 @@ MonoBehaviour:
   - m_Id: 2107964525895680
     m_Key: torch.darkness
     m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2114438442508288
+    m_Key: shop.hint
+    m_Flags: 0
     m_Metadata:
       m_Items: []
   m_Metadata:

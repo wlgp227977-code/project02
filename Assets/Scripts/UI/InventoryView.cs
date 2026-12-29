@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace NotMyCompanion.UI
 {
-    /// <summary>탐험 중에 가진 아이템 (지도와 같은 자리의 탭). 가진 것만 앞 칸부터 놓고, 누르면 알린다. 얻은 골드는 보급품 다음 칸에 놓이고 누를 수 없다. 캠프의 보관함과는 다르다.</summary>
+    /// <summary>탐험 중에 가진 아이템 (지도와 같은 자리의 탭과 보급품 상점). 가진 것만 앞 칸부터 놓고, 누르면 알린다. 얻은 골드는 보급품 다음 칸에 놓이고 누를 수 없다. 캠프의 보관함과는 다르다.</summary>
     public class InventoryView : MonoBehaviour
     {
         [Tooltip("아이템 칸. 아래 배열과 같은 순서")]
