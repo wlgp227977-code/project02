@@ -113,9 +113,6 @@ namespace NotMyCompanion.Core
             throw new InvalidOperationException("등급의 비중이 올바르지 않습니다.");
         }
 
-        /// <summary>스테이지 1의 보스를 처음 쓰러뜨리면 얻는 아이템. 스테이지마다 유물 하나로 정해 둔다 (docs/equipment.md 7장).</summary>
-        public static EquipmentItem StageReward => new EquipmentItem { id = "BoneCharm", rarity = EquipmentRarity.Relic };
-
         /// <summary>치트: 아이템과 등급을 모두 같은 확률로 뽑는다.</summary>
         public static EquipmentItem RollAny(Random rng)
         {

@@ -144,7 +144,6 @@ namespace NotMyCompanion.Core
         public static int EquipmentUpgradeCost(EquipmentRarity rarity) => EquipmentUpgradeCosts[(int)rarity];
 
         public const int StartingGold = 500;
-        public const int ExpeditionReward = 100;
 
         /// <summary>습격한 도플갱어 1명당 잃는 골드 비율.</summary>
         public const float RaidGoldLossPerDoppelganger = 0.10f;

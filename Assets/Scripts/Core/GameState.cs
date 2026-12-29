@@ -13,7 +13,7 @@ namespace NotMyCompanion.Core
     [Serializable]
     public class GameState
     {
-        public const int CurrentVersion = 17;
+        public const int CurrentVersion = 18;
 
         public int version = CurrentVersion;
         public int gold;
@@ -37,8 +37,11 @@ namespace NotMyCompanion.Core
         /// <summary>캠프 인벤토리의 장착 아이템. 얻은 순서다 (최대 GameRules.MaxEquipment).</summary>
         public List<EquipmentItem> equipment = new List<EquipmentItem>();
 
-        /// <summary>스테이지 1의 보스를 처음 쓰러뜨리고 유물을 받았는지. 한 번만 준다.</summary>
-        public bool isStageRewardTaken;
+        /// <summary>보스를 한 번이라도 쓰러뜨린 스테이지의 번호. 스테이지의 유물은 처음 한 번만 준다.</summary>
+        public List<int> clearedStages = new List<int>();
+
+        /// <summary>버전 17 이하 저장에서 스테이지 1의 유물을 받았는지. 변환에만 쓴다.</summary>
+        [UnityEngine.SerializeField] private bool isStageRewardTaken;
 
         /// <summary>상점에 진열된 물건. GameRules.ShopGoodsCount개다.</summary>
         public List<ShopGoods> shopGoods = new List<ShopGoods>();
@@ -351,12 +354,15 @@ namespace NotMyCompanion.Core
         /// <summary>인벤토리에서 바로 그 아이템들을 없애고, 없앤 수를 돌려준다. 이름과 등급이 같은 다른 아이템은 남는다.</summary>
         public int LoseEquipment(IEnumerable<EquipmentItem> items) => items.Count(equipment.Remove);
 
-        /// <summary>보스를 처음 쓰러뜨린 보상을 인벤토리에 넣는다. 이미 받았으면 null. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
-        public EquipmentItem AddBossReward()
+        /// <summary>그 스테이지의 보스를 한 번이라도 쓰러뜨렸는지.</summary>
+        public bool HasCleared(Stage stage) => clearedStages.Contains(stage.Number);
+
+        /// <summary>스테이지의 보스를 쓰러뜨린 것을 기록하고, 처음이면 보상을 인벤토리에 넣는다. 이미 받았으면 null. 가득 차서 넘친 것도 잃지 않고, 자리가 나면 칸에 보인다.</summary>
+        public EquipmentItem AddBossReward(Stage stage)
         {
-            if (isStageRewardTaken) return null;
-            isStageRewardTaken = true;
-            var item = EquipmentCatalog.StageReward;
+            if (HasCleared(stage)) return null;
+            clearedStages.Add(stage.Number);
+            var item = stage.CreateBossReward();
             equipment.Add(item);
             return item;
         }
@@ -532,6 +538,14 @@ namespace NotMyCompanion.Core
 
             // 버전 17: 장착 아이템마다 강화에 실패한 횟수(upgradeFailures) 추가. 이전 저장에는 없어 0으로 읽힌다.
 
+            if (savedVersion < 18)
+            {
+                // 버전 17까지는 스테이지 1의 유물을 받았는지만 저장했다.
+                clearedStages = new List<int>();
+                if (isStageRewardTaken) clearedStages.Add(1);
+                isStageRewardTaken = false;
+            }
+
             version = CurrentVersion;
         }
 
@@ -582,7 +596,7 @@ namespace NotMyCompanion.Core
 
         /// <summary>
         /// 저장 파일이 어긋나 있어도 규칙에 맞게 고친다:
-        /// 빈 항목 제거, 모르거나 자리보다 많은 장착 아이템 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지, 모르는 장착 아이템 제거, 강화에 실패한 횟수를 0~100으로 맞춤, 어긋난 상점의 물건을 새로 진열.
+        /// 빈 항목 제거, 모르거나 자리보다 많은 장착 아이템 제거, 체력을 1~최대로 맞춤, 스트레스를 0~최대로 맞춤(도플갱어는 0), 스트레스가 낮으면 붕괴 해제, 스킬 강화를 0~최대로 맞춤, 범위 밖이거나 겹친 열·치료소 칸(닫힌 칸 포함) 해제, 소속을 열과 맞춤, 골드 음수 방지, 모르는 장착 아이템 제거, 강화에 실패한 횟수를 0~100으로 맞춤, 겹친 스테이지 기록 제거, 어긋난 상점의 물건을 새로 진열.
         /// </summary>
         public void Normalize()
         {
@@ -644,6 +658,8 @@ namespace NotMyCompanion.Core
             if (gold < 0) gold = 0;
             if (expeditionCount < 0) expeditionCount = 0;
             if (day < 1) day = 1;
+
+            clearedStages = (clearedStages ?? new List<int>()).Where(number => number > 0).Distinct().ToList();
 
             if (equipment == null) equipment = new List<EquipmentItem>();
             equipment.RemoveAll(item => !EquipmentCatalog.IsValid(item));

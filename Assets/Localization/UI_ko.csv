@@ -287,7 +287,7 @@ Inspect applicants at the recruitment tent.","아직 고용한 용병이 없다.
 "dungeon.room.empty.title","Empty Room","빈 방"
 "dungeon.room.entrance.title","Entrance","입구"
 "dungeon.room.unknown.title","Dark Room","어두운 방"
-"dungeon.stage_cleared","Stage 1 cleared!","스테이지 1 클리어!"
+"dungeon.stage_cleared","Stage {number} cleared!","스테이지 {number} 클리어!"
 "dungeon.tab.inventory","Inventory","인벤토리"
 "dungeon.tab.map","Map","지도"
 "effect.AttackDown","ATK Down","공격력 감소"

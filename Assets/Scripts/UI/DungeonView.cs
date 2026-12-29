@@ -48,6 +48,7 @@ namespace NotMyCompanion.UI
         private bool _isReady; // 들어올 때 밝아지는 연출이 끝났다.
         private bool _isFading;
         private string _noticeKey; // 없으면 null
+        private int _noticeStage; // 알림에 나오는 스테이지의 번호
         private int _hoveredStage; // 마우스를 올린 스테이지의 번호. 없으면 0
 
         /// <summary>진행 중인 탐험. 저장하지 않으므로 게임을 끄거나 나가면 사라진다.</summary>
@@ -73,7 +74,7 @@ namespace NotMyCompanion.UI
             {
                 if (!expeditionResult.IsOpen) SceneFlow.GoToCamp();
             });
-            firstStageButton.onClick.AddListener(OnFirstStageClicked);
+            firstStageButton.onClick.AddListener(() => OnStageClicked(StageCatalog.First));
             battleView.OnSupplySpent = kind => _run.Supplies.Spend(kind);
             battleView.OnFed = Feed;
             ShowNotice(null);
@@ -117,7 +118,7 @@ namespace NotMyCompanion.UI
         private void ShowNotice(string key)
         {
             _noticeKey = key;
-            noticeText.text = key == null ? "" : GameText.Get(key);
+            noticeText.text = key == null ? "" : GameText.Get(key, ("number", _noticeStage));
         }
 
         private IEnumerator Start()
@@ -143,7 +144,7 @@ namespace NotMyCompanion.UI
         // 탐험
         // ------------------------------------------------------------------
 
-        private void OnFirstStageClicked()
+        private void OnStageClicked(Stage stage)
         {
             if (_isFading || battleView.IsOpen || supplyShop.IsOpen || expeditionResult.IsOpen) return;
             if (!Expedition.CanStart(GameSession.State))
@@ -153,17 +154,17 @@ namespace NotMyCompanion.UI
             }
 
             ShowNotice(null);
-            supplyShop.Open(supplies => StartCoroutine(FadeThrough(() => EnterDungeon(supplies))), UpdateInput);
+            supplyShop.Open(supplies => StartCoroutine(FadeThrough(() => EnterDungeon(stage, supplies))), UpdateInput);
             UpdateInput();
         }
 
         /// <summary>새 지도를 만들고 입구 방에서 시작한다.</summary>
-        private void EnterDungeon(SupplyBag supplies)
+        private void EnterDungeon(Stage stage, SupplyBag supplies)
         {
             ShowNotice(null);
             supplyShop.Close(); // 치트로 보스전을 시작하면 상점이 열려 있을 수 있다.
             stageSelect.SetActive(false);
-            _run = new DungeonRun(DungeonMap.Create(new System.Random()), supplies);
+            _run = new DungeonRun(DungeonMap.Create(stage, new System.Random()), supplies);
             _partyTalk = new PartyTalk(new System.Random());
             ShowCurrentRoom(isStart: true);
             battleView.ShowExpedition(_run.Light, _run.Supplies, UseTorch);
@@ -232,13 +233,13 @@ namespace NotMyCompanion.UI
             => _isReady && !_isFading && !expeditionResult.IsOpen && Expedition.CanStart(GameSession.State)
                && (_run == null || _run.IsPeaceful);
 
-        /// <summary>치트: 보스전으로 바로 들어간다. 탐험 중이 아니면 새 지도로 탐험을 시작한다.</summary>
+        /// <summary>치트: 보스전으로 바로 들어간다. 탐험 중이 아니면 스테이지 1의 새 지도로 탐험을 시작한다.</summary>
         public void StartBoss()
         {
             if (!CanStartBoss) return;
             StartCoroutine(FadeThrough(() =>
             {
-                if (_run == null) EnterDungeon(new SupplyBag());
+                if (_run == null) EnterDungeon(StageCatalog.First, new SupplyBag());
                 _run.JumpToFinalRoom();
                 BeginBattle();
                 mapView.Refresh();
@@ -333,11 +334,12 @@ namespace NotMyCompanion.UI
             stageSelect.SetActive(true);
             if (_run.HasFought)
             {
-                var report = Expedition.Complete(GameSession.State, new System.Random(), _run.Supplies.Gold, _run.Losses);
+                var report = Expedition.Complete(GameSession.State, new System.Random(), _run.Map.Stage, _run.Supplies.Gold, _run.Losses);
                 GameSession.Commit();
                 expeditionResult.Show(report);
             }
             else if (_run.Supplies.Gold > 0) noticeKey ??= "dungeon.found_gold_lost";
+            _noticeStage = _run.Map.Stage.Number;
             _run = null;
             ShowNotice(noticeKey);
         }
@@ -352,7 +354,7 @@ namespace NotMyCompanion.UI
             var state = GameSession.State;
             var report = BattleAftermath.Apply(state, battle, _run.Losses);
             _run.FinishBattle(battle.Outcome, battle.EnemiesDefeated, battle.EarnedGold);
-            if (_run.State == DungeonRunState.Cleared) report.Reward = state.AddBossReward();
+            if (_run.State == DungeonRunState.Cleared) report.Reward = state.AddBossReward(_run.Map.Stage);
             GameSession.Commit();
             return report;
         }

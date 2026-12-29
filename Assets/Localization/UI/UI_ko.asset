@@ -2148,7 +2148,7 @@ MonoBehaviour:
         m_KeyId: 2711982694429
         m_Metadata:
           m_Items: []
-        m_Value: "\uC2A4\uD14C\uC774\uC9C0 1 \uD074\uB9AC\uC5B4!"
+        m_Value: "\uC2A4\uD14C\uC774\uC9C0 {number} \uD074\uB9AC\uC5B4!"
     - rid: 2474949580760285388
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
