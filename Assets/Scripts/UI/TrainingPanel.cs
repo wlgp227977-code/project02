@@ -11,7 +11,7 @@ namespace NotMyCompanion.UI
 {
     /// <summary>
     /// 훈련소 창. 용병 목록에서 끌어다 놓은 용병의 스킬마다 강화 노드가 한 줄로 이어지고, 다음 노드를 누르면 골드를 내고 강화한다.
-    /// 가리키거나 누른 스킬의 설명과, 다음 단계에서 바뀌는 수치를 왼쪽에 보여 준다. 용병 고르기와 강화는 CampView가 처리한다.
+    /// 누른 스킬의 설명과, 다음 단계에서 바뀌는 수치를 왼쪽에 보여 준다. 용병 고르기와 강화는 CampView가 처리한다.
     /// </summary>
     public class TrainingPanel : CampWindow
     {
@@ -70,14 +70,16 @@ namespace NotMyCompanion.UI
             {
                 var skill = i;
                 skillButtons[i].onClick.AddListener(() => ShowSkill(skill));
-                skillButtons[i].gameObject.AddComponent<PointerHover>().Changed += entered => OnHover(skill, entered);
             }
 
             for (var i = 0; i < nodes.Length; i++)
             {
                 var skill = i / GameRules.MaxSkillUpgrades;
-                nodes[i].onClick.AddListener(() => UpgradeClicked?.Invoke(_trainee.Skills[skill].Info.Id));
-                nodes[i].gameObject.AddComponent<PointerHover>().Changed += entered => OnHover(skill, entered);
+                nodes[i].onClick.AddListener(() =>
+                {
+                    ShowSkill(skill);
+                    UpgradeClicked?.Invoke(_trainee.Skills[skill].Info.Id);
+                });
             }
         }
 
@@ -110,12 +112,6 @@ namespace NotMyCompanion.UI
             if (trainee == null) return;
             _face = FaceThumbnail.CreateArmored(faceArea, faceArea.rect.height, trainee.displayIdentity.job);
             _face.anchorMin = _face.anchorMax = new Vector2(0.5f, 0.5f);
-        }
-
-        private void OnHover(int skill, bool entered)
-        {
-            // 벗어나도 마지막에 본 설명을 남겨, 노드 사이를 옮겨 다닐 때 깜빡이지 않게 한다.
-            if (entered) ShowSkill(skill);
         }
 
         private void ShowSkill(int skill)
