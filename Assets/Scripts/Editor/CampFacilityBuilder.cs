@@ -15,7 +15,7 @@ namespace NotMyCompanion.EditorTools
 {
     /// <summary>
     /// 캠프 건물을 누르면 열리는 창을 만든다. 왼쪽에는 건물을 지키는 인물 그림, 오른쪽에는 내용이 있다.
-    /// 훈련소에는 스킬을 강화하는 노드가, 상점에는 장착 아이템의 진열대가 있다. 대장간은 기능이 아직 없어 빈칸과 안내만 있다. 치료소의 내용은 CampSceneBuilder가 만든다.
+    /// 훈련소에는 스킬을 강화하는 노드가, 상점에는 장착 아이템의 진열대가 있다. 대장간에는 강화할 장착 아이템의 칸이 있다. 치료소의 내용은 CampSceneBuilder가 만든다.
     /// </summary>
     internal static class CampFacilityBuilder
     {
@@ -41,6 +41,13 @@ namespace NotMyCompanion.EditorTools
         internal const int SmallSlotColumns = 4;
         internal const float SmallSlotSize = 72f;
         internal const float SmallSlotGap = 9f;
+
+        // 상점과 대장간: 위쪽의 탭, 그 아래 왼쪽의 칸들과 오른쪽의 상세 설명
+        private const float TabHeight = 58f;
+        private const float BodyTop = ContentTop - TabHeight - 20f;
+        private const float BodyHeight = 477f;
+        private const float GridWidth = SmallSlotColumns * SmallSlotSize + (SmallSlotColumns - 1) * SmallSlotGap;
+        private const float SideDetailWidth = ContentWidth - GridWidth - 20f;
 
         private static readonly Color SlotColor = new Color(0.13f, 0.10f, 0.09f);
         private static readonly Color ShelfColor = new Color(0.26f, 0.17f, 0.11f);
@@ -95,7 +102,7 @@ namespace NotMyCompanion.EditorTools
             var buttons = Array.ConvertAll(Buildings, building => (Object)CampSceneBuilder.Clickable(buildings.Find("Building_" + building)));
             B.SetRefArray(view, "facilityButtons", buttons);
             B.SetRefArray(view, "facilityWindows", windows);
-            B.SetRefs(view, ("training", windows[0]), ("shop", windows[2]));
+            B.SetRefs(view, ("training", windows[0]), ("blacksmith", windows[1]), ("shop", windows[2]));
         }
 
         /// <summary>인물 그림. 상반신 그림의 잘린 밑면이 떠 보이지 않게 아래에 선반을 댄다.</summary>
@@ -165,16 +172,12 @@ namespace NotMyCompanion.EditorTools
             return (new Vector2(width, height), Rect.MinMaxRect(left, bottom, right, top));
         }
 
-        /// <param name="noticeKey">아래쪽의 안내. 없으면 null.</param>
-        private static T Window<T>(RectTransform root, string building, string buildingArtFile, string artFile, string noticeKey) where T : CampWindow
+        private static T Window<T>(RectTransform root, string building, string buildingArtFile, string artFile) where T : CampWindow
         {
             var window = CampSceneBuilder.WindowUi<T>(root, building + "Window", WindowSize, null, WindowPosition);
             var box = (RectTransform)window.transform;
             Header(box, building, buildingArtFile);
             Keeper(box, artFile, ContentBottom);
-            if (noticeKey == null) return window;
-            var notice = Label("Notice", box, new Vector2(ContentX, ContentBottom + 30f), new Vector2(ContentWidth, 60f), 26f, B.LightText);
-            SceneText.Set(notice, noticeKey);
             return window;
         }
 
@@ -188,7 +191,7 @@ namespace NotMyCompanion.EditorTools
             const float nodeSize = 56f;
             const float link = 24f;
             const float rowHeight = (bodyTop - ContentBottom) / SkillCatalog.SkillsPerJob;
-            var window = Window<TrainingPanel>(root, "TrainingGround", "training_ground.png", "훈련소허수아비.png", null);
+            var window = Window<TrainingPanel>(root, "TrainingGround", "training_ground.png", "훈련소허수아비.png");
             var box = (RectTransform)window.transform;
             var content = B.StretchRect("Content", box);
 
@@ -302,57 +305,73 @@ namespace NotMyCompanion.EditorTools
             edge.effectDistance = new Vector2(2f, -2f);
         }
 
-        /// <summary>장비 종류마다 한 줄씩. 종류는 던전 화면의 장착 아이템 칸과 같다.</summary>
-        private static CampWindow Blacksmith(RectTransform root)
+        /// <summary>위쪽의 탭으로 인벤토리와 장착 중인 아이템을 오간다. 왼쪽에 아이템 칸, 오른쪽에 고른 아이템의 확률과 바뀔 수치가 있다.</summary>
+        private static BlacksmithPanel Blacksmith(RectTransform root)
         {
-            const int columns = 4;
-            const float slotSize = 136f;
-            const float gap = 14f;
-            const float rowStep = 172f;
-            var kinds = new[] { "weapon", "armor", "trinket" };
-            var window = Window<CampWindow>(root, "Blacksmith", "blacksmith.png", "대장장이.png", "camp.blacksmith.notice");
-            var right = ContentLeft + ContentWidth;
-            for (var row = 0; row < kinds.Length; row++)
-            {
-                var y = ContentTop - slotSize / 2f - row * rowStep;
-                var label = Label("Kind_" + kinds[row], (RectTransform)window.transform, new Vector2(ContentLeft + 75f, y), new Vector2(150f, 60f), 28f, B.LightText);
-                label.alignment = TextAlignmentOptions.Left;
-                label.fontStyle = FontStyles.Bold;
-                SceneText.Set(label, "equipment." + kinds[row]);
-                for (var i = 0; i < columns; i++)
-                    Slot($"Slot_{kinds[row]}{i + 1}", window.transform,
-                        new Vector2(right - slotSize / 2f - (columns - 1 - i) * (slotSize + gap), y), Vector2.one * slotSize);
-            }
+            const float arrowSize = 50f;
+            const float pageWidth = 80f;
+            var window = Window<BlacksmithPanel>(root, "Blacksmith", "blacksmith.png", "대장장이.png");
+            var box = (RectTransform)window.transform;
+            var tabs = window.gameObject.AddComponent<PanelTabs>();
+            B.SetRefArray(tabs, "tabs", Tab(box, "InventoryTab", 0, "camp.inventory.title"), Tab(box, "EquippedTab", 1, "camp.blacksmith.equipped"));
 
+            var pager = B.NewRect("Pager", box);
+            pager.anchoredPosition = new Vector2(ContentLeft + ContentWidth - arrowSize - pageWidth / 2f, ContentTop - TabHeight / 2f);
+            var previous = Arrow("Previous", -1f, "<");
+            var next = Arrow("Next", 1f, ">");
+            var page = CardLabel("Page", pager, 0f, pageWidth, 40f, 26f, B.LightText);
+
+            B.SetRefArray(window, "cards", SmallCards(box, new Vector2(ContentLeft, BodyTop)));
+            B.SetRefs(window, ("tabs", tabs), ("detail", SideDetail(box)), ("notice", BottomNotice(box)), ("pager", pager.gameObject),
+                ("previousButton", previous), ("nextButton", next), ("pageText", page));
             return window;
+
+            Button Arrow(string name, float side, string mark)
+            {
+                var arrow = B.Button(name, pager, new Vector2(side * (pageWidth + arrowSize) / 2f, 0f), Vector2.one * arrowSize, B.ButtonColor, "", B.LightText, 28f);
+                arrow.label.text = mark;
+                return arrow.button;
+            }
         }
+
+        /// <summary>창 위쪽의 탭 단추.</summary>
+        private static Button Tab(RectTransform window, string name, int index, string key)
+        {
+            const float width = 200f;
+            var tab = B.Button(name, window, new Vector2(ContentLeft + width / 2f + index * (width + 10f), ContentTop - TabHeight / 2f),
+                new Vector2(width, TabHeight), Color.white, key, B.LightText, 28f);
+            Edge(tab.button.image);
+            return tab.button;
+        }
+
+        /// <summary>작은 칸들의 오른쪽에 놓는, 가격과 버튼이 있는 상세 설명.</summary>
+        private static EquipmentDetail SideDetail(RectTransform page)
+            => Detail(page, new Vector2(ContentLeft + ContentWidth - SideDetailWidth / 2f, BodyTop - BodyHeight / 2f), new Vector2(SideDetailWidth, BodyHeight), true);
+
+        private static TextMeshProUGUI BottomNotice(RectTransform page)
+            => Label("Notice", page, new Vector2(ContentX, ContentBottom + 24f), new Vector2(ContentWidth, 44f), 24f, B.LightText);
 
         /// <summary>위쪽의 탭으로 구매와 판매를 오간다. 탭마다 왼쪽에 아이템 칸, 오른쪽에 고른 아이템의 상세 설명이 있다.</summary>
         private static ShopPanel Shop(RectTransform root)
         {
-            const float tabHeight = 58f;
-            const float bodyTop = ContentTop - tabHeight - 20f;
-            const float bodyHeight = 477f;
-            const float gridWidth = SmallSlotColumns * SmallSlotSize + (SmallSlotColumns - 1) * SmallSlotGap;
-            const float detailWidth = ContentWidth - gridWidth - 20f;
             const int goodsColumns = 2;
             const float goodsGap = 13f;
-            var window = Window<ShopPanel>(root, "Shop", "보랏빛 판타지 연금술 상점가.png", "캠프상점주인.png", null);
+            var window = Window<ShopPanel>(root, "Shop", "보랏빛 판타지 연금술 상점가.png", "캠프상점주인.png");
             var box = (RectTransform)window.transform;
             var buyPage = B.StretchRect("BuyPage", box);
             var sellPage = B.StretchRect("SellPage", box);
             var tabs = window.gameObject.AddComponent<PanelTabs>();
-            B.SetRefArray(tabs, "tabs", Tab("BuyTab", 0, "camp.shop.buy"), Tab("SellTab", 1, "camp.shop.sell"));
+            B.SetRefArray(tabs, "tabs", Tab(box, "BuyTab", 0, "camp.shop.buy"), Tab(box, "SellTab", 1, "camp.shop.sell"));
             B.SetRefArray(tabs, "pages", buyPage.gameObject, sellPage.gameObject);
 
-            var size = new Vector2((gridWidth - (goodsColumns - 1) * goodsGap) / goodsColumns, 176f);
+            var size = new Vector2((GridWidth - (goodsColumns - 1) * goodsGap) / goodsColumns, 176f);
             var goodsCards = new Object[GameRules.ShopGoodsCount];
             var contents = new Object[goodsCards.Length];
             var prices = new Object[goodsCards.Length];
             for (var i = 0; i < goodsCards.Length; i++)
             {
                 var button = CardButton($"Goods{i + 1}", buyPage, new Vector2(ContentLeft + size.x / 2f + i % goodsColumns * (size.x + goodsGap),
-                    bodyTop - size.y / 2f - i / goodsColumns * (size.y + goodsGap)), size);
+                    BodyTop - size.y / 2f - i / goodsColumns * (size.y + goodsGap)), size);
                 var content = B.StretchRect("Content", button.transform);
                 contents[i] = content.gameObject.AddComponent<CanvasGroup>();
                 var rarity = CardLabel("Rarity", content, 70f, size.x, 24f, 18f, B.LightText);
@@ -361,31 +380,17 @@ namespace NotMyCompanion.EditorTools
                 goodsCards[i] = Card(button, content, 21f, 1.1f, rarity, name);
             }
 
-            var goodsDetail = Detail(buyPage, new Vector2(ContentLeft + ContentWidth - detailWidth / 2f, bodyTop - bodyHeight / 2f), new Vector2(detailWidth, bodyHeight), true);
-            var ownedDetail = Detail(sellPage, new Vector2(ContentLeft + ContentWidth - detailWidth / 2f, bodyTop - bodyHeight / 2f), new Vector2(detailWidth, bodyHeight), true);
             B.SetRefArray(window, "goodsCards", goodsCards);
             B.SetRefArray(window, "contents", contents);
             B.SetRefArray(window, "priceTexts", prices);
-            B.SetRefArray(window, "ownedCards", SmallCards(sellPage, new Vector2(ContentLeft, bodyTop)));
-            B.SetRefs(window, ("tabs", tabs), ("goodsDetail", goodsDetail), ("ownedDetail", ownedDetail),
-                ("buyNotice", Notice(buyPage)), ("sellNotice", Notice(sellPage)));
+            B.SetRefArray(window, "ownedCards", SmallCards(sellPage, new Vector2(ContentLeft, BodyTop)));
+            B.SetRefs(window, ("tabs", tabs), ("goodsDetail", SideDetail(buyPage)), ("ownedDetail", SideDetail(sellPage)),
+                ("buyNotice", BottomNotice(buyPage)), ("sellNotice", BottomNotice(sellPage)));
             sellPage.gameObject.SetActive(false);
             return window;
-
-            Button Tab(string name, int index, string key)
-            {
-                const float width = 200f;
-                var tab = B.Button(name, box, new Vector2(ContentLeft + width / 2f + index * (width + 10f), ContentTop - tabHeight / 2f),
-                    new Vector2(width, tabHeight), Color.white, key, B.LightText, 28f);
-                Edge(tab.button.image);
-                return tab.button;
-            }
-
-            TextMeshProUGUI Notice(RectTransform page)
-                => Label("Notice", page, new Vector2(ContentX, ContentBottom + 24f), new Vector2(ContentWidth, 44f), 24f, B.LightText);
         }
 
-        /// <summary>가진 장착 아이템이 모두 들어가는 작은 칸들. 그림만 보인다. 상점의 판매 탭, 인벤토리 창, 용병 상세 창에 쓴다.</summary>
+        /// <summary>가진 장착 아이템이 모두 들어가는 작은 칸들. 그림만 보인다. 상점의 판매 탭, 대장간, 인벤토리 창, 용병 상세 창에 쓴다.</summary>
         /// <param name="topLeft">첫 칸의 왼쪽 위.</param>
         internal static Object[] SmallCards(RectTransform parent, Vector2 topLeft, float size = SmallSlotSize)
         {

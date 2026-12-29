@@ -3352,11 +3352,6 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 2140103401267200
-    m_Key: camp.blacksmith.notice
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
   - m_Id: 2160256977461248
     m_Key: camp.training.level
     m_Flags: 1
@@ -3810,6 +3805,61 @@ MonoBehaviour:
   - m_Id: 2202056106696704
     m_Key: skill.detail.always_hits
     m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633403187200
+    m_Key: camp.blacksmith.chance
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381504
+    m_Key: camp.blacksmith.equipped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381505
+    m_Key: camp.blacksmith.failure
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381506
+    m_Key: camp.blacksmith.guaranteed
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381507
+    m_Key: camp.blacksmith.hint
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381508
+    m_Key: camp.blacksmith.max
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381509
+    m_Key: camp.blacksmith.none_equipped
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381510
+    m_Key: camp.blacksmith.step
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381511
+    m_Key: camp.blacksmith.success
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381512
+    m_Key: camp.blacksmith.upgrade
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2212633407381513
+    m_Key: camp.blacksmith.wearer
+    m_Flags: 1
     m_Metadata:
       m_Items: []
   m_Metadata:

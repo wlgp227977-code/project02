@@ -684,7 +684,6 @@ MonoBehaviour:
   - rid: 4297333001905504421
   - rid: 4297333001905504422
   - rid: 4297333001905504423
-  - rid: 4297333001905504435
   - rid: 4297333001905504440
   - rid: 4297333001905504441
   - rid: 4297333001905504442
@@ -776,6 +775,17 @@ MonoBehaviour:
   - rid: 4297333001905504620
   - rid: 4297333001905504621
   - rid: 4297333001905504625
+  - rid: 4297333001905504627
+  - rid: 4297333001905504628
+  - rid: 4297333001905504629
+  - rid: 4297333001905504630
+  - rid: 4297333001905504631
+  - rid: 4297333001905504632
+  - rid: 4297333001905504633
+  - rid: 4297333001905504634
+  - rid: 4297333001905504635
+  - rid: 4297333001905504636
+  - rid: 4297333001905504637
   references:
     version: 2
     RefIds:
@@ -5496,13 +5506,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Is there any other way to prove it?
-    - rid: 4297333001905504435
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 2140103401267200
-        m_Metadata:
-          m_Items: []
-        m_Value: There is nothing to forge yet.
     - rid: 4297333001905504440
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -6140,3 +6143,80 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Never misses
+    - rid: 4297333001905504627
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633403187200
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Success chance: {chance}%'
+    - rid: 4297333001905504628
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381504
+        m_Metadata:
+          m_Items: []
+        m_Value: Equipped
+    - rid: 4297333001905504629
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381505
+        m_Metadata:
+          m_Items: []
+        m_Value: The upgrade failed. The next chance is {chance}%.
+    - rid: 4297333001905504630
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381506
+        m_Metadata:
+          m_Items: []
+        m_Value: The next upgrade cannot fail.
+    - rid: 4297333001905504631
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381507
+        m_Metadata:
+          m_Items: []
+        m_Value: A failed upgrade keeps the item and raises its next chance.
+    - rid: 4297333001905504632
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381508
+        m_Metadata:
+          m_Items: []
+        m_Value: Highest Rarity
+    - rid: 4297333001905504633
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381509
+        m_Metadata:
+          m_Items: []
+        m_Value: Nobody is wearing any items.
+    - rid: 4297333001905504634
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381510
+        m_Metadata:
+          m_Items: []
+        m_Value: Rises by {step}% on failure
+    - rid: 4297333001905504635
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381511
+        m_Metadata:
+          m_Items: []
+        m_Value: The upgrade succeeded!
+    - rid: 4297333001905504636
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381512
+        m_Metadata:
+          m_Items: []
+        m_Value: Upgrade
+    - rid: 4297333001905504637
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2212633407381513
+        m_Metadata:
+          m_Items: []
+        m_Value: Worn by {name}

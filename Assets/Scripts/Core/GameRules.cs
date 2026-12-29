@@ -128,6 +128,21 @@ namespace NotMyCompanion.Core
         /// <summary>장착 아이템을 팔 때 받는 값. 살 때 가격의 % (임시값).</summary>
         public const int EquipmentSellPercent = 50;
 
+        // 대장간에서 다음 등급으로 강화할 때의 수치 (임시값). 노말부터 전설까지, 강화하기 전의 등급 순서다.
+        // 강화해서 되파는 것이 이득이 되지 않게, 성공할 때까지 드는 평균 비용이 늘어나는 판매 가격보다 크다.
+        private static readonly int[] EquipmentUpgradeBaseChances = { 20, 10, 5, 1 };
+        private static readonly int[] EquipmentUpgradeChanceSteps = { 10, 10, 5, 1 };
+        private static readonly int[] EquipmentUpgradeCosts = { 50, 80, 120, 180 };
+
+        /// <summary>처음 강화할 때의 성공 확률 (%).</summary>
+        public static int EquipmentUpgradeBaseChance(EquipmentRarity rarity) => EquipmentUpgradeBaseChances[(int)rarity];
+
+        /// <summary>실패할 때마다 다음 확률에 더하는 값 (%p).</summary>
+        public static int EquipmentUpgradeChanceStep(EquipmentRarity rarity) => EquipmentUpgradeChanceSteps[(int)rarity];
+
+        /// <summary>한 번 강화해 보는 비용. 실패해도 돌려받지 못한다.</summary>
+        public static int EquipmentUpgradeCost(EquipmentRarity rarity) => EquipmentUpgradeCosts[(int)rarity];
+
         public const int StartingGold = 500;
         public const int ExpeditionReward = 100;
 

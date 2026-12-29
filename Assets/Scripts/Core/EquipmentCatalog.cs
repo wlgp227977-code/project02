@@ -29,24 +29,24 @@ namespace NotMyCompanion.Core
         private static readonly Dictionary<string, (EquipmentStat stat, int[] amounts, EquipmentEffect? drawback)> Effects =
             new Dictionary<string, (EquipmentStat, int[], EquipmentEffect?)>
             {
-                { "Longsword", (EquipmentStat.Attack, new[] { 5, 8, 12, 16, 20 }, null) },
-                { "BattleAxe", (EquipmentStat.Attack, new[] { 8, 12, 17, 23, 30 }, new EquipmentEffect(EquipmentStat.Accuracy, -5)) },
-                { "Shortbow", (EquipmentStat.Accuracy, new[] { 3, 5, 7, 9, 12 }, null) },
-                { "Mace", (EquipmentStat.StunChance, new[] { 5, 8, 12, 16, 20 }, null) },
-                { "Dagger", (EquipmentStat.Critical, new[] { 3, 5, 7, 10, 13 }, null) },
-                { "Staff", (EquipmentStat.Healing, new[] { 10, 15, 20, 30, 40 }, null) },
-                { "LeatherArmor", (EquipmentStat.Dodge, new[] { 2, 3, 5, 7, 9 }, null) },
-                { "ChainMail", (EquipmentStat.Protection, new[] { 3, 5, 7, 10, 13 }, null) },
-                { "PlateArmor", (EquipmentStat.Protection, new[] { 5, 8, 12, 16, 20 }, new EquipmentEffect(EquipmentStat.Speed, -2)) },
-                { "Gambeson", (EquipmentStat.MaxHealth, new[] { 5, 8, 12, 16, 20 }, null) },
-                { "Robe", (EquipmentStat.StressReduction, new[] { 5, 8, 12, 16, 20 }, null) },
-                { "Cloak", (EquipmentStat.Speed, new[] { 1, 2, 3, 4, 5 }, null) },
-                { "SilverRing", (EquipmentStat.Critical, new[] { 2, 3, 4, 6, 8 }, null) },
-                { "Amulet", (EquipmentStat.StunResistance, new[] { 5, 10, 15, 20, 30 }, null) },
-                { "BoneCharm", (EquipmentStat.Attack, new[] { 2, 4, 6, 8, 10 }, null) },
-                { "Brooch", (EquipmentStat.Dodge, new[] { 1, 2, 3, 4, 6 }, null) },
-                { "Rosary", (EquipmentStat.StressReduction, new[] { 3, 5, 8, 11, 15 }, null) },
-                { "PocketWatch", (EquipmentStat.CampRest, new[] { 5, 8, 12, 16, 20 }, null) },
+                { "Longsword", (EquipmentStat.Attack, new[] { 5, 9, 14, 21, 30 }, null) },
+                { "BattleAxe", (EquipmentStat.Attack, new[] { 8, 14, 22, 32, 44 }, new EquipmentEffect(EquipmentStat.Accuracy, -5)) },
+                { "Shortbow", (EquipmentStat.Accuracy, new[] { 3, 5, 8, 12, 17 }, null) },
+                { "Mace", (EquipmentStat.StunChance, new[] { 5, 9, 14, 21, 30 }, null) },
+                { "Dagger", (EquipmentStat.Critical, new[] { 3, 5, 8, 13, 18 }, null) },
+                { "Staff", (EquipmentStat.Healing, new[] { 10, 16, 25, 38, 55 }, null) },
+                { "LeatherArmor", (EquipmentStat.Dodge, new[] { 2, 4, 6, 9, 13 }, null) },
+                { "ChainMail", (EquipmentStat.Protection, new[] { 3, 5, 8, 13, 18 }, null) },
+                { "PlateArmor", (EquipmentStat.Protection, new[] { 5, 8, 13, 20, 28 }, new EquipmentEffect(EquipmentStat.Speed, -2)) },
+                { "Gambeson", (EquipmentStat.MaxHealth, new[] { 5, 9, 14, 21, 30 }, null) },
+                { "Robe", (EquipmentStat.StressReduction, new[] { 5, 9, 14, 21, 30 }, null) },
+                { "Cloak", (EquipmentStat.Speed, new[] { 1, 2, 4, 6, 8 }, null) },
+                { "SilverRing", (EquipmentStat.Critical, new[] { 2, 3, 5, 8, 12 }, null) },
+                { "Amulet", (EquipmentStat.StunResistance, new[] { 5, 10, 17, 27, 40 }, null) },
+                { "BoneCharm", (EquipmentStat.Attack, new[] { 2, 4, 7, 11, 16 }, null) },
+                { "Brooch", (EquipmentStat.Dodge, new[] { 1, 2, 4, 6, 8 }, null) },
+                { "Rosary", (EquipmentStat.StressReduction, new[] { 3, 5, 9, 14, 20 }, null) },
+                { "PocketWatch", (EquipmentStat.CampRest, new[] { 5, 9, 14, 21, 30 }, null) },
             };
 
         /// <summary>아이템의 효과. 단점이 있으면 뒤에 온다.</summary>
@@ -73,6 +73,16 @@ namespace NotMyCompanion.Core
         /// <summary>상점에 팔 때 받는 골드.</summary>
         public static int SellPriceOf(EquipmentItem item) => PriceOf(item) * GameRules.EquipmentSellPercent / 100;
 
+        /// <summary>가장 높은 등급이라 더 강화할 수 없는지.</summary>
+        public static bool IsMaxRarity(EquipmentItem item) => item.rarity == Rarities[Rarities.Count - 1];
+
+        /// <summary>강화에 성공하면 될 아이템. 가장 높은 등급이면 쓸 수 없다.</summary>
+        public static EquipmentItem Upgraded(EquipmentItem item) => new EquipmentItem { id = item.id, rarity = item.rarity + 1 };
+
+        /// <summary>지금 강화하면 성공할 확률 (%). 실패한 만큼 올라 있고, 100이면 반드시 성공한다.</summary>
+        public static int UpgradeChanceOf(EquipmentItem item)
+            => Math.Min(100, GameRules.EquipmentUpgradeBaseChance(item.rarity) + item.upgradeFailures * GameRules.EquipmentUpgradeChanceStep(item.rarity));
+
         public static string NameOf(EquipmentKind kind) => GameText.Get($"equipment.{kind.ToString().ToLowerInvariant()}");
 
         public static string NameOf(EquipmentItem item) => GameText.Get($"equipment.{item.id}.name");
@@ -80,6 +90,11 @@ namespace NotMyCompanion.Core
         /// <summary>"공격력 +5%"처럼 보여 주는 글.</summary>
         public static string TextOf(EquipmentEffect effect)
             => GameText.Get($"equipment.effect.{effect.Stat}", ("amount", effect.Amount.ToString("+0;-0")));
+
+        /// <summary>"공격력 +5→+8%"처럼 바뀔 수치까지 보여 주는 글. 바뀌지 않으면 지금 수치만 나온다.</summary>
+        public static string TextOf(EquipmentEffect now, EquipmentEffect next)
+            => now.Amount == next.Amount ? TextOf(now)
+                : GameText.Get($"equipment.effect.{now.Stat}", ("amount", $"{now.Amount:+0;-0}→{next.Amount:+0;-0}"));
 
         public static string DescriptionOf(EquipmentItem item) => GameText.Get($"equipment.{item.id}.description");
 
