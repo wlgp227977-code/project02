@@ -64,7 +64,7 @@ namespace NotMyCompanion.UI
         {
             _stage.ShowBlur(_all);
             for (var i = 0; i < _all.Count; i++)
-                _all[i].EnterCloseup(FrontOrder + _all.Count - i, _struck.Contains(_all[i]) ? _direction < 0f : _direction > 0f); // 공격하는 쪽이 맨 앞에 보인다.
+                _all[i].EnterCloseup(FrontOrder + _all.Count - i, _struck.Contains(_all[i]) ? _direction < 0f : _direction > 0f, _stage.Light.UnitBrightness); // 공격하는 쪽이 맨 앞에 보인다.
             _attacker.ShowAttackPose(_skill);
 
             var scales = _all.Select(ScaleOf).ToArray();
