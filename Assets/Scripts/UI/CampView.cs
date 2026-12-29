@@ -13,6 +13,7 @@ namespace NotMyCompanion.UI
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 치료소·던전·상점 등),
     /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·할 일·인벤토리·하룻밤 보내기), 왼쪽 위의 날짜.
     /// 치료소를 누르면 9칸짜리 창이 열린다. 용병을 끌어 칸에 놓아 넣고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 칸을 누르면 칸 가운데에 빼기 버튼이 나온다.
+    /// 훈련소, 대장간, 상점을 누르면 각각의 창이 열린다. 기능은 아직 없다.
     /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다. 파티는 거기서 편성한다 (PartySetupView).
     /// </summary>
     public class CampView : MonoBehaviour, IMercenaryDragOwner
@@ -39,6 +40,12 @@ namespace NotMyCompanion.UI
         [Header("Infirmary")]
         [SerializeField] private Button infirmaryButton;
         [SerializeField] private InfirmaryPanel infirmary;
+
+        [Header("Other Buildings")]
+        [Tooltip("훈련소, 대장간, 상점")]
+        [SerializeField] private Button[] facilityButtons = new Button[0];
+        [Tooltip("facilityButtons와 같은 순서")]
+        [SerializeField] private CampWindow[] facilityWindows = new CampWindow[0];
 
         [Header("Dungeon")]
         [SerializeField] private Button dungeonButton;
@@ -73,6 +80,13 @@ namespace NotMyCompanion.UI
             inventory.CloseButton.onClick.AddListener(CloseWindows);
             questButton.onClick.AddListener(() => ToggleWindow(quests));
             quests.CloseButton.onClick.AddListener(CloseWindows);
+            for (var i = 0; i < facilityButtons.Length; i++)
+            {
+                var window = facilityWindows[i];
+                facilityButtons[i].onClick.AddListener(() => ToggleWindow(window));
+                window.CloseButton.onClick.AddListener(CloseWindows);
+            }
+
             CloseWindows();
             dungeonButton.onClick.AddListener(OnDungeonClicked);
             infirmaryButton.onClick.AddListener(OnInfirmaryClicked);
@@ -129,7 +143,7 @@ namespace NotMyCompanion.UI
             }, () => expeditionResult.Show(report));
         }
 
-        /// <summary>인벤토리나 할 일 창을 여닫는다. 캠프 가운데에는 창을 하나만 둔다.</summary>
+        /// <summary>인벤토리, 할 일, 건물 창을 여닫는다. 캠프 가운데에는 창을 하나만 둔다.</summary>
         private void ToggleWindow(CampWindow window)
         {
             if (expeditionResult.IsOpen || dungeonEntrance.IsEntering || nightCurtain.IsPlaying) return;
@@ -145,6 +159,7 @@ namespace NotMyCompanion.UI
         {
             inventory.SetOpen(false);
             quests.SetOpen(false);
+            foreach (var window in facilityWindows) window.SetOpen(false);
         }
 
         private void ShowQuests()

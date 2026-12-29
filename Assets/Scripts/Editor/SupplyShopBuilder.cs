@@ -18,6 +18,7 @@ namespace NotMyCompanion.EditorTools
         private const float RightX = 470f;
         private const float RightWidth = 800f;
         private const float GoodsSpacing = 190f;
+        private const float BarHeight = 136f;
         private static readonly Vector2 GoodsSize = new Vector2(164f, 200f);
 
         private static readonly Color BackColor = new Color(0.045f, 0.035f, 0.045f);
@@ -102,8 +103,10 @@ namespace NotMyCompanion.EditorTools
             panel.raycastTarget = true; // 뒤의 스테이지와 파티 칸이 눌리지 않게 한다.
             var screen = panel.rectTransform;
 
-            // 상인 그림이 생기면 이 Image에 넣고 색을 흰색으로 바꾼다. 그전까지는 비워 둔다.
-            B.Box("Merchant", screen, new Vector2(-470, -10), new Vector2(840, 780), Color.clear);
+            // 화면 비율이 달라도 아래쪽 바 위에 서 있게 화면 아래를 기준으로 놓는다.
+            var merchant = CampFacilityBuilder.Picture("Merchant", screen, CampFacilityBuilder.DungeonMerchantArt,
+                new Vector2(-470, BarHeight), new Vector2(840, 780)).rectTransform;
+            merchant.anchorMin = merchant.anchorMax = new Vector2(0.5f, 0f);
 
             var titleFrame = Framed(B.Box("TitleIcon", screen, new Vector2(-850, 462), new Vector2(100, 100), SlotColor));
             var titleIcon = Icon(titleFrame, Vector2.zero, 1.3f);
@@ -176,7 +179,7 @@ namespace NotMyCompanion.EditorTools
             var bar = B.Stretch("Bar", screen, BarColor).rectTransform;
             bar.anchorMax = new Vector2(1f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
-            bar.sizeDelta = new Vector2(0f, 136f);
+            bar.sizeDelta = new Vector2(0f, BarHeight);
             var edge = B.Stretch("Edge", bar, CampSceneBuilder.BarEdge).rectTransform;
             edge.anchorMin = new Vector2(0f, 1f);
             edge.sizeDelta = new Vector2(0f, 4f);
