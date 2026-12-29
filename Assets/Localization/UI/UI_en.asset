@@ -688,6 +688,11 @@ MonoBehaviour:
   - rid: 4297333001905504434
   - rid: 4297333001905504435
   - rid: 4297333001905504436
+  - rid: 4297333001905504440
+  - rid: 4297333001905504441
+  - rid: 4297333001905504442
+  - rid: 4297333001905504443
+  - rid: 4297333001905504444
   references:
     version: 2
     RefIds:
@@ -5421,7 +5426,7 @@ MonoBehaviour:
         m_KeyId: 2140103392878592
         m_Metadata:
           m_Items: []
-        m_Value: No one can train here yet.
+        m_Value: Choose a mercenary to train from the list on the right.
     - rid: 4297333001905504435
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5436,3 +5441,38 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: There is nothing for sale yet.
+    - rid: 4297333001905504440
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2160256977461248
+        m_Metadata:
+          m_Items: []
+        m_Value: Rank {level}/{max}
+    - rid: 4297333001905504441
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2160256985849856
+        m_Metadata:
+          m_Items: []
+        m_Value: Fully trained
+    - rid: 4297333001905504442
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2160256985849857
+        m_Metadata:
+          m_Items: []
+        m_Value: Effect chance
+    - rid: 4297333001905504443
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2160256985849858
+        m_Metadata:
+          m_Items: []
+        m_Value: Damage dealt
+    - rid: 4297333001905504444
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2160256985849859
+        m_Metadata:
+          m_Items: []
+        m_Value: Damage taken

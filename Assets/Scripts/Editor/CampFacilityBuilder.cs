@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using NotMyCompanion.Core;
+using NotMyCompanion.Data;
 using NotMyCompanion.UI;
 using TMPro;
 using UnityEditor;
@@ -13,7 +15,7 @@ namespace NotMyCompanion.EditorTools
 {
     /// <summary>
     /// 캠프 건물을 누르면 열리는 창을 만든다. 왼쪽에는 건물을 지키는 인물 그림, 오른쪽에는 내용이 있다.
-    /// 훈련소, 대장간, 상점은 기능이 아직 없어 빈칸과 안내만 있다. 치료소의 내용은 CampSceneBuilder가 만든다.
+    /// 훈련소에는 스킬을 강화하는 노드가 있다. 대장간, 상점은 기능이 아직 없어 빈칸과 안내만 있다. 치료소의 내용은 CampSceneBuilder가 만든다.
     /// </summary>
     internal static class CampFacilityBuilder
     {
@@ -80,6 +82,7 @@ namespace NotMyCompanion.EditorTools
             var buttons = Array.ConvertAll(Buildings, building => (Object)CampSceneBuilder.Clickable(buildings.Find("Building_" + building)));
             B.SetRefArray(view, "facilityButtons", buttons);
             B.SetRefArray(view, "facilityWindows", windows);
+            B.SetRefs(view, ("training", windows[0]));
         }
 
         /// <summary>인물 그림. 상반신 그림의 잘린 밑면이 떠 보이지 않게 아래에 선반을 댄다.</summary>
@@ -149,32 +152,126 @@ namespace NotMyCompanion.EditorTools
             return (new Vector2(width, height), Rect.MinMaxRect(left, bottom, right, top));
         }
 
-        private static CampWindow Window(RectTransform root, string building, string buildingArtFile, string artFile, string noticeKey)
+        /// <param name="noticeKey">아래쪽의 안내. 없으면 null.</param>
+        private static T Window<T>(RectTransform root, string building, string buildingArtFile, string artFile, string noticeKey) where T : CampWindow
         {
-            var window = CampSceneBuilder.WindowUi<CampWindow>(root, building + "Window", WindowSize, null, WindowPosition);
+            var window = CampSceneBuilder.WindowUi<T>(root, building + "Window", WindowSize, null, WindowPosition);
             var box = (RectTransform)window.transform;
             Header(box, building, buildingArtFile);
             Keeper(box, artFile, ContentBottom);
+            if (noticeKey == null) return window;
             var notice = Label("Notice", box, new Vector2(ContentX, ContentBottom + 30f), new Vector2(ContentWidth, 60f), 26f, B.LightText);
             SceneText.Set(notice, noticeKey);
             return window;
         }
 
-        /// <summary>훈련할 용병이 들어갈 자리 4개.</summary>
-        private static CampWindow TrainingGround(RectTransform root)
+        /// <summary>위쪽에 고른 용병, 왼쪽에 스킬 설명, 오른쪽에 스킬마다 한 줄로 이어진 강화 노드.</summary>
+        private static TrainingPanel TrainingGround(RectTransform root)
         {
-            const float gap = 22f;
-            var size = new Vector2((ContentWidth - gap) / 2f, 245f);
-            var window = Window(root, "TrainingGround", "training_ground.png", "훈련소허수아비.png", "camp.training.notice");
-            for (var i = 0; i < 4; i++)
+            const float bodyTop = 195f;
+            const float detailWidth = 262f;
+            const float skillWidth = 150f;
+            const float nodeSize = 56f;
+            const float link = 24f;
+            const float rowHeight = (bodyTop - ContentBottom) / SkillCatalog.SkillsPerJob;
+            var window = Window<TrainingPanel>(root, "TrainingGround", "training_ground.png", "훈련소허수아비.png", null);
+            var box = (RectTransform)window.transform;
+            var empty = Label("EmptyNotice", box, new Vector2(ContentX, (ContentTop + ContentBottom) / 2f), new Vector2(ContentWidth, 120f), 28f, B.LightText);
+            SceneText.Set(empty, "camp.training.notice");
+            var content = B.StretchRect("Content", box);
+
+            var face = Slot("Face", content, new Vector2(ContentLeft + 42f, ContentTop - 42f), new Vector2(84f, 84f));
+            var name = LeftLabel("Name", content, new Vector2(ContentLeft + 104f, ContentTop - 24f), new Vector2(560f, 44f), 34f, TitleColor);
+            name.fontStyle = FontStyles.Bold;
+            var job = LeftLabel("Job", content, new Vector2(ContentLeft + 104f, ContentTop - 64f), new Vector2(560f, 34f), 24f, B.LightText);
+
+            var detail = Slot("Detail", content, new Vector2(ContentLeft + detailWidth / 2f, (bodyTop + ContentBottom) / 2f), new Vector2(detailWidth, bodyTop - ContentBottom));
+            var skillName = LeftLabel("SkillName", detail, new Vector2(16f - detailWidth / 2f, 236f), new Vector2(detailWidth - 32f, 40f), 28f, TitleColor);
+            skillName.fontStyle = FontStyles.Bold;
+            skillName.enableAutoSizing = true;
+            skillName.fontSizeMin = 18f;
+            skillName.fontSizeMax = 28f;
+            var level = LeftLabel("Level", detail, new Vector2(16f - detailWidth / 2f, 202f), new Vector2(detailWidth - 32f, 30f), 20f, HintColor);
+            var description = LeftLabel("Description", detail, new Vector2(16f - detailWidth / 2f, -38f), new Vector2(detailWidth - 32f, 430f), 22f, B.LightText);
+            description.alignment = TextAlignmentOptions.TopLeft;
+            description.lineSpacing = 8f;
+            description.enableAutoSizing = true;
+            description.fontSizeMin = 16f;
+            description.fontSizeMax = 22f;
+
+            var skillButtons = new Object[SkillCatalog.SkillsPerJob];
+            var skillLabels = new Object[SkillCatalog.SkillsPerJob];
+            var costs = new Object[SkillCatalog.SkillsPerJob];
+            var nodes = new Object[SkillCatalog.SkillsPerJob * GameRules.MaxSkillUpgrades];
+            var marks = new Object[nodes.Length];
+            var links = new Object[nodes.Length];
+            var right = ContentLeft + ContentWidth;
+            var nodesLeft = right - GameRules.MaxSkillUpgrades * (nodeSize + link);
+            for (var row = 0; row < SkillCatalog.SkillsPerJob; row++)
             {
-                var seat = Slot($"Seat{i + 1}", window.transform, new Vector2(
-                    ContentLeft + size.x / 2f + i % 2 * (size.x + gap),
-                    ContentTop - size.y / 2f - i / 2 * (size.y + gap)), size);
-                SceneText.Set(Label("Empty", seat, Vector2.zero, size, 26f, HintColor), "camp.infirmary.empty");
+                var y = bodyTop - rowHeight * (row + 0.5f) + 12f; // 노드 아래에 비용이 들어간다.
+                var skill = B.Button($"Skill{row + 1}", content, new Vector2(nodesLeft - skillWidth / 2f, y), new Vector2(skillWidth, 76f), Color.white, "", B.LightText, 24f);
+                Edge(skill.button.image);
+                skill.label.margin = new Vector4(8f, 4f, 8f, 4f);
+                skill.label.enableAutoSizing = true;
+                skill.label.fontSizeMin = 16f;
+                skill.label.fontSizeMax = 24f;
+                skillButtons[row] = skill.button;
+                skillLabels[row] = skill.label;
+                for (var step = 0; step < GameRules.MaxSkillUpgrades; step++)
+                {
+                    var index = row * GameRules.MaxSkillUpgrades + step;
+                    var x = nodesLeft + link + nodeSize / 2f + step * (nodeSize + link);
+                    links[index] = B.Box($"Link{row + 1}_{step + 1}", content, new Vector2(x - (nodeSize + link) / 2f, y), new Vector2(link, 5f), Color.white);
+                    var node = B.Button($"Node{row + 1}_{step + 1}", content, new Vector2(x, y), Vector2.one * nodeSize, Color.white, "", B.LightText, 20f);
+                    Object.DestroyImmediate(node.label.gameObject);
+                    Edge(node.button.image);
+                    // 누를 수 없는 노드의 색은 TrainingPanel이 정한다.
+                    var colors = node.button.colors;
+                    colors.disabledColor = Color.white;
+                    node.button.colors = colors;
+                    marks[index] = B.Rotate(B.Box("Mark", node.button.transform, Vector2.zero, Vector2.one * 22f, Color.white), 45f);
+                    nodes[index] = node.button;
+                }
+
+                costs[row] = CostLabel($"Cost{row + 1}", content, new Vector2(nodesLeft, y - 46f));
             }
 
+            B.SetRefs(window, ("content", content.gameObject), ("emptyNotice", empty.transform.parent.gameObject), ("faceArea", face),
+                ("nameText", name), ("jobText", job), ("skillNameText", skillName), ("levelText", level), ("detailText", description));
+            B.SetRefArray(window, "skillButtons", skillButtons);
+            B.SetRefArray(window, "skillLabels", skillLabels);
+            B.SetRefArray(window, "costTexts", costs);
+            B.SetRefArray(window, "nodes", nodes);
+            B.SetRefArray(window, "nodeMarks", marks);
+            B.SetRefArray(window, "nodeLinks", links);
             return window;
+        }
+
+        /// <summary>다음 노드 아래로 옮겨 다니는 비용. 글자 자체를 옮기므로 상자에 넣지 않는다.</summary>
+        private static TextMeshProUGUI CostLabel(string name, RectTransform parent, Vector2 position)
+        {
+            var text = B.Text(name, parent, 20f, TitleColor, TextAlignmentOptions.Center);
+            text.rectTransform.anchorMin = text.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            text.rectTransform.sizeDelta = new Vector2(120f, 28f);
+            text.rectTransform.anchoredPosition = position;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            return text;
+        }
+
+        /// <param name="left">왼쪽 끝의 가운데.</param>
+        private static TextMeshProUGUI LeftLabel(string name, RectTransform parent, Vector2 left, Vector2 size, float fontSize, Color color)
+        {
+            var text = Label(name, parent, left + new Vector2(size.x / 2f, 0f), size, fontSize, color);
+            text.alignment = TextAlignmentOptions.Left;
+            return text;
+        }
+
+        private static void Edge(Image image)
+        {
+            var edge = image.gameObject.AddComponent<Outline>();
+            edge.effectColor = CampSceneBuilder.BarEdge;
+            edge.effectDistance = new Vector2(2f, -2f);
         }
 
         /// <summary>장비 종류마다 한 줄씩. 종류는 던전 화면의 장착 아이템 칸과 같다.</summary>
@@ -185,7 +282,7 @@ namespace NotMyCompanion.EditorTools
             const float gap = 14f;
             const float rowStep = 172f;
             var kinds = new[] { "weapon", "armor", "trinket" };
-            var window = Window(root, "Blacksmith", "blacksmith.png", "대장장이.png", "camp.blacksmith.notice");
+            var window = Window<CampWindow>(root, "Blacksmith", "blacksmith.png", "대장장이.png", "camp.blacksmith.notice");
             var right = ContentLeft + ContentWidth;
             for (var row = 0; row < kinds.Length; row++)
             {
@@ -209,7 +306,7 @@ namespace NotMyCompanion.EditorTools
             const float gap = 22f;
             const float rowStep = 262f;
             var size = new Vector2((ContentWidth - (columns - 1) * gap) / columns, 210f);
-            var window = Window(root, "Shop", "보랏빛 판타지 연금술 상점가.png", "캠프상점주인.png", "camp.shop.notice");
+            var window = Window<CampWindow>(root, "Shop", "보랏빛 판타지 연금술 상점가.png", "캠프상점주인.png", "camp.shop.notice");
             for (var row = 0; row < 2; row++)
             {
                 var y = ContentTop - size.y / 2f - row * rowStep;
@@ -224,9 +321,7 @@ namespace NotMyCompanion.EditorTools
         private static RectTransform Slot(string name, Transform parent, Vector2 position, Vector2 size)
         {
             var slot = B.Box(name, parent, position, size, SlotColor);
-            var edge = slot.gameObject.AddComponent<Outline>();
-            edge.effectColor = CampSceneBuilder.BarEdge;
-            edge.effectDistance = new Vector2(2f, -2f);
+            Edge(slot);
             return slot.rectTransform;
         }
 

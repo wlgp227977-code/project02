@@ -13,7 +13,8 @@ namespace NotMyCompanion.UI
     /// 캠프 메인 화면: 마을 건물(왼쪽 아래 모집 천막 + 치료소·던전·상점 등),
     /// 오른쪽 보유 용병 목록, 누르면 열리는 용병 상세, 아래쪽 바(골드·할 일·인벤토리·하룻밤 보내기), 왼쪽 위의 날짜.
     /// 치료소를 누르면 9칸짜리 창이 열린다. 용병을 끌어 칸에 놓아 넣고, 목록으로 끌어 놓거나 오른쪽 클릭으로 뺀다. 칸을 누르면 칸 가운데에 빼기 버튼이 나온다.
-    /// 훈련소, 대장간, 상점을 누르면 각각의 창이 열린다. 기능은 아직 없다.
+    /// 훈련소를 누르면 스킬을 강화하는 창(TrainingPanel)이 열리고, 열려 있는 동안 목록의 용병을 누르면 훈련할 용병을 고른다.
+    /// 대장간, 상점을 누르면 각각의 창이 열린다. 기능은 아직 없다.
     /// 던전을 누르면 입구로 확대되며(DungeonEntrance) 던전 씬으로 넘어간다. 파티는 거기서 편성한다 (PartySetupView).
     /// </summary>
     public class CampView : MonoBehaviour, IMercenaryDragOwner
@@ -47,6 +48,9 @@ namespace NotMyCompanion.UI
         [Tooltip("facilityButtons와 같은 순서")]
         [SerializeField] private CampWindow[] facilityWindows = new CampWindow[0];
 
+        [Tooltip("facilityWindows에도 들어 있는 훈련소 창")]
+        [SerializeField] private TrainingPanel training;
+
         [Header("Dungeon")]
         [SerializeField] private Button dungeonButton;
         [SerializeField] private DungeonEntrance dungeonEntrance;
@@ -54,9 +58,13 @@ namespace NotMyCompanion.UI
         [Header("Detail")]
         [SerializeField] private MercenaryDetailPanel detail;
 
-        private readonly List<GameObject> _rows = new List<GameObject>();
+        /// <summary>목록의 줄. 용병의 id로 찾는다.</summary>
+        private readonly Dictionary<string, Image> _rows = new Dictionary<string, Image>();
         private string _selectedId;
         private MercenaryDrag _drag;
+
+        /// <summary>훈련소에서 고른 용병의 id. 창을 닫았다가 다시 열어도 남는다.</summary>
+        private string _traineeId;
 
         /// <summary>치료소 칸 가운데에 빼기 버튼이 나와 있는 용병의 id.</summary>
         private string _removeId;
@@ -87,6 +95,10 @@ namespace NotMyCompanion.UI
                 window.CloseButton.onClick.AddListener(CloseWindows);
             }
 
+            training.UpgradeClicked += skillId =>
+            {
+                if (GameSession.State.UpgradeSkill(Find(_traineeId), skillId)) GameSession.Commit();
+            };
             CloseWindows();
             dungeonButton.onClick.AddListener(OnDungeonClicked);
             infirmaryButton.onClick.AddListener(OnInfirmaryClicked);
@@ -148,11 +160,14 @@ namespace NotMyCompanion.UI
         {
             if (expeditionResult.IsOpen || dungeonEntrance.IsEntering || nightCurtain.IsPlaying) return;
             var open = !window.IsOpen;
+            if (window == training && _selectedId != null) _traineeId = _selectedId; // 상세 창에서 보던 용병을 이어서 훈련한다.
             CloseDetail();
             CloseWindows();
             infirmary.SetOpen(false);
             window.SetOpen(open);
             ShowQuests();
+            ShowTraining();
+            HighlightRows();
         }
 
         private void CloseWindows()
@@ -160,6 +175,12 @@ namespace NotMyCompanion.UI
             inventory.SetOpen(false);
             quests.SetOpen(false);
             foreach (var window in facilityWindows) window.SetOpen(false);
+            HighlightRows();
+        }
+
+        private void ShowTraining()
+        {
+            if (training.IsOpen) training.Show(GameSession.State, Find(_traineeId));
         }
 
         private void ShowQuests()
@@ -209,6 +230,7 @@ namespace NotMyCompanion.UI
             RebuildRows(state.adventurers);
             ShowInfirmary();
             ShowQuests();
+            ShowTraining();
 
             var selected = state.adventurers.FirstOrDefault(a => a.id == _selectedId);
             if (selected == null) CloseDetail();
@@ -221,32 +243,53 @@ namespace NotMyCompanion.UI
 
         private void RebuildRows(IReadOnlyList<AdventurerData> adventurers)
         {
-            foreach (var row in _rows) Destroy(row);
+            foreach (var row in _rows.Values) Destroy(row.gameObject);
             _rows.Clear();
 
             rosterEmptyText.gameObject.SetActive(adventurers.Count == 0);
             foreach (var adventurer in adventurers)
-                _rows.Add(CreateRow(adventurer));
+                _rows.Add(adventurer.id, CreateRow(adventurer));
+            HighlightRows();
         }
 
-        private GameObject CreateRow(AdventurerData adventurer)
+        /// <summary>상세 창이나 훈련소에서 보고 있는 용병의 줄을 밝게 한다.</summary>
+        private void HighlightRows()
+        {
+            var id = training.IsOpen ? _traineeId : _selectedId;
+            foreach (var row in _rows) row.Value.color = row.Key == id ? RosterRow.SelectedColor : RosterRow.RowColor;
+        }
+
+        private Image CreateRow(AdventurerData adventurer)
         {
             var background = RosterRow.Create(rosterContent, adventurer);
-            if (adventurer.id == _selectedId) background.color = RosterRow.SelectedColor;
 
             var button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
             var id = adventurer.id;
-            button.onClick.AddListener(() => ToggleDetail(id));
+            button.onClick.AddListener(() => OnRowClicked(id));
             var dragItem = background.gameObject.AddComponent<CampDragItem>();
             dragItem.AdventurerId = id;
             dragItem.CanDrag = !adventurer.IsInInfirmary; // 치료소에 있는 용병은 치료소 창에서만 옮긴다.
-            return background.gameObject;
+            return background;
         }
 
         // ------------------------------------------------------------------
         // 상세
         // ------------------------------------------------------------------
+
+        /// <summary>목록의 용병을 눌렀다. 훈련소가 열려 있으면 훈련할 용병을 고르고, 아니면 상세 창을 여닫는다.</summary>
+        private void OnRowClicked(string id)
+        {
+            if (!training.IsOpen)
+            {
+                ToggleDetail(id);
+                return;
+            }
+
+            _traineeId = id;
+            ShowTraining();
+            HighlightRows();
+        }
 
         private void ToggleDetail(string id)
         {
@@ -270,8 +313,7 @@ namespace NotMyCompanion.UI
             {
                 _selectedId = null;
                 ShowInfirmary();
-                foreach (var row in _rows)
-                    row.GetComponent<Image>().color = RosterRow.RowColor;
+                HighlightRows();
             }
 
             detail.Close();

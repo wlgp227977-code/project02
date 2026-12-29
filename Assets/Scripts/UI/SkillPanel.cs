@@ -43,7 +43,7 @@ namespace NotMyCompanion.UI
             if (adventurer.id != _shownId) _selected = None;
             _shownId = adventurer.id;
             var job = adventurer.displayIdentity.job;
-            _skills = JobCombatCatalog.GetSkills(job);
+            _skills = adventurer.Skills;
             _stats = JobCombatCatalog.GetStats(job);
             Redraw();
         }
