@@ -29,7 +29,6 @@ namespace NotMyCompanion.UI
         // 1열은 화면 가운데 쪽, 4열은 바깥쪽에 선다. 용병이 왼쪽이다.
         // 유닛은 월드에 서므로 거리는 월드 단위다 (1 단위 = 캔버스의 100).
         private const float FirstRankX = 1.4f;
-        private const float RankSpacing = 2f;
 
         private const float EnemyThinkTime = 0.45f;
         private const float SkillNameTime = 0.35f;
@@ -1472,14 +1471,13 @@ namespace NotMyCompanion.UI
             {
                 view.transform.localPosition = HomeOf(view);
                 view.Stand();
-                view.SetRank(FirstRankOf(view));
             }
         }
 
         private Vector3 HomeOf(BattleUnitView view)
         {
             // 여러 열을 차지하면 그 열들의 가운데에 선다.
-            var x = FirstRankX + RankSpacing * (FirstRankOf(view) - 1 + (view.Unit.Size - 1) * 0.5f);
+            var x = FirstRankX + BattleUnitView.RankSpacing(view.IsAlly) * (FirstRankOf(view) - 1 + (view.Unit.Size - 1) * 0.5f);
             return new Vector3(view.IsAlly ? -x : x, 0f, 0f);
         }
 
