@@ -1478,7 +1478,7 @@ namespace NotMyCompanion.UI
         {
             // 여러 열을 차지하면 그 열들의 가운데에 선다.
             var x = FirstRankX + BattleUnitView.RankSpacing(view.IsAlly) * (FirstRankOf(view) - 1 + (view.Unit.Size - 1) * 0.5f);
-            return new Vector3(view.IsAlly ? -x : x, 0f, 0f);
+            return new Vector3(view.IsAlly ? -x : x, BattleStage.StandY, 0f);
         }
 
         /// <summary>화면에서 서 있는 맨 앞 열. 연출 중에는 전투의 열과 다를 수 있다.</summary>
