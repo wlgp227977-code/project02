@@ -5173,7 +5173,7 @@ MonoBehaviour:
         m_KeyId: 2091030862356484
         m_Metadata:
           m_Items: []
-        m_Value: "\uC6A9\uBCD1 \uD55C \uBA85\uC758 \uB3C5\uC744 \uC5C6\uC564\uB2E4. \uD134\uC744 \uC4F0\uC9C0 \uC54A\uB294\uB2E4."
+        m_Value: "\uC6A9\uBCD1 \uD55C \uBA85\uC758 \uB3C5\uC744 \uC5C6\uC564\uB2E4. \uC804\uD22C\uC5D0\uC11C\uB294 \uD134\uC744 \uC4F4\uB2E4."
     - rid: 4297333001905504342
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5194,7 +5194,7 @@ MonoBehaviour:
         m_KeyId: 2091030866550784
         m_Metadata:
           m_Items: []
-        m_Value: "\uC6A9\uBCD1 \uD55C \uBA85\uC758 \uCD9C\uD608\uC744 \uC5C6\uC564\uB2E4. \uD134\uC744 \uC4F0\uC9C0 \uC54A\uB294\uB2E4."
+        m_Value: "\uC6A9\uBCD1 \uD55C \uBA85\uC758 \uCD9C\uD608\uC744 \uC5C6\uC564\uB2E4. \uC804\uD22C\uC5D0\uC11C\uB294 \uD134\uC744 \uC4F4\uB2E4."
     - rid: 4297333001905504345
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5215,7 +5215,7 @@ MonoBehaviour:
         m_KeyId: 2091030866550787
         m_Metadata:
           m_Items: []
-        m_Value: "\uC6A9\uBCD1 \uD55C \uBA85\uC758 \uCCB4\uB825\uC744 {amount} \uD68C\uBCF5\uD55C\uB2E4. \uD134\uC744 \uC4F0\uC9C0 \uC54A\uB294\uB2E4."
+        m_Value: "\uC6A9\uBCD1 \uD55C \uBA85\uC758 \uCCB4\uB825\uC744 {amount} \uD68C\uBCF5\uD55C\uB2E4. \uC804\uD22C\uC5D0\uC11C\uB294 \uD134\uC744 \uC4F4\uB2E4."
     - rid: 4297333001905504348
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

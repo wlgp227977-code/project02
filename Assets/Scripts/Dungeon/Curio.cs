@@ -73,11 +73,11 @@ namespace NotMyCompanion.Dungeon
                     return roll < 75 ? (CurioEffect.Nothing, 0) : (CurioEffect.Hurt, 15);
                 case CurioKind.Corpse:
                     if (roll < 45) return (CurioEffect.Gold, rng.Next(2, 6) * 10);
-                    return roll < 65 ? (CurioEffect.Nothing, 0) : (CurioEffect.Frighten, 10);
+                    return roll < 65 ? (CurioEffect.Nothing, 0) : (CurioEffect.Frighten, 15);
                 case CurioKind.Altar:
                     // 들어갔다 나오기를 되풀이하면 손해가 되도록 나쁜 결과가 조금 더 크다.
                     if (roll < 30) return (CurioEffect.Heal, 10);
-                    return roll < 55 ? (CurioEffect.Calm, 15) : (CurioEffect.Frighten, 20);
+                    return roll < 55 ? (CurioEffect.Calm, 15) : (CurioEffect.Frighten, 30);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(kind));
             }

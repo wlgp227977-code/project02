@@ -21,7 +21,7 @@ namespace NotMyCompanion.Dungeon
         // 확률과 수치는 모두 임시값이다.
         internal const double RoomChance = 0.35;
         private const int Damage = 15;
-        private const int Stress = 5;
+        private const int Stress = 10;
 
         // 놓이는 범위 (방의 가로 위치). 들어서자마자 밟지 않고, 적을 만나기 전에 밟거나 해제하게 된다.
         private const float MinPosition = 2.5f;

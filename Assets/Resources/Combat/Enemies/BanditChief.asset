@@ -100,7 +100,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    stress: 10
+    stress: 15
     curesStatus: 0
     effects: []
   phaseTwoHealthPercent: 50

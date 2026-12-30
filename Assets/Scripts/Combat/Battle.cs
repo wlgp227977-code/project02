@@ -7,7 +7,7 @@ namespace NotMyCompanion.Combat
 {
     /// <summary>
     /// 전투 한 번의 진행과 규칙 (docs/combat-rules.md 2~4장). 화면과 저장을 모른다.
-    /// Current의 행동(UseSkill, Move, TryFlee, Pass)을 하나 실행하면 결과를 순서대로 돌려주고 다음 차례로 넘어간다.
+    /// Current의 행동(UseSkill, UseSupply, Move, TryFlee, Pass)을 하나 실행하면 결과를 순서대로 돌려주고 다음 차례로 넘어간다.
     /// </summary>
     public sealed class Battle
     {
@@ -238,7 +238,7 @@ namespace NotMyCompanion.Combat
             }
         }
 
-        /// <summary>용병 한 명에게 보급품을 쓴다. 차례는 그대로다. 개수는 부르는 쪽에서 줄인다.</summary>
+        /// <summary>지금 차례인 용병이 자신이나 동료 한 명에게 보급품을 쓰고 차례를 끝낸다. 개수는 부르는 쪽에서 줄인다.</summary>
         public IReadOnlyList<BattleEvent> UseSupply(SupplyKind kind, CombatUnit target)
         {
             RequireTurn();
@@ -253,7 +253,7 @@ namespace NotMyCompanion.Combat
                 Emit(new BattleEvent(BattleEventType.Cured, target));
             }
 
-            return FinishAction();
+            return EndTurn();
         }
 
         /// <summary>
