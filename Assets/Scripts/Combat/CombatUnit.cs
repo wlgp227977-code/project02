@@ -50,6 +50,21 @@ namespace NotMyCompanion.Combat
         /// <summary>이미 용병을 묻은 보스인지. 전투마다 한 번만 묻는다.</summary>
         internal bool HasBuried { get; set; }
 
+        /// <summary>한 번에 부르는 부하의 최대 수. 부하를 부르는 보스에게만 있고, 나머지는 0이다.</summary>
+        internal int SummonCount { get; set; }
+
+        /// <summary>부르는 부하의 종류.</summary>
+        internal EnemyKind SummonedKind { get; set; }
+
+        /// <summary>부하를 부른 뒤 다시 부를 때까지의 라운드 수.</summary>
+        internal int SummonInterval { get; set; }
+
+        /// <summary>마지막으로 부하를 부른 라운드. 아직 부르지 않았으면 null.</summary>
+        internal int? SummonRound { get; set; }
+
+        /// <summary>지금까지 부른 부하의 수. 이름 뒤의 번호를 이어서 붙인다.</summary>
+        internal int SummonedTotal { get; set; }
+
         /// <summary>이 무덤이 생긴 라운드.</summary>
         internal int BurialRound { get; set; }
 

@@ -832,6 +832,8 @@ MonoBehaviour:
   - rid: 4297333001905504692
   - rid: 4297333001905504693
   - rid: 4297333001905504694
+  - rid: 4297333024844939333
+  - rid: 4297333024844939334
   references:
     version: 2
     RefIds:
@@ -6588,3 +6590,17 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Deal more damage.
+    - rid: 4297333024844939333
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2458140566347776
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} whistles for backup!'
+    - rid: 4297333024844939334
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2458140570542080
+        m_Metadata:
+          m_Items: []
+        m_Value: '{name} jumps out of the bushes!'

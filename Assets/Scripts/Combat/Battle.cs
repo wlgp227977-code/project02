@@ -322,7 +322,7 @@ namespace NotMyCompanion.Combat
         /// <summary>지금 용병을 묻을 수 있는 보스인지. 페이즈 2에서 한 번만 묻고, 묻고도 파티에 한 명은 남아야 한다. 숨지 않은 용병이 있어야 한다.</summary>
         public bool CanBury(CombatUnit unit)
             => !IsAlly(unit) && !unit.IsGrave && unit.IsInPhaseTwo && unit.BurialDamagePercent > 0 && !unit.HasBuried
-               && _enemies.Sum(enemy => enemy.Size) < EnemyGroupData.MaxSize && _allies.Count(ally => !ally.IsRevealed) > 1
+               && FreeEnemyRanks > 0 && _allies.Count(ally => !ally.IsRevealed) > 1
                && _allies.Any(ally => !ally.IsRevealed && !ally.IsStealthed);
 
         /// <summary>
@@ -338,6 +338,37 @@ namespace NotMyCompanion.Combat
             var taunting = candidates.Where(unit => unit.IsTaunting).ToArray();
             if (taunting.Length > 0) candidates = taunting;
             Bury(boss, TakeCover(candidates[_rng.Next(candidates.Length)]));
+            return EndTurn();
+        }
+
+        /// <summary>적의 빈 열의 수.</summary>
+        private int FreeEnemyRanks => EnemyGroupData.MaxSize - _enemies.Sum(enemy => enemy.Size);
+
+        /// <summary>지금 부하를 부를 수 있는 보스인지. 페이즈 2에서 정해진 라운드마다 부르고, 빈 열이 있어야 한다.</summary>
+        public bool CanSummon(CombatUnit unit)
+            => !IsAlly(unit) && unit.IsInPhaseTwo && unit.SummonCount > 0 && FreeEnemyRanks > 0
+               && (unit.SummonRound == null || Round >= unit.SummonRound + unit.SummonInterval);
+
+        /// <summary>
+        /// 빈 열만큼 부하를 불러 맨 뒤에 세운다. 온 부하는 다음 라운드부터 행동한다.
+        /// 보스를 살려 두고 부하만 잡아 골드를 모으지 못하게, 처음 부른 부하만 골드를 준다.
+        /// </summary>
+        public IReadOnlyList<BattleEvent> TakeSummonTurn()
+        {
+            var boss = RequireTurn();
+            if (!CanSummon(boss)) throw new InvalidOperationException("지금은 부하를 부를 수 없습니다.");
+
+            Emit(new BattleEvent(BattleEventType.Summoned, boss));
+            var isFirst = boss.SummonRound == null;
+            boss.SummonRound = Round;
+            for (var count = Math.Min(boss.SummonCount, FreeEnemyRanks); count > 0; count--)
+            {
+                var unit = EnemyCatalog.CreateNumbered(boss.SummonedKind, ++boss.SummonedTotal);
+                if (!isFirst) unit.Gold = 0;
+                _enemies.Add(unit);
+                Emit(new BattleEvent(BattleEventType.Joined, unit));
+            }
+
             return EndTurn();
         }
 

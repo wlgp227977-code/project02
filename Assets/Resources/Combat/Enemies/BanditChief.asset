@@ -176,3 +176,6 @@ MonoBehaviour:
       power: 50
       chance: 100
   burialDamagePercent: 0
+  summonCount: 2
+  summonedKind: 8
+  summonInterval: 3

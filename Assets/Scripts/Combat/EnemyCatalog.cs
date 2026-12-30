@@ -53,12 +53,16 @@ namespace NotMyCompanion.Combat
             {
                 var number = kinds.Take(index + 1).Count(k => k == kind);
                 if (kinds.Count(k => k == kind) == 1) return Create(kind);
-                return Create(kind, () => GameText.Get("enemy.numbered", ("name", NameOf(kind)), ("number", number)));
+                return CreateNumbered(kind, number);
             }).ToList();
             if (group.Sum(unit => unit.Size) > EnemyGroupData.MaxSize)
                 throw new InvalidOperationException($"적 무리가 {EnemyGroupData.MaxSize}열을 넘습니다: {string.Join(", ", kinds)}");
             return group;
         }
+
+        /// <summary>이름 뒤에 번호가 붙은 적 하나를 만든다.</summary>
+        internal static CombatUnit CreateNumbered(EnemyKind kind, int number)
+            => Create(kind, () => GameText.Get("enemy.numbered", ("name", NameOf(kind)), ("number", number)));
 
         /// <summary>용병을 묻은 무덤을 만든다.</summary>
         /// <param name="damagePercent">묻힌 용병이 라운드마다 받는 피해 (최대 체력 대비 %).</param>
@@ -96,6 +100,9 @@ namespace NotMyCompanion.Combat
                 phaseTwoHealthPercent: data.PhaseTwoHealthPercent, phaseTwoSkills: data.PhaseTwoSkills.ToArray(), size: data.Size)
             {
                 BurialDamagePercent = data.BurialDamagePercent,
+                SummonCount = data.SummonCount,
+                SummonedKind = data.SummonedKind,
+                SummonInterval = data.SummonInterval,
                 Gold = data.Gold,
             };
         }

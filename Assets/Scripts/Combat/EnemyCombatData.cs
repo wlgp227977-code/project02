@@ -30,6 +30,13 @@ namespace NotMyCompanion.Combat
         [Tooltip("페이즈 2에서 용병을 산 채로 묻는다. 묻힌 용병이 라운드마다 받는 피해 (최대 체력 대비 %). 0이면 묻지 않는 적이다.")]
         [SerializeField, Range(0, 100)] private int burialDamagePercent;
 
+        [Tooltip("페이즈 2에서 부하를 부른다. 한 번에 최대 몇 명이 오는지. 0이면 부르지 않는 적이다.")]
+        [SerializeField, Range(0, 3)] private int summonCount;
+        [Tooltip("부르는 부하의 종류. 한 열을 차지하는 적이어야 한다.")]
+        [SerializeField] private EnemyKind summonedKind;
+        [Tooltip("부하를 부른 뒤 다시 부를 때까지의 라운드 수")]
+        [SerializeField, Min(1)] private int summonInterval = 3;
+
         public int Health => health;
         public int Size => size;
         public int Gold => gold;
@@ -38,5 +45,8 @@ namespace NotMyCompanion.Combat
         public int PhaseTwoHealthPercent => phaseTwoHealthPercent;
         public IReadOnlyList<CombatSkill> PhaseTwoSkills => phaseTwoSkills;
         public int BurialDamagePercent => burialDamagePercent;
+        public int SummonCount => summonCount;
+        public int SummonInterval => summonInterval;
+        public EnemyKind SummonedKind => summonedKind;
     }
 }
