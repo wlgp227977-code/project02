@@ -556,6 +556,7 @@ namespace NotMyCompanion.UI
             RedrawRoom();
             if (!inspects) return;
 
+            if (_curio.Kind == CurioKind.Chest) SoundPlayer.Play(SoundEffect.OpenChest);
             ShowChanges(_onInspect());
             stage.ShowCurio(_curio, CurioPosition); // 조사한 뒤의 모습으로 바꾼 다음 사라지게 한다.
             stage.FadeCurio();
@@ -573,6 +574,7 @@ namespace NotMyCompanion.UI
 
         private IEnumerator StepOnTrap()
         {
+            SoundPlayer.Play(SoundEffect.SpringTrap);
             foreach (var view in _allies) view.Stand();
             ShowChanges(_onTrapSprung());
             FinishTrap();
@@ -606,6 +608,7 @@ namespace NotMyCompanion.UI
         private IEnumerator PassDoor()
         {
             stage.SetExitOpen(true);
+            SoundPlayer.Play(SoundEffect.OpenDoor);
             var passed = 0;
             foreach (var view in _allies) view.Walk(true);
             while (passed < _allies.Count)
@@ -1050,6 +1053,7 @@ namespace NotMyCompanion.UI
             if (closeup != null)
             {
                 yield return closeup.Open();
+                if (_attack.Unit.Enemy is EnemyKind enemy) SoundPlayer.PlayAttack(enemy);
                 yield return closeup.Strike(results.Where(result => result.Type != BattleEventType.Missed).Select(result => ViewOf(result.Unit)).ToHashSet());
             }
 
