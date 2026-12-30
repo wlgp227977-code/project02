@@ -101,6 +101,7 @@ namespace NotMyCompanion.UI
         private DialogueChoice _dialogueChoice;
         private AcquaintancePopup _acquaintancePopup;
         private TableItemLabel _itemLabel;
+        private PickedEntryLine _pickLine;
         /// <summary>마우스로 가리킨 테이블 위 물건. 없으면 null.</summary>
         private TableItem _hoveredItem;
         private Coroutine _dialogueFade;
@@ -130,6 +131,7 @@ namespace NotMyCompanion.UI
                 window.Closed += OnDocumentClosed;
             }
 
+            _pickLine = PickedEntryLine.Create(documentWindows[0].transform.parent);
             dialogueCloseButton.onClick.AddListener(ClearPicks);
             _acquaintancePopup = AcquaintancePopup.Create(dialogueGroup.transform);
             _dialogueChoice = DialogueChoice.Create((RectTransform)dialogueGroup.transform, dialogueText.rectTransform, OnDialogueChoice);
@@ -401,7 +403,7 @@ namespace NotMyCompanion.UI
             ShowPicks();
         }
 
-        /// <summary>고른 항목을 강조하고, 대답은 아래쪽 대화창에, 다음에 할 일은 위쪽 쪽지에 보여 준다.</summary>
+        /// <summary>고른 항목에 외곽선을 두르고 짚은 두 항목은 선으로 잇는다. 대답은 아래쪽 대화창에, 다음에 할 일은 위쪽 쪽지에 보여 준다.</summary>
         private void ShowPicks()
         {
             foreach (var window in documentWindows)
@@ -409,6 +411,9 @@ namespace NotMyCompanion.UI
                 var picked = _firstPick?.target == window.Target || _secondPick == window.Target;
                 window.SetSelectedEntry(picked ? _firstPick?.entry : null);
             }
+
+            if (_firstPick is var (first, _) && _secondPick is { } second) _pickLine.Show(FindWindow(first), FindWindow(second));
+            else _pickLine.Hide();
 
             if (_answer != null)
             {
