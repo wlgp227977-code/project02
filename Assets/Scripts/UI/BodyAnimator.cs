@@ -8,8 +8,8 @@ namespace NotMyCompanion.UI
     {
         private const float IdleCycleTime = 8f / 7f; // 숨을 한 번 쉬는 시간. 장면 수가 달라도 모두 같은 박자로 움직인다.
 
-        /// <summary>한 바퀴(두 걸음) 걷는 동안 나아가는 거리. 그림의 보폭에 맞춘 값이라, 걷는 속도를 바꿔도 이 값은 그대로 둔다.</summary>
-        private const float WalkCycleDistance = 1.8f;
+        /// <summary>한 바퀴(두 걸음) 걷는 동안 나아가는 거리. 클수록 발을 천천히 놀린다. 그림의 보폭(약 1.5)에 맞추면 발이 너무 빨라 보여 더 크게 잡았다.</summary>
+        private const float WalkCycleDistance = 2.7f;
         private const float WalkCyclesPerSecond = BattleView.WalkSpeed / WalkCycleDistance;
 
         private SpriteRenderer _body;
