@@ -484,6 +484,9 @@ namespace NotMyCompanion.UI
             onArrived();
         }
 
+        /// <summary>스테이지에 맞는 방의 배경을 준비한다. 첫 방을 보여 주기 전에 부른다.</summary>
+        public void SetScenery(Scenery scenery) => stage.SetScenery(scenery);
+
         /// <summary>방에 놓인 물건과 함정을 보여 준다. 조사한 물건과 끝난 함정은 사라졌으므로 보이지 않는다.</summary>
         public void ShowRoomObjects(DungeonRoom room)
         {

@@ -5,6 +5,16 @@ using Unity.Scripting.LifecycleManagement;
 
 namespace NotMyCompanion.Core
 {
+    /// <summary>방의 배경.</summary>
+    public enum Scenery
+    {
+        /// <summary>기둥과 횃불이 늘어선 묘지의 석실.</summary>
+        Crypt,
+
+        /// <summary>나무와 덤불이 우거진 밤의 숲길.</summary>
+        Forest,
+    }
+
     /// <summary>던전 스테이지 하나의 지도 크기, 나오는 무리, 보상 (docs/stage-themes.md, 임시값).</summary>
     public sealed class Stage
     {
@@ -36,6 +46,9 @@ namespace NotMyCompanion.Core
         /// <summary>보스를 처음 쓰러뜨리면 유물 등급으로 얻는 아이템의 ID (docs/equipment.md 7장).</summary>
         public string BossRewardId { get; internal set; }
 
+        /// <summary>방의 배경.</summary>
+        public Scenery Scenery { get; internal set; }
+
         internal Stage() { }
 
         public string Name => GameText.Get($"stage.{Number}.name");
@@ -63,6 +76,7 @@ namespace NotMyCompanion.Core
                 BossGroup = "Boss",
                 ExpeditionReward = 100,
                 BossRewardId = "BoneCharm",
+                Scenery = Scenery.Crypt,
             },
             new Stage
             {
@@ -76,6 +90,7 @@ namespace NotMyCompanion.Core
                 BossGroup = "BanditBoss",
                 ExpeditionReward = 150,
                 BossRewardId = "SilverRing",
+                Scenery = Scenery.Forest,
             },
         };
 
