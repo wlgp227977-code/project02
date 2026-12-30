@@ -190,6 +190,7 @@ namespace NotMyCompanion.UI
             stageSelect.SetActive(false);
             _run = new DungeonRun(DungeonMap.Create(stage, new System.Random()), supplies);
             _partyTalk = new PartyTalk(new System.Random());
+            battleView.SetScenery(stage.Scenery);
             ShowCurrentRoom(isStart: true);
             battleView.ShowExpedition(_run.Light, _run.Supplies, UseTorch);
             mapView.Show(_run, OnRoomChosen, OnLeaveClicked);

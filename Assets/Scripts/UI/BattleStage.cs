@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using NotMyCompanion.Core;
 using NotMyCompanion.Dungeon;
 using UnityEngine;
 
@@ -47,6 +48,7 @@ namespace NotMyCompanion.UI
 
         private Vector2 _fittedSize;
         private Transform _room;
+        private Scenery _scenery;
         private GameObject _curio;
         private GameObject _trap;
         private SpriteRenderer _blur; // 흐린 배경. 가리지 않을 때는 null
@@ -65,12 +67,30 @@ namespace NotMyCompanion.UI
             // 임시 도형은 씬에 저장되지 않아 실행할 때 넣는다.
             backdrop.sprite = PlaceholderSprites.Square;
             ground.sprite = PlaceholderSprites.Square;
-            backdrop.color = RoomArt.WallColor;
-            ground.color = RoomArt.FloorColor;
             backdrop.sortingOrder = BackdropOrder;
             ground.sortingOrder = BackdropOrder + 1;
-            _room = RoomArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder);
+            BuildRoom();
             Light = StageLight.Create(transform);
+        }
+
+        /// <summary>방의 배경을 바꾼다. 놓여 있던 물건과 함정은 함께 지워지므로, 방을 보여 주기 전에 부른다.</summary>
+        public void SetScenery(Scenery scenery)
+        {
+            if (_scenery == scenery) return;
+            _scenery = scenery;
+            if (_room == null) return; // 아직 켜진 적이 없으면 켜질 때 만든다.
+            Destroy(_room.gameObject);
+            BuildRoom();
+        }
+
+        private void BuildRoom()
+        {
+            var isForest = _scenery == Scenery.Forest;
+            backdrop.color = isForest ? ForestArt.BackColor : RoomArt.WallColor;
+            ground.color = isForest ? ForestArt.FloorColor : RoomArt.FloorColor;
+            _room = isForest
+                ? ForestArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder)
+                : RoomArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder);
         }
 
         /// <summary>방을 distance만큼 왼쪽으로 흘려, 파티가 그만큼 오른쪽으로 걸어온 것처럼 보이게 한다. 유닛은 움직이지 않는다.</summary>
