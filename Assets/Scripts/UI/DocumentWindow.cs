@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NotMyCompanion.Data;
 using TMPro;
 using UnityEngine;
@@ -23,7 +24,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private RectTransform dragHandle;
 
         private const string HoverMark = "<mark=#C08A2E40>";
-        private const string SelectedMark = "<mark=#C0392B66>";
+        private const float PickPaddingX = 9f;
+        private const float PickPaddingY = 2f;
 
         private RectTransform _rect;
         private Canvas _canvas;
@@ -31,6 +33,10 @@ namespace NotMyCompanion.UI
         private string _body = string.Empty;
         private string _hoveredEntry;
         private string _selectedEntry;
+        /// <summary>고른 항목을 두르는 붉은 외곽선. 줄이 바뀌거나 여러 번 나오면 칸마다 하나씩이다.</summary>
+        private readonly List<RectTransform> _pickedBoxes = new();
+        private readonly List<Image> _pickedFrames = new();
+        private bool _pickedBoxesDirty;
 
         public InspectionTarget Target => target;
         public bool IsOpen => gameObject.activeSelf;
@@ -92,7 +98,7 @@ namespace NotMyCompanion.UI
 
         public void OnPointerDown(PointerEventData eventData) => BringToFront();
 
-        /// <summary>고른 항목을 강조한다. null이면 강조를 없앤다.</summary>
+        /// <summary>고른 항목에 붉은 외곽선을 두른다. null이면 없앤다.</summary>
         public void SetSelectedEntry(EntryKey? entry)
         {
             _selectedEntry = entry?.Id;
@@ -125,9 +131,76 @@ namespace NotMyCompanion.UI
 
         private void RefreshBody()
         {
-            var text = _body;
-            if (_hoveredEntry != _selectedEntry) text = Highlight(text, _hoveredEntry, HoverMark);
-            bodyText.text = Highlight(text, _selectedEntry, SelectedMark);
+            bodyText.text = _hoveredEntry != _selectedEntry ? Highlight(_body, _hoveredEntry, HoverMark) : _body;
+            _pickedBoxesDirty = true; // 창이 꺼져 있으면 글자 위치를 알 수 없어, 켜진 뒤에 놓는다.
+        }
+
+        private void LateUpdate() => GetPickedBoxes();
+
+        /// <summary>고른 항목의 외곽선들. 창이 닫혀 있거나 고른 항목이 없으면 비어 있다.</summary>
+        public IReadOnlyList<RectTransform> GetPickedBoxes()
+        {
+            if (!IsOpen) return Array.Empty<RectTransform>();
+            if (!_pickedBoxesDirty) return _pickedBoxes;
+
+            _pickedBoxesDirty = false;
+            _pickedBoxes.Clear();
+            if (_selectedEntry != null)
+            {
+                bodyText.ForceMeshUpdate();
+                var info = bodyText.textInfo;
+                for (var i = 0; i < info.linkCount; i++)
+                    if (info.linkInfo[i].GetLinkID() == _selectedEntry) AddPickedBoxes(info, info.linkInfo[i]);
+            }
+
+            for (var i = _pickedBoxes.Count; i < _pickedFrames.Count; i++) _pickedFrames[i].gameObject.SetActive(false);
+            return _pickedBoxes;
+        }
+
+        /// <summary>링크가 걸친 줄마다 외곽선을 하나씩 두른다.</summary>
+        private void AddPickedBoxes(TMP_TextInfo info, TMP_LinkInfo link)
+        {
+            var line = -1;
+            float left = 0f, right = 0f;
+            for (var i = link.linkTextfirstCharacterIndex; i < link.linkTextfirstCharacterIndex + link.linkTextLength; i++)
+            {
+                var character = info.characterInfo[i];
+                if (!character.isVisible) continue;
+                if (character.lineNumber != line)
+                {
+                    if (line >= 0) AddPickedBox(info.lineInfo[line], left, right);
+                    line = character.lineNumber;
+                    left = character.origin;
+                }
+
+                right = character.xAdvance;
+            }
+
+            if (line >= 0) AddPickedBox(info.lineInfo[line], left, right);
+        }
+
+        private void AddPickedBox(TMP_LineInfo line, float left, float right)
+        {
+            if (_pickedBoxes.Count == _pickedFrames.Count) _pickedFrames.Add(CreatePickedFrame());
+            var frame = _pickedFrames[_pickedBoxes.Count];
+            var rect = frame.rectTransform;
+            rect.localPosition = new Vector3((left + right) * 0.5f, (line.ascender + line.descender) * 0.5f);
+            rect.sizeDelta = new Vector2(right - left + PickPaddingX * 2f, line.ascender - line.descender + PickPaddingY * 2f);
+            frame.gameObject.SetActive(true);
+            _pickedBoxes.Add(rect);
+        }
+
+        private Image CreatePickedFrame()
+        {
+            var rect = (RectTransform)new GameObject("PickedFrame", typeof(RectTransform)).transform;
+            rect.SetParent(bodyText.transform, false); // 글자 위치를 그대로 쓴다.
+            var frame = rect.gameObject.AddComponent<Image>();
+            frame.sprite = PlaceholderSprites.RoundedFrame;
+            frame.type = Image.Type.Sliced;
+            frame.pixelsPerUnitMultiplier = 1.3f;
+            frame.color = PickedEntryLine.PickColor;
+            frame.raycastTarget = false;
+            return frame;
         }
 
         /// <summary>항목의 링크 안쪽을 형광펜으로 칠한다. 지원서에는 같은 항목이 두 번 나올 수 있다.</summary>
