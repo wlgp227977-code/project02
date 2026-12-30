@@ -29,6 +29,9 @@ namespace NotMyCompanion.UI
         [Tooltip("캠프에만 있고, 치료소에 있는 용병일 때만 보인다")]
         [SerializeField] private Button infirmaryButton;
 
+        /// <summary>맨얼굴 초상화의 크기 배율.</summary>
+        public const float BareFaceScale = 0.62f;
+
         private AdventurerData _shown;
 
         /// <summary>맨얼굴을 보고 있는지. 기본은 무장한 모습이다.</summary>
@@ -91,6 +94,16 @@ namespace NotMyCompanion.UI
             DismissConfirmed?.Invoke(_shown);
         }
 
+        /// <summary>초상화의 위쪽을 틀에 맞춘다. 무장한 그림은 양옆이 잘린 그림이라 틀의 폭을 채우고, 맨얼굴은 목의 흉터까지 버튼에 가리지 않게 작게 둔다.</summary>
+        private void FitPortrait()
+        {
+            var rect = (RectTransform)portrait.transform;
+            var frame = ((RectTransform)rect.parent).rect;
+            var scale = _bareFace ? BareFaceScale : frame.width / PortraitView.Width;
+            rect.localScale = Vector3.one * scale;
+            rect.anchoredPosition = new Vector2(0f, frame.height - PortraitView.Height * scale);
+        }
+
         private void Redraw()
         {
             skills.Show(_shown);
@@ -99,6 +112,7 @@ namespace NotMyCompanion.UI
                 portrait.Show(_shown.appearance);
             else
                 portrait.ShowArmored(_shown.displayIdentity.job);
+            FitPortrait();
             bareFaceLabel.text = GameText.Get(_bareFace ? "camp.detail.show_armor" : "camp.detail.show_bare_face");
             if (dismissLabel != null)
                 dismissLabel.text = GameText.Get(_dismissArmed ? "camp.detail.dismiss_confirm" : "camp.detail.dismiss");

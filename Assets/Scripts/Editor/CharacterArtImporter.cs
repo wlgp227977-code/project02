@@ -15,6 +15,7 @@ namespace NotMyCompanion.EditorTools
         private const string ArtFolder = "Assets/Imported/Characters/";
         private const string EnemyFolder = "Assets/Imported/Enemies/";
         private const string EnemyPoseFolder = "Assets/Imported/Enemy movement/";
+        private const string PortraitFolder = "Assets/Imported/Portraits/";
         private const string OutlineFolder = ArtFolder + "Outlines/";
         private const string ArtSetPath = "Assets/Resources/" + PortraitArtSet.ResourcePath + ".asset";
         private const byte SolidAlpha = 40;
@@ -60,6 +61,26 @@ namespace NotMyCompanion.EditorTools
             (EnemyKind.Wraith, "망령 피격.png"),
         };
 
+        /// <summary>
+        /// 직업, 전신 그림 파일, 초상화 파일, 얼굴(투구·모자·두건까지)의 중심(왼쪽 위에서 잰 픽셀), 잘라 낼 정사각형의 한 변.
+        /// 변이 작을수록 얼굴이 크게 보인다. 압축할 수 있게 4의 배수로 한다.
+        /// </summary>
+        private static readonly (string job, string file, string portrait, int faceX, int faceY, int size)[] Portraits =
+        {
+            ("Shieldbearer", "방패병.png", "방패병 portrait.png", 518, 188, 552),
+            ("Spearman", "창병.png", "창병 portrait.png", 462, 415, 512),
+            ("Swordsman", "양손검.png", "양손검 초상화.png", 680, 270, 620),
+            ("Axeman", "도끼병.png", "도끼병 초상화.png", 533, 190, 600),
+            ("Archer", "궁수.png", "궁수 초상화.png", 480, 185, 600),
+            ("Crossbowman", "석궁병.png", "석궁병 초상화.png", 440, 215, 660),
+            ("Scout", "척후병.png", "척후병 초상화.png", 505, 215, 472),
+            ("Herbalist", "약초사.png", "약초사 초상화.png", 541, 235, 720),
+            ("Monk", "수도사.png", "수도사 초상화.png", 475, 228, 480),
+        };
+
+        /// <summary>초상화의 위쪽 끝에서 얼굴 중심까지의 비율. 목록의 작은 얼굴(FaceThumbnail)이 이 높이를 가운데에 둔다.</summary>
+        private const float PortraitFaceHeight = 190f / 520f;
+
         [MenuItem("Tools/Not my Companion/5. Import Character Art")]
         public static string Import()
         {
@@ -84,6 +105,56 @@ namespace NotMyCompanion.EditorTools
             EditorUtility.SetDirty(artSet);
             AssetDatabase.SaveAssetIfDirty(artSet);
             return $"Imported {Characters.Length} characters.";
+        }
+
+        /// <summary>전신 그림에서 얼굴 둘레를 잘라 무장한 초상화를 만든다. 전신 그림은 고치지 않는다.</summary>
+        [MenuItem("Tools/Not my Companion/11. Import Mercenary Portraits")]
+        public static string ImportPortraits()
+        {
+            var artSet = AssetDatabase.LoadAssetAtPath<PortraitArtSet>(ArtSetPath);
+            if (artSet == null) throw new InvalidOperationException($"그림 묶음이 없습니다: {ArtSetPath}");
+            foreach (var portrait in Portraits)
+            {
+                if (!File.Exists(ArtFolder + portrait.file))
+                    throw new InvalidOperationException($"캐릭터 그림이 없습니다: {ArtFolder + portrait.file}. Assets/Imported 저장소를 먼저 받으세요.");
+            }
+
+            Directory.CreateDirectory(PortraitFolder);
+            artSet.armors.Clear();
+            foreach (var (job, file, portrait, faceX, faceY, size) in Portraits)
+            {
+                var top = faceY - Mathf.RoundToInt(size * PortraitFaceHeight);
+                Crop(ArtFolder + file, PortraitFolder + portrait, faceX - size / 2, top, size);
+                artSet.armors.Add(new PortraitArtSet.ArmorEntry { job = job, sprite = BuildingOutlineBaker.ImportSprite(PortraitFolder + portrait, false) });
+            }
+
+            EditorUtility.SetDirty(artSet);
+            AssetDatabase.SaveAssetIfDirty(artSet);
+            return $"Imported {Portraits.Length} portraits.";
+        }
+
+        /// <summary>왼쪽 위가 (left, top)인 정사각형을 잘라 저장한다. 그림 밖은 투명하게 둔다.</summary>
+        private static void Crop(string path, string outputPath, int left, int top, int size)
+        {
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            var result = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            try
+            {
+                source.LoadImage(File.ReadAllBytes(path));
+                var from = source.GetPixels32();
+                var to = new Color32[size * size];
+                var bottom = source.height - top - size; // 텍스처는 아래 줄부터 센다.
+                for (var y = Mathf.Max(0, -bottom); y < Mathf.Min(size, source.height - bottom); y++)
+                for (var x = Mathf.Max(0, -left); x < Mathf.Min(size, source.width - left); x++)
+                    to[y * size + x] = from[(bottom + y) * source.width + left + x];
+                result.SetPixels32(to);
+                File.WriteAllBytes(outputPath, result.EncodeToPNG());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+                UnityEngine.Object.DestroyImmediate(result);
+            }
         }
 
         /// <summary>적의 전신 그림만 넣는다. 용병의 그림은 건드리지 않는다.</summary>
