@@ -94,7 +94,7 @@ namespace NotMyCompanion.Recruitment
 
         /// <summary>
         /// 더 증명할 방법이 없다는 대답. 글은 스트링 테이블의 ask.proof.none.{번호}에 있다.
-        /// 진짜 용병과 도플갱어가 같은 글을 쓰므로 정체를 알 수 없다.
+        /// 진짜 용병은 언제나 지인을 대므로 도플갱어만 하는 대답이다.
         /// </summary>
         public static string NoProofAnswer(ApplicantDefinition applicant)
         {

@@ -110,7 +110,11 @@ namespace NotMyCompanion.Recruitment
                 return;
             }
 
-            CurrentSession = new InspectionSession(GameSession.State.CurrentApplicant, GameSession.State.adventurers);
+            var state = GameSession.State;
+            // 지인으로 댈 용병이 없으면 진짜 용병이 증명할 방법이 없으므로, 서류가 다르지 않게 한다 (기획서 3.3).
+            if (state.adventurers.Count == 0) ApplicantFactory.AlignHumanPapers(state.CurrentApplicant);
+
+            CurrentSession = new InspectionSession(state.CurrentApplicant, state.adventurers);
             // 생김새는 지원자 본인을 보는 것이므로 등장과 동시에 공개한다 (기획서 3.2).
             CurrentSession.Inspect(InspectionTarget.Appearance);
             ApplicantPresented?.Invoke(CurrentSession);

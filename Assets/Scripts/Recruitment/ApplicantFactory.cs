@@ -259,6 +259,16 @@ namespace NotMyCompanion.Recruitment
             human.actualIdentity = human.submittedDocuments.Clone();
         }
 
+        /// <summary>
+        /// 진짜 용병의 신분증과 명부를 지원서(지금 값)에 맞춘다. 지인으로 댈 보유 용병이 없으면 서류가 다른 이유를 증명할 수 없기 때문이다.
+        /// </summary>
+        public static void AlignHumanPapers(ApplicantDefinition applicant)
+        {
+            if (applicant.trueIdentity != TrueIdentity.Human) return;
+            applicant.idCard.identity = applicant.submittedDocuments.Clone();
+            if (applicant.hasRosterRecord) applicant.rosterRecord.identity = applicant.submittedDocuments.Clone();
+        }
+
         private static void ApplyFlaw(Random rng, ApplicantDefinition applicant, Flaw flaw, ISet<string> usedNames)
         {
             switch (flaw)
