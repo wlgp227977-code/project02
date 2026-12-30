@@ -33,7 +33,7 @@ namespace NotMyCompanion.UI
         internal const float CurioX = 0.6f; // 파티가 물건 앞에 멈췄을 때 화면에서 물건이 놓인 가로 위치. 1열의 조금 앞이다.
         private const float CurioY = -1.65f; // 물건의 밑면. 유닛보다 화면 앞쪽에 놓여 체력 막대에 덜 가려지게 한다.
         private const float AltarGlowSize = 4.8f;
-        private const float TrapY = 0f; // 함정의 안쪽 끝. 파티의 발밑을 지나 화면 앞쪽으로 깔린다.
+        private const float TrapY = 0f; // 함정 그림의 기준점. 몸통은 이보다 아래, 파티의 발밑에 깔린다.
         private const float FadeDelay = 0.5f;
         private const float FadeTime = 0.9f;
 
