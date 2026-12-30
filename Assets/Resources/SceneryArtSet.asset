@@ -32,13 +32,13 @@ MonoBehaviour:
     trap:
       sprite: {fileID: 21300000, guid: 26620607eee5ac345be0582a23a29305, type: 3}
       brightness: 0.74
-      shadowCenter: {x: 0.08, y: -1.1}
-      shadowSize: {x: 1.95, y: 2.9}
+      shadowCenter: {x: 0.08, y: -0.84}
+      shadowSize: {x: 2.9, y: 1.25}
     sprungTrap:
       sprite: {fileID: 21300000, guid: 2c685b2abeea6724c8197ed28bc1ff09, type: 3}
       brightness: 0.78
-      shadowCenter: {x: 0.08, y: -1.1}
-      shadowSize: {x: 1.95, y: 2.9}
+      shadowCenter: {x: 0.08, y: -0.84}
+      shadowSize: {x: 2.9, y: 1.25}
     altar:
       sprite: {fileID: 21300000, guid: ea3271ad23231594da78ef49587fd3c4, type: 3}
       brightness: 0.58
