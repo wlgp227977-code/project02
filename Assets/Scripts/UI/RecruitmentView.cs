@@ -100,6 +100,9 @@ namespace NotMyCompanion.UI
         private bool _acquaintanceAsked;
         private DialogueChoice _dialogueChoice;
         private AcquaintancePopup _acquaintancePopup;
+        private TableItemLabel _itemLabel;
+        /// <summary>마우스로 가리킨 테이블 위 물건. 없으면 null.</summary>
+        private TableItem _hoveredItem;
         private Coroutine _dialogueFade;
         private bool _executionShown;
         /// <summary>결과 창의 글과 확인 버튼 글자. 언어가 바뀌면 다시 읽는다.</summary>
@@ -113,10 +116,12 @@ namespace NotMyCompanion.UI
             _portraitRect = (RectTransform)portrait.transform;
             _portraitHome = _portraitRect.anchoredPosition;
 
+            _itemLabel = TableItemLabel.Create(tableItems[0].button.transform.parent);
             foreach (var item in tableItems)
             {
                 var target = item.target;
                 item.button.onClick.AddListener(() => OpenDocument(target));
+                item.button.gameObject.AddComponent<PointerHover>().Changed += entered => HoverItem(item, entered);
             }
 
             foreach (var window in documentWindows)
@@ -171,6 +176,7 @@ namespace NotMyCompanion.UI
         private void OnLanguageChanged()
         {
             RefreshAdventurerList();
+            ShowItemLabel();
             if (finishedPanel.activeSelf) ShowFinishedTexts();
             else ShowWaitingCount();
             if (resultPanel.activeSelf) ShowResultTexts();
@@ -243,6 +249,20 @@ namespace NotMyCompanion.UI
                 window.Open(InspectionSession.Label(target), _session.GetRevealedText(target), _session.GetRevealedPortrait(target));
         }
 
+        /// <summary>가리킨 물건의 이름을 그 위에 띄운다.</summary>
+        private void HoverItem(TableItem item, bool entered)
+        {
+            if (entered) _hoveredItem = item;
+            else if (_hoveredItem == item) _hoveredItem = null;
+            ShowItemLabel();
+        }
+
+        private void ShowItemLabel()
+        {
+            if (_hoveredItem == null) _itemLabel.Hide();
+            else _itemLabel.Show((RectTransform)_hoveredItem.button.transform, InspectionSession.Label(_hoveredItem.target));
+        }
+
         private DocumentWindow FindWindow(InspectionTarget target)
         {
             foreach (var w in documentWindows)
@@ -267,6 +287,9 @@ namespace NotMyCompanion.UI
                 if (item.submittedByApplicant)
                     item.button.gameObject.SetActive(visible);
             }
+
+            // 물건이 꺼지면 마우스가 나갔다는 신호가 오지 않을 수 있다.
+            if (!visible && _hoveredItem is { submittedByApplicant: true }) HoverItem(_hoveredItem, false);
 
             // 서류를 내기 전에는 물어볼 것도 없다.
             hintPanel.SetActive(visible);
