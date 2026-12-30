@@ -208,8 +208,8 @@ namespace NotMyCompanion.EditorTools
             portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0.5f, 0f);
             portraitRect.pivot = new Vector2(0.5f, 0f);
             portraitRect.sizeDelta = new Vector2(PortraitView.Width, PortraitView.Height);
-            portraitRect.localScale = Vector3.one * 0.62f;
-            portraitRect.anchoredPosition = new Vector2(0f, 330f - PortraitView.Height * 0.62f);
+            portraitRect.localScale = Vector3.one * MercenaryDetailPanel.BareFaceScale; // 무장한 그림은 MercenaryDetailPanel이 키운다.
+            portraitRect.anchoredPosition = new Vector2(0f, 330f - PortraitView.Height * MercenaryDetailPanel.BareFaceScale);
             var detailPortrait = portraitRect.gameObject.AddComponent<PortraitView>();
             // 초상화 아래쪽에 겹쳐 두는 맨얼굴 보기 버튼 (기획서 2.2 용병 모습)
             var bareFace = B.Button("BareFaceButton", detail.rectTransform, new Vector2(-346, -2), new Vector2(230, 52), new Color(0.16f, 0.12f, 0.1f, 0.92f), "Bare Face", B.LightText, 26);
