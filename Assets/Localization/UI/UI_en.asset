@@ -837,6 +837,12 @@ MonoBehaviour:
   - rid: 4297333024844939338
   - rid: 4297333024844939341
   - rid: 4297333024844939342
+  - rid: 4297333024844939345
+  - rid: 4297333024844939346
+  - rid: 4297333024844939347
+  - rid: 4297333024844939348
+  - rid: 4297333024844939349
+  - rid: 4297333024844939350
   references:
     version: 2
     RefIds:
@@ -6628,3 +6634,45 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: A faint light surrounds the mossy statue. It may heal, or it may be a curse.
+    - rid: 4297333024844939345
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873294606336
+        m_Metadata:
+          m_Items: []
+        m_Value: Effects
+    - rid: 4297333024844939346
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994944
+        m_Metadata:
+          m_Items: []
+        m_Value: None
+    - rid: 4297333024844939347
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994945
+        m_Metadata:
+          m_Items: []
+        m_Value: Ranks {first}-{last}
+    - rid: 4297333024844939348
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994946
+        m_Metadata:
+          m_Items: []
+        m_Value: Enemy
+    - rid: 4297333024844939349
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994947
+        m_Metadata:
+          m_Items: []
+        m_Value: Bleed Res
+    - rid: 4297333024844939350
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994948
+        m_Metadata:
+          m_Items: []
+        m_Value: Poison Res

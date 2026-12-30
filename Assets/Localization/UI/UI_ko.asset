@@ -837,6 +837,12 @@ MonoBehaviour:
   - rid: 4297333024844939340
   - rid: 4297333024844939343
   - rid: 4297333024844939344
+  - rid: 4297333024844939351
+  - rid: 4297333024844939352
+  - rid: 4297333024844939353
+  - rid: 4297333024844939354
+  - rid: 4297333024844939355
+  - rid: 4297333024844939356
   references:
     version: 2
     RefIds:
@@ -6582,3 +6588,45 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: "\uC774\uB07C \uB080 \uC5EC\uC2E0\uC0C1\uC5D0 \uD76C\uBBF8\uD55C \uBE5B\uC774 \uAC10\uB3C8\uB2E4. \uCD95\uBCF5\uC77C \uC218\uB3C4, \uC800\uC8FC\uC77C \uC218\uB3C4 \uC788\uB2E4."
+    - rid: 4297333024844939351
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873294606336
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC0C1\uD0DC"
+    - rid: 4297333024844939352
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994944
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC5C6\uC74C"
+    - rid: 4297333024844939353
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994945
+        m_Metadata:
+          m_Items: []
+        m_Value: "{first}~{last}\uC5F4"
+    - rid: 4297333024844939354
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994946
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uC801 \uC815\uBCF4"
+    - rid: 4297333024844939355
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994947
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uCD9C\uD608 \uC800\uD56D"
+    - rid: 4297333024844939356
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2603873302994948
+        m_Metadata:
+          m_Items: []
+        m_Value: "\uB3C5 \uC800\uD56D"

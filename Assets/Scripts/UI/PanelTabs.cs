@@ -17,6 +17,9 @@ namespace NotMyCompanion.UI
         /// <summary>탭을 열었다. 탭의 번호를 알린다.</summary>
         public event Action<int> Opened;
 
+        /// <summary>지금 열린 탭의 번호.</summary>
+        public int Current { get; private set; }
+
         private void Awake()
         {
             for (var i = 0; i < tabs.Length; i++)
@@ -28,6 +31,7 @@ namespace NotMyCompanion.UI
 
         public void Open(int index)
         {
+            Current = index;
             for (var i = 0; i < pages.Length; i++) pages[i].SetActive(i == index);
             for (var i = 0; i < tabs.Length; i++) tabs[i].image.color = i == index ? OpenColor : ClosedColor;
             Opened?.Invoke(index);

@@ -4117,6 +4117,36 @@ MonoBehaviour:
     m_Flags: 0
     m_Metadata:
       m_Items: []
+  - m_Id: 2603873294606336
+    m_Key: battle.enemy.effects
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2603873302994944
+    m_Key: battle.enemy.no_effects
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2603873302994945
+    m_Key: battle.enemy.ranks
+    m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2603873302994946
+    m_Key: dungeon.tab.enemy
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2603873302994947
+    m_Key: stat.bleeding_resistance
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2603873302994948
+    m_Key: stat.poison_resistance
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

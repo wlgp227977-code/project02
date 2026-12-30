@@ -89,11 +89,11 @@ namespace NotMyCompanion.EditorTools
             Object.DestroyImmediate(oldMap.gameObject);
             Object.DestroyImmediate(oldLeave.gameObject);
 
-            var (map, inventory) = DungeonMapUiBuilder.Build(panel, battle);
+            var (map, inventory, enemy) = DungeonMapUiBuilder.Build(panel, battle);
             map.transform.SetSiblingIndex(mapIndex);
             battle.Find("TopLeftAnchor").SetSiblingIndex(leaveIndex);
             B.SetRefs(view, ("supplyShop", shop), ("mapView", map));
-            B.SetRefs(battle.GetComponent<BattleView>(), ("inventory", inventory));
+            B.SetRefs(battle.GetComponent<BattleView>(), ("inventory", inventory), ("enemyPanel", enemy));
         }
 
         /// <summary>
