@@ -468,6 +468,7 @@ namespace NotMyCompanion.Combat
         {
             var wasHit = false;
             var wasCritical = false;
+            var wasWounded = false;
             for (var i = 0; i < skill.Hits && target.IsAlive; i++)
             {
                 if (!Roll(HitChance(user, skill, target)))
@@ -477,16 +478,11 @@ namespace NotMyCompanion.Combat
                 }
 
                 wasHit = true;
-                if (skill.DamagePercent == 0) // 표식 찍기처럼 효과만 걸거나 스트레스만 주는 스킬
-                {
-                    if (skill.Stress > 0) Emit(new BattleEvent(BattleEventType.Frightened, target) { Skill = skill });
-                    continue;
-                }
-
                 var critical = Roll(user.Stats.Critical);
                 wasCritical |= critical;
                 var damage = RollDamage(user, skill, target, critical);
                 target.TakeDamage(damage);
+                wasWounded |= damage > 0;
                 Emit(new BattleEvent(BattleEventType.Damaged, target) { Skill = skill, Amount = damage, IsCritical = critical });
                 if (!critical) continue;
                 ChangeStress(target, CombatRules.StressFromCritical);
@@ -504,7 +500,7 @@ namespace NotMyCompanion.Combat
                 if (skill.PushesTarget) Swap(target, 1);
             }
 
-            if (wasHit && skill.DamagePercent > 0) WakeHunger(target);
+            if (wasWounded) WakeHunger(target);
             return wasHit;
         }
 
@@ -645,6 +641,9 @@ namespace NotMyCompanion.Combat
 
         private int RollDamage(CombatUnit user, CombatSkill skill, CombatUnit target, bool critical)
         {
+            if (skill.DealsTokenDamage)
+                return critical ? CombatRules.CriticalTokenDamage : _rng.Next(CombatRules.MinTokenDamage, CombatRules.MaxTokenDamage + 1);
+
             // 0.5 근처의 반올림이 어긋나지 않도록 십진수로 계산한다.
             var attack = critical
                 ? user.Stats.MaxAttack * CombatRules.CriticalMultiplier

@@ -35,6 +35,12 @@ namespace NotMyCompanion.UI
                 Pair("critical", $"{stats.Critical}%");
             }
 
+            if (skill.DealsTokenDamage)
+            {
+                Pair("damage", Range(CombatRules.MinTokenDamage, CombatRules.MaxTokenDamage));
+                Pair("critical", $"{stats.Critical}%");
+            }
+
             if (skill.MaxHeal > 0) Pair("heal", Range(skill.MinHeal, skill.MaxHeal));
             if (skill.Stress != 0) Pair("stress", Signed(skill.Stress));
             Effects(text, skill);
@@ -64,6 +70,12 @@ namespace NotMyCompanion.UI
                     ("range", Range(Damage(stats.MinAttack), Damage(stats.MaxAttack))), ("hits", skill.Hits)));
                 Line(text, "critical", Get("critical_value", ("chance", stats.Critical),
                     ("damage", Damage(stats.MaxAttack * CombatRules.CriticalMultiplier))));
+            }
+
+            if (skill.DealsTokenDamage)
+            {
+                Line(text, "damage", Range(CombatRules.MinTokenDamage, CombatRules.MaxTokenDamage));
+                Line(text, "critical", Get("critical_value", ("chance", stats.Critical), ("damage", CombatRules.CriticalTokenDamage)));
             }
 
             if (skill.MaxHeal > 0) Line(text, "heal", Get("heal_value", ("range", Range(skill.MinHeal, skill.MaxHeal))));

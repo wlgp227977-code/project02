@@ -24,6 +24,12 @@ namespace NotMyCompanion.Combat
         [SerializeField, Min(0)] private int criticalDamagePercent = 150;
         [Tooltip("맞았을 때 받는 최소 피해")]
         [SerializeField, Min(0)] private int minDamage = 1;
+        [Tooltip("피해 %가 0인 공격(표식, 스트레스 스킬)의 최소 피해. 공격력, 방어율, 버프, 어둠, 강화와 상관없다.")]
+        [SerializeField, Min(0)] private int minTokenDamage = 0;
+        [Tooltip("피해 %가 0인 공격의 최대 피해. 최소보다 작으면 최소와 같게 친다.")]
+        [SerializeField, Min(0)] private int maxTokenDamage = 1;
+        [Tooltip("피해 %가 0인 공격이 치명타일 때의 피해")]
+        [SerializeField, Min(0)] private int criticalTokenDamage = 2;
 
         [Header("도망")]
         [Tooltip("도망 성공 확률 (%)")]
@@ -94,6 +100,9 @@ namespace NotMyCompanion.Combat
         public int MaxHitChance => Mathf.Max(minHitChance, maxHitChance);
         public int CriticalDamagePercent => criticalDamagePercent;
         public int MinDamage => minDamage;
+        public int MinTokenDamage => minTokenDamage;
+        public int MaxTokenDamage => Mathf.Max(minTokenDamage, maxTokenDamage);
+        public int CriticalTokenDamage => criticalTokenDamage;
         public int FleeChance => fleeChance;
         public int FleeChancePerFailure => fleeChancePerFailure;
         public int StatusTurns => statusTurns;

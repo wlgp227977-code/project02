@@ -29,6 +29,7 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 4
+    ranged: 1
     accuracy: 85
     alwaysHits: 0
     damagePercent: 45
@@ -46,6 +47,7 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 4
+    ranged: 1
     accuracy: 95
     alwaysHits: 0
     damagePercent: 130
@@ -63,6 +65,7 @@ MonoBehaviour:
     lastUseRank: 3
     firstTargetRank: 1
     lastTargetRank: 2
+    ranged: 0
     accuracy: 105
     alwaysHits: 0
     damagePercent: 50
@@ -80,6 +83,7 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 4
+    ranged: 1
     accuracy: 95
     alwaysHits: 0
     damagePercent: 80
