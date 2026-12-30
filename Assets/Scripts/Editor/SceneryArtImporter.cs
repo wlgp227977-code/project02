@@ -21,7 +21,7 @@ namespace NotMyCompanion.EditorTools
             (Scenery.Forest, "stage02 background.png", "stage02 close.png", "stage02 open.png", 700, new Color(0.10f, 0.075f, 0.07f)),
         };
 
-        // anchor: 놓일 자리에 맞출 곳 (그림의 왼쪽 위에서 잰 픽셀). 상자와 제단은 밑면의 가운데, 함정은 안쪽 끝이고 덫은 고리 가운데의 조금 위다.
+        // anchor: 놓일 자리에 맞출 곳 (그림의 왼쪽 위에서 잰 픽셀). 상자와 제단은 밑면의 가운데, 함정은 몸통 가운데의 0.8 단위쯤 위다.
         // pixelsPerUnit: 월드 1 단위에 들어가는 픽셀. 상태가 바뀌어도 몸통의 크기가 그대로 보이게 그림마다 맞춘다.
         // brightness와 shadow: SceneryArtSet.Prop을 본다.
         private static readonly Dictionary<Scenery, (string file, Vector2 anchor, float pixelsPerUnit, float brightness, Vector2 shadowCenter, Vector2 shadowSize)[]> Props = new()
@@ -30,8 +30,8 @@ namespace NotMyCompanion.EditorTools
             {
                 ("stage01 box close.png", new Vector2(762f, 957f), 635f, 0.72f, new Vector2(0.18f, 0.12f), new Vector2(2.45f, 0.85f)),
                 ("stage01 box open.png", new Vector2(742f, 978f), 610f, 0.70f, new Vector2(0.18f, 0.12f), new Vector2(2.45f, 0.85f)),
-                ("stage01 trap.png", new Vector2(512f, 152f), 600f, 0.74f, new Vector2(0.08f, -1.10f), new Vector2(1.95f, 2.90f)),
-                ("stage01 activated trap.png", new Vector2(512f, 152f), 600f, 0.78f, new Vector2(0.08f, -1.10f), new Vector2(1.95f, 2.90f)),
+                ("stage01 trap.png", new Vector2(768f, 3f), 600f, 0.74f, new Vector2(0.08f, -0.84f), new Vector2(2.90f, 1.25f)),
+                ("stage01 activated trap.png", new Vector2(768f, 3f), 600f, 0.78f, new Vector2(0.08f, -0.84f), new Vector2(2.90f, 1.25f)),
                 ("stage01 altar.png", new Vector2(592f, 1270f), 310f, 0.58f, new Vector2(0.30f, 0.34f), new Vector2(4.20f, 1.50f)),
             },
             [Scenery.Forest] = new[]
