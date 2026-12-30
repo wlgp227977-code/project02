@@ -108,6 +108,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private BattleResultPanel resultPanel;
         [Tooltip("지도와 번갈아 보는 아이템 칸")]
         [SerializeField] private InventoryView inventory;
+        [Tooltip("전투 중에 지도 자리에 나오는 적의 세부정보")]
+        [SerializeField] private EnemyPanel enemyPanel;
 
         private static readonly Color SkillColor = new Color(0.40f, 0.30f, 0.21f);
         private static readonly Color SelectedSkillColor = new Color(0.66f, 0.43f, 0.18f);
@@ -130,6 +132,7 @@ namespace NotMyCompanion.UI
         private int _round;
         private int _fleeChance;
         private CombatUnit _member; // 왼쪽 아래에 보여 주는 용병
+        private BattleUnitView _enemy; // 오른쪽 아래에 보여 주는 적
 
         private System.Random _rng;
         private Battle _battle;
@@ -241,6 +244,29 @@ namespace NotMyCompanion.UI
             ShowMember((view != null ? view : _allies[0]).Unit);
         }
 
+        /// <summary>오른쪽 아래에 이 적의 세부정보를 보여 준다. 체력과 효과는 연출에 맞춰 따라 바뀐다.</summary>
+        private void ShowEnemy(BattleUnitView view)
+        {
+            if (_enemy != null) _enemy.Changed -= RedrawEnemy;
+            _enemy = view;
+            _enemy.Changed += RedrawEnemy;
+            RedrawEnemy();
+        }
+
+        private void RedrawEnemy() => enemyPanel.Show(_enemy.Unit, _enemy.ShownHealth, FirstRankOf(_enemy), _enemy.ShownStatuses);
+
+        /// <summary>대열이 바뀌어도 보던 적을 이어서 보여 준다. 없으면 맨 앞의 적을 보여 준다. 적이 모두 사라졌으면 마지막에 보던 내용을 남겨 둔다.</summary>
+        private void KeepEnemy()
+        {
+            var foes = AllViews().Where(IsFoe).ToList();
+            if (foes.Count == 0) return;
+            if (foes.Contains(_enemy)) RedrawEnemy();
+            else ShowEnemy(foes.Find(view => !view.IsAlly) is BattleUnitView first ? first : foes[0]);
+        }
+
+        /// <summary>싸워야 하는 상대인지. 정체를 드러낸 도플갱어는 아군 쪽에 서 있어도 상대다.</summary>
+        private static bool IsFoe(BattleUnitView view) => !view.IsAlly || view.Unit.IsRevealed;
+
         private void ShowFleeChance(int chance)
         {
             _fleeChance = chance;
@@ -271,6 +297,8 @@ namespace NotMyCompanion.UI
             foreach (var unit in _battle.Enemies) AddUnit(unit, false);
             PlaceUnits();
             KeepMember();
+            KeepEnemy();
+            enemyPanel.SetInBattle(true);
             _isWalking = false;
             _roomPosition = EncounterPosition;
             stage.ScrollTo(_roomPosition);
@@ -419,6 +447,7 @@ namespace NotMyCompanion.UI
             ClearUnits();
             ClearTurnOrder();
             _battle = null;
+            enemyPanel.SetInBattle(false);
             foreach (var unit in party) AddUnit(unit, true);
             PlaceUnits();
 
@@ -674,6 +703,7 @@ namespace NotMyCompanion.UI
             ClearUnits();
             ShowCurioChoice(false);
             _battle = null;
+            enemyPanel.SetInBattle(false);
             stage.gameObject.SetActive(false);
             gameObject.SetActive(false);
         }
@@ -894,6 +924,13 @@ namespace NotMyCompanion.UI
                 _picked = _picked == view.Unit ? null : view.Unit; // 다시 누르면 취소
                 RedrawPicks();
                 return;
+            }
+
+            // 스킬로 노린 적도 보여 주되, 스킬이나 보급품을 고르지 않고 눌렀을 때만 인벤토리를 덮는다.
+            if (_battle != null && IsFoe(view))
+            {
+                ShowEnemy(view);
+                if (_selected == null && !_supply.HasValue) enemyPanel.Open();
             }
 
             if (_supply.HasValue)
@@ -1452,6 +1489,7 @@ namespace NotMyCompanion.UI
 
         private IEnumerator SlideUnits()
         {
+            KeepEnemy();
             foreach (var view in AllViews())
             {
                 var home = HomeOf(view);

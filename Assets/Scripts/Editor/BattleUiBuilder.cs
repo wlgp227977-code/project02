@@ -93,7 +93,7 @@ namespace NotMyCompanion.EditorTools
 
             var view = area.gameObject.AddComponent<BattleView>();
             BuildCommands(panel, view);
-            var (map, inventory) = DungeonMapUiBuilder.Build(panel, area);
+            var (map, inventory, enemy) = DungeonMapUiBuilder.Build(panel, area);
 
             // 결과
             var result = B.Stretch("Result", area, B.DimColor);
@@ -112,7 +112,7 @@ namespace NotMyCompanion.EditorTools
 
             B.SetRefs(view,
                 ("stage", stage), ("turnOrderArea", order), ("roundText", round), ("messageText", message),
-                ("resultPanel", resultPanel), ("inventory", inventory));
+                ("resultPanel", resultPanel), ("inventory", inventory), ("enemyPanel", enemy));
             area.gameObject.SetActive(false);
             return (view, map);
         }

@@ -127,6 +127,15 @@ namespace NotMyCompanion.UI
         private Color _bodyTint = Color.white; // 정체를 드러냈거나 단계가 바뀐 유닛의 색
         private float _brightness = 1f; // 확대한 동안의 밝기. 평소에는 StageLight가 덮어서 어둡게 한다.
 
+        /// <summary>화면에 보이는 체력이나 효과가 바뀌었다.</summary>
+        public event Action Changed;
+
+        /// <summary>화면에 보이는 체력. 연출 중에는 CombatUnit의 값이 앞서 있다.</summary>
+        public int ShownHealth { get; private set; }
+
+        /// <summary>화면에 보이는 효과.</summary>
+        public IReadOnlyList<CombatStatus> ShownStatuses => _shownStatuses;
+
         public CombatUnit Unit { get; private set; }
         public bool IsAlly { get; private set; }
 
@@ -332,7 +341,12 @@ namespace NotMyCompanion.UI
             if (eventData.button == PointerEventData.InputButton.Left) _onClick(this);
         }
 
-        public void SetHealth(int health) => Fill(_healthFill, health / (float)Unit.MaxHealth);
+        public void SetHealth(int health)
+        {
+            ShownHealth = health;
+            Fill(_healthFill, health / (float)Unit.MaxHealth);
+            Changed?.Invoke();
+        }
 
         /// <summary>적에게는 스트레스 막대가 없으므로 아무 일도 하지 않는다.</summary>
         public void SetStress(int stress)
@@ -473,6 +487,8 @@ namespace NotMyCompanion.UI
                 label.text = texts[i];
                 _badges.Add(badge);
             }
+
+            Changed?.Invoke();
         }
 
         /// <summary>숨은 적의 그림을 흐리게 한다. 체력과 글자는 그대로 보인다.</summary>
@@ -490,7 +506,8 @@ namespace NotMyCompanion.UI
             }
         }
 
-        private static string BadgeText(CombatStatus status) => status.IsOpenEnded ? NameOf(status) : $"{NameOf(status)} {status.Turns}";
+        /// <summary>효과의 이름과 남은 차례.</summary>
+        public static string BadgeText(CombatStatus status) => status.IsOpenEnded ? NameOf(status) : $"{NameOf(status)} {status.Turns}";
 
         public static string NameOf(CombatStatus status)
         {
