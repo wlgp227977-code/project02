@@ -191,7 +191,9 @@ namespace NotMyCompanion.UI
             var state = GameSession.State;
             if (_owned != None)
             {
+                var kind = EquipmentCatalog.KindOf(OwnedIn(_owned));
                 state.Equip(_shown, _owned, ItemIn(_slot));
+                SoundPlayer.PlayEquip(kind);
             }
             else
             {

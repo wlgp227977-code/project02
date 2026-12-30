@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &613431788693073671
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1111500507935790199}
+  - component: {fileID: 4466283907063971491}
+  m_Layer: 0
+  m_Name: SoundPlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1111500507935790199
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 613431788693073671}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4466283907063971491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 613431788693073671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f1aec8d781bc124ea6a8635043b320c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NotMyCompanion.UI.SoundPlayer
+  entries:
+  - effect: 0
+    clip: {fileID: 8300000, guid: 2c67415bc97b0384ab6d4c99389e025e, type: 3}
+    volume: 0.6
+  - effect: 1
+    clip: {fileID: 8300000, guid: 46e21801c78340f49925584fcf2bea1e, type: 3}
+    volume: 0.45
+  - effect: 2
+    clip: {fileID: 8300000, guid: f5bea56e00a21344da317e8bb2de8195, type: 3}
+    volume: 0.5
+  - effect: 3
+    clip: {fileID: 8300000, guid: 5a58fa735b3ce48498ee81a2cc715d14, type: 3}
+    volume: 0.7
+  - effect: 4
+    clip: {fileID: 8300000, guid: a2ced6691e768914c88281cdc05d82fa, type: 3}
+    volume: 0.4
+  - effect: 5
+    clip: {fileID: 8300000, guid: 0d4be04cf3ddc6a4595ed056287dea02, type: 3}
+    volume: 0.35
+  - effect: 6
+    clip: {fileID: 8300000, guid: 62464c905e91df74284568ff1e6eff52, type: 3}
+    volume: 0.6
+  - effect: 7
+    clip: {fileID: 8300000, guid: be4c6f6cb77b6d943ad2e5280e147391, type: 3}
+    volume: 0.6
+  - effect: 8
+    clip: {fileID: 8300000, guid: 244d4ba8cbb183c4f9399c2e8f4bd7ce, type: 3}
+    volume: 0.5
+  - effect: 9
+    clip: {fileID: 8300000, guid: 0380892ed9905e44c9cf1bddd72f5839, type: 3}
+    volume: 0.4

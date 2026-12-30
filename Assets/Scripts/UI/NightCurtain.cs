@@ -27,6 +27,7 @@ namespace NotMyCompanion.UI
         {
             if (IsPlaying) return;
             IsPlaying = true;
+            SoundPlayer.Play(SoundEffect.PassNight);
             EventSystem.current.SetSelectedGameObject(null); // 연출 중에 키보드로 뒤의 버튼을 누르지 못하게 한다.
             StartCoroutine(Pass(onDark, onDawn));
         }
