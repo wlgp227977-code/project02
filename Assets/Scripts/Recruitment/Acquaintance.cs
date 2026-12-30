@@ -40,7 +40,7 @@ namespace NotMyCompanion.Recruitment
             Confirms = applicant.trueIdentity == TrueIdentity.Human;
         }
 
-        /// <summary>field의 불일치를 짚었을 때 내세우는 지인. 물어도 지인을 대지 않는 지원자이거나 보유 용병이 없으면 null.</summary>
+        /// <summary>field의 불일치를 짚었을 때 내세우는 지인. 물어도 지인을 대지 않는 도플갱어이거나 보유 용병이 없으면 null. 진짜 용병은 보유 용병이 있으면 언제나 지인을 댄다.</summary>
         public static Acquaintance Of(ApplicantDefinition applicant, DocumentField field, IReadOnlyList<AdventurerData> adventurers)
         {
             if (applicant == null) throw new ArgumentNullException(nameof(applicant));
@@ -49,8 +49,8 @@ namespace NotMyCompanion.Recruitment
             var hash = Hash($"{applicant.id}/acquaintance");
             var roll = hash % 1000 / 1000f;
             var isVolunteered = roll < GameRules.AcquaintanceClaimChance;
-            const float claimsWhenAsked = (1f - GameRules.AcquaintanceClaimChance) * GameRules.AcquaintanceProofChance;
-            if (roll >= GameRules.AcquaintanceClaimChance + claimsWhenAsked) return null;
+            const float claimsWhenAsked = (1f - GameRules.AcquaintanceClaimChance) * GameRules.DoppelgangerProofChance;
+            if (applicant.trueIdentity == TrueIdentity.Doppelganger && roll >= GameRules.AcquaintanceClaimChance + claimsWhenAsked) return null;
 
             // 순서가 아니라 id로 골라서, 목록의 순서가 바뀌어도 같은 용병을 댄다.
             var adventurer = adventurers.OrderBy(a => Hash($"{applicant.id}/{a.id}")).First();
