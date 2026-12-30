@@ -73,9 +73,6 @@ namespace NotMyCompanion.Core
         public const int BandagePrice = 10;
         public const int AntidotePrice = 10;
 
-        /// <summary>가득 찬 불빛이 다 타는 데 걸리는 시간 (초).</summary>
-        public const float TorchBurnSeconds = 180f;
-
         /// <summary>횃불 하나가 더하는 밝기 (최대 100).</summary>
         public const int TorchBrightness = 50;
 

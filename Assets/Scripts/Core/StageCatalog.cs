@@ -46,6 +46,9 @@ namespace NotMyCompanion.Core
         /// <summary>보스를 처음 쓰러뜨리면 유물 등급으로 얻는 아이템의 ID (docs/equipment.md 7장).</summary>
         public string BossRewardId { get; internal set; }
 
+        /// <summary>가득 찬 불빛이 다 타는 데 걸리는 시간 (초). 긴 스테이지일수록 오래간다.</summary>
+        public float TorchBurnSeconds { get; internal set; }
+
         /// <summary>방의 배경.</summary>
         public Scenery Scenery { get; internal set; }
 
@@ -76,6 +79,7 @@ namespace NotMyCompanion.Core
                 BossGroup = "Boss",
                 ExpeditionReward = 100,
                 BossRewardId = "BoneCharm",
+                TorchBurnSeconds = 180f,
                 Scenery = Scenery.Crypt,
             },
             new Stage
@@ -90,6 +94,7 @@ namespace NotMyCompanion.Core
                 BossGroup = "BanditBoss",
                 ExpeditionReward = 150,
                 BossRewardId = "SilverRing",
+                TorchBurnSeconds = 270f,
                 Scenery = Scenery.Forest,
             },
         };
