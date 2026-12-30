@@ -12,21 +12,25 @@ using UnityEngine.Rendering;
 namespace NotMyCompanion.UI
 {
     /// <summary>
-    /// 전투에 선 한 명: 그림, 이름, 체력 막대, 스트레스 막대(용병만), 열 번호, 차례·대상 테두리.
+    /// 전투에 선 한 명: 그림, 이름, 체력 막대, 스트레스 막대(용병만), 차례·대상 테두리.
     /// 체력과 스트레스는 연출 순서에 맞춰 SetHealth, SetStress로만 바꾼다 (CombatUnit에는 행동이 끝난 값이 있다).
     /// UI가 아니라 월드(BattleStage)에 선다. 크기와 위치의 숫자는 UI와 같은 단위이고 WorldSprite가 월드 단위로 바꾼다.
     /// </summary>
     public class BattleUnitView : MonoBehaviour, IPointerClickHandler
     {
-        /// <summary>한 열을 차지하는 유닛의 폭.</summary>
-        public const float Width = 184f;
-        public const float Height = 400f;
+        private const float Height = 450f;
+        private const float PanelY = 25f; // 칸의 가운데. 키가 큰 그림에 맞춰 위로 치우친다.
 
-        private const float RankPitch = 200f; // 열 사이의 간격 (BattleView.RankSpacing)
+        // 열 사이의 간격. 용병은 적보다 촘촘히 선다.
+        private const float AllyRankPitch = 165f;
+        private const float EnemyRankPitch = 200f;
+        private const float RankGap = 16f; // 이웃한 칸 사이의 틈
+
         private const float BarMargin = 24f;
-        private const float BarY = -136f;
-        private const float StressBarY = -160f;
-        private const float StressBarHeight = 18f;
+        private const float BarY = -128f;
+        private const float BarHeight = 10f;
+        private const float StressBarY = -139f;
+        private const float StressBarHeight = 6f;
         private const float FloatRise = 80f;
 
         // 유닛 안에서 그리는 순서. 유닛끼리의 순서는 SortingGroup이 정한다.
@@ -43,12 +47,17 @@ namespace NotMyCompanion.UI
 
         // 걸린 효과는 그림 왼쪽에 위에서부터 한 줄씩 쌓는다.
         private static readonly Vector2 BadgeSize = new Vector2(84f, 24f);
-        private const float BadgeInset = 16f; // 칸의 왼쪽 끝에서 효과 가운데까지
-        private const float BadgeTop = 96f;
+        // 칸의 왼쪽 끝에서 효과 가운데까지. 용병은 칸이 좁아 그림을 덜 가리게 끝에 건다.
+        private const float AllyBadgeInset = 0f;
+        private const float EnemyBadgeInset = 16f;
+        private const float BadgeTop = 120f;
         private const float BadgeSpacing = 27f;
 
-        /// <summary>전신 그림의 키(발바닥~머리 끝). 직업과 관계없이 같고, 큰 적만 배율(FullBodyEntry.scale)을 곱한다. 가장 긴 창 끝이 칸 위쪽을 넘지 않는 크기다.</summary>
+        /// <summary>그림을 구울 때 기준으로 삼는 키(발바닥~머리 끝). 직업과 관계없이 같고, 큰 적만 배율(FullBodyEntry.scale)을 곱한다. 바꾸면 외곽선과 움직이는 그림을 다시 구워야 한다.</summary>
         public const float BodyHeight = 225f;
+
+        /// <summary>구운 크기에 곱해 화면에 보이는 크기를 정하는 배율. 용병과 적에게 똑같이 쓰고, 그림을 다시 굽지 않아도 된다.</summary>
+        public const float DisplayScale = 1.2f;
         private const float GroundY = -80f;
 
         /// <summary>유닛의 가운데에서 발바닥까지의 높이 (월드 단위).</summary>
@@ -70,7 +79,6 @@ namespace NotMyCompanion.UI
         private static readonly Color HealedTint = new Color(0.40f, 1f, 0.60f);
         private static readonly Color AttackedTint = new Color(1f, 0.26f, 0.22f);
         private static readonly Color LightText = new Color(0.95f, 0.91f, 0.83f);
-        private static readonly Color DimText = new Color(0.75f, 0.69f, 0.60f);
         private static readonly Color HungryColor = new Color(1f, 0.66f, 0.24f);
         private static readonly Color RevealedColor = new Color(0.95f, 0.36f, 0.26f);
         private static readonly Color RevealedBodyTint = new Color(0.72f, 0.48f, 0.66f);
@@ -95,19 +103,14 @@ namespace NotMyCompanion.UI
         private BodyAnimator _animator; // 움직이는 그림이 없으면 null
         private Transform _healthFill;
         private Action<BattleUnitView> _onClick;
-        private TMP_Text _healthText;
         private Transform _stressFill; // 적이면 null
-        private TMP_Text _stressText;
         private TMP_Text _nameText;
-        private TMP_Text _rankText;
         private TMP_Text _hitText;
         private TMP_Text _statusText;
         private readonly List<GameObject> _badges = new List<GameObject>();
         private string _badgeText = "";
 
         // 언어가 바뀌면 글자를 다시 쓰도록 보여 주고 있는 값을 기억한다.
-        private int _rank;
-        private int _stress;
         private int? _hitChance;
         private Func<string> _status;
         private CombatStatus[] _shownStatuses = Array.Empty<CombatStatus>();
@@ -137,8 +140,10 @@ namespace NotMyCompanion.UI
             root.SetParent(parent, false);
             var sorting = root.gameObject.AddComponent<SortingGroup>();
             sorting.sortingOrder = sortingOrder;
-            var width = WidthOf(unit);
-            root.gameObject.AddComponent<BoxCollider2D>().size = new Vector2(width, Height) / BattleStage.PixelsPerUnit;
+            var width = WidthOf(unit, isAlly);
+            var area = root.gameObject.AddComponent<BoxCollider2D>();
+            area.size = new Vector2(width, Height) / BattleStage.PixelsPerUnit;
+            area.offset = new Vector2(0f, PanelY) / BattleStage.PixelsPerUnit;
             var view = root.gameObject.AddComponent<BattleUnitView>();
             view.Unit = unit;
             view.IsAlly = isAlly;
@@ -165,21 +170,16 @@ namespace NotMyCompanion.UI
                 AddPortrait(root, unit, job);
             }
 
-            view._hitText = Label("HitChance", details, width, 172f, 34f, 26f, LightText);
-            view._statusText = Label("Status", details, width, 142f, 30f, 24f, HungryColor);
+            view._hitText = Label("HitChance", details, width, 217f, 34f, 26f, LightText);
+            view._statusText = Label("Status", details, width, 187f, 30f, 24f, HungryColor);
             view._nameText = Label("Name", details, width, -102f, 36f, 26f, LightText);
             view._nameText.text = unit.Name;
 
-            view._healthFill = AddBar("HealthBar", details, width, BarY, 26f, HealthColor);
-            view._healthText = Label("HealthText", details, width, BarY, 26f, 20f, LightText);
+            view._healthFill = AddBar("HealthBar", details, width, BarY, BarHeight, HealthColor);
 
             if (unit.Adventurer != null)
-            {
                 view._stressFill = AddBar("StressBar", details, width, StressBarY, StressBarHeight, StressColor);
-                view._stressText = Label("StressText", details, width, StressBarY, StressBarHeight, 16f, LightText);
-            }
 
-            view._rankText = Label("Rank", details, width, -184f, 26f, 20f, DimText);
             view._frame = AddPanel("Frame", details, width, PlaceholderSprites.RoundedFrame, Color.clear, FrameOrder);
             view._pickFrame = AddPanel("PickFrame", details, width, PlaceholderSprites.RoundedFrame, Color.clear, PickOrder);
 
@@ -192,9 +192,14 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>차지하는 열을 모두 덮는 칸의 폭.</summary>
-        private static float WidthOf(CombatUnit unit) => Width + RankPitch * (unit.Size - 1);
+        private static float WidthOf(CombatUnit unit, bool isAlly) => RankPitch(isAlly) * unit.Size - RankGap;
 
-        /// <summary>화면에 그릴 전신 그림 전체의 크기. 키가 BodyHeight에 배율을 곱한 값이 되게 한다. 외곽선 그림도 이 크기로 만든다.</summary>
+        private static float RankPitch(bool isAlly) => isAlly ? AllyRankPitch : EnemyRankPitch;
+
+        /// <summary>한 편의 열 사이의 간격 (월드 단위).</summary>
+        public static float RankSpacing(bool isAlly) => RankPitch(isAlly) / BattleStage.PixelsPerUnit;
+
+        /// <summary>DisplayScale을 곱하기 전의 전신 그림 전체의 크기. 키가 BodyHeight에 배율을 곱한 값이 되게 한다. 외곽선 그림도 이 크기로 만든다.</summary>
         public static Vector2 BodySize(PortraitArtSet.FullBodyEntry body)
         {
             var art = body.sprite.rect;
@@ -206,17 +211,17 @@ namespace NotMyCompanion.UI
         private static (SpriteRenderer body, SpriteRenderer outline) AddBody(Transform root, PortraitArtSet.FullBodyEntry body)
         {
             var size = BodySize(body);
-            var center = new Vector2(0f, GroundY + (0.5f - body.feet) * size.y);
+            var center = new Vector2(0f, GroundY + (0.5f - body.feet) * size.y * DisplayScale);
 
             SpriteRenderer outline = null;
             if (body.outline != null)
             {
                 outline = WorldSprite.Create("Outline", root, body.outline, center,
-                    size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f), CurrentTint, OutlineOrder);
+                    (size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f)) * DisplayScale, CurrentTint, OutlineOrder);
                 outline.enabled = false;
             }
 
-            return (WorldSprite.Create("Body", root, body.sprite, center, size, Color.white, BodyOrder), outline);
+            return (WorldSprite.Create("Body", root, body.sprite, center, size * DisplayScale, Color.white, BodyOrder), outline);
         }
 
         /// <summary>정지 그림 대신 움직이는 그림을 보인다. 장면마다 발바닥이 기준점이라 바닥 선에 그대로 놓는다.</summary>
@@ -225,7 +230,7 @@ namespace NotMyCompanion.UI
             foreach (var part in new[] { body, outline })
             {
                 part.transform.localPosition = new Vector3(0f, GroundY / BattleStage.PixelsPerUnit, 0f);
-                part.transform.localScale = Vector3.one;
+                part.transform.localScale = new Vector3(DisplayScale, DisplayScale, 1f);
             }
 
             var animator = root.gameObject.AddComponent<BodyAnimator>();
@@ -327,19 +332,13 @@ namespace NotMyCompanion.UI
             if (eventData.button == PointerEventData.InputButton.Left) _onClick(this);
         }
 
-        public void SetHealth(int health)
-        {
-            Fill(_healthFill, health / (float)Unit.MaxHealth);
-            _healthText.text = $"{health}/{Unit.MaxHealth}";
-        }
+        public void SetHealth(int health) => Fill(_healthFill, health / (float)Unit.MaxHealth);
 
         /// <summary>적에게는 스트레스 막대가 없으므로 아무 일도 하지 않는다.</summary>
         public void SetStress(int stress)
         {
             if (_stressFill == null) return;
-            _stress = stress;
             Fill(_stressFill, stress / (float)GameRules.MaxStress);
-            _stressText.text = GameText.Get("battle.unit.stress", ("stress", stress), ("max", GameRules.MaxStress));
         }
 
         private static void Fill(Transform fill, float ratio)
@@ -348,19 +347,10 @@ namespace NotMyCompanion.UI
             fill.localPosition = new Vector3((ratio - 1f) * 0.5f, 0f, 0f); // 왼쪽 끝에 붙인다.
         }
 
-        /// <param name="rank">맨 앞 열. 여러 열을 차지하면 1-2처럼 보여 준다.</param>
-        public void SetRank(int rank)
-        {
-            _rank = rank;
-            _rankText.text = GameText.Get("common.rank", ("rank", Unit.Size > 1 ? $"{rank}-{rank + Unit.Size - 1}" : rank.ToString()));
-        }
-
         /// <summary>언어가 바뀌었을 때 보이는 글자를 다시 쓴다. 떠오르는 글자는 곧 사라지므로 그대로 둔다.</summary>
         public void RefreshTexts()
         {
             _nameText.text = Unit.Name;
-            SetRank(_rank);
-            SetStress(_stress);
             ShowHitChance(_hitChance);
             if (_status != null) _statusText.text = _status();
 
@@ -476,7 +466,7 @@ namespace NotMyCompanion.UI
             {
                 var badge = new GameObject("Status");
                 badge.transform.SetParent(_details, false);
-                badge.transform.localPosition = new Vector3(BadgeInset - WidthOf(Unit) * 0.5f, BadgeTop - BadgeSpacing * i, 0f) / BattleStage.PixelsPerUnit;
+                badge.transform.localPosition = new Vector3((IsAlly ? AllyBadgeInset : EnemyBadgeInset) - WidthOf(Unit, IsAlly) * 0.5f, BadgeTop - BadgeSpacing * i, 0f) / BattleStage.PixelsPerUnit;
                 WorldSprite.Create("Back", badge.transform, PlaceholderSprites.Square, Vector2.zero, BadgeSize, BadgeColor, BarOrder);
                 var label = Label("Text", badge.transform, BadgeSize.x, 0f, BadgeSize.y, 19f, ColorOf(statuses[i]));
                 label.rectTransform.sizeDelta = (BadgeSize - new Vector2(6f, 0f)) / BattleStage.PixelsPerUnit;
@@ -551,7 +541,7 @@ namespace NotMyCompanion.UI
 
         private IEnumerator Float(string text, Color color, float size, float duration)
         {
-            var label = Label("Float", transform, WidthOf(Unit), 90f, 60f, size, color);
+            var label = Label("Float", transform, WidthOf(Unit, IsAlly), 120f, 60f, size, color);
             label.text = text;
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = false;
@@ -615,7 +605,7 @@ namespace NotMyCompanion.UI
         private static SpriteRenderer AddPanel(string name, Transform root, float width, Sprite sprite, Color color, int order)
         {
             var size = new Vector2(width, Height);
-            var panel = WorldSprite.Create(name, root, sprite, Vector2.zero, size, color, order);
+            var panel = WorldSprite.Create(name, root, sprite, new Vector2(0f, PanelY), size, color, order);
             WorldSprite.Slice(panel, size);
             return panel;
         }

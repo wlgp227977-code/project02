@@ -31,9 +31,13 @@ namespace NotMyCompanion.UI
         private const int BackdropOrder = -100;
 
         internal const float CurioX = 0.6f; // 파티가 물건 앞에 멈췄을 때 화면에서 물건이 놓인 가로 위치. 1열의 조금 앞이다.
-        private const float CurioY = -1.65f; // 물건의 밑면. 유닛보다 화면 앞쪽에 놓여 체력 막대에 덜 가려지게 한다.
+        /// <summary>유닛이 서는 높이 (Units 기준). 벽에 붙지 않고, 벽과 아래쪽 조작판 사이 바닥의 가운데를 밟게 한다.</summary>
+        public const float StandY = -0.8f;
+
+        private const float CurioY = StandY - 0.35f; // 물건의 밑면. 유닛의 발(StandY - 0.2)과 거의 같은 높이라 같은 바닥에 놓여 보인다.
+        private const float AltarScale = 0.8f; // 가장 큰 여신상도 화면 위쪽을 넘지 않게 줄인다.
         private const float AltarGlowSize = 4.8f;
-        private const float TrapY = 0f; // 함정 그림의 기준점. 몸통은 이보다 아래, 파티의 발밑에 깔린다.
+        private const float TrapY = StandY + 0.5f; // 함정 그림의 기준점. 몸통은 이보다 0.8쯤 아래라, 유닛의 발(StandY - 0.2)이 함정 위를 밟는다.
         private const float FadeDelay = 0.5f;
         private const float FadeTime = 0.9f;
 
@@ -114,6 +118,7 @@ namespace NotMyCompanion.UI
                     break;
                 case CurioKind.Altar:
                     _curio = _room.Place("Altar", _art?.altar, x, CurioY, CurioOrder);
+                    _curio.transform.localScale = new Vector3(AltarScale, AltarScale, 1f);
                     if (_art == null || curio.IsUsed) break; // 조사하면 빛이 꺼진다.
                     WorldSprite.Create("Glow", _curio.transform, PlaceholderSprites.Glow, new Vector2(0f, _art.altarGlowHeight) * PixelsPerUnit,
                         Vector2.one * (AltarGlowSize * PixelsPerUnit), _art.altarGlow, CurioOrder + 1);

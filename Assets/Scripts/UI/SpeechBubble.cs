@@ -14,7 +14,7 @@ namespace NotMyCompanion.UI
     public class SpeechBubble : MonoBehaviour
     {
         // 캔버스 단위
-        private const float BottomY = 200f; // 유닛의 기준점에서 말풍선 밑면까지
+        private const float BottomY = 245f; // 유닛의 기준점에서 말풍선 밑면까지
         private const float TailSize = 20f;
         private const float PaddingX = 22f;
         private const float PaddingY = 12f;
