@@ -78,56 +78,56 @@ MonoBehaviour:
   fullBodies:
   - job: Shieldbearer
     sprite: {fileID: 21300000, guid: 2d94fe70973d9304a83bbc3b9ea25ba2, type: 3}
-    feet: 0.022137405
-    headTop: 0.95114505
+    feet: 0.039713543
+    headTop: 0.98046875
     scale: 1
     outline: {fileID: 21300000, guid: b0b3a00d53a3bfc47aa078a19adb18cc, type: 3}
   - job: Spearman
     sprite: {fileID: 21300000, guid: 82f88f312279ed943bf28013c10dbc42, type: 3}
-    feet: 0.0061068702
-    headTop: 0.8167939
+    feet: 0.029296875
+    headTop: 0.8157552
     scale: 1
     outline: {fileID: 21300000, guid: 4bb2b07343e618447bffe84a4aebfee9, type: 3}
   - job: Swordsman
     sprite: {fileID: 21300000, guid: af9781a20c698644f8fd1d3f62704f5e, type: 3}
-    feet: 0.014503817
-    headTop: 0.9236641
+    feet: 0.03125
+    headTop: 0.9166667
     scale: 1
     outline: {fileID: 21300000, guid: 427855f163253c84faad4b788649769c, type: 3}
   - job: Axeman
     sprite: {fileID: 21300000, guid: 1cc91fb6362287b4a8c5cc0bbd68c38c, type: 3}
-    feet: 0.02519084
-    headTop: 0.9755725
+    feet: 0.008463542
+    headTop: 0.98567706
     scale: 1
     outline: {fileID: 21300000, guid: c8c8adda3852e7b4296dfa71c3cd2cd4, type: 3}
   - job: Archer
     sprite: {fileID: 21300000, guid: 80fe2b7c88c8e36458507b6b409e0076, type: 3}
-    feet: 0.061832063
-    headTop: 0.92061067
+    feet: 0.024739584
+    headTop: 0.99088544
     scale: 1
     outline: {fileID: 21300000, guid: 1aa83123a70694b4f9d114f68440b4cd, type: 3}
   - job: Crossbowman
     sprite: {fileID: 21300000, guid: c157ddfa7690ba24eb362a98f0852e46, type: 3}
-    feet: 0.051908396
-    headTop: 0.9480916
+    feet: 0.022135416
+    headTop: 0.9765625
     scale: 1
     outline: {fileID: 21300000, guid: 9b056edd9cbb74b44b6c45e7d9a9445c, type: 3}
   - job: Scout
     sprite: {fileID: 21300000, guid: 1487528f81afb3842a0ee1bb272922e6, type: 3}
-    feet: 0.07633588
-    headTop: 0.8717557
+    feet: 0.06666667
+    headTop: 0.9302326
     scale: 1
     outline: {fileID: 21300000, guid: 22cbc365ebe2e984da69a1de01feac50, type: 3}
   - job: Herbalist
     sprite: {fileID: 21300000, guid: 3ef5d3e67018fca48ab6391258bd7215, type: 3}
-    feet: 0.0870229
-    headTop: 0.89312977
+    feet: 0.024088541
+    headTop: 0.96809894
     scale: 1
     outline: {fileID: 21300000, guid: 6de3ecb66b72ce84abff99d1a943a1c1, type: 3}
   - job: Monk
     sprite: {fileID: 21300000, guid: cee371b04afbd1049b5b00172a9cf289, type: 3}
-    feet: 0.0648855
-    headTop: 0.89312977
+    feet: 0.016927084
+    headTop: 0.93815106
     scale: 1
     outline: {fileID: 21300000, guid: 3a5ffb6562cf4f144a4354e42317eaf4, type: 3}
   motions:
@@ -136,171 +136,171 @@ MonoBehaviour:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 2f54f95ac21258c43b31450ac62a37ec, type: 3}
-      pivot: {x: 0.49275362, y: 0.009803922}
-      pixelsPerUnit: 173.33333
+      pivot: {x: 0.4919355, y: 0.009259259}
+      pixelsPerUnit: 183.55556
       outline: {fileID: 21300000, guid: 23c381745d141b74f81d94b2d31de6e0, type: 3}
-      outlinePivot: {x: 0.49516997, y: 0.103793465}
+      outlinePivot: {x: 0.4945806, y: 0.103353344}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 0f08d15bd0eb8dd45b5df61bdb5beb80, type: 3}
-      pivot: {x: 0.5, y: 0.009009009}
-      pixelsPerUnit: 190.66666
+      pivot: {x: 0.50757575, y: 0.009345794}
+      pixelsPerUnit: 184
       outline: {fileID: 21300000, guid: eb9bf0b41578fd2489193aeb4ae095a5, type: 3}
-      outlinePivot: {x: 0.49939117, y: 0.10414499}
+      outlinePivot: {x: 0.5053939, y: 0.104408}
       outlinePixelsPerUnit: 200
   - job: Swordsman
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: c7a28c461c1949849a5dca046f8594f7, type: 3}
-      pivot: {x: 0.51086956, y: 0.008403362}
-      pixelsPerUnit: 180.88889
+      pivot: {x: 0.49264705, y: 0.00952381}
+      pixelsPerUnit: 166.66666
       outline: {fileID: 21300000, guid: 8cb01650140c1654b957b808e078d776, type: 3}
-      outlinePivot: {x: 0.5081458, y: 0.094706275}
+      outlinePivot: {x: 0.49497715, y: 0.0987013}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 45f51c30efce64a40b5710e489cb5b9b, type: 3}
-      pivot: {x: 0.49253732, y: 0.008928572}
-      pixelsPerUnit: 176
+      pivot: {x: 0.4548193, y: 0.009259259}
+      pixelsPerUnit: 169.33334
       outline: {fileID: 21300000, guid: 0d8a60298ef028b4093a653d66f75ebb, type: 3}
-      outlinePivot: {x: 0.49400482, y: 0.09733996}
+      outlinePivot: {x: 0.46497312, y: 0.09762767}
       outlinePixelsPerUnit: 200
   - job: Spearman
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: c9db351c095bb614ab2f43a3eb7b67ff, type: 3}
-      pivot: {x: 0.5127119, y: 0.011235955}
-      pixelsPerUnit: 133.77777
+      pivot: {x: 0.49537036, y: 0.009345794}
+      pixelsPerUnit: 161.33333
       outline: {fileID: 21300000, guid: 36b9a956281639e41bafba282f8a966d, type: 3}
-      outlinePivot: {x: 0.509456, y: 0.09624234}
+      outlinePivot: {x: 0.4964332, y: 0.09465633}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 07f04bf579bb32f4789359747812c69c, type: 3}
-      pivot: {x: 0.5, y: 0.011627907}
-      pixelsPerUnit: 135.55556
+      pivot: {x: 0.5219298, y: 0.009345794}
+      pixelsPerUnit: 163.55556
       outline: {fileID: 21300000, guid: d801c225f2e73ff45a72ca2a375df181, type: 3}
-      outlinePivot: {x: 0.5002138, y: 0.09984136}
+      outlinePivot: {x: 0.51538694, y: 0.09574104}
       outlinePixelsPerUnit: 200
   - job: Axeman
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: bdafe89f6aa7d064f85533d2147b8daf, type: 3}
-      pivot: {x: 0.50357145, y: 0.010752688}
-      pixelsPerUnit: 149.77779
+      pivot: {x: 0.50384617, y: 0.009345794}
+      pixelsPerUnit: 181.33334
       outline: {fileID: 21300000, guid: acf6d337e76e3a24ba01d189bf99b10b, type: 3}
-      outlinePivot: {x: 0.50263155, y: 0.10055942}
+      outlinePivot: {x: 0.5024694, y: 0.1034448}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: dc96cf99cde1a6e42ba7070eb22bd294, type: 3}
-      pivot: {x: 0.49295774, y: 0.011235955}
-      pixelsPerUnit: 152
+      pivot: {x: 0.5131579, y: 0.009433962}
+      pixelsPerUnit: 184.88889
       outline: {fileID: 21300000, guid: c62782d7ab1f7df428370c4487029f1d, type: 3}
-      outlinePivot: {x: 0.49426034, y: 0.105626136}
+      outlinePivot: {x: 0.5096372, y: 0.10546665}
       outlinePixelsPerUnit: 200
   - job: Archer
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: eb583fcd652acaa409bb9cdd7f6d6498, type: 3}
-      pivot: {x: 0.5, y: 0.00862069}
-      pixelsPerUnit: 199.55556
+      pivot: {x: 0.49568966, y: 0.009345794}
+      pixelsPerUnit: 184.88889
       outline: {fileID: 21300000, guid: 5f65d5d60db65684da9d7446f4cd015e, type: 3}
-      outlinePivot: {x: 0.49952117, y: 0.10382164}
+      outlinePivot: {x: 0.49696708, y: 0.10473424}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: db4bf38b66ec56d488de84726315f901, type: 3}
-      pivot: {x: 0.49253732, y: 0.009090909}
-      pixelsPerUnit: 188.44444
+      pivot: {x: 0.4923077, y: 0.009259259}
+      pixelsPerUnit: 186.66667
       outline: {fileID: 21300000, guid: 1853a34aba7375b458a4b7d0b7dff5b7, type: 3}
-      outlinePivot: {x: 0.49518773, y: 0.103871174}
+      outlinePivot: {x: 0.49397153, y: 0.1046627}
       outlinePixelsPerUnit: 200
   - job: Crossbowman
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: eb06eb43c9cad2a4483a44e1b95b190a, type: 3}
-      pivot: {x: 0.48958334, y: 0.009009009}
-      pixelsPerUnit: 186.22221
+      pivot: {x: 0.49615383, y: 0.009433962}
+      pixelsPerUnit: 183.11111
       outline: {fileID: 21300000, guid: 943b19ec6bd25934fad9df9bbd71a993, type: 3}
-      outlinePivot: {x: 0.49271256, y: 0.102196515}
+      outlinePivot: {x: 0.49721733, y: 0.104807176}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: fdaba2647eabb294a9c13f2422298058, type: 3}
-      pivot: {x: 0.49642858, y: 0.009803922}
-      pixelsPerUnit: 175.11111
+      pivot: {x: 0.5069444, y: 0.009345794}
+      pixelsPerUnit: 184
       outline: {fileID: 21300000, guid: 497f74031e77db74f94665a6653da894, type: 3}
-      outlinePivot: {x: 0.49712116, y: 0.10478984}
+      outlinePivot: {x: 0.50516623, y: 0.104408}
       outlinePixelsPerUnit: 200
   - job: Scout
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: d25433e077fa9c745bed2231f94fd3b5, type: 3}
-      pivot: {x: 0.4965278, y: 0.008403362}
-      pixelsPerUnit: 197.77777
+      pivot: {x: 0.5, y: 0.009433962}
+      pixelsPerUnit: 181.33334
       outline: {fileID: 21300000, guid: 65224789f12e200468dcffe0702e8e3c, type: 3}
-      outlinePivot: {x: 0.49778348, y: 0.10108577}
+      outlinePivot: {x: 0.49982208, y: 0.104158215}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 35b0dc4fff652194ebef1e66390bc4c6, type: 3}
-      pivot: {x: 0.5, y: 0.00862069}
-      pixelsPerUnit: 200.44444
+      pivot: {x: 0.50797874, y: 0.010204081}
+      pixelsPerUnit: 170.66667
       outline: {fileID: 21300000, guid: ec2701afb849d5d48b41ccada7e98b22, type: 3}
-      outlinePivot: {x: 0.5004849, y: 0.10415127}
+      outlinePivot: {x: 0.50601834, y: 0.10609703}
       outlinePixelsPerUnit: 200
   - job: Herbalist
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 828d9814e14dbb648a7824387bca3f9f, type: 3}
-      pivot: {x: 0.50714284, y: 0.00862069}
-      pixelsPerUnit: 190.66666
+      pivot: {x: 0.5, y: 0.00990099}
+      pixelsPerUnit: 169.77777
       outline: {fileID: 21300000, guid: 7d2f3f3ef302b9741bc211cd27f8c13c, type: 3}
-      outlinePivot: {x: 0.5048055, y: 0.10032634}
+      outlinePivot: {x: 0.49983975, y: 0.10325177}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: a616fb61c787c304f9f3b32ddb8e9744, type: 3}
-      pivot: {x: 0.49626866, y: 0.009090909}
-      pixelsPerUnit: 189.33333
+      pivot: {x: 0.4955357, y: 0.00952381}
+      pixelsPerUnit: 181.33334
       outline: {fileID: 21300000, guid: e338d0e6d3030a448bae12597274de2e, type: 3}
-      outlinePivot: {x: 0.49745053, y: 0.10419611}
+      outlinePivot: {x: 0.49700966, y: 0.10488153}
       outlinePixelsPerUnit: 200
   - job: Monk
     idle:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 4a771a8adcf04c446a0f97f02af3d280, type: 3}
-      pivot: {x: 0.48550725, y: 0.00877193}
-      pixelsPerUnit: 184
+      pivot: {x: 0.49074075, y: 0.00952381}
+      pixelsPerUnit: 175.11111
       outline: {fileID: 21300000, guid: 57b75a1e006e54a4cb68fd1ade89b9f5, type: 3}
-      outlinePivot: {x: 0.48944703, y: 0.09925629}
+      outlinePivot: {x: 0.49322003, y: 0.1023117}
       outlinePixelsPerUnit: 200
     walk:
       columns: 4
       rows: 2
       sheet: {fileID: 21300000, guid: 1e379df76261d284684d435265283667, type: 3}
-      pivot: {x: 0.5072464, y: 0.00862069}
-      pixelsPerUnit: 183.55556
+      pivot: {x: 0.5322581, y: 0.00952381}
+      pixelsPerUnit: 175.11111
       outline: {fileID: 21300000, guid: 02a00499f2b9518408ec45f5f6cdcbbf, type: 3}
-      outlinePivot: {x: 0.5049452, y: 0.09766724}
+      outlinePivot: {x: 0.5234466, y: 0.1023117}
       outlinePixelsPerUnit: 200
   enemyBodies:
   - job: SkeletonSoldier
@@ -465,35 +465,7 @@ MonoBehaviour:
       outline: {fileID: 0}
       outlinePivot: {x: 0, y: 0}
       outlinePixelsPerUnit: 0
-  attackPoses:
-  - job: Archer
-    sprite: {fileID: 21300000, guid: 75ccbf39ffd9fb14cb30a6a651335db9, type: 3}
-    feet: 0.041490264
-    headTop: 0.9940728
-    scale: 1
-    outline: {fileID: 0}
-    skill: ArrowStab
-  - job: Archer
-    sprite: {fileID: 21300000, guid: 0fad2728ecd7c73418bf603c205269d8, type: 3}
-    feet: 0.026248941
-    headTop: 0.97883147
-    scale: 1
-    outline: {fileID: 0}
-    skill: ShootArrow
-  - job: Archer
-    sprite: {fileID: 21300000, guid: 2349d3d3b3927ae45bf6a4978b418abc, type: 3}
-    feet: 0.035413153
-    headTop: 0.98397976
-    scale: 1
-    outline: {fileID: 0}
-    skill: FallBack
-  - job: Axeman
-    sprite: {fileID: 21300000, guid: 6557bdc6052129845aad23cbc518ee61, type: 3}
-    feet: 0.03979678
-    headTop: 1.0939882
-    scale: 1
-    outline: {fileID: 0}
-    skill: AxeThrow
+  attackPoses: []
   hitPoses:
   - job: SkeletonSoldier
     sprite: {fileID: 21300000, guid: 4c4dcbed77be2074fb8efb773f1cda17, type: 3}

@@ -26,42 +26,36 @@ namespace NotMyCompanion.EditorTools
         private const int MaxSheetSize = 4096;
 
         /// <summary>
-        /// 직업, 시트 파일, 시트 안의 줄(0이 위)과 줄 수, 첫 장면의 머리 끝 높이(위쪽에서 잰 픽셀).
-        /// 시트마다 인물 크기가 달라서 이 높이로 키를 맞춘다.
-        /// 이름에 "수정"이 붙은 시트는 원본 walk의 첫 장면에서 몸통과 다리를 떼어, 두 발이 번갈아 나가게 다시 만든 것이다.
+        /// 직업, 시트 파일, 첫 장면의 머리 끝 높이(위쪽에서 잰 픽셀). 창, 깃털 장식, 등불은 머리로 치지 않는다.
+        /// 시트마다 인물 크기가 달라서 이 높이로 키를 맞춘다. 시트는 4칸씩 두 줄이다.
         /// </summary>
         private static readonly (string job, Source idle, Source walk)[] Motions =
         {
-            ("Shieldbearer", new Source("방패병 idle.png", 162), new Source("방패병 walk 수정.png", 19)),
-            ("Swordsman", new Source("양손검전사 idle.png", 152), new Source("양손검전사 walk 수정.png", 69)),
-            ("Spearman", new Source("창병idle walk.png", 50, 0, 2), new Source("창병 walk 수정.png", 37)),
-            ("Axeman", new Source("도끼병 idle.png", 196), new Source("도끼병 walk 수정.png", 110)),
-            ("Archer", new Source("궁수 idle.png", 140), new Source("궁수 walk 수정.png", 44)),
-            ("Crossbowman", new Source("석궁병 idle.png", 166, delay: 1), new Source("석궁병 walk 수정.png", 54)),
-            ("Scout", new Source("척후병 idle.png", 139), new Source("척후병 walk 수정.png", 25)),
-            ("Herbalist", new Source("약초사 idle.png", 150), new Source("약초사 walk 수정.png", 53)),
-            ("Monk", new Source("수도사 idle.png", 163, delay: 1), new Source("수도사 walk 수정.png", 71)),
+            ("Shieldbearer", new Source("방패병 idle.png", 15), new Source("방패병 walk.png", 17)),
+            ("Swordsman", new Source("양손검 idle.png", 50), new Source("양손검 walk.png", 48)),
+            ("Spearman", new Source("창병 idle.png", 57), new Source("창병 walk.png", 56)),
+            ("Axeman", new Source("도끼병 idle.png", 13), new Source("도끼병 walk.png", 11)),
+            ("Archer", new Source("궁수 idle.png", 8), new Source("궁수 walk.png", 8)),
+            ("Crossbowman", new Source("석궁병 idle.png", 13), new Source("석궁병 walk.png", 11)),
+            ("Scout", new Source("척후병 idle.png", 18), new Source("척후병 walk.png", 20)),
+            ("Herbalist", new Source("약초사 idle.png", 30), new Source("약초사 walk.png", 18)),
+            ("Monk", new Source("수도사 idle.png", 23), new Source("수도사 walk.png", 24)),
         };
 
         /// <summary>적, 시트 파일, 첫 장면의 머리 끝 높이, 용병의 키에 대한 배율 (CharacterArtImporter와 같다). 시트는 3칸씩 두 줄이다.</summary>
         private static readonly (EnemyKind kind, Source idle, float scale)[] EnemyMotions =
         {
-            (EnemyKind.SkeletonSoldier, new Source("해골병사 idle.png", 14, columns: 3, rows: 2), 1f),
-            (EnemyKind.CoffinBearer, new Source("관짝해골 idle.png", 17, columns: 3, rows: 2), 1f),
-            (EnemyKind.SkeletonArcher, new Source("해골궁수 idle.png", 21, columns: 3, rows: 2), 1f),
-            (EnemyKind.Wraith, new Source("망령 idle.png", 22, columns: 3, rows: 2, floats: true), 1f),
-            (EnemyKind.Gravedigger, new Source("묘지기보스 idle.png", 34, columns: 3, rows: 2), 1.35f), // 비석이 아니라 두건 끝
+            (EnemyKind.SkeletonSoldier, new Source("해골병사 idle.png", 14, columns: 3), 1f),
+            (EnemyKind.CoffinBearer, new Source("관짝해골 idle.png", 17, columns: 3), 1f),
+            (EnemyKind.SkeletonArcher, new Source("해골궁수 idle.png", 21, columns: 3), 1f),
+            (EnemyKind.Wraith, new Source("망령 idle.png", 22, columns: 3, floats: true), 1f),
+            (EnemyKind.Gravedigger, new Source("묘지기보스 idle.png", 34, columns: 3), 1.35f), // 비석이 아니라 두건 끝
         };
 
         private sealed class Source
         {
             public readonly string File;
             public readonly int HeadTop;
-            public readonly int Row;
-            public readonly int RowCount;
-
-            /// <summary>장면을 뒤로 미루는 수. 숨을 들이쉬는 장면이 다른 직업보다 빠른 시트의 박자를 맞춘다.</summary>
-            public readonly int Delay;
 
             /// <summary>장면이 놓인 칸 수. 구운 시트에서는 언제나 두 줄로 나눈다.</summary>
             public readonly int Columns;
@@ -72,13 +66,10 @@ namespace NotMyCompanion.EditorTools
 
             public int Frames => Columns * Rows;
 
-            public Source(string file, int headTop, int row = 0, int rowCount = 1, int delay = 0, int columns = 8, int rows = 1, bool floats = false)
+            public Source(string file, int headTop, int columns = 4, int rows = 2, bool floats = false)
             {
                 File = file;
                 HeadTop = headTop;
-                Row = row;
-                RowCount = rowCount;
-                Delay = delay;
                 Columns = columns;
                 Rows = rows;
                 Floats = floats;
@@ -169,8 +160,8 @@ namespace NotMyCompanion.EditorTools
                 }
 
                 var columns = source.Frames / SheetRows;
-                sheet = Arrange(cells, source.Delay);
-                outlineSheet = Arrange(outlines, source.Delay);
+                sheet = Arrange(cells);
+                outlineSheet = Arrange(outlines);
                 var sheetPath = $"{SheetFolder}{name}.png";
                 var outlinePath = $"{SheetFolder}{name}Outline.png";
                 File.WriteAllBytes(sheetPath, sheet.EncodeToPNG());
@@ -201,7 +192,7 @@ namespace NotMyCompanion.EditorTools
             }
         }
 
-        /// <summary>source의 줄에 있는 장면을 왼쪽부터 찾는다. 장면이 여러 줄이면 위 줄부터 센다. owners에는 픽셀마다 장면 번호 + 1을, 다른 줄의 덩어리는 -1을 적는다.</summary>
+        /// <summary>source의 장면을 위 줄부터, 줄마다 왼쪽부터 찾는다. owners에는 픽셀마다 장면 번호 + 1을, 장면으로 치지 않는 작은 덩어리는 -1을 적는다.</summary>
         private static List<Blob> FindFrames(Color32[] pixels, int width, int height, int[] owners, Source source)
         {
             var blobs = new List<Blob>();
@@ -231,8 +222,7 @@ namespace NotMyCompanion.EditorTools
                     }
                 }
 
-                var centerFromTop = height - (blob.Bottom + blob.Top) / 2;
-                if (blob.Pixels.Count >= MinBlobPixels && centerFromTop * source.RowCount / height == source.Row) blobs.Add(blob);
+                if (blob.Pixels.Count >= MinBlobPixels) blobs.Add(blob);
             }
 
             if (blobs.Count != source.Frames)
@@ -267,7 +257,7 @@ namespace NotMyCompanion.EditorTools
         }
 
         /// <summary>장면을 왼쪽 위부터 오른쪽으로, 줄마다 늘어놓는다. 칸의 오른쪽과 위를 조금 비워 압축할 수 있는 크기(4의 배수)로 만든다.</summary>
-        private static Texture2D Arrange(List<Texture2D> frames, int delay)
+        private static Texture2D Arrange(List<Texture2D> frames)
         {
             var columns = frames.Count / SheetRows;
             var width = RoundUp(frames[0].width, columns % 4 == 0 ? 1 : 4);
@@ -279,8 +269,7 @@ namespace NotMyCompanion.EditorTools
             sheet.SetPixels32(new Color32[sheet.width * sheet.height]);
             for (var i = 0; i < frames.Count; i++)
             {
-                var slot = (i + delay) % frames.Count;
-                sheet.SetPixels32(slot % columns * width, (SheetRows - 1 - slot / columns) * height, frames[i].width, frames[i].height, frames[i].GetPixels32());
+                sheet.SetPixels32(i % columns * width, (SheetRows - 1 - i / columns) * height, frames[i].width, frames[i].height, frames[i].GetPixels32());
             }
 
             return sheet;
