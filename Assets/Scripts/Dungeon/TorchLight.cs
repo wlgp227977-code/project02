@@ -8,6 +8,15 @@ namespace NotMyCompanion.Dungeon
     {
         public const float Max = 100f;
 
+        private readonly float _burnSeconds;
+
+        /// <param name="burnSeconds">가득 찬 불빛이 다 타는 데 걸리는 시간 (초).</param>
+        public TorchLight(float burnSeconds)
+        {
+            if (burnSeconds <= 0f) throw new ArgumentOutOfRangeException(nameof(burnSeconds));
+            _burnSeconds = burnSeconds;
+        }
+
         /// <summary>지금 밝기 (0~Max).</summary>
         public float Level { get; private set; } = Max;
 
@@ -23,7 +32,7 @@ namespace NotMyCompanion.Dungeon
         public void Burn(float seconds)
         {
             if (seconds < 0f) throw new ArgumentOutOfRangeException(nameof(seconds));
-            Level = Math.Max(0f, Level - Max * seconds / GameRules.TorchBurnSeconds);
+            Level = Math.Max(0f, Level - Max * seconds / _burnSeconds);
         }
 
         /// <summary>횃불 하나를 더 붙인다. 최대 밝기를 넘는 만큼은 버려진다.</summary>

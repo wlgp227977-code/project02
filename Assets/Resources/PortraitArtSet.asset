@@ -333,6 +333,42 @@ MonoBehaviour:
     headTop: 0.9669852
     scale: 1.35
     outline: {fileID: 21300000, guid: f4a4f35cb2300e74ab42623ab0befd7d, type: 3}
+  - job: Grave
+    sprite: {fileID: 21300000, guid: edc963255d403d644bb9840c9a361fc0, type: 3}
+    feet: 0.12130402
+    headTop: 0.88476115
+    scale: 0.85
+    outline: {fileID: 21300000, guid: 1016a8454f747914ca6d31fa9d024529, type: 3}
+  - job: DartShooter
+    sprite: {fileID: 21300000, guid: 45e0b8c23daf26e4f8da9475b1f337ed, type: 3}
+    feet: 0.040181957
+    headTop: 0.9128127
+    scale: 1
+    outline: {fileID: 21300000, guid: 2916cd4bf436c034eb3c0879200eeb4d, type: 3}
+  - job: MaceBrute
+    sprite: {fileID: 21300000, guid: 6517d9b95b32cbc4b952e0399633cc43, type: 3}
+    feet: 0.019711902
+    headTop: 0.9105383
+    scale: 1.1
+    outline: {fileID: 21300000, guid: 4e1255c4985aae54ea6f4ab1129017e2, type: 3}
+  - job: StealthBandit
+    sprite: {fileID: 21300000, guid: 9237c882d59f9c64980d919200d88159, type: 3}
+    feet: 0.036391206
+    headTop: 0.8574678
+    scale: 0.9
+    outline: {fileID: 21300000, guid: c41a4c882a229a848ae1e8bc5a051110, type: 3}
+  - job: FakeShaman
+    sprite: {fileID: 21300000, guid: 068624963a718af4182b400452446c54, type: 3}
+    feet: 0.028809704
+    headTop: 0.82259285
+    scale: 0.92
+    outline: {fileID: 21300000, guid: 8ff1876fac14a224e871ca09d53a20ad, type: 3}
+  - job: BanditChief
+    sprite: {fileID: 21300000, guid: ec782325a24068444892f4cef3067fa9, type: 3}
+    feet: 0.0007581501
+    headTop: 0.9893859
+    scale: 1.35
+    outline: {fileID: 21300000, guid: 83a59a5e866c21e4385d65672bdf2296, type: 3}
   enemyMotions:
   - job: SkeletonSoldier
     idle:

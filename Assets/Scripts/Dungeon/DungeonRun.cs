@@ -42,7 +42,7 @@ namespace NotMyCompanion.Dungeon
         public bool HasFought { get; private set; }
 
         /// <summary>파티가 든 불빛.</summary>
-        public TorchLight Light { get; } = new TorchLight();
+        public TorchLight Light { get; }
 
         /// <summary>가져온 보급품과 탐험하면서 얻은 골드. 탐험이 끝나면 함께 사라진다.</summary>
         public SupplyBag Supplies { get; }
@@ -53,6 +53,7 @@ namespace NotMyCompanion.Dungeon
         public DungeonRun(DungeonMap map, SupplyBag supplies)
         {
             Map = map ?? throw new ArgumentNullException(nameof(map));
+            Light = new TorchLight(map.Stage.TorchBurnSeconds);
             Supplies = supplies ?? throw new ArgumentNullException(nameof(supplies));
             Current = map.Entrance;
             Current.IsVisited = true;

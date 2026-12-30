@@ -40,11 +40,17 @@ namespace NotMyCompanion.EditorTools
         /// <summary>적, 그림 파일, 머리 끝의 높이(위쪽에서 잰 픽셀), 용병의 키에 대한 배율.</summary>
         private static readonly (EnemyKind kind, string file, int headTop, float scale)[] Enemies =
         {
-            (EnemyKind.SkeletonSoldier, "해골병사.png", 80, 1f),
-            (EnemyKind.CoffinBearer, "관짝망자.png", 97, 1f),
-            (EnemyKind.SkeletonArcher, "해골궁수.png", 97, 1f),
-            (EnemyKind.Wraith, "망령.png", 80, 1f),
-            (EnemyKind.Gravedigger, "1스테이지보스.png", 38, 1.35f),
+            (EnemyKind.SkeletonSoldier, "Stage1/해골병사.png", 80, 1f),
+            (EnemyKind.CoffinBearer, "Stage1/관짝망자.png", 97, 1f),
+            (EnemyKind.SkeletonArcher, "Stage1/해골궁수.png", 97, 1f),
+            (EnemyKind.Wraith, "Stage1/망령.png", 80, 1f),
+            (EnemyKind.Gravedigger, "Stage1/1스테이지보스.png", 38, 1.35f),
+            (EnemyKind.Grave, "Stage1/묘비.png", 152, 0.85f),
+            (EnemyKind.DartShooter, "Stage2/독침도적.png", 115, 1f),
+            (EnemyKind.MaceBrute, "Stage2/철퇴돼지.png", 118, 1.1f),
+            (EnemyKind.StealthBandit, "Stage2/은신도적.png", 188, 0.9f), // 웅크린 자세
+            (EnemyKind.FakeShaman, "Stage2/사이비샤먼.png", 234, 0.92f), // 지팡이가 아니라 두건 끝. 구부정한 자세
+            (EnemyKind.BanditChief, "Stage2/도적두목.png", 14, 1.35f),
         };
 
         /// <summary>적과 피격 그림 파일. 없는 적은 맞아도 평소 그림을 보여 준다. 평소 그림과 같은 크기로 그린 그림이어야 한다.</summary>
