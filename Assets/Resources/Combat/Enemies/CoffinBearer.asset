@@ -31,7 +31,9 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
+    ranged: 0
     accuracy: 85
+    alwaysHits: 0
     damagePercent: 100
     hits: 1
     retreatsAfterUse: 0
@@ -50,7 +52,9 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 2
+    ranged: 1
     accuracy: 75
+    alwaysHits: 0
     damagePercent: 40
     hits: 1
     retreatsAfterUse: 0
@@ -66,3 +70,6 @@ MonoBehaviour:
   phaseTwoHealthPercent: 50
   phaseTwoSkills: []
   burialDamagePercent: 0
+  summonCount: 0
+  summonedKind: 0
+  summonInterval: 3

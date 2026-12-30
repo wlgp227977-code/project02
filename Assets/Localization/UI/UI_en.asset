@@ -4370,7 +4370,7 @@ MonoBehaviour:
         m_KeyId: 1743661650141184
         m_Metadata:
           m_Items: []
-        m_Value: Raise the stress of one random enemy. Deals no damage.
+        m_Value: Raise the stress of one random enemy.
     - rid: 4297332979195183214
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -4384,7 +4384,7 @@ MonoBehaviour:
         m_KeyId: 1743661650141186
         m_Metadata:
           m_Items: []
-        m_Value: Raise the stress of all enemies. Deals no damage.
+        m_Value: Raise the stress of all enemies.
     - rid: 4297332979195183220
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -4419,7 +4419,7 @@ MonoBehaviour:
         m_KeyId: 1746797420863491
         m_Metadata:
           m_Items: []
-        m_Value: Greatly raise the stress of one enemy. Deals no damage.
+        m_Value: Greatly raise the stress of one enemy.
     - rid: 4297332979195183225
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -4433,7 +4433,7 @@ MonoBehaviour:
         m_KeyId: 1746797420863493
         m_Metadata:
           m_Items: []
-        m_Value: Raise the stress of all enemies. Deals no damage.
+        m_Value: Raise the stress of all enemies.
     - rid: 4297332979195183234
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -6491,7 +6491,7 @@ MonoBehaviour:
         m_KeyId: 2227408916963358
         m_Metadata:
           m_Items: []
-        m_Value: One enemy takes more damage and gains stress. Deals no damage.
+        m_Value: One enemy takes more damage and gains stress.
     - rid: 4297333001905504681
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -6547,7 +6547,7 @@ MonoBehaviour:
         m_KeyId: 2227408916963366
         m_Metadata:
           m_Items: []
-        m_Value: One enemy takes more damage. Deals no damage.
+        m_Value: One enemy takes more damage.
     - rid: 4297333001905504689
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -6561,7 +6561,7 @@ MonoBehaviour:
         m_KeyId: 2227408916963368
         m_Metadata:
           m_Items: []
-        m_Value: Raise the stress of all enemies. Deals no damage.
+        m_Value: Raise the stress of all enemies.
     - rid: 4297333001905504691
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

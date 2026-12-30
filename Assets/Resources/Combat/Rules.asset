@@ -17,6 +17,9 @@ MonoBehaviour:
   maxHitChance: 95
   criticalDamagePercent: 150
   minDamage: 1
+  minTokenDamage: 0
+  maxTokenDamage: 1
+  criticalTokenDamage: 2
   fleeChance: 70
   fleeChancePerFailure: 5
   statusTurns: 3

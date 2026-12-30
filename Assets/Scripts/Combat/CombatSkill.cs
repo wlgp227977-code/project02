@@ -44,11 +44,13 @@ namespace NotMyCompanion.Combat
         [SerializeField, Range(0, 4)] private int lastTargetRank;
 
         [Header("공격")]
+        [Tooltip("원거리 공격인지. 쏘거나 던지는 스킬, 3열 이상에 닿는 표식 스킬, 스트레스가 목적인 스킬만 켠다. 끄면 근접이다. 적을 노리는 스킬에만 쓴다.")]
+        [SerializeField] private bool ranged;
         [Tooltip("명중 (%). 실제 확률은 여기서 대상의 회피를 뺀 값이다.")]
         [SerializeField, Min(0)] private int accuracy;
         [Tooltip("빗나가지 않는다. 명중과 대상의 회피, 어둠을 따지지 않는다.")]
         [SerializeField] private bool alwaysHits;
-        [Tooltip("한 발의 피해 (공격력 대비 %). 0이면 피해 없이 효과만 건다.")]
+        [Tooltip("한 발의 피해 (공격력 대비 %). 적을 노리는 스킬이 0이면 Rules 에셋의 고정 피해(0~1)만 준다.")]
         [SerializeField, Min(0)] private int damagePercent;
         [Tooltip("때리는 횟수")]
         [SerializeField, Min(1)] private int hits = 1;
@@ -144,6 +146,9 @@ namespace NotMyCompanion.Combat
 
         /// <summary>한 발의 피해 (공격력 대비 %).</summary>
         public int DamagePercent => damagePercent;
+
+        /// <summary>표식이나 스트레스가 목적이라 정해진 아주 작은 피해만 주는 공격 (CombatRules.MinTokenDamage).</summary>
+        public bool DealsTokenDamage => TargetsEnemies && damagePercent == 0;
         public int Hits => hits;
 
         public int MinHeal => minHeal;
@@ -167,6 +172,12 @@ namespace NotMyCompanion.Combat
 
         public bool TargetsEnemies =>
             Target == SkillTarget.OneEnemy || Target == SkillTarget.AllEnemies || Target == SkillTarget.RandomEnemy;
+
+        /// <summary>근접 공격인지. 닿는 열과는 별개다. 자신이나 아군에게 쓰는 스킬은 근접도 원거리도 아니다.</summary>
+        public bool IsMelee => TargetsEnemies && !ranged;
+
+        /// <summary>원거리 공격인지. 쏘거나 던지는 스킬, 3열 이상에 닿는 표식 스킬, 스트레스가 목적인 스킬이다.</summary>
+        public bool IsRanged => TargetsEnemies && ranged;
 
         /// <summary>대상을 직접 골라야 하는지. 아니면 쓰는 즉시 대상이 정해진다.</summary>
         public bool NeedsTargetChoice => Target == SkillTarget.OneEnemy || Target == SkillTarget.OneAlly;

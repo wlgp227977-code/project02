@@ -18,9 +18,6 @@ namespace NotMyCompanion.Combat
         Damaged,
         Healed,
 
-        /// <summary>피해 없이 스트레스만 주는 스킬에 맞았다. 도플갱어처럼 스트레스가 오르지 않아도 알린다. 실제로 오른 양은 StressChanged로 따로 알린다.</summary>
-        Frightened,
-
         /// <summary>Unit이 죽었다. 뒤에 있던 인원은 한 칸씩 앞으로 당겨진다.</summary>
         Died,
 

@@ -17,6 +17,11 @@ namespace NotMyCompanion.Combat
 
         public static int MinDamage => Data.MinDamage;
 
+        /// <summary>표식이나 스트레스 스킬처럼 피해 %가 0인 공격의 피해 (포함). 다른 수치의 영향을 받지 않는다.</summary>
+        public static int MinTokenDamage => Data.MinTokenDamage;
+        public static int MaxTokenDamage => Data.MaxTokenDamage;
+        public static int CriticalTokenDamage => Data.CriticalTokenDamage;
+
         public static int FleeChance => Data.FleeChance;
 
         /// <summary>같은 전투에서 도망에 실패할 때마다 오르는 성공 확률.</summary>
