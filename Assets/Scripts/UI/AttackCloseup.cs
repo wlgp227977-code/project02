@@ -24,9 +24,10 @@ namespace NotMyCompanion.UI
         private const float FrontX = 2.2f; // 가운데에서 맨 앞 유닛까지
         private const float Spacing = 2.2f;
         private const float EdgeMargin = 1.9f;
-        private const float SingleScale = 1.9f;
-        private const float GroupScale = 1.5f; // 맞는 쪽이 여럿일 때
-        private const float MaxScaledSize = 2.1f; // 보스처럼 큰 적은 용병의 키에 대해 이만큼까지만 커진다.
+        // 평소 크기에 대한 배율. 평소 크기(DisplayScale)를 바꿔도 확대한 크기는 그대로다.
+        private const float SingleScale = 1.9f / BattleUnitView.DisplayScale;
+        private const float GroupScale = 1.5f / BattleUnitView.DisplayScale; // 맞는 쪽이 여럿일 때
+        private const float MaxScaledSize = 2.1f / BattleUnitView.DisplayScale; // 보스처럼 큰 적은 용병의 키에 대해 이만큼까지만 커진다.
         private const float WindUpDistance = 0.35f;
         private const float StrikeDistance = 0.9f;
         private const float RecoilDistance = 0.35f;

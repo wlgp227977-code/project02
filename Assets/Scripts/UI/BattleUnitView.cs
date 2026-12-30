@@ -18,10 +18,11 @@ namespace NotMyCompanion.UI
     /// </summary>
     public class BattleUnitView : MonoBehaviour, IPointerClickHandler
     {
-        public const float Height = 400f;
+        private const float Height = 450f;
+        private const float PanelY = 25f; // 칸의 가운데. 키가 큰 그림에 맞춰 위로 치우친다.
 
         // 열 사이의 간격. 용병은 적보다 촘촘히 선다.
-        private const float AllyRankPitch = 150f;
+        private const float AllyRankPitch = 165f;
         private const float EnemyRankPitch = 200f;
         private const float RankGap = 16f; // 이웃한 칸 사이의 틈
 
@@ -49,11 +50,14 @@ namespace NotMyCompanion.UI
         // 칸의 왼쪽 끝에서 효과 가운데까지. 용병은 칸이 좁아 그림을 덜 가리게 끝에 건다.
         private const float AllyBadgeInset = 0f;
         private const float EnemyBadgeInset = 16f;
-        private const float BadgeTop = 96f;
+        private const float BadgeTop = 120f;
         private const float BadgeSpacing = 27f;
 
-        /// <summary>전신 그림의 키(발바닥~머리 끝). 직업과 관계없이 같고, 큰 적만 배율(FullBodyEntry.scale)을 곱한다. 가장 긴 창 끝이 칸 위쪽을 넘지 않는 크기다.</summary>
+        /// <summary>그림을 구울 때 기준으로 삼는 키(발바닥~머리 끝). 직업과 관계없이 같고, 큰 적만 배율(FullBodyEntry.scale)을 곱한다. 바꾸면 외곽선과 움직이는 그림을 다시 구워야 한다.</summary>
         public const float BodyHeight = 225f;
+
+        /// <summary>구운 크기에 곱해 화면에 보이는 크기를 정하는 배율. 용병과 적에게 똑같이 쓰고, 그림을 다시 굽지 않아도 된다.</summary>
+        public const float DisplayScale = 1.2f;
         private const float GroundY = -80f;
 
         /// <summary>유닛의 가운데에서 발바닥까지의 높이 (월드 단위).</summary>
@@ -137,7 +141,9 @@ namespace NotMyCompanion.UI
             var sorting = root.gameObject.AddComponent<SortingGroup>();
             sorting.sortingOrder = sortingOrder;
             var width = WidthOf(unit, isAlly);
-            root.gameObject.AddComponent<BoxCollider2D>().size = new Vector2(width, Height) / BattleStage.PixelsPerUnit;
+            var area = root.gameObject.AddComponent<BoxCollider2D>();
+            area.size = new Vector2(width, Height) / BattleStage.PixelsPerUnit;
+            area.offset = new Vector2(0f, PanelY) / BattleStage.PixelsPerUnit;
             var view = root.gameObject.AddComponent<BattleUnitView>();
             view.Unit = unit;
             view.IsAlly = isAlly;
@@ -164,8 +170,8 @@ namespace NotMyCompanion.UI
                 AddPortrait(root, unit, job);
             }
 
-            view._hitText = Label("HitChance", details, width, 172f, 34f, 26f, LightText);
-            view._statusText = Label("Status", details, width, 142f, 30f, 24f, HungryColor);
+            view._hitText = Label("HitChance", details, width, 217f, 34f, 26f, LightText);
+            view._statusText = Label("Status", details, width, 187f, 30f, 24f, HungryColor);
             view._nameText = Label("Name", details, width, -102f, 36f, 26f, LightText);
             view._nameText.text = unit.Name;
 
@@ -193,7 +199,7 @@ namespace NotMyCompanion.UI
         /// <summary>한 편의 열 사이의 간격 (월드 단위).</summary>
         public static float RankSpacing(bool isAlly) => RankPitch(isAlly) / BattleStage.PixelsPerUnit;
 
-        /// <summary>화면에 그릴 전신 그림 전체의 크기. 키가 BodyHeight에 배율을 곱한 값이 되게 한다. 외곽선 그림도 이 크기로 만든다.</summary>
+        /// <summary>DisplayScale을 곱하기 전의 전신 그림 전체의 크기. 키가 BodyHeight에 배율을 곱한 값이 되게 한다. 외곽선 그림도 이 크기로 만든다.</summary>
         public static Vector2 BodySize(PortraitArtSet.FullBodyEntry body)
         {
             var art = body.sprite.rect;
@@ -205,17 +211,17 @@ namespace NotMyCompanion.UI
         private static (SpriteRenderer body, SpriteRenderer outline) AddBody(Transform root, PortraitArtSet.FullBodyEntry body)
         {
             var size = BodySize(body);
-            var center = new Vector2(0f, GroundY + (0.5f - body.feet) * size.y);
+            var center = new Vector2(0f, GroundY + (0.5f - body.feet) * size.y * DisplayScale);
 
             SpriteRenderer outline = null;
             if (body.outline != null)
             {
                 outline = WorldSprite.Create("Outline", root, body.outline, center,
-                    size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f), CurrentTint, OutlineOrder);
+                    (size + Vector2.one * (BuildingHoverGlow.OutlineMargin * 2f)) * DisplayScale, CurrentTint, OutlineOrder);
                 outline.enabled = false;
             }
 
-            return (WorldSprite.Create("Body", root, body.sprite, center, size, Color.white, BodyOrder), outline);
+            return (WorldSprite.Create("Body", root, body.sprite, center, size * DisplayScale, Color.white, BodyOrder), outline);
         }
 
         /// <summary>정지 그림 대신 움직이는 그림을 보인다. 장면마다 발바닥이 기준점이라 바닥 선에 그대로 놓는다.</summary>
@@ -224,7 +230,7 @@ namespace NotMyCompanion.UI
             foreach (var part in new[] { body, outline })
             {
                 part.transform.localPosition = new Vector3(0f, GroundY / BattleStage.PixelsPerUnit, 0f);
-                part.transform.localScale = Vector3.one;
+                part.transform.localScale = new Vector3(DisplayScale, DisplayScale, 1f);
             }
 
             var animator = root.gameObject.AddComponent<BodyAnimator>();
@@ -535,7 +541,7 @@ namespace NotMyCompanion.UI
 
         private IEnumerator Float(string text, Color color, float size, float duration)
         {
-            var label = Label("Float", transform, WidthOf(Unit, IsAlly), 90f, 60f, size, color);
+            var label = Label("Float", transform, WidthOf(Unit, IsAlly), 120f, 60f, size, color);
             label.text = text;
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = false;
@@ -599,7 +605,7 @@ namespace NotMyCompanion.UI
         private static SpriteRenderer AddPanel(string name, Transform root, float width, Sprite sprite, Color color, int order)
         {
             var size = new Vector2(width, Height);
-            var panel = WorldSprite.Create(name, root, sprite, Vector2.zero, size, color, order);
+            var panel = WorldSprite.Create(name, root, sprite, new Vector2(0f, PanelY), size, color, order);
             WorldSprite.Slice(panel, size);
             return panel;
         }
