@@ -2488,7 +2488,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1814704335085568
-    m_Key: trap.stepped
+    m_Key: trap.stepped.Crypt
     m_Flags: 0
     m_Metadata:
       m_Items: []
@@ -4100,6 +4100,21 @@ MonoBehaviour:
   - m_Id: 2458140570542080
     m_Key: battle.log.joined
     m_Flags: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2548418170052608
+    m_Key: trap.stepped.Forest
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2550434019663872
+    m_Key: curio.Statue.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2550434019663873
+    m_Key: curio.Statue.description
+    m_Flags: 0
     m_Metadata:
       m_Items: []
   m_Metadata:
