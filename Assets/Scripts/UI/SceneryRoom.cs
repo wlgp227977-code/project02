@@ -47,6 +47,9 @@ namespace NotMyCompanion.UI
                 var x = left + width * 0.5f;
                 Draw("Wall", _wall, x, floorY, width + TileOverlap, wallHeight, firstOrder);
                 Draw("Floor", _floor, x, floorY - FloorDepth, width + TileOverlap, FloorDepth, firstOrder);
+                // 세로로 긴 화면에서도 위아래가 비지 않게, 뒤집은 그림을 이어 붙인다.
+                Draw("WallAbove", _wall, x, floorY + wallHeight - TileOverlap, width + TileOverlap, wallHeight, firstOrder).flipY = true;
+                Draw("FloorBelow", _floor, x, floorY - FloorDepth * 2f + TileOverlap, width + TileOverlap, FloorDepth, firstOrder).flipY = true;
             }
 
             Door("Entrance", entranceX);
