@@ -873,7 +873,7 @@ namespace NotMyCompanion.UI
             else RedrawRoom();
         }
 
-        /// <summary>골라 둔 보급품을 누른 용병에게 쓴다. 전투에서도 차례는 넘어가지 않는다.</summary>
+        /// <summary>골라 둔 보급품을 누른 용병에게 쓴다. 전투에서는 차례가 끝난다.</summary>
         private void UseSupply(SupplyKind kind, CombatUnit target)
         {
             if (!CanReceive(kind, target)) return;

@@ -53,17 +53,17 @@ namespace NotMyCompanion.Combat
 
         [Header("스트레스")]
         [Tooltip("적에게 치명타를 맞은 용병이 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromCritical = 15;
+        [SerializeField, Min(0)] private int stressFromCritical = 25;
         [Tooltip("동료가 죽었을 때 남은 용병이 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromAllyDeath = 25;
+        [SerializeField, Min(0)] private int stressFromAllyDeath = 40;
         [Tooltip("동료가 도플갱어로 드러났을 때 남은 용병이 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromReveal = 30;
+        [SerializeField, Min(0)] private int stressFromReveal = 45;
         [Tooltip("산 채로 묻힌 용병이 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromBurial = 30;
+        [SerializeField, Min(0)] private int stressFromBurial = 45;
         [Tooltip("동료가 묻혔을 때 남은 용병이 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromAllyBurial = 10;
+        [SerializeField, Min(0)] private int stressFromAllyBurial = 15;
         [Tooltip("도망에 성공했을 때 파티 전체가 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromFleeing = 10;
+        [SerializeField, Min(0)] private int stressFromFleeing = 20;
         [Tooltip("치명타를 낸 용병에게서 줄어드는 스트레스")]
         [SerializeField, Min(0)] private int stressReliefFromCritical = 5;
         [Tooltip("적을 쓰러뜨린 용병에게서 줄어드는 스트레스")]
@@ -77,23 +77,23 @@ namespace NotMyCompanion.Combat
         [Tooltip("각성한 용병이 받는 피해가 줄어드는 정도 (%)")]
         [SerializeField, Range(0, 100)] private int awakenedDamageReduction = 25;
         [Tooltip("한 명이 붕괴했을 때 다른 용병이 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromCollapse = 15;
+        [SerializeField, Min(0)] private int stressFromCollapse = 25;
         [Tooltip("한 명이 각성했을 때 다른 용병에게서 줄어드는 스트레스")]
         [SerializeField, Min(0)] private int stressReliefFromAwakening = 30;
         [Tooltip("붕괴한 용병이 자기 차례에 말을 듣지 않을 확률 (%)")]
         [SerializeField, Range(0, 100)] private int actOutChance = 40;
         [Tooltip("붕괴한 용병이 몰아세운 동료가 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromAccusation = 10;
+        [SerializeField, Min(0)] private int stressFromAccusation = 15;
 
         [Header("어둠 (불빛이 GameRules.DarkLevel 이하일 때)")]
         [Tooltip("용병이 받는 스트레스가 늘어나는 정도 (%). 줄어드는 스트레스는 그대로다.")]
-        [SerializeField, Min(0)] private int darkStressBonus = 25;
+        [SerializeField, Min(0)] private int darkStressBonus = 50;
         [Tooltip("적과 정체를 드러낸 도플갱어의 공격 피해가 늘어나는 정도 (%)")]
         [SerializeField, Min(0)] private int darkEnemyDamageBonus = 25;
         [Tooltip("용병의 명중률이 내려가는 정도 (%p)")]
         [SerializeField, Range(0, 100)] private int darkAccuracyPenalty = 15;
         [Tooltip("전투에서 라운드가 시작될 때마다, 방에서 일정 시간마다 파티 전체가 받는 스트레스")]
-        [SerializeField, Min(0)] private int stressFromDarkness = 2;
+        [SerializeField, Min(0)] private int stressFromDarkness = 5;
 
         public int InitiativeDie => initiativeDie;
         public int MinHitChance => minHitChance;

@@ -5219,7 +5219,7 @@ MonoBehaviour:
         m_KeyId: 2091030862356484
         m_Metadata:
           m_Items: []
-        m_Value: Cures one mercenary of poison. Does not use a turn.
+        m_Value: Cures one mercenary of poison. Uses a turn in battle.
     - rid: 4297333001905504324
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5240,7 +5240,7 @@ MonoBehaviour:
         m_KeyId: 2091030866550784
         m_Metadata:
           m_Items: []
-        m_Value: Stops one mercenary's bleeding. Does not use a turn.
+        m_Value: Stops one mercenary's bleeding. Uses a turn in battle.
     - rid: 4297333001905504327
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -5261,7 +5261,7 @@ MonoBehaviour:
         m_KeyId: 2091030866550787
         m_Metadata:
           m_Items: []
-        m_Value: Restores {amount} health to one mercenary. Does not use a turn.
+        m_Value: Restores {amount} health to one mercenary. Uses a turn in battle.
     - rid: 4297333001905504330
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:

@@ -79,7 +79,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    stress: 15
+    stress: 25
     curesStatus: 0
     effects:
     - kind: 4

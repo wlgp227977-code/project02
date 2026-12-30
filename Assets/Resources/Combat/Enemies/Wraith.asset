@@ -40,7 +40,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    stress: 20
+    stress: 30
     curesStatus: 0
     effects: []
   - id: GraveWhisper
@@ -58,7 +58,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    stress: 30
+    stress: 45
     curesStatus: 0
     effects: []
   - id: Wail
@@ -76,7 +76,7 @@ MonoBehaviour:
     pushesTarget: 0
     minHeal: 0
     maxHeal: 0
-    stress: 20
+    stress: 30
     curesStatus: 0
     effects: []
   phaseTwoHealthPercent: 50
