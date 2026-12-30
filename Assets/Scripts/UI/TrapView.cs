@@ -10,7 +10,7 @@ namespace NotMyCompanion.UI
         private Action _onPress;
 
         /// <param name="area">누를 수 있는 범위. 이 오브젝트를 기준으로 한다.</param>
-        public void Listen(Rect area, Action onPress)
+        public void Listen(Bounds area, Action onPress)
         {
             _onPress = onPress;
             var target = gameObject.AddComponent<BoxCollider2D>();

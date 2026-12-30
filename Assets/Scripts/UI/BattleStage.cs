@@ -31,7 +31,8 @@ namespace NotMyCompanion.UI
         private const int BackdropOrder = -100;
 
         internal const float CurioX = 0.6f; // 파티가 물건 앞에 멈췄을 때 화면에서 물건이 놓인 가로 위치. 1열의 조금 앞이다.
-        private const float CurioY = -1.3f; // 물건의 밑면. 화면에 보이는 바닥의 위아래 한가운데에 놓이게 한다.
+        private const float CurioY = -1.65f; // 물건의 밑면. 유닛보다 화면 앞쪽에 놓여 체력 막대에 덜 가려지게 한다.
+        private const float AltarGlowSize = 4.8f;
         private const float TrapY = 0f; // 함정의 안쪽 끝. 파티의 발밑을 지나 화면 앞쪽으로 깔린다.
         private const float FadeDelay = 0.5f;
         private const float FadeTime = 0.9f;
@@ -47,7 +48,8 @@ namespace NotMyCompanion.UI
         [SerializeField] private Transform units;
 
         private Vector2 _fittedSize;
-        private Transform _room;
+        private SceneryRoom _room;
+        private SceneryArtSet.Entry _art; // 그림이 준비되지 않았으면 null
         private Scenery _scenery;
         private GameObject _curio;
         private GameObject _trap;
@@ -85,23 +87,41 @@ namespace NotMyCompanion.UI
 
         private void BuildRoom()
         {
-            var isForest = _scenery == Scenery.Forest;
-            backdrop.color = isForest ? ForestArt.BackColor : RoomArt.WallColor;
-            ground.color = isForest ? ForestArt.FloorColor : RoomArt.FloorColor;
-            _room = isForest
-                ? ForestArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder)
-                : RoomArt.Create(transform, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder);
+            _art = SceneryArtSet.Find(_scenery);
+            backdrop.color = Color.black;
+            ground.color = _art == null ? Color.black : _art.floorColor;
+            _room = SceneryRoom.Create(transform, _art, EntranceX, ScrollLength + DoorX, GroundTop, RoomOrder);
         }
 
+        /// <summary>나가는 문을 열거나 닫는다.</summary>
+        public void SetExitOpen(bool isOpen) => _room.SetExitOpen(isOpen);
+
         /// <summary>방을 distance만큼 왼쪽으로 흘려, 파티가 그만큼 오른쪽으로 걸어온 것처럼 보이게 한다. 유닛은 움직이지 않는다.</summary>
-        public void ScrollTo(float distance) => _room.localPosition = new Vector3(-distance, 0f, 0f);
+        public void ScrollTo(float distance) => _room.transform.localPosition = new Vector3(-distance, 0f, 0f);
 
         /// <summary>방에 놓인 물건을 다시 그린다. null이면 치운다. 물건은 방과 함께 흐른다.</summary>
         /// <param name="position">파티가 물건 앞에 멈추는 곳. 방의 왼쪽 끝에서 걸은 거리다.</param>
         public void ShowCurio(Curio curio, float position)
         {
             if (_curio != null) Destroy(_curio);
-            _curio = curio == null ? null : CurioArt.Create(_room, curio, position + CurioX, CurioY, CurioOrder);
+            _curio = null;
+            if (curio == null) return;
+            var x = position + CurioX;
+            switch (curio.Kind)
+            {
+                case CurioKind.Chest:
+                    _curio = _room.Place("Chest", curio.IsUsed ? _art?.openChest : _art?.closedChest, x, CurioY, CurioOrder);
+                    break;
+                case CurioKind.Altar:
+                    _curio = _room.Place("Altar", _art?.altar, x, CurioY, CurioOrder);
+                    if (_art == null || curio.IsUsed) break; // 조사하면 빛이 꺼진다.
+                    WorldSprite.Create("Glow", _curio.transform, PlaceholderSprites.Glow, new Vector2(0f, _art.altarGlowHeight) * PixelsPerUnit,
+                        Vector2.one * (AltarGlowSize * PixelsPerUnit), _art.altarGlow, CurioOrder + 1);
+                    break;
+                default:
+                    _curio = CurioArt.Create(_room.transform, curio, x, CurioY, CurioOrder);
+                    break;
+            }
         }
 
         /// <summary>물건을 잠시 보여 준 뒤 서서히 지운다.</summary>
@@ -112,8 +132,10 @@ namespace NotMyCompanion.UI
         public void ShowTrap(Trap trap, Action onPress)
         {
             if (_trap != null) Destroy(_trap);
-            _trap = trap == null ? null : TrapArt.Create(_room, trap.State, trap.Position, TrapY, TrapOrder);
+            _trap = null;
             if (trap == null) return;
+            // 해제한 함정은 작동하지 않은 모습 그대로 사라진다.
+            _trap = _room.Place("Trap", trap.State == TrapState.Sprung ? _art?.sprungTrap : _art?.trap, trap.Position, TrapY, TrapOrder);
             if (trap.State != TrapState.Armed)
             {
                 StartCoroutine(FadeOut(_trap));
@@ -122,7 +144,7 @@ namespace NotMyCompanion.UI
 
             // 1열의 누르는 범위와 겹쳐도 함정이 먼저 눌리도록 카메라 쪽으로 당긴다. 그리는 순서는 sortingOrder로 정해져 바뀌지 않는다.
             _trap.transform.localPosition += Vector3.back;
-            _trap.AddComponent<TrapView>().Listen(TrapArt.PressArea, onPress);
+            _trap.AddComponent<TrapView>().Listen(_trap.GetComponent<SpriteRenderer>().localBounds, onPress); // 그림 둘레의 빈 곳까지 눌린다.
         }
 
         /// <summary>지금 화면을 흐린 그림으로 찍어 덮는다. SetBlur로 서서히 나타나게 한다.</summary>

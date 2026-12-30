@@ -19,6 +19,7 @@ namespace NotMyCompanion.UI
         [AutoStaticsCleanup] private static Sprite _circleOutline;
         [AutoStaticsCleanup] private static Sprite _square;
         [AutoStaticsCleanup] private static Sprite _vignette;
+        [AutoStaticsCleanup] private static Sprite _shadow;
 
         private const int FrameThickness = 6;
 
@@ -107,6 +108,28 @@ namespace NotMyCompanion.UI
             tex.Apply();
             var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
             sprite.name = "Placeholder Vignette";
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
+        /// <summary>가운데는 고르게 짙고 가장자리만 흐린 원. 납작하게 늘여 바닥의 그림자로 쓴다.</summary>
+        public static Sprite Shadow => _shadow != null ? _shadow : _shadow = CreateShadow();
+
+        private static Sprite CreateShadow()
+        {
+            const int size = 128;
+            var center = Vector2.one * (size * 0.5f);
+            var tex = NewTexture(size);
+            for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), center) / center.x;
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(1f, 0f, (distance - 0.55f) / 0.45f)));
+            }
+
+            tex.Apply();
+            var sprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.name = "Placeholder Shadow";
             sprite.hideFlags = HideFlags.DontSave;
             return sprite;
         }

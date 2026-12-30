@@ -40,8 +40,8 @@ namespace NotMyCompanion.EditorTools
             camera.gameObject.AddComponent<Physics2DRaycaster>(); // 유닛의 Collider2D를 누를 수 있게 한다.
 
             var root = new GameObject("BattleStage");
-            var backdrop = NewSprite("Backdrop", root.transform, RoomArt.WallColor);
-            var ground = NewSprite("Ground", root.transform, RoomArt.FloorColor);
+            var backdrop = NewSprite("Backdrop", root.transform, Color.black);
+            var ground = NewSprite("Ground", root.transform, Color.black);
             var units = new GameObject("Units").transform;
             units.SetParent(root.transform, false);
             units.localPosition = new Vector3(0f, 0.6f, 0f);

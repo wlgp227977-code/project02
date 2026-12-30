@@ -556,7 +556,6 @@ MonoBehaviour:
   - rid: 4297332979195183353
   - rid: 4297332979195183354
   - rid: 4297332979195183355
-  - rid: 4297332979195183356
   - rid: 4297332979195183357
   - rid: 4297332979195183358
   - rid: 4297332979195183359
@@ -834,6 +833,10 @@ MonoBehaviour:
   - rid: 4297333001905504694
   - rid: 4297333024844939333
   - rid: 4297333024844939334
+  - rid: 4297333024844939337
+  - rid: 4297333024844939338
+  - rid: 4297333024844939341
+  - rid: 4297333024844939342
   references:
     version: 2
     RefIds:
@@ -4896,13 +4899,6 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: I should have looked down!
-    - rid: 4297332979195183356
-      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_KeyId: 1819174230024218
-        m_Metadata:
-          m_Items: []
-        m_Value: Who puts spikes in a hallway?!
     - rid: 4297332979195183357
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
@@ -6604,3 +6600,31 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: '{name} jumps out of the bushes!'
+    - rid: 4297333024844939337
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2548418170052608
+        m_Metadata:
+          m_Items: []
+        m_Value: A hidden trap snapped shut! The front member is hurt.
+    - rid: 4297333024844939338
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1819174230024218
+        m_Metadata:
+          m_Items: []
+        m_Value: Who puts a trap right on the path?!
+    - rid: 4297333024844939341
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2550434019663872
+        m_Metadata:
+          m_Items: []
+        m_Value: Old Goddess Statue
+    - rid: 4297333024844939342
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 2550434019663873
+        m_Metadata:
+          m_Items: []
+        m_Value: A faint light surrounds the mossy statue. It may heal, or it may be a curse.

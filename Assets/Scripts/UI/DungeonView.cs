@@ -322,7 +322,7 @@ namespace NotMyCompanion.UI
             var party = GameSession.State.Party.ToList();
             var changes = _run.SpringTrap(party);
             GameSession.Commit();
-            battleView.SetRoomText(DescribeRoom(_run.Current).title, GameText.Get("trap.stepped"));
+            battleView.SetRoomText(DescribeRoom(_run.Current).title, GameText.Get($"trap.stepped.{_run.Map.Stage.Scenery}"));
             battleView.Say(_partyTalk.StepOnTrap(party), ReactionDelay);
             return changes;
         }

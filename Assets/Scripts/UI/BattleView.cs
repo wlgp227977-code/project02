@@ -155,6 +155,7 @@ namespace NotMyCompanion.UI
         private bool _halveRequested; // 치트로 보스의 체력을 깎는다.
 
         private float _roomPosition; // 방의 왼쪽 끝에서 걸어온 거리
+        private Scenery _scenery;
         private bool _isWalking; // 아직 나가는 문을 지나지 않았다.
         private Curio _curio; // 지금 방에 놓인 물건. 없으면 null
         private Func<IReadOnlyList<MemberChange>> _onInspect;
@@ -485,15 +486,23 @@ namespace NotMyCompanion.UI
         }
 
         /// <summary>스테이지에 맞는 방의 배경을 준비한다. 첫 방을 보여 주기 전에 부른다.</summary>
-        public void SetScenery(Scenery scenery) => stage.SetScenery(scenery);
+        public void SetScenery(Scenery scenery)
+        {
+            _scenery = scenery;
+            stage.SetScenery(scenery);
+        }
 
-        /// <summary>방에 놓인 물건과 함정을 보여 준다. 조사한 물건과 끝난 함정은 사라졌으므로 보이지 않는다.</summary>
+        /// <summary>물건의 이름과 설명을 찾는 키. 숲에서는 여신상이 제단을 대신한다.</summary>
+        private string CurioTextKey => _curio.Kind == CurioKind.Altar && _scenery == Scenery.Forest ? "curio.Statue" : $"curio.{_curio.Kind}";
+
+        /// <summary>나가는 문을 닫고, 방에 놓인 물건과 함정을 보여 준다. 조사한 물건과 끝난 함정은 사라졌으므로 보이지 않는다.</summary>
         public void ShowRoomObjects(DungeonRoom room)
         {
             _curio = room.Curio == null || room.Curio.IsUsed ? null : room.Curio;
             _trap = room.Trap == null || room.Trap.State != TrapState.Armed ? null : room.Trap;
             stage.ShowCurio(_curio, CurioPosition);
             stage.ShowTrap(_trap, DisarmTrap);
+            stage.SetExitOpen(false);
         }
 
         /// <summary>방을 걷는 동안 파티가 차례로 말한다. 나누던 대화가 있으면 끊는다. 전투가 시작되거나 방을 나가면 멈춘다.</summary>
@@ -593,9 +602,10 @@ namespace NotMyCompanion.UI
             ShowMember(_member);
         }
 
-        /// <summary>대열을 지키며 앞사람부터 차례로 문 안으로 사라진다.</summary>
+        /// <summary>문을 열고, 대열을 지키며 앞사람부터 차례로 문 안으로 사라진다.</summary>
         private IEnumerator PassDoor()
         {
+            stage.SetExitOpen(true);
             var passed = 0;
             foreach (var view in _allies) view.Walk(true);
             while (passed < _allies.Count)
@@ -962,7 +972,7 @@ namespace NotMyCompanion.UI
             else if (unit != null && _selected != null && ProblemOf(unit, _selected) is string reason)
                 skillTooltip.Show(_selected.Info.Name, reason);
             else if (_battle == null && curioChoice.activeSelf)
-                skillTooltip.Show(GameText.Get($"curio.{_curio.Kind}.name"), GameText.Get($"curio.{_curio.Kind}.description"));
+                skillTooltip.Show(GameText.Get($"{CurioTextKey}.name"), GameText.Get($"{CurioTextKey}.description"));
             else if (unit != null && _selected == null && _battle.Enemies.FirstOrDefault(enemy => enemy.IsGrave) is CombatUnit grave)
                 skillTooltip.Show("", Warning(GameText.Get("battle.hint.buried", ("name", grave.Buried.Name))));
             else skillTooltip.Hide();
