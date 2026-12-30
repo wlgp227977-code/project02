@@ -1351,6 +1351,21 @@ namespace NotMyCompanion.UI
                     yield return new WaitForSeconds(StatusTime);
                     break;
 
+                case BattleEventType.Summoned:
+                    messageText.text = GameText.Get("battle.log.summoned", ("name", battleEvent.Unit.Name));
+                    yield return WorldTween.Shake(view.transform, HitShake, HitTime);
+                    yield return new WaitForSeconds(BurialTime - HitTime);
+                    break;
+
+                case BattleEventType.Joined:
+                    messageText.text = GameText.Get("battle.log.joined", ("name", battleEvent.Unit.Name));
+                    var newcomer = CreateView(battleEvent.Unit, false);
+                    var entering = StartCoroutine(Enter(newcomer, _enemies.Count)); // 치트로 고르는 표시를 정한 뒤에 나타나야 표시가 지워지지 않는다.
+                    StartCoroutine(newcomer.FadeIn(DeathTime));
+                    yield return entering;
+                    yield return new WaitForSeconds(StatusTime);
+                    break;
+
                 case BattleEventType.LeftBehind:
                     messageText.text = GameText.Get("battle.log.left_behind", ("name", battleEvent.Unit.Name));
                     yield return new WaitForSeconds(BurialTime);

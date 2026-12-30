@@ -30,6 +30,7 @@ MonoBehaviour:
     firstTargetRank: 1
     lastTargetRank: 3
     accuracy: 90
+    alwaysHits: 0
     damagePercent: 80
     hits: 1
     retreatsAfterUse: 0
@@ -45,7 +46,8 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 85
+    accuracy: 95
+    alwaysHits: 0
     damagePercent: 120
     hits: 1
     retreatsAfterUse: 0
@@ -62,6 +64,7 @@ MonoBehaviour:
     firstTargetRank: 0
     lastTargetRank: 0
     accuracy: 0
+    alwaysHits: 0
     damagePercent: 0
     hits: 1
     retreatsAfterUse: 0
@@ -80,7 +83,8 @@ MonoBehaviour:
     lastUseRank: 2
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 85
+    accuracy: 95
+    alwaysHits: 0
     damagePercent: 140
     hits: 1
     retreatsAfterUse: 0

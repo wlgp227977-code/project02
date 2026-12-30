@@ -29,7 +29,7 @@ MonoBehaviour:
     lastUseRank: 4
     firstTargetRank: 1
     lastTargetRank: 2
-    accuracy: 95
+    accuracy: 105
     alwaysHits: 0
     damagePercent: 90
     hits: 1

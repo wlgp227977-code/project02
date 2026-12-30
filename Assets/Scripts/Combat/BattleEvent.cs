@@ -69,6 +69,12 @@ namespace NotMyCompanion.Combat
         /// <summary>무덤 Other가 부서지거나 보스가 죽어 무너져서 용병 Unit이 파티의 1열로 돌아왔다.</summary>
         Unburied,
 
+        /// <summary>보스 Unit이 부하를 부른다. 이어서 온 부하마다 Joined가 온다.</summary>
+        Summoned,
+
+        /// <summary>부하 Unit이 적의 맨 뒤 열에 섰다.</summary>
+        Joined,
+
         /// <summary>파티가 도망쳐 무덤에 남은 용병 Unit이 죽었다.</summary>
         LeftBehind,
 
