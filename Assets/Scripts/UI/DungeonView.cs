@@ -188,6 +188,7 @@ namespace NotMyCompanion.UI
             ShowNotice(null);
             supplyShop.Close(); // 치트로 보스전을 시작하면 상점이 열려 있을 수 있다.
             stageSelect.SetActive(false);
+            MusicPlayer.Play(MusicTrack.Stage);
             _run = new DungeonRun(DungeonMap.Create(stage, new System.Random()), supplies);
             _partyTalk = new PartyTalk(new System.Random());
             battleView.SetScenery(stage.Scenery);
@@ -248,6 +249,7 @@ namespace NotMyCompanion.UI
         private void BeginBattle()
         {
             _battleRoom = _run.Current;
+            MusicPlayer.Play(MusicTrack.Battle);
             battleView.Begin(PartyUnits(), EnemyCatalog.CreateGroup(_run.CurrentEnemies), OnBattleEnded,
                 () => StartCoroutine(FadeThrough(LeaveBattle)));
             battleView.ShowRoomObjects(_run.Current);
@@ -357,6 +359,7 @@ namespace NotMyCompanion.UI
         {
             battleView.Close();
             stageSelect.SetActive(true);
+            MusicPlayer.Play(MusicTrack.Camp);
             RefreshStages(); // 보스를 처음 쓰러뜨렸으면 다음 스테이지가 열린다.
             if (_run.HasFought)
             {
@@ -397,6 +400,7 @@ namespace NotMyCompanion.UI
                     ExitDungeon("dungeon.failed");
                     break;
                 default:
+                    MusicPlayer.Play(MusicTrack.Stage);
                     ShowCurrentRoom(_run.Current.HasEnemies ? BattleView.RoomStart
                         : _run.Current == _battleRoom ? BattleView.EncounterPosition : BattleView.NearDoor);
                     mapView.Refresh();
