@@ -132,6 +132,7 @@ namespace NotMyCompanion.UI
         private PortraitArtSet _artSet;
         private SpriteRenderer _resolveGlow; // 붕괴나 각성을 확대해 보여 주는 동안에만 있다.
         private TMP_Text _resolveText;
+        private string _resolveKey;
         private SpriteRenderer _pose; // 공격·피격 그림. 보이지 않을 때는 null
         private Color _bodyTint = Color.white; // 정체를 드러냈거나 단계가 바뀐 유닛의 색
         private float _brightness = 1f; // 확대한 동안의 밝기. 평소에는 StageLight가 덮어서 어둡게 한다.
@@ -308,7 +309,8 @@ namespace NotMyCompanion.UI
             _resolveGlow = WorldSprite.Create("ResolveGlow", transform, PlaceholderSprites.Glow, new Vector2(0f, (head + GroundY) * 0.5f), ResolveGlowSize, color, GlowOrder);
             _resolveText = WorldText.Create("ResolveText", transform, new Vector2(0f, head + ResolveTextGap), new Vector2(300f, 40f), ResolveTextSize, color, FloatOrder);
             _resolveText.fontStyle = FontStyles.Bold;
-            _resolveText.text = GameText.Get(isAwakened ? "battle.unit.awakened" : "battle.unit.collapsed");
+            _resolveKey = isAwakened ? "battle.unit.awakened" : "battle.unit.collapsed";
+            _resolveText.text = GameText.Get(_resolveKey);
             SetResolveAlpha(0f);
         }
 
@@ -410,6 +412,7 @@ namespace NotMyCompanion.UI
             _nameText.text = Unit.Name;
             ShowHitChance(_hitChance);
             if (_status != null) _statusText.text = _status();
+            if (_resolveText != null) _resolveText.text = GameText.Get(_resolveKey);
 
             // 사라지는 연출(FadeOut)이 쓰고 있을 수 있으므로 새로 만들지 않고 글자만 바꾼다.
             for (var i = 0; i < _badges.Count; i++)
