@@ -2668,7 +2668,7 @@ MonoBehaviour:
         m_KeyId: 4441017409548
         m_Metadata:
           m_Items: []
-        m_Value: Enemies cannot target you. Ends when you use a skill or try to flee.
+        m_Value: Enemies cannot target you, and you deal more damage for your next 3 turns. Using a skill or trying to flee ends only the stealth.
     - rid: 4297332867044999422
       type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
