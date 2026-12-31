@@ -41,7 +41,7 @@ namespace NotMyCompanion.UI
         private const float FadeDelay = 0.5f;
         private const float FadeTime = 0.9f;
 
-        private const int BlurOrder = 250; // 모든 유닛과 말풍선보다 앞. 확대한 유닛(AttackCloseup)만 이보다 앞에 선다.
+        private const int BlurOrder = 250; // 모든 유닛과 말풍선보다 앞. 확대한 유닛(AttackCloseup, ResolveCloseup)만 이보다 앞에 선다.
         private static readonly Color BlurTint = new Color(0.72f, 0.68f, 0.72f); // 확대한 유닛이 돋보이게 어둡게 한다.
 
         [SerializeField] private Camera view;

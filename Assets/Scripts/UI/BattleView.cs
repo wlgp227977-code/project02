@@ -415,7 +415,7 @@ namespace NotMyCompanion.UI
             stage.gameObject.SetActive(true);
             StopAllCoroutines();
             _supply = null;
-            stage.HideBlur(); // 공격 연출 도중에 치트로 다른 방에 갔을 수 있다.
+            stage.HideBlur(); // 확대 연출 도중에 치트로 다른 방에 갔을 수 있다.
             ShowCurioChoice(false); // 고르는 도중에 치트로 전투를 시작했을 수 있다.
         }
 
@@ -1156,7 +1156,7 @@ namespace NotMyCompanion.UI
             }
         }
 
-        /// <summary>붕괴, 각성, 붕괴가 풀린 것을 보여 준다.</summary>
+        /// <summary>붕괴, 각성, 붕괴가 풀린 것을 보여 준다. 붕괴와 각성은 그 용병을 확대해서 보여 준다.</summary>
         private IEnumerator PlayResolve(BattleEvent change, BattleUnitView view)
         {
             switch (change.Type)
@@ -1164,21 +1164,19 @@ namespace NotMyCompanion.UI
                 case BattleEventType.Collapsed:
                     messageText.text = GameText.Get("battle.log.collapsed", ("name", change.Unit.Name));
                     view.ShowCollapsed();
-                    yield return WorldTween.Shake(view.transform, CriticalShake, HitTime);
+                    yield return new ResolveCloseup(stage, view, HomeOf(view), false).Play();
                     break;
                 case BattleEventType.Awakened:
                     messageText.text = GameText.Get("battle.log.awakened", ("name", change.Unit.Name));
                     view.ShowAwakened();
-                    yield return new WaitForSeconds(HitTime);
+                    yield return new ResolveCloseup(stage, view, HomeOf(view), true).Play();
                     break;
                 case BattleEventType.Calmed:
                     messageText.text = GameText.Get("battle.log.calmed", ("name", change.Unit.Name));
                     view.ClearStatus();
-                    yield return new WaitForSeconds(HitTime);
+                    yield return new WaitForSeconds(ResolveTime);
                     break;
             }
-
-            yield return new WaitForSeconds(ResolveTime - HitTime);
         }
 
         /// <summary>스트레스가 바뀐 양을 떠오르는 글자로 보여 준다. 바뀌지 않았으면 false.</summary>
