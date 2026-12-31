@@ -83,6 +83,9 @@ MonoBehaviour:
     - kind: 7
       power: 0
       chance: 100
+    - kind: 3
+      power: 50
+      chance: 100
   - id: FallBack
     target: 3
     firstUseRank: 1

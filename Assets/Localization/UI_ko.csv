@@ -647,7 +647,7 @@ They have joined your roster.","{name} 고용 완료.
 "skill.SnackTime.name","Snack Time","간식 주기"
 "skill.StaffSwat.description","Strike one enemy in ranks 1-2.","1~2열의 적 한 명을 공격한다."
 "skill.StaffSwat.name","Staff Swat","지팡이로 치기"
-"skill.Stealth.description","Enemies cannot target you. Ends when you use a skill or try to flee.","적의 공격 대상이 되지 않는다. 스킬을 쓰거나 도망을 시도하면 풀린다."
+"skill.Stealth.description","Enemies cannot target you, and you deal more damage for your next 3 turns. Using a skill or trying to flee ends only the stealth.","적의 공격 대상이 되지 않고, 다음 3턴 동안 주는 피해가 늘어난다. 스킬을 쓰거나 도망을 시도하면 은신만 풀린다."
 "skill.Stealth.name","Stealth","은신"
 "skill.Stomp.description","Increase your own damage.","자신이 주는 피해를 늘린다."
 "skill.Stomp.name","Stomp","발 구르기"
