@@ -34,6 +34,7 @@ namespace NotMyCompanion.UI
         private const float FloatRise = 80f;
 
         // 유닛 안에서 그리는 순서. 유닛끼리의 순서는 SortingGroup이 정한다.
+        private const int GlowOrder = -1;
         private const int BackOrder = 0;
         private const int OutlineOrder = 1;
         private const int BodyOrder = 2; // 임시 도형은 부품마다 1씩 커진다.
@@ -64,6 +65,12 @@ namespace NotMyCompanion.UI
         public const float FeetY = GroundY / BattleStage.PixelsPerUnit;
 
         private const float HiddenAlpha = 0.35f;
+
+        // 붕괴하거나 각성한 용병을 확대했을 때 (ResolveCloseup) 그림 뒤의 빛과 머리 위의 큰 글자. 확대하기 전의 크기다.
+        private static readonly Vector2 ResolveGlowSize = new Vector2(420f, 460f);
+        private const float ResolveGlowAlpha = 0.6f;
+        private const float ResolveTextGap = 20f; // 머리 끝에서 글자 가운데까지
+        private const float ResolveTextSize = 30f;
 
         private static readonly Color BackColor = new Color(0.09f, 0.07f, 0.11f, 0.75f);
         private static readonly Color CurrentColor = new Color(0.95f, 0.88f, 0.70f);
@@ -123,6 +130,8 @@ namespace NotMyCompanion.UI
         private SortingGroup _sorting;
         private int _sortingOrder;
         private PortraitArtSet _artSet;
+        private SpriteRenderer _resolveGlow; // 붕괴나 각성을 확대해 보여 주는 동안에만 있다.
+        private TMP_Text _resolveText;
         private SpriteRenderer _pose; // 공격·피격 그림. 보이지 않을 때는 null
         private Color _bodyTint = Color.white; // 정체를 드러냈거나 단계가 바뀐 유닛의 색
         private float _brightness = 1f; // 확대한 동안의 밝기. 평소에는 StageLight가 덮어서 어둡게 한다.
@@ -141,6 +150,9 @@ namespace NotMyCompanion.UI
 
         /// <summary>용병의 키에 대한 전신 그림의 배율.</summary>
         public float BodyScale { get; private set; } = 1f;
+
+        /// <summary>유닛의 가운데에서 머리 끝까지의 높이 (월드 단위, 확대하기 전).</summary>
+        public float HeadHeight => FeetY + BodyHeight * BodyScale * DisplayScale / BattleStage.PixelsPerUnit;
 
         /// <param name="sortingOrder">유닛끼리 겹칠 때 클수록 앞에 보인다.</param>
         public static BattleUnitView Create(Transform parent, CombatUnit unit, bool isAlly, int sortingOrder, Action<BattleUnitView> onClick)
@@ -259,7 +271,7 @@ namespace NotMyCompanion.UI
         }
 
         // ------------------------------------------------------------------
-        // 공격 연출 (AttackCloseup)
+        // 확대 연출 (AttackCloseup, ResolveCloseup)
         // ------------------------------------------------------------------
 
         /// <summary>확대해서 보여 주는 동안 그림만 남기고, 흐린 배경보다 앞에 세운다. 자리와 크기는 부르는 쪽에서 바꾼다.</summary>
@@ -278,12 +290,43 @@ namespace NotMyCompanion.UI
         public void LeaveCloseup()
         {
             ClearPose();
+            ClearResolve();
             _sorting.sortingOrder = _sortingOrder;
             _details.gameObject.SetActive(true);
             if (_outline != null) _outline.forceRenderingOff = false;
             if (_body != null) _body.flipX = false;
             _brightness = 1f;
             TintBody(_bodyTint);
+        }
+
+        /// <summary>확대한 용병 뒤에 빛을, 머리 위에 붕괴·각성 글자를 놓는다. SetResolveAlpha로 서서히 나타나게 하고, LeaveCloseup이 지운다.</summary>
+        public void ShowResolve(bool isAwakened)
+        {
+            ClearResolve();
+            var color = isAwakened ? AwakenedColor : CollapsedColor;
+            var head = HeadHeight * BattleStage.PixelsPerUnit;
+            _resolveGlow = WorldSprite.Create("ResolveGlow", transform, PlaceholderSprites.Glow, new Vector2(0f, (head + GroundY) * 0.5f), ResolveGlowSize, color, GlowOrder);
+            _resolveText = WorldText.Create("ResolveText", transform, new Vector2(0f, head + ResolveTextGap), new Vector2(300f, 40f), ResolveTextSize, color, FloatOrder);
+            _resolveText.fontStyle = FontStyles.Bold;
+            _resolveText.text = GameText.Get(isAwakened ? "battle.unit.awakened" : "battle.unit.collapsed");
+            SetResolveAlpha(0f);
+        }
+
+        public void SetResolveAlpha(float alpha)
+        {
+            var color = _resolveGlow.color;
+            color.a = ResolveGlowAlpha * alpha;
+            _resolveGlow.color = color;
+            _resolveText.alpha = alpha;
+        }
+
+        private void ClearResolve()
+        {
+            if (_resolveGlow == null) return;
+            Destroy(_resolveGlow.gameObject);
+            Destroy(_resolveText.gameObject);
+            _resolveGlow = null;
+            _resolveText = null;
         }
 
         private void TintBody(Color tint)
